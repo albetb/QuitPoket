@@ -65,13 +65,13 @@
 .sbar::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 100%);background:var(--fill);border-radius:99px}
 .sbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),var(--card) calc(100%/6 - 1px) calc(100%/6))}
 .sbar.est::before{background:repeating-linear-gradient(-45deg,var(--fill) 0 3px,color-mix(in srgb,var(--fill) 35%,transparent) 3px 6px)}
-/* Sheen on Epic and Legendary. Light theme: a silver glint, a bright core between two cool grey edges
-   (white alone would vanish on the white card). Dark theme: a soft white light.
-   The band starts and ends fully outside the card (positions worked out for the 115deg diagonal of a
-   5:7 card), so the loop never jumps. */
-.r-3 .front::after,.r-4 .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 39%,rgba(120,138,162,.2) 45.5%,rgba(255,255,255,.6) 50%,rgba(120,138,162,.2) 54.5%,transparent 61%);background-size:250% 100%;animation:sheen 3.5s ease-in-out infinite;pointer-events:none}
-:root[data-mode=dark] :is(.r-3,.r-4) .front::after{background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);mix-blend-mode:soft-light}
-@media (prefers-color-scheme:dark){:root:not([data-mode=light]) :is(.r-3,.r-4) .front::after{background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);mix-blend-mode:soft-light}}
+/* Sheen on Epic and Legendary: one soft band of white light in soft-light blend, so it shines on the
+   coloured frame and the molecule panel without washing out the text. Stronger on the light card,
+   where the white would otherwise vanish. The band starts and ends fully outside the card
+   (positions worked out for the 115deg diagonal of a 5:7 card), so the loop never jumps. */
+.r-3 .front::after,.r-4 .front::after{content:"";position:absolute;inset:0;--sheen:rgba(255,255,255,.95);background:linear-gradient(115deg,transparent 35%,var(--sheen) 50%,transparent 65%);background-size:250% 100%;animation:sheen 3.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:soft-light}
+:root[data-mode=dark] :is(.r-3,.r-4) .front::after{--sheen:rgba(255,255,255,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) :is(.r-3,.r-4) .front::after{--sheen:rgba(255,255,255,.45)}}
 .r-4 .front{box-shadow:inset 0 0 0 3.2cqw var(--rc),inset 0 0 0 4.4cqw #f7d77a,0 8px 24px rgba(224,169,42,.35)}
 @keyframes sheen{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
 

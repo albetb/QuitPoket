@@ -1,5 +1,6 @@
 // Localization: every text of the interface comes from locales/<lang>.js through t().
 // Italian (locales/it.js) is the reference and the fallback for a key a translation lacks.
+// The language: the one chosen in the settings, else the phone's if we have it, else English.
 // Static HTML is marked up and filled by translate():
 //   data-i18n="key"                 -> textContent
 //   data-i18n-html="key"            -> innerHTML (texts with <b>, <br>)
@@ -7,17 +8,19 @@
 // Pure at import (no DOM), so modules tested in Node can use t().
 import it from '../locales/it.js';
 
-/** Available languages: code -> name in that language. To add one see README, "Tradurre l'app". */
-export const LANGS = { it: 'Italiano' };
-export const DEFAULT_LANG = 'it';
+/** Available languages: code -> name in that language, in the order of the settings buttons.
+ *  To add one see README, "Tradurre l'app". */
+export const LANGS = { en: 'English', es: 'Español', it: 'Italiano' };
+const SOURCE_LANG = 'it';   // the texts every translation starts from, bundled with the app
+const FALLBACK_LANG = 'en'; // a phone in a language we do not have
 export const LANG_KEY = 'qp-lang'; // localStorage: the language chosen in the settings
 
 let dict = it;
-let rules = new Intl.PluralRules(DEFAULT_LANG);
+let rules = new Intl.PluralRules(SOURCE_LANG);
 /** Current language code, also used as the locale for numbers and dates. */
-export let lang = DEFAULT_LANG;
+export let lang = SOURCE_LANG;
 
-/** The saved choice, else the first phone language we have (exact, then without region), else Italian. */
+/** The saved choice, else the first phone language we have (exact, then without region), else English. */
 function pick() {
   let saved = null;
   try { saved = localStorage.getItem(LANG_KEY); } catch (e) { /* unavailable */ }
@@ -28,13 +31,13 @@ function pick() {
     const base = l.split('-')[0];
     if (LANGS[base]) return base;
   }
-  return DEFAULT_LANG;
+  return FALLBACK_LANG;
 }
 
 /** Load the language and translate the page. Call once at boot, before anything is rendered. */
 export async function setupI18n() {
   const l = pick();
-  if (l !== DEFAULT_LANG) {
+  if (l !== SOURCE_LANG) {
     try { dict = (await import(`../locales/${l}.js`)).default; lang = l; }
     catch (e) { console.warn('i18n: lingua non caricata', l, e); }
   }

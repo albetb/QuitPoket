@@ -62,11 +62,8 @@ export function init({ toast, onFirstSave }) {
   try { m = localStorage.getItem('sig-theme') || 'auto'; } catch (e) { /* ignore */ }
   applyTheme(m);
 
-  // Language: shown only once there is more than one; a choice reloads the app in that language.
-  const langs = Object.entries(LANGS);
-  $('langGroup').hidden = langs.length < 2;
-  $('lang').style.gridTemplateColumns = `repeat(${Math.min(langs.length, 3)},minmax(0,1fr))`;
-  $('lang').innerHTML = langs.map(([code, name]) => `<button type="button" data-l="${code}" lang="${code}" aria-pressed="${code === lang}">${name}</button>`).join('');
+  // Language, under the theme: a choice reloads the app in that language.
+  $('lang').innerHTML = Object.entries(LANGS).map(([code, name]) => `<button type="button" data-l="${code}" lang="${code}" aria-pressed="${code === lang}">${name}</button>`).join('');
   $('lang').addEventListener('click', e => {
     const b = e.target.closest('[data-l]');
     if (!b || b.dataset.l === lang) return;

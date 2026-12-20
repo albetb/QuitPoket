@@ -48,12 +48,12 @@ export default {
   'tracker.prevMonth': 'Mese precedente',
   'tracker.nextMonth': 'Mese successivo',
   'tracker.calDay': { one: '{day}: {n} sigaretta', other: '{day}: {n} sigarette' },
-  'tracker.calDayEst': '{day}: stimate {n} sigarette',
+  'tracker.calDayEst': { one: '{day}: stimata {n} sigaretta', other: '{day}: stimate {n} sigarette' },
 
   // ---- Scheda del giorno ----
   'day.today': 'Oggi',
   'day.count': { one: '{n} sigaretta · {money}', other: '{n} sigarette · {money}' },
-  'day.countEst': 'Stimate {n} sigarette · {money}',
+  'day.countEst': { one: 'Stimata {n} sigaretta · {money}', other: 'Stimate {n} sigarette · {money}' },
   'day.noteEst': 'Nessuna registrazione: per i calcoli questo giorno vale la tua media ({base}). Aggiungi le sigarette che ricordi oppure segnalo come giornata senza fumo.',
   'day.noteFree': 'Giornata senza fumo, complimenti! 🎉',
   'day.noteBefore': 'Questo giorno è prima della data di inizio, quindi non entra nei calcoli.',

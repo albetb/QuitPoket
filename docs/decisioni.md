@@ -13,9 +13,10 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Le sigarette registrate nella vecchia versione artefatto non sono state migrate.
 - **Tono**: l'app non deve far sentire in colpa. Il debito del timer non si mostra mai (né testo né rosso).
   Il "+x min" rosso quando si registra una sigaretta resta: è una penalità e va vista.
-- **Lingua**: tutta l'interfaccia in italiano, ma predisposta per altre lingue: i testi stanno in `locales/`, non
-  nel codice (vedi README, "Testi e traduzioni"). L'italiano è la lingua di riferimento e il ripiego per un testo non
-  tradotto. Il selettore della lingua compare nelle impostazioni solo quando c'è più di una lingua.
+- **Lingua**: italiano, inglese e spagnolo; i testi stanno in `locales/`, non nel codice (vedi README, "Testi e
+  traduzioni"). Si usa la lingua del telefono se c'è, altrimenti l'inglese; si cambia con tre pulsanti sotto il tema
+  nelle impostazioni (stessa card). L'italiano è la lingua di riferimento: si scrive prima lì, e un testo non
+  tradotto si vede in italiano.
 
 ## Timer e pacchetti
 

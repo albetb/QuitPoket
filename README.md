@@ -74,8 +74,9 @@ Nessun testo è scritto nel codice: l'interfaccia prende tutto da `locales/it.js
 `locales/it.js`; per un testo nuovo si aggiunge lì una chiave. Le regole per chi traduce (segnaposti `{n}`, plurali
 `{ one, other }`) sono in cima al file. I testi delle carte restano nel foglio `data/sostanze.tsv`.
 
-Numeri, date, giorni della settimana e plurali seguono la lingua scelta (`Intl`). La lingua si sceglie da sola in base
-al telefono; con più di una lingua compare anche in **Impostazioni → Lingua**.
+Lingue: italiano, inglese, spagnolo. La lingua si sceglie da sola in base al telefono (inglese se il telefono è in
+un'altra lingua) e si cambia in **Impostazioni**, sotto il tema. Numeri, date, giorni della settimana e plurali
+seguono la lingua scelta (`Intl`).
 
 ### Tradurre l'app in una lingua nuova
 
@@ -87,7 +88,7 @@ al telefono; con più di una lingua compare anche in **Impostazioni → Lingua**
 5. In `sw.js` aggiungi `locales/en.js` e `data/sostanze.en.json` alla lista `APP` e cambia il nome di `CACHE`.
 6. `npm run i18n` e `npm test`: segnalano chiavi mancanti, segnaposti diversi e testi rimasti in italiano.
 
-Un testo o una carta non tradotti si vedono in italiano. Restano fuori: il nome dell'app e la descrizione in
+Un testo o una carta non tradotti si vedono in italiano (`npm test` segnala le chiavi mancanti). Restano fuori: il nome dell'app e la descrizione in
 `manifest.webmanifest` (un solo manifest per tutte le lingue).
 
 ## Il foglio delle sostanze
