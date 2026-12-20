@@ -51,11 +51,14 @@ function rollSlot(slot, rng) {
 /**
  * Draw one card per slot, then sort so the rarest is revealed last.
  * guaranteeTop: the last card is of the top rarity.
+ * ensure: a rarity the pack must contain; if no slot drew it, the last card is of that rarity.
  */
-export function rollPack(catalog, rng = Math.random, { guaranteeTop = false } = {}) {
+export function rollPack(catalog, rng = Math.random, { guaranteeTop = false, ensure = null } = {}) {
   const by = RARITIES.map((_, r) => catalog.filter(c => c.rarity === r));
-  return SLOTS.map((slot, i) => {
-    let r = guaranteeTop && i === SLOTS.length - 1 ? RARITIES.length - 1 : rollSlot(slot, rng);
+  const last = SLOTS.length - 1;
+  const rs = SLOTS.map((slot, i) => guaranteeTop && i === last ? RARITIES.length - 1 : rollSlot(slot, rng));
+  if (ensure !== null && !rs.includes(ensure)) rs[last] = ensure;
+  return rs.map(r => {
     // An empty rarity falls back to the nearest lower one, then to any non-empty one.
     while (r > 0 && !by[r].length) r--;
     if (!by[r].length) r = by.findIndex(l => l.length);

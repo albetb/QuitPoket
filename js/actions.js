@@ -74,7 +74,11 @@ export function openPack(catalog) {
   // The last welcome pack hides a top-rarity card in its last slot.
   const guaranteeTop = !g.topGiven && g.opened >= WELCOME_PACKS;
   if (guaranteeTop) g.topGiven = true;
-  const res = addToCollection(g, rollPack(catalog, Math.random, { guaranteeTop }));
+  // The 4th welcome pack holds an Epic card if none has come yet (in its last slot, unless drawn).
+  const EPIC = 3;
+  const ensure = g.opened === WELCOME_PACKS - 1 && !catalog.some(c => c.rarity === EPIC && g.coll[c.id])
+    ? EPIC : null;
+  const res = addToCollection(g, rollPack(catalog, Math.random, { guaranteeTop, ensure }));
   for (const r of res) if (r.isNew) g.seen[r.card.id] = 0; // 0 = new, not yet looked at in the album
   update();
   return res;

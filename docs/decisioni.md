@@ -36,6 +36,8 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
    I pacchetti di benvenuto possono superare il massimo di 4: il timer riparte quando ne restano meno di 4.
 3. Alla prima visita della tab Pacchetti un pop-up spiega carte e pacchetti.
 4. L'**ultima carta del quinto pacchetto** aperto è sempre Leggendaria. È nascosto all'utente.
+5. Se all'apertura del **quarto pacchetto** l'utente non ha ancora nessuna Epica e il pacchetto non ne contiene,
+   la sua **quinta carta è Epica**. Anche questo è nascosto all'utente.
 
 ## Carte e rarità
 
@@ -74,11 +76,17 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
   che la tab è stata vista (non a ogni apertura: registrare una sigaretta deve restare immediato).
 - Ingranaggio delle impostazioni **solo nella tab Tracker**.
+- Come in un'app nativa, **tenendo premuto non si seleziona il testo** (né si apre il menu di iOS); nei campi da
+  compilare invece sì.
 - **Tracker**: riga sottile con il timer; pacchetto piccolo grigio se non ce ne sono, verde se ce ne sono,
   numero sopra solo da 2 in su. Al tocco del pulsante grande appare "+x min" rosso (senza pill, solo ombra).
 - **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
   orizzontale sopra "N da aprire", oppure il numero in un riquadro quando sono più di 4.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
+  Una **Leggendaria** non si gira subito: al tocco la carta trema e si illumina d'oro mentre le scintille vengono
+  risucchiate (circa 1 s, tocchi ignorati), poi lampo, esplosione di scintille e la carta si gira.
+  Le **Epiche e Leggendarie** appena girate hanno un alone che pulsa e lievi scintilline nel colore della rarità
+  intorno ai bordi (non sopra la molecola). Con "riduci animazioni" del telefono gli effetti non ci sono.
 - **Molecola sulla carta**: struttura vera (coordinate 2D di PubChem) disegnata come **formula di struttura** dei
   libri: linee nel colore della rarità (grigio scurito per le comuni, per leggersi sul bianco), carboni sottintesi,
   altri atomi come lettere colorate (O rosso, N blu, Cl verde), cariche formali. Idrogeni nascosti, tranne nelle

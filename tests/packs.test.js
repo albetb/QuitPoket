@@ -136,6 +136,12 @@ test('guaranteed top rarity in the last slot', () => {
   for (let i = 0; i < 200; i++) assert.equal(rollPack(CAT, Math.random, { guaranteeTop: true })[4].rarity, 4);
 });
 
+test('ensure: a pack without the rarity gets it in the last slot', () => {
+  const p = rollPack(CAT, () => 0.99, { ensure: 3 });          // 0.99 never draws an Epic by itself
+  assert.deepEqual(p.map(c => c.rarity), [0, 0, 0, 1, 3]);
+  for (let i = 0; i < 200; i++) assert.ok(rollPack(CAT, Math.random, { ensure: 3 }).some(c => c.rarity === 3));
+});
+
 test('welcome: 5 packs, clock waits until fewer than 4', () => {
   const w = world(); const g = newGame(T0, w.ctx);
   assert.equal(pending(g), WELCOME_PACKS);

@@ -2,6 +2,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--teal:#1fc8d6;--teal2:#12a9c4;--good:#22b26a;--bad:#e5534b;--navh:68px}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+/* Like a native app: a long press never selects text or opens the iOS menu; text fields still work. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 380px);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:Nunito,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}
 button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
