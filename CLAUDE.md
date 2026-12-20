@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+QuitPoket: PWA in italiano per contare le sigarette, che diventa una collezione di carte (le 111 sostanze FDA del fumo):
+meno fumi, più pacchetti ricevi. Tutte le decisioni di gioco e di prodotto sono in [docs/decisioni.md](docs/decisioni.md):
+leggile prima di cambiare regole, testi o interfaccia. Le regole del foglio delle sostanze sono nel [README](README.md).
+
+## Comandi
+
+```sh
+npm run serve                                  # http://localhost:8080 (i moduli ES non funzionano da file://)
+npm test                                       # node --test: motore timer, carte, catalogo, pull rate
+node --test --test-name-pattern="welcome"      # un solo test (per nome)
+npm run cards                                  # rigenera data/sostanze.json da data/sostanze.tsv
+```
+
+Nessuna build, nessuna dipendenza: HTML, CSS e moduli ES serviti così come sono (GitHub Pages da `main`, cartella `/`).
+`package.json` esiste solo per `"type": "module"` e gli script.
+
+## Architettura
+
+**Flusso dei dati.** `store.js` tiene lo stato (`smokes`, `free`, `cfg`, `game`, `setup`) e lo salva in localStorage
+(chiave `sig-tracker-v1`, storica: non cambiarla). Ogni modifica passa da `actions.js`: `change()` riallinea il timer
+(`sync` → `tick`), applica la modifica, salva con `commit()`, che chiama i listener `onChange` → `renderAll()` in
+`main.js`, che ridisegna tutte le viste. Le viste (`js/ui/*`) leggono `state` e non lo modificano direttamente.
+
+**Il motore del timer (`packs.js`) è puro** e testato in Node: lavora su un oggetto `game` e un `ctx`
+(`charge(dayKey, now)`, `media`). Non ricalcola la storia: tiene in `game.charged` cosa è già stato addebitato a ogni
+giorno e a ogni `tick` addebita o rimborsa solo la differenza (`reconcile`). È questo che garantisce che le penalità
+valgano dal momento della registrazione e che i pacchetti ottenuti non si perdano. `tick` avanza giorno per giorno
+perché un giorno non registrato viene addebitato alla sua mezzanotte. `stats.js` fornisce `dayCharge`/`dayVal`
+(giorni reali, stimati, senza fumo, fuori dal conteggio).
+
+**Il gioco esiste solo dopo il primo salvataggio delle impostazioni** (`state.setup.done`); prima `state.game` è
+`null` e le viste devono gestirlo. Se cambi la struttura di `game` in modo incompatibile, alza `GAME_VERSION`:
+un gioco di versione diversa viene ricreato da zero.
+
+**Catalogo delle carte.** `data/sostanze.tsv` è la fonte (modificabile in Excel/Sheets); `tools/build-cards.mjs`
+calcola i livelli 0–6, le stime e le rarità per classifica con quote fisse e scrive `data/sostanze.json`, che l'app
+carica a runtime. Non modificare il JSON a mano. I test verificano quote e coerenza del catalogo.
+`fonti/` contiene gli elenchi ufficiali IARC e CLP usati per verificare il foglio (incrocio per numero CAS).
+
+**Carte e pacchetti (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
+garantita del benvenuto è decisa in `actions.openPack`.
+
+## Trappole
+
+- **Si ridisegna tutto ogni 30 s** (`setInterval(update)`) e a ogni salvataggio. Lo stato temporaneo dell'interfaccia
+  va protetto: la carta girata nel dettaglio della collezione (`album.js`: firma `shown` + `flipped`) e la sequenza
+  di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
+  `openPack`). Una nuova vista con stato temporaneo deve fare lo stesso.
+- **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
+  tab torna visibile.
+- **La tab Pacchetti non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si
+  adatta (`flex:1; min-height:0`). Su telefono `100vh` è più alto dello schermo visibile: usa `dvh`.
+- **Service worker (`sw.js`)**: a ogni modifica di file dell'app cambia il nome di `CACHE` (`quitpoket-vN`),
+  e aggiungi i file nuovi alla lista `APP`, altrimenti i telefoni restano sulla versione vecchia o perdono l'offline.
+- I testi dell'app sono in italiano; il debito del timer non va mai mostrato all'utente (vedi decisioni).
+
+## Verifica dell'interfaccia
+
+I test Node coprono solo la logica. Per l'interfaccia serve un browser: Chrome headless pilotato via DevTools Protocol
+su `npm run serve`, viewport da telefono (390×844, e 320×568 per i casi stretti). In Chrome headless le animazioni CSS
+non avanzano: verifica le classi o gli stati, non `animationend`.

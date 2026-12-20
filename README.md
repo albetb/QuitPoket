@@ -1,63 +1,81 @@
-# Tracker
+# QuitPoket
 
-Contatore di sigarette che diventa una collezione di carte: meno fumi, più pacchetti ricevi.
-Il progetto del gioco è in [Tracker collezione di carte.md](Tracker%20collezione%20di%20carte.md).
+Un contatore di sigarette che diventa una collezione di carte: **meno fumi, più pacchetti ricevi**.
+Ogni carta è una delle 111 sostanze dannose che FDA ha individuato nel tabacco e nel suo fumo:
+davanti si riconosce, dietro si impara cos'è e cosa fa al corpo.
+
+## Cosa fa
+
+- **Tracker**: un tocco sul pulsante grande registra una sigaretta. Mostra quanto risparmi rispetto alla tua media,
+  gli ultimi 7 giorni e un calendario che colora ogni giorno dal verde al rosso. I giorni non registrati valgono la
+  media finché non li correggi o li segni senza fumo.
+- **Pacchetti**: senza fumare ne arriva uno ogni 6 ore; ogni sigaretta allunga l'attesa del prossimo.
+  Ogni pacchetto contiene 5 carte, che si girano una alla volta.
+- **Collezione**: l'album delle 111 carte, con filtri per rarità e per organo colpito. I doppioni diventano
+  polvere, con cui si creano le carte mancanti.
+
+Le regole del gioco e tutte le scelte fatte finora sono in [docs/decisioni.md](docs/decisioni.md).
+Il progetto iniziale è in [Tracker collezione di carte.md](Tracker%20collezione%20di%20carte.md).
 
 ## Usarla sul telefono
 
-È una PWA statica servita da GitHub Pages (Settings → Pages → Deploy from branch → `main`, cartella `/`).
-Dal browser del telefono: menu → "Aggiungi a schermata Home". Funziona anche offline.
+L'app è una PWA statica pubblicata con GitHub Pages (Settings → Pages → Deploy from a branch → `main`, cartella `/`).
 
-I dati stanno solo nel browser del telefono: **Impostazioni → Backup → Esporta** ogni tanto.
+1. Apri l'indirizzo di GitHub Pages con il browser del telefono.
+2. Menu → **Aggiungi a schermata Home**: si installa come app "QuitPoket" e funziona anche offline.
+3. Al primo avvio inserisci prezzo del pacchetto, sigarette per pacchetto e media giornaliera: dopo il salvataggio
+   arrivano 5 pacchetti di benvenuto.
+
+Ogni push su `main` aggiorna il sito in 1–2 minuti (stato nella tab **Actions** del repo). L'app installata prende la
+versione nuova alla prima apertura con internet.
+
+**I dati stanno solo sul telefono.** Fai ogni tanto **Impostazioni → Backup → Esporta**: il file si può reimportare
+sullo stesso telefono o su un altro. Da lì si possono anche eliminare tutti i dati.
 
 ## Sviluppo
 
-Nessuna build: HTML, CSS e moduli JS così come sono.
+Nessuna build e nessuna dipendenza: HTML, CSS e moduli JS così come sono. Serve Node 20+ solo per i test e per
+rigenerare le carte.
 
 ```sh
 npm run serve   # http://localhost:8080 (i moduli JS non funzionano aprendo il file direttamente)
-npm test        # test del motore pacchetti e carte (Node 20+)
+npm test        # test del motore del timer, delle carte e del catalogo
+npm run cards   # rigenera data/sostanze.json dal foglio data/sostanze.tsv
 ```
 
-| Cartella | Cosa c'è |
+Quando modifichi un file dell'app, cambia il nome della cache in `sw.js` (`quitpoket-vN`), e aggiungi i file nuovi
+alla sua lista `APP`, altrimenti i telefoni restano sulla versione vecchia.
+
+| Cartella / file | Cosa c'è |
 | --- | --- |
-| `js/packs.js` | Motore del timer dei pacchetti, puro e testato |
-| `js/cards.js` | Rarità, apertura pacchetti, doppioni e polvere |
+| `js/packs.js` | Motore del timer dei pacchetti (puro, testato) |
+| `js/cards.js` | Rarità, pull rate, doppioni e polvere |
 | `js/stats.js` | Conteggi, giorni stimati, risparmio |
-| `js/store.js` | Stato, salvataggio in localStorage, backup JSON |
+| `js/store.js` | Stato, salvataggio nel browser, backup JSON, eliminazione dati |
 | `js/actions.js` | Ogni modifica ai dati passa da qui, così il timer è sempre aggiornato |
-| `js/ui/` | Viste: tracker, widget pacchetti e apertura, album, impostazioni, carta |
+| `js/ui/` | Le viste: tracker, pacchetti, collezione, impostazioni, carta |
 | `data/sostanze.tsv` | **Il foglio** delle 111 sostanze (si apre con Excel o Google Sheets) |
 | `data/sostanze.json` | Generato dal foglio con `npm run cards`: non modificarlo a mano |
-| `tools/build-cards.mjs` | Calcola livelli e rarità dal foglio |
-| `sw.js` | Cache offline: quando aggiungi un file, aggiungilo alla lista `APP` |
-
-## Regole decise in costruzione
-
-- Ogni sigaretta allunga il timer di 12 h / media, sempre, anche oltre il doppio della media.
-- Il timer può andare in debito; anche con 4 pacchetti in attesa (timer fermo) le sigarette aggiungono debito.
-- Le penalità si applicano quando la sigaretta viene registrata: i pacchetti già ottenuti non si perdono mai.
-- Polvere unica: una doppia vale 1 / 4 / 16 / 64 / 256 secondo la rarità; una carta mancante costa 10 doppie della sua rarità.
+| `tools/build-cards.mjs` | Calcola statistiche e rarità dal foglio |
+| `fonti/` | Elenchi ufficiali IARC e CLP usati per verificare il foglio |
+| `docs/decisioni.md` | Regole del gioco e decisioni di prodotto |
 
 ## Il foglio delle sostanze
 
-Le 111 sostanze sono la lista FDA delle HPHC (93 del 2012 + 18 aggiunte ad aprile 2026).
-`fonti/iarc-classificazioni.csv` è l'elenco IARC completo (1061 agenti), estratto dalla pagina
-[Agents classified by the IARC Monographs](https://monographs.iarc.who.int/agents-classified-by-the-iarc/) il 20/12/2026.
-`fonti/clp-annex-vi-atp23.xlsx` è la tabella dell'Allegato VI del regolamento CLP (classificazioni armonizzate UE, 23° adeguamento), scaricata da ECHA.
-
-Dopo aver modificato `data/sostanze.tsv` lancia `npm run cards` e poi `npm test`.
+Le 111 sostanze sono la lista FDA delle *Harmful and Potentially Harmful Constituents* (93 del 2012 + 18 aggiunte ad
+aprile 2026). Dopo aver modificato `data/sostanze.tsv` lancia `npm run cards` e poi `npm test`.
 
 | Colonna | Cosa contiene |
 | --- | --- |
 | `cas` | Numero CAS, usato per incrociare il foglio con gli elenchi ufficiali |
 | `fda` | Categorie FDA: CA cancro, RT vie respiratorie, CT cuore e vasi, RDT riproduzione, AD dipendenza |
-| `iarc` | Gruppo IARC: 1, 2A, 2B, 3 oppure `-`. Verificato su `fonti/iarc-classificazioni.csv` |
-| `carc`, `repr` | Classificazione CLP (UE) armonizzata come cancerogeno / tossico per la riproduzione: 1A, 1B, 2 oppure `-`. Verificato su `fonti/clp-annex-vi-atp23.xlsx` |
+| `iarc` | Gruppo IARC: 1, 2A, 2B, 3 oppure `-` |
+| `carc`, `repr` | Classificazione CLP (UE) armonizzata come cancerogeno / tossico per la riproduzione: 1A, 1B, 2 oppure `-` |
 | `inal` | Tossicità per inalazione CLP: 2 = mortale se inalato (H330), 1 = tossico se inalato (H331) o sensibilizzante respiratorio |
 | `ridotta` | `si` se la sostanza è nella lista ridotta FDA (le 18 che i produttori devono misurare per prime nel fumo) |
 | `valori` | Valori scritti a mano: `heart=~4` è una stima (barra a strisce), `addict=6` un valore fissato |
 | `rarita` | 1–5 per forzare la rarità di una carta; vuoto = decide la classifica |
+| `descrizione`, `dove` | Testi del retro della carta |
 | `note` | Perché un valore è stato scelto così (es. composti invece del metallo) |
 
 ### Come si calcolano le statistiche (0–6)
@@ -74,8 +92,14 @@ Dopo aver modificato `data/sostanze.tsv` lancia `npm run cards` e poi `npm test`
 
 ### Rarità
 
-Le carte sono ordinate per punteggio totale (somma delle cinque statistiche): le prime 5 sono R5, le 20 successive R4,
-poi 28 R3, 29 R2 e 29 R1. A pari punteggio conta il valore più alto, poi la lista ridotta.
+Le carte sono ordinate per punteggio totale (somma delle cinque statistiche): le prime 5 sono Leggendarie, le 20
+successive Epiche, poi 28 Rare, 29 Non comuni e 29 Comuni. A pari punteggio conta il valore più alto, poi la lista
+ridotta.
 
-Pull rate per pacchetto: carte 1–3 sempre R1; carta 4: R5 0,1% · R4 1% · R3 5% · resto R2; carta 5: R5 1% · R4 10% · resto R3.
-Al primo avvio arrivano 5 pacchetti di benvenuto, e l'ultima carta del quinto è sempre R5.
+### Fonti
+
+- [FDA, Harmful and Potentially Harmful Constituents](https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs): la lista delle 111 sostanze e le categorie di danno.
+- [IARC, Agents classified by the IARC Monographs](https://monographs.iarc.who.int/agents-classified-by-the-iarc/): copia in `fonti/iarc-classificazioni.csv` (1061 agenti, estratta il 20/12/2026).
+- [ECHA, Allegato VI al regolamento CLP](https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp): copia in `fonti/clp-annex-vi-atp23.xlsx` (23° adeguamento).
+
+Le descrizioni delle sostanze sono da far rileggere.

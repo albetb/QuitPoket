@@ -16,7 +16,6 @@
 .pkrow .pk-n{top:-8px;right:-10px;min-width:22px;height:22px;font-size:13px;line-height:22px;padding:0 6px}
 .pkrow-t{flex:1;display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:700;color:var(--mute)}
 .pkrow-t b{color:var(--ink);font-weight:900}
-.pkrow-t b.debt{color:var(--bad)}
 .pkrow .pk-bar{height:8px}
 .pkrow .pk-pen{top:-14px;right:16px;font-size:18px;text-shadow:0 2px 6px rgba(0,0,0,.35),0 0 2px rgba(0,0,0,.2)}
 
@@ -32,8 +31,6 @@
 .pk-n{position:absolute;top:-6px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:var(--bad);color:#fff;font:900 15px/26px Nunito,sans-serif;text-align:center;box-shadow:0 3px 8px rgba(229,83,75,.4)}
 .pk-t .lbl{font-size:14px;color:var(--mute);font-weight:700}
 .pk-t .num{font-size:clamp(26px,8vw,34px);font-weight:900;margin:4px 0 8px}
-.pk-t .num.debt{color:var(--bad)}
-.pk-t .num small{display:block;font-size:13px;font-weight:700;margin-top:4px}
 .pk-bar{display:block;height:10px;border-radius:99px;background:var(--inset);box-shadow:inset 0 2px 4px var(--sh);overflow:hidden}
 .pk-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7ee8a0,var(--teal));transition:width .5s}
 .pk-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:13px;color:var(--mute);font-weight:700}

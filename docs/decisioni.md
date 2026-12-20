@@ -1,0 +1,92 @@
+# Decisioni di QuitPoket
+
+Le scelte prese finora, con il motivo quando non è ovvio. Il progetto originale del gioco è in
+[Tracker collezione di carte.md](../Tracker%20collezione%20di%20carte.md); dove questo file è diverso, vale questo file.
+Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono nel [README](../README.md).
+
+## Prodotto
+
+- **Nome**: QuitPoket (manifest, titolo, nome sulla Home).
+- **Distribuzione**: PWA statica su GitHub Pages, si aggiorna da sola a ogni push su `main`. Niente artefatto Claude.
+  Un'APK forse in futuro (la struttura senza build si può impacchettare con Capacitor).
+- **Dati**: solo nel `localStorage` del telefono, nessun backend. Protezione: export/import JSON nelle impostazioni.
+  Le sigarette registrate nella vecchia versione artefatto non sono state migrate.
+- **Tono**: l'app non deve far sentire in colpa. Il debito del timer non si mostra mai (né testo né rosso).
+  Il "+x min" rosso quando si registra una sigaretta resta: è una penalità e va vista.
+- **Lingua**: tutta l'interfaccia in italiano.
+
+## Timer e pacchetti
+
+- Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
+- Ogni sigaretta allunga il timer di 12 h / media, **sempre**, anche oltre il doppio della media.
+- Il timer può andare in **debito** (progresso sotto zero).
+- Massimo **4 pacchetti in attesa**: il timer si ferma, ma le sigarette fumate intanto aggiungono comunque debito
+  (così non conviene tenere pacchetti chiusi per fumare "gratis").
+- Le penalità si applicano **quando la sigaretta viene registrata**, mai riscrivendo il passato:
+  i pacchetti già ottenuti non si perdono mai.
+- Un giorno passato senza registrazioni costa 12 h a mezzanotte (vale la media). Se poi lo segni "senza fumo"
+  le 12 h tornano; se aggiungi le sigarette vere, la stima viene sostituita dal conteggio reale.
+- Il gioco parte al **primo salvataggio delle impostazioni**; le sigarette di quel giorno già registrate non contano.
+
+## Benvenuto e primo avvio
+
+1. Al primo avvio si aprono le impostazioni (prezzo e media vuoti e obbligatori) con sopra un pop-up di benvenuto.
+   Non si chiudono finché non si salva (o non si importa un backup).
+2. Il primo salvataggio crea il gioco con **5 pacchetti di benvenuto** e porta alla tab Pacchetti.
+   I pacchetti di benvenuto possono superare il massimo di 4: il timer riparte quando ne restano meno di 4.
+3. Alla prima visita della tab Pacchetti un pop-up spiega carte e pacchetti.
+4. L'**ultima carta del quinto pacchetto** aperto è sempre Leggendaria. È nascosto all'utente.
+
+## Carte e rarità
+
+- 111 carte = le 111 sostanze della lista FDA HPHC (93 del 2012 + 18 di aprile 2026).
+- 5 carte per pacchetto. Pull rate per posizione:
+  - carte 1–3: sempre Comune;
+  - carta 4: Leggendaria 0,1% · Epica 1% · Rara 5% · resto Non comune;
+  - carta 5: Leggendaria 1% · Epica 10% · resto Rara.
+  Le carte si rivelano dalla meno rara alla più rara.
+- Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **29 / 29 / 28 / 20 / 5**,
+  assegnate per classifica di pericolosità (somma delle 5 statistiche). Correzioni a mano possibili dalla colonna
+  `rarita` del foglio; per ora nessuna.
+- Simulazione: l'album si completa in circa 400 pacchetti con la polvere (≈4,5 mesi a 3 al giorno), circa 970 senza.
+
+## Polvere
+
+- Ogni doppione diventa polvere, polvere unica: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
+- Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640 / 2560.
+
+## Statistiche
+
+- 5 statistiche (cancro, polmoni, cuore, riproduzione, dipendenza), ognuna **0–6**, calcolate da classificazioni
+  ufficiali (FDA, IARC, CLP) con le regole del README; mai punteggi inventati.
+- 0 = nessuna classificazione: è un dato, non una stima.
+- Dove mancano dati ufficiali il valore è **stimato** e la barra è a strisce diagonali. Stime attuali:
+  CO e nicotina sul cuore, diacetile e berillio sui polmoni, ammoniaca sulla dipendenza.
+- La tossicità acuta per inalazione (CLP) alza i polmoni solo per le sostanze che FDA classifica già come
+  tossiche per le vie respiratorie (altrimenti la nicotina avrebbe un danno ai polmoni che nessuna fonte le dà).
+- IARC verificato sull'elenco ufficiale (`fonti/iarc-classificazioni.csv`), CLP sull'Allegato VI ATP23
+  (`fonti/clp-annex-vi-atp23.xlsx`). Quando una fonte classifica i composti e non l'elemento (arsenico, cromo,
+  nichel, piombo) si usa la forma presente nel fumo; il motivo è nella colonna `note` del foglio.
+
+## Interfaccia
+
+- **Tre tab**: Tracker, Pacchetti (badge rosso con i pacchetti da aprire), Collezione (punto per le carte nuove).
+- L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
+  che la tab è stata vista (non a ogni apertura: registrare una sigaretta deve restare immediato).
+- Ingranaggio delle impostazioni **solo nella tab Tracker**.
+- **Tracker**: riga sottile con il timer; pacchetto piccolo grigio se non ce ne sono, verde se ce ne sono,
+  numero sopra solo da 2 in su. Al tocco del pulsante grande appare "+x min" rosso (senza pill, solo ombra).
+- **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
+  orizzontale sopra "N da aprire", oppure il numero in un riquadro quando sono più di 4.
+  Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
+- **Carta**: nome che si rimpicciolisce invece di essere tagliato; retro con solo descrizione e "dove si trova".
+  Statistiche e fonti sul retro sono state tolte: andranno mostrate da un'altra parte.
+- **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
+  pulsante funzioni; cancella tutto e riporta al primo avvio.
+
+## Da fare
+
+- Disegnare le molecole vere (ora sono generate dall'id della carta).
+- Far rileggere le descrizioni delle sostanze.
+- Decidere dove mostrare statistiche dettagliate e fonti di ogni carta.
+- Forse in futuro: sincronizzazione tra dispositivi, APK.

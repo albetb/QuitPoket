@@ -13,8 +13,10 @@ let res = null, idx = 0, flipped = false, done = false;
 
 const timerText = g => {
   const h = hoursToNext(g);
-  if (h === null) return { lbl: 'Timer in pausa', num: 'Apri un pacchetto', debt: '' };
-  return { lbl: 'Prossimo pacchetto tra', num: fmtDur(h), debt: g.prog < 0 ? `di cui ${fmtDur(-g.prog)} di debito` : '' };
+  // The time left already includes any debt: it is never shown apart or in red, so that smoking
+  // more than usual does not feel like a punishment.
+  if (h === null) return { lbl: 'Timer in pausa', num: 'Apri un pacchetto' };
+  return { lbl: 'Prossimo pacchetto tra', num: fmtDur(h) };
 };
 const progress = g => hoursToNext(g) === null ? 1 : Math.max(0, Math.min(1, g.prog / BASE_H));
 
@@ -36,7 +38,7 @@ export function render() {
   $('rowN').hidden = n < 2;
   $('rowPack').classList.toggle('empty', !n);
   $('rowTxt').innerHTML = hoursToNext(g) === null ? 'Timer in pausa: apri un pacchetto'
-    : `${t.lbl} <b class="${t.debt ? 'debt' : ''}">${t.num}</b>`;
+    : `${t.lbl} <b>${t.num}</b>`;
   $('rowBar').style.width = progress(g) * 100 + '%';
 
   // Tab badge
@@ -45,8 +47,7 @@ export function render() {
 
   // Packs tab timer
   $('pkLbl').textContent = t.lbl;
-  $('pkTime').innerHTML = t.num + (t.debt ? `<small>${t.debt}</small>` : '');
-  $('pkTime').classList.toggle('debt', !!t.debt);
+  $('pkTime').textContent = t.num;
   $('pkBar').style.width = progress(g) * 100 + '%';
   $('pkDots').innerHTML = n > MAX_PENDING
     ? `<b class="box">${n}</b><span>da aprire</span>`
