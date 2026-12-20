@@ -6,7 +6,7 @@
   "fda": "Acetaldehyde",
   "formula": "C₂H₄O",
   "stats": {
-   "cancer": 3,
+   "cancer": 4,
    "lungs": 4,
    "heart": 0,
    "repro": 0,
@@ -17,6 +17,7 @@
    "cancer": [
     "FDA",
     "IARC 2B",
+    "CLP 1B",
     "lista ridotta FDA"
    ],
    "lungs": [
@@ -38,7 +39,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 3,
-  "score": 11
+  "score": 12
  },
  {
   "id": 2,
@@ -253,7 +254,7 @@
    "cancer": 4,
    "lungs": 0,
    "heart": 0,
-   "repro": 0,
+   "repro": 1,
    "addict": 0
   },
   "est": [],
@@ -265,7 +266,9 @@
    ],
    "lungs": [],
    "heart": [],
-   "repro": [],
+   "repro": [
+    "CLP Repr 2"
+   ],
    "addict": []
   },
   "iarc": "2A",
@@ -276,7 +279,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 2,
-  "score": 4
+  "score": 5
  },
  {
   "id": 9,
@@ -974,12 +977,14 @@
   "formula": "Be",
   "stats": {
    "cancer": 5,
-   "lungs": 2,
+   "lungs": 4,
    "heart": 0,
    "repro": 0,
    "addict": 0
   },
-  "est": [],
+  "est": [
+   "lungs"
+  ],
   "why": {
    "cancer": [
     "FDA",
@@ -987,7 +992,7 @@
     "CLP 1B"
    ],
    "lungs": [
-    "CLP inalazione"
+    "stima"
    ],
    "heart": [],
    "repro": [],
@@ -1001,7 +1006,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 3,
-  "score": 7
+  "score": 9
  },
  {
   "id": 29,
@@ -1052,7 +1057,7 @@
   "fda": "Butyraldehyde",
   "formula": "C₄H₈O",
   "stats": {
-   "cancer": 0,
+   "cancer": 2,
    "lungs": 3,
    "heart": 0,
    "repro": 0,
@@ -1060,7 +1065,9 @@
   },
   "est": [],
   "why": {
-   "cancer": [],
+   "cancer": [
+    "IARC 2B"
+   ],
    "lungs": [
     "FDA"
    ],
@@ -1068,14 +1075,15 @@
    "repro": [],
    "addict": []
   },
-  "iarc": null,
+  "iarc": "2B",
   "desc": "Aldeide dall’odore pungente, aggiunta come aroma o prodotta dalla combustione. Irrita le vie respiratorie.",
   "where": "Si usa per produrre plastiche e gomme.",
   "sources": [
-   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 1,
-  "score": 3
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 31,
@@ -1197,7 +1205,7 @@
   "fda": "Catechol",
   "formula": "C₆H₆O₂",
   "stats": {
-   "cancer": 2,
+   "cancer": 3,
    "lungs": 0,
    "heart": 0,
    "repro": 0,
@@ -1207,7 +1215,8 @@
   "why": {
    "cancer": [
     "FDA",
-    "IARC 2B"
+    "IARC 2B",
+    "CLP 1B"
    ],
    "lungs": [],
    "heart": [],
@@ -1221,8 +1230,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 0,
-  "score": 2
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 35,
@@ -1268,9 +1277,9 @@
   "formula": "Cr",
   "stats": {
    "cancer": 5,
-   "lungs": 4,
+   "lungs": 3,
    "heart": 0,
-   "repro": 4,
+   "repro": 3,
    "addict": 0
   },
   "est": [],
@@ -1281,13 +1290,11 @@
     "CLP 1B"
    ],
    "lungs": [
-    "FDA",
-    "CLP inalazione"
+    "FDA"
    ],
    "heart": [],
    "repro": [
-    "FDA",
-    "CLP Repr 1B"
+    "FDA"
    ],
    "addict": []
   },
@@ -1299,7 +1306,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 3,
-  "score": 13
+  "score": 11
  },
  {
   "id": 37,
@@ -1346,7 +1353,7 @@
   "formula": "Co",
   "stats": {
    "cancer": 4,
-   "lungs": 1,
+   "lungs": 0,
    "heart": 3,
    "repro": 2,
    "addict": 0
@@ -1358,9 +1365,7 @@
     "IARC 2A",
     "CLP 1B"
    ],
-   "lungs": [
-    "CLP inalazione"
-   ],
+   "lungs": [],
    "heart": [
     "FDA"
    ],
@@ -1377,7 +1382,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 3,
-  "score": 10
+  "score": 9
  },
  {
   "id": 39,
@@ -1454,7 +1459,7 @@
   "formula": "C₄H₆O",
   "stats": {
    "cancer": 3,
-   "lungs": 2,
+   "lungs": 0,
    "heart": 0,
    "repro": 0,
    "addict": 0
@@ -1466,10 +1471,7 @@
     "IARC 2B",
     "lista ridotta FDA"
    ],
-   "lungs": [
-    "CLP inalazione",
-    "lista ridotta FDA"
-   ],
+   "lungs": [],
    "heart": [],
    "repro": [],
    "addict": []
@@ -1481,8 +1483,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 2,
-  "score": 5
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 42,
@@ -1628,7 +1630,7 @@
   "fda": "Dibenzo[a,h]pyrene",
   "formula": "C₂₄H₁₄",
   "stats": {
-   "cancer": 2,
+   "cancer": 3,
    "lungs": 0,
    "heart": 0,
    "repro": 0,
@@ -1638,7 +1640,8 @@
   "why": {
    "cancer": [
     "FDA",
-    "IARC 2B"
+    "IARC 2B",
+    "CLP 1B"
    ],
    "lungs": [],
    "heart": [],
@@ -1652,8 +1655,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 0,
-  "score": 2
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 47,
@@ -1662,7 +1665,7 @@
   "fda": "Dibenzo[a,i]pyrene",
   "formula": "C₂₄H₁₄",
   "stats": {
-   "cancer": 2,
+   "cancer": 3,
    "lungs": 0,
    "heart": 0,
    "repro": 0,
@@ -1672,7 +1675,8 @@
   "why": {
    "cancer": [
     "FDA",
-    "IARC 2B"
+    "IARC 2B",
+    "CLP 1B"
    ],
    "lungs": [],
    "heart": [],
@@ -1686,8 +1690,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 0,
-  "score": 2
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 48,
@@ -1696,7 +1700,7 @@
   "fda": "Dibenzo[a,l]pyrene",
   "formula": "C₂₄H₁₄",
   "stats": {
-   "cancer": 3,
+   "cancer": 4,
    "lungs": 0,
    "heart": 0,
    "repro": 0,
@@ -1706,7 +1710,8 @@
   "why": {
    "cancer": [
     "FDA",
-    "IARC 2A"
+    "IARC 2A",
+    "CLP 1B"
    ],
    "lungs": [],
    "heart": [],
@@ -1720,8 +1725,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 1,
-  "score": 3
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 49,
@@ -1973,7 +1978,7 @@
   "formula": "CH₂O",
   "stats": {
    "cancer": 6,
-   "lungs": 5,
+   "lungs": 6,
    "heart": 0,
    "repro": 0,
    "addict": 0
@@ -2003,7 +2008,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 3,
-  "score": 11
+  "score": 12
  },
  {
   "id": 57,
@@ -2534,7 +2539,7 @@
   "fda": "Mercury",
   "formula": "Hg",
   "stats": {
-   "cancer": 2,
+   "cancer": 1,
    "lungs": 0,
    "heart": 0,
    "repro": 4,
@@ -2544,7 +2549,7 @@
   "why": {
    "cancer": [
     "FDA",
-    "IARC 2B"
+    "IARC 3"
    ],
    "lungs": [],
    "heart": [],
@@ -2554,7 +2559,7 @@
    ],
    "addict": []
   },
-  "iarc": "2B",
+  "iarc": "3",
   "desc": "Metallo che danneggia sistema nervoso e reni. In gravidanza nuoce allo sviluppo del cervello del feto.",
   "where": "È nei vecchi termometri e, come metilmercurio, nei grandi pesci predatori.",
   "sources": [
@@ -2562,7 +2567,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 2,
-  "score": 6
+  "score": 5
  },
  {
   "id": 73,
@@ -2773,7 +2778,7 @@
   "formula": "Ni",
   "stats": {
    "cancer": 5,
-   "lungs": 4,
+   "lungs": 3,
    "heart": 0,
    "repro": 0,
    "addict": 0
@@ -2786,8 +2791,7 @@
     "CLP 1A"
    ],
    "lungs": [
-    "FDA",
-    "CLP inalazione"
+    "FDA"
    ],
    "heart": [],
    "repro": [],
@@ -2801,7 +2805,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 3,
-  "score": 9
+  "score": 8
  },
  {
   "id": 80,
@@ -2993,7 +2997,7 @@
   "fda": "N-Nitrosodiethylamine",
   "formula": "C₄H₁₀N₂O",
   "stats": {
-   "cancer": 4,
+   "cancer": 3,
    "lungs": 0,
    "heart": 0,
    "repro": 0,
@@ -3003,8 +3007,7 @@
   "why": {
    "cancer": [
     "FDA",
-    "IARC 2A",
-    "CLP 1B"
+    "IARC 2A"
    ],
    "lungs": [],
    "heart": [],
@@ -3018,8 +3021,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 2,
-  "score": 4
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 86,
@@ -3097,7 +3100,7 @@
   "fda": "N-Nitrosomorpholine (NMOR)",
   "formula": "C₄H₈N₂O₂",
   "stats": {
-   "cancer": 2,
+   "cancer": 3,
    "lungs": 0,
    "heart": 0,
    "repro": 0,
@@ -3107,7 +3110,8 @@
   "why": {
    "cancer": [
     "FDA",
-    "IARC 2B"
+    "IARC 2B",
+    "CLP 1B"
    ],
    "lungs": [],
    "heart": [],
@@ -3121,8 +3125,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 0,
-  "score": 2
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 89,
@@ -3290,7 +3294,7 @@
   "sources": [
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
   ],
-  "rarity": 1,
+  "rarity": 0,
   "score": 3
  },
  {
@@ -3328,7 +3332,7 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 3,
+  "rarity": 2,
   "score": 7
  },
  {
@@ -3428,7 +3432,7 @@
   "sources": [
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
   ],
-  "rarity": 1,
+  "rarity": 0,
   "score": 3
  },
  {
@@ -3494,7 +3498,7 @@
   "sources": [
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
   ],
-  "rarity": 1,
+  "rarity": 0,
   "score": 3
  },
  {
@@ -3505,7 +3509,7 @@
   "formula": "C₃H₆O",
   "stats": {
    "cancer": 3,
-   "lungs": 3,
+   "lungs": 4,
    "heart": 0,
    "repro": 0,
    "addict": 0
@@ -3518,7 +3522,8 @@
     "CLP 1B"
    ],
    "lungs": [
-    "FDA"
+    "FDA",
+    "CLP inalazione"
    ],
    "heart": [],
    "repro": [],
@@ -3532,7 +3537,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 2,
-  "score": 6
+  "score": 7
  },
  {
   "id": 101,
@@ -3566,7 +3571,7 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 1,
+  "rarity": 0,
   "score": 3
  },
  {
@@ -3792,7 +3797,7 @@
   "formula": "²³⁵U",
   "stats": {
    "cancer": 4,
-   "lungs": 3,
+   "lungs": 5,
    "heart": 0,
    "repro": 0,
    "addict": 0
@@ -3804,7 +3809,8 @@
     "IARC 1"
    ],
    "lungs": [
-    "FDA"
+    "FDA",
+    "CLP inalazione"
    ],
    "heart": [],
    "repro": [],
@@ -3818,7 +3824,7 @@
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
   "rarity": 3,
-  "score": 7
+  "score": 9
  },
  {
   "id": 109,
@@ -3828,7 +3834,7 @@
   "formula": "²³⁸U",
   "stats": {
    "cancer": 4,
-   "lungs": 3,
+   "lungs": 5,
    "heart": 0,
    "repro": 0,
    "addict": 0
@@ -3840,7 +3846,8 @@
     "IARC 1"
    ],
    "lungs": [
-    "FDA"
+    "FDA",
+    "CLP inalazione"
    ],
    "heart": [],
    "repro": [],
@@ -3853,8 +3860,8 @@
    "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
    "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
   ],
-  "rarity": 2,
-  "score": 7
+  "rarity": 3,
+  "score": 9
  },
  {
   "id": 110,

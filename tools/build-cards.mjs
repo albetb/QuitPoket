@@ -3,7 +3,7 @@
 //
 // Levels 0-6 per statistic (rules in README.md, "Come si calcolano le statistiche"):
 //   cancer: FDA CA only 1 · IARC 2B 2 · 2A 3 · 1 4 · +1 CLP Carc 1A/1B · +1 FDA abbreviated list
-//   lungs:  FDA RT 3 + inal (0-2) + abbreviated list; without FDA RT: inal
+//   lungs:  FDA RT 3 + inal (0-2) + abbreviated list; without FDA RT: 0 (inal is acute toxicity, not lung damage)
 //   heart:  FDA CT 3 + abbreviated list
 //   repro:  FDA RDT 3 + CLP Repr (1A +2, 1B +1) + abbreviated list; without FDA RDT: 1A/1B 2, cat. 2 1
 //   addict: FDA AD 3 + abbreviated list
@@ -40,8 +40,8 @@ function levels(r) {
   s.cancer = iarcBase ? iarcBase + (['1A', '1B'].includes(r.carc) ? 1 : 0) + rid : 0;
   why.cancer = [fda.has('CA') && 'FDA', r.iarc !== '-' && `IARC ${r.iarc}`, ['1A', '1B'].includes(r.carc) && `CLP ${r.carc}`].filter(Boolean);
 
-  s.lungs = fda.has('RT') ? 3 + inal + rid : inal;
-  why.lungs = [fda.has('RT') && 'FDA', inal && 'CLP inalazione'].filter(Boolean);
+  s.lungs = fda.has('RT') ? 3 + inal + rid : 0;
+  why.lungs = [fda.has('RT') && 'FDA', fda.has('RT') && inal && 'CLP inalazione'].filter(Boolean);
 
   s.heart = fda.has('CT') ? 3 + rid : 0;
   why.heart = [fda.has('CT') && 'FDA'].filter(Boolean);
