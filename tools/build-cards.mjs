@@ -17,6 +17,7 @@ const SRC = 'data/sostanze.tsv', OUT = 'data/sostanze.json';
 const QUOTA = [29, 29, 28, 20, 5]; // R1..R5
 const STATS = ['cancer', 'lungs', 'heart', 'repro', 'addict'];
 const FDA_URL = 'https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs';
+const CLP_URL = 'https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp';
 const IARC_URL = 'https://monographs.iarc.who.int/agents-classified-by-the-iarc/';
 
 const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -75,8 +76,12 @@ const cards = rows.map(r => {
   return {
     id: +r.n, name: r.nome, full: r.nome_completo, fda: r.nome_fda, formula: pretty(r.formula),
     stats, est, why, iarc: r.iarc === '-' ? null : r.iarc,
-    desc: r.descrizione, where: r.dove,
-    sources: [FDA_URL, ...(r.iarc !== '-' ? [IARC_URL] : [])],
+    cas: r.cas, desc: r.descrizione, where: r.dove, note: r.note || undefined,
+    sources: [
+      { name: 'FDA, elenco HPHC', url: FDA_URL },
+      ...(r.iarc !== '-' ? [{ name: 'IARC, classificazioni', url: IARC_URL }] : []),
+      ...(r.carc !== '-' || r.repr !== '-' || +r.inal ? [{ name: 'ECHA, CLP Allegato VI', url: CLP_URL }] : []),
+    ],
     _score: total, _max: max, _rid: r.ridotta === 'si', _force: r.rarita ? +r.rarita - 1 : null,
   };
 });
@@ -94,7 +99,10 @@ for (let r = 4; r >= 0; r--) for (let k = 0; k < left[r]; k++) free[i++].rarity 
 const MOL = JSON.parse(fs.readFileSync(new URL('../data/molecole.json', import.meta.url), 'utf8'));
 const missing = cards.filter(c => !MOL[c.id]).map(c => c.id);
 if (missing.length) console.warn('Senza struttura (npm run molecole):', missing.join(', '));
-const out = cards.map(({ _score, _max, _rid, _force, ...c }) => ({ ...c, score: _score, mol: MOL[c.id] }));
+const PUBCHEM = cid => ({ name: 'PubChem, struttura', url: `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}` });
+const out = cards.map(({ _score, _max, _rid, _force, ...c }) => ({
+  ...c, sources: [...c.sources, ...(MOL[c.id]?.cid ? [PUBCHEM(MOL[c.id].cid)] : [])], score: _score, mol: MOL[c.id],
+}));
 // One card per line: readable diffs without spreading the coordinates over thousands of lines.
 fs.writeFileSync(OUT, '[\n' + out.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
 

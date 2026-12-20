@@ -61,7 +61,7 @@
 .c-stats>span.off svg{opacity:.2}
 .c-stats svg{width:9cqw;height:9cqw}
 .c-stats .sbar{width:100%;height:2.4cqw}
-.sbar{position:relative;display:block;border-radius:99px;background:var(--line);overflow:hidden;--fill:var(--bad)}
+.sbar{position:relative;display:block;border-radius:99px;background:var(--line);overflow:hidden;--fill:color-mix(in srgb,var(--bad) clamp(0%,calc((var(--v) * 6 - 1) / 5 * 100%),100%),#f2c230)}
 .sbar::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 100%);background:var(--fill);border-radius:99px}
 .sbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),var(--card) calc(100%/6 - 1px) calc(100%/6))}
 .sbar.est::before{background:repeating-linear-gradient(-45deg,var(--fill) 0 3px,color-mix(in srgb,var(--fill) 35%,transparent) 3px 6px)}
@@ -74,15 +74,6 @@
 .info h5{margin:0;font:800 5.4cqw/1 Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
 .info p{margin:0}
 .info a{color:var(--teal2);font-weight:800}
-.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.5cqw}
-.slist li{display:grid;grid-template-columns:44cqw minmax(0,1fr) 5cqw;align-items:center;gap:1cqw 3cqw}
-.slist li>span{display:flex;align-items:center;gap:1.5cqw;font-weight:800;font-size:5.2cqw}
-.slist svg{width:6.5cqw;height:6.5cqw;flex:none}
-.slist .sbar{height:3cqw}
-.slist em{font-style:normal;font-weight:900;text-align:right}
-.slist small{grid-column:1/-1;color:var(--mute);font-size:4.6cqw;font-weight:700;margin-top:-1.5cqw}
-.estnote{display:flex;align-items:center;gap:2cqw;color:var(--mute);font-size:4.8cqw}
-.estnote .sbar{width:10cqw;height:3cqw;flex:none}
 
 /* card back used while a pack is being opened */
 .cover{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),repeating-linear-gradient(60deg,rgba(255,255,255,.12) 0 3cqw,transparent 3cqw 9cqw),linear-gradient(160deg,#7ee8a0,#17c98a 40%,var(--teal2));box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85),0 10px 24px rgba(18,169,196,.35);display:grid;place-items:center}
@@ -147,3 +138,22 @@
 /* Short screens: tighter spacing so the summary fits without scrolling. */
 @media (max-height:620px){.stage{gap:8px}.summary{gap:8px}#view-pacchetti main{gap:6px}}
 .stage .row .btn{white-space:nowrap;padding:0 12px;font-size:clamp(14px,4.4vw,16px)}
+
+/* Card detail: "i" button and the statistics & sources sheet */
+.cvrow{width:100%;margin-top:10px}
+.cvrow .ibtn{flex:none;width:48px;padding:0;font:italic 900 22px/1 Georgia,serif;color:var(--teal2)}
+#infoDlg h3.if-t{text-transform:none}
+.stinfo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.stinfo>li{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px var(--sh)}
+.st-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.st-h svg{width:22px;height:22px;flex:none}
+.st-h b{flex:1;font-weight:800}
+.st-h span{font-weight:900;color:var(--mute);font-size:14px}
+.stinfo .sbar{height:8px}
+.stinfo ul{margin:8px 0 0;padding-left:18px;font-size:14px;font-weight:600;color:var(--mute)}
+.stinfo ul b{color:var(--ink)}
+.if-legend{color:var(--mute);font-size:13px;font-weight:600;margin:10px 0 0}
+#infoDlg h5{margin:16px 0 6px;font:800 13px/1 Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
+.if-p{margin:0;font-size:14px;font-weight:600}
+.if-src{margin:0;padding-left:18px;font-size:15px;font-weight:700}
+.if-src a{color:var(--teal2)}

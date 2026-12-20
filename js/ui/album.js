@@ -4,6 +4,7 @@ import { $, esc } from '../util.js';
 import { RARITIES, STATS, craftCost, ownedCount } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
 import { cardHTML, missingHTML, ICONS } from './card.js';
+import { infoSheetHTML } from './cardinfo.js';
 
 let catalog = [];
 let fRar = null, fStat = null, open = null;
@@ -51,10 +52,12 @@ function renderCard() {
     $('cvBody').innerHTML = `${cardHTML(c, catalog.length, { tag: 'button', attrs: 'id="cvCard" aria-label="Gira la carta"' })}
 <div class="hint">${n > 1 ? `Ne hai ${n} · ` : ''}Tocca la carta per girarla</div>`;
     $('cvCraft').hidden = true;
+    $('cvInfo').hidden = false;
     $('cvCard').classList.toggle('flipped', flipped);
   } else {
     $('cvBody').innerHTML = `<div style="width:min(52vw,220px)">${missingHTML(c, false)}</div>
 <div class="hint">Carta ${pad3(c.id)} · <span style="color:${R.color}">${R.name}</span> · non ancora trovata</div>`;
+    $('cvInfo').hidden = true;
     const b = $('cvCraft');
     b.hidden = false;
     b.disabled = g.dust < cost;
@@ -88,5 +91,14 @@ export function init(cat) {
   });
   $('cvCraft').addEventListener('click', () => { if (open && craft(open)) markSeen(open.id); });
   $('cvClose').addEventListener('click', () => dlg.close());
+  // Statistics and sources: built once when opened (static per card, so the 30 s re-render doesn't touch it).
+  const info = $('infoDlg');
+  $('cvInfo').addEventListener('click', () => {
+    if (!open) return;
+    $('ifBody').innerHTML = infoSheetHTML(open);
+    info.showModal();
+    info.scrollTop = 0;
+  });
+  $('ifClose').addEventListener('click', () => info.close());
   dlg.addEventListener('close', () => { open = null; shown = ''; });
 }

@@ -85,12 +85,14 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   molecole con al massimo 2 atomi pesanti (NH₃, CH₂O, HCN). Metalli e isotopi: una sfera con il simbolo.
   Miscele: cresoli → o-cresolo; diossine → TCDD (il CAS del foglio).
 - **Carta**: nome che si rimpicciolisce invece di essere tagliato; retro con solo descrizione e "dove si trova".
-  Statistiche e fonti sul retro sono state tolte: andranno mostrate da un'altra parte.
+  Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
+  accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
+  (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).
+- **Barre delle statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
   pulsante funzioni; cancella tutto e riporta al primo avvio.
 
 ## Da fare
 
 - Far rileggere le descrizioni delle sostanze.
-- Decidere dove mostrare statistiche dettagliate e fonti di ogni carta.
 - Forse in futuro: sincronizzazione tra dispositivi, APK.
