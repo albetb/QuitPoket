@@ -110,6 +110,32 @@ test('a refund gives back what the day added, never more', () => {
   close(hoursToNext(g2), 3);                               // served already: back as progress
 });
 
+test('undoing cigarettes dropped by the caps gives nothing back', () => {
+  const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
+  tick(g, at(1), w.ctx);
+  for (let i = 0; i < 10; i++) { w.smokes.push(at(1)); tick(g, at(1), w.ctx); }
+  close(owed(g), 24);                                  // cost(9) = 22.5: the 10th adds only 1.5
+  const before = owed(g);
+  for (let i = 0; i < 3; i++) { w.smokes.push(at(1)); tick(g, at(1), w.ctx); }
+  close(owed(g), before);                              // 3 more: dropped
+  for (let i = 0; i < 3; i++) { w.smokes.pop(); tick(g, at(1), w.ctx); }
+  close(owed(g), before);                              // undone: nothing back
+  w.smokes.pop(); tick(g, at(1), w.ctx);
+  close(owed(g), cost(9));                             // the 10th: only the 1.5 it added
+  w.smokes.length = 0; tick(g, at(1), w.ctx);
+  close(owed(g), 0);
+  close(hoursToNext(g), BASE_H - 1);
+});
+
+test('a cigarette added then undone on the first day gives its penalty back', () => {
+  const w = world(6); w.smokes.push(at(-1), at(-1)); const g = fresh(T0, w); // 2 before the game
+  w.smokes.push(at(1)); tick(g, at(1), w.ctx);
+  close(owed(g), cost(3) - cost(2));
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 0);
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 0);  // before the game: nothing back
+  close(hoursToNext(g), BASE_H - 1);
+});
+
 test('a game saved before the caps keeps its debt within them', () => {
   const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
   delete g.pen; delete g.debt; g.prog = -40;

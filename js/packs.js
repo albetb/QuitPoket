@@ -10,8 +10,9 @@
 //  - the timer of one pack never exceeds MAX_TIMER_H in total (BASE_H + its penalty): time
 //    already passed always counts, the excess moves to the next packs, and what does not fit
 //    in MAX_PENDING packs is dropped;
-//  - a refund (a day marked smoke-free, a cigarette deleted) gives back at most what that day
-//    actually added: penalty still waiting first, then progress (so a late fix is not punished);
+//  - a refund (a day marked smoke-free, a cigarette deleted) undoes the day's latest charges first
+//    and gives back only what they actually added: a cigarette dropped by the caps gives back
+//    nothing. What comes back is penalty still waiting first, then progress (a late fix is free);
 //  - at most MAX_PENDING packs wait unopened: the clock stops, but penalties still count;
 //  - packs already earned are never taken back.
 //
@@ -20,8 +21,9 @@
 //   prog,                // hours elapsed toward the next pack minus its penalty `pen` (can be negative)
 //   pen, debt,           // penalty hours on the current pack (<= MAX_EXTRA_H) / waiting for the next ones
 //   earned, opened,      // packs earned / opened since the start
-//   charged,             // {'YYYY-MM-DD': {n, est, h}} what each day has been charged so far,
-//                        //   h = hours it actually added after the caps
+//   charged,             // {'YYYY-MM-DD': {n, est, s}} what each day has been charged so far;
+//                        //   s = [[added, dropped], ...] each charge, oldest first: hours actually
+//                        //   added and hours dropped by the caps (or not charged: before the game)
 //   dust, coll,          // dust balance, {cardId: copies owned}
 //   seen,                // {cardId: 0} cards obtained and not yet looked at
 //   topGiven,            // the welcome top-rarity card has been given
@@ -61,7 +63,8 @@ export function newGame(now, ctx) {
     topGiven: false, lastSeenEarned: 0,
   };
   // Cigarettes already smoked today, before the game existed, are not charged.
-  g.charged[key(now)] = { n: 0, est: false, ...ctx.charge(key(now), now), h: 0 };
+  const c = { n: 0, est: false, ...ctx.charge(key(now), now) };
+  g.charged[key(now)] = { n: c.n, est: !!c.est, s: [[0, hoursOf(c, ctx.media)]] };
   return g;
 }
 
@@ -89,6 +92,21 @@ function penalize(g, h) {
   const later = Math.min(h - now, MAX_QUEUED_H - g.pen - g.debt);
   g.debt += later;
   return now + later;
+}
+
+/**
+ * Undo `h` hours of a day's charges, latest first (dropped hours before added ones, as they
+ * were dropped last). Returns the hours that had actually been added.
+ */
+function undo(s, h) {
+  let back = 0;
+  while (h > 1e-9 && s.length) {
+    const top = s[s.length - 1];
+    const x = Math.min(h, top[1]); top[1] -= x; h -= x;
+    const a = Math.min(h, top[0]); top[0] -= a; h -= a; back += a;
+    if (top[0] <= 1e-9 && top[1] <= 1e-9) s.pop();
+  }
+  return back;
 }
 
 /** Give back h hours: penalty still waiting first (the next packs' first), the rest as progress. */
@@ -122,13 +140,15 @@ function reconcile(g, now, ctx) {
   for (let k = key(g.start); k <= today; k = nextKey(k)) {
     const want = ctx.charge(k, now);
     if (!want) continue;                 // not counted (before the start date): no charge, no refund
-    const had = g.charged[k] || { n: 0, est: false, h: 0 };
+    const had = g.charged[k] || { n: 0, est: false, s: [] };
     if (same(want, had)) continue;
-    let h = had.h ?? hoursOf(had, ctx.media);
-    const delta = hoursOf(want, ctx.media) - hoursOf(had, ctx.media);
-    if (delta > 0) h += penalize(g, delta);
-    else { const back = Math.min(-delta, h); refund(g, back); h -= back; }
-    g.charged[k] = { n: want.n, est: !!want.est, h };
+    const full = hoursOf(had, ctx.media);
+    // Days charged before this history was kept: h = what was added (all of it if unknown).
+    const s = had.s ? had.s.map(x => x.slice()) : [[had.h ?? full, full - (had.h ?? full)]];
+    const delta = hoursOf(want, ctx.media) - full;
+    if (delta > 0) { const a = penalize(g, delta); s.push([a, delta - a]); }
+    else refund(g, undo(s, -delta));
+    g.charged[k] = { n: want.n, est: !!want.est, s };
   }
   settle(g);
 }
