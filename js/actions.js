@@ -13,9 +13,10 @@ export const onTimerJump = fn => listeners.push(fn);
 
 const total = g => g.earned * BASE_H + g.prog;
 
-/** Recount, bring the timer up to now (creating the game on first run), no save. */
+/** Recount, bring the timer up to now, no save. The game exists only once settings were saved. */
 function sync() {
   recount();
+  if (!state.setup.done) return;
   const now = Date.now();
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
@@ -31,9 +32,10 @@ export function update() {
 /** Apply a change to the data and report how much it moved the timer. */
 function change(fn) {
   sync();                              // time passing alone is not a "jump"
-  const before = total(state.game);
+  const before = state.game ? total(state.game) : null;
   fn();
   update();
+  if (before === null || !state.game) return;
   const jump = total(state.game) - before;
   if (Math.abs(jump) > 1e-6) for (const f of listeners) f(jump);
 }
@@ -53,8 +55,15 @@ export function setFree(k, on) {
   change(() => { if (on) state.free[k] = 1; else delete state.free[k]; });
 }
 
+/** Save the settings. The first save completes the setup and creates the game (welcome packs). */
 export function saveCfg(cfg) {
-  change(() => { state.cfg = cfg; });
+  const first = !state.setup.done;
+  change(() => { state.cfg = cfg; state.setup.done = true; });
+  return first;
+}
+
+export function packsIntroSeen() {
+  if (!state.setup.packsIntro) { state.setup.packsIntro = true; commit(); }
 }
 
 /** Open one pending pack. Returns [{card, isNew, dust}] or null. */

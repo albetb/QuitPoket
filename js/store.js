@@ -10,6 +10,7 @@ export const state = {
   free: {},        // {'YYYY-MM-DD': 1} smoke-free days
   cfg: { ...DEFAULT_CFG },
   game: null,      // pack/collection state, see packs.js
+  setup: { done: false, packsIntro: false }, // first settings saved / packs tab explained
 };
 
 const listeners = [];
@@ -18,7 +19,7 @@ export const onChange = fn => listeners.push(fn);
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 function snapshot() {
-  return { smokes: state.smokes, free: state.free, cfg: state.cfg, game: state.game };
+  return { smokes: state.smokes, free: state.free, cfg: state.cfg, game: state.game, setup: state.setup };
 }
 
 function assign(o) {
@@ -26,6 +27,9 @@ function assign(o) {
   state.free = o.free && typeof o.free === 'object' ? o.free : {};
   state.cfg = { ...DEFAULT_CFG, ...(o.cfg || {}) };
   state.game = o.game && typeof o.game === 'object' ? o.game : null;
+  // Data saved before onboarding existed already had a game: treat it as set up.
+  state.setup = o.setup && typeof o.setup === 'object' ? { done: !!o.setup.done, packsIntro: !!o.setup.packsIntro }
+    : { done: !!state.game, packsIntro: !!state.game };
   state.smokes.sort((a, b) => a.t - b.t);
 }
 
@@ -45,6 +49,12 @@ export function commit() {
   state.smokes.sort((a, b) => a.t - b.t);
   save();
   for (const fn of listeners) fn();
+}
+
+/** Delete every piece of the user's data from this device. */
+export function wipe() {
+  try { localStorage.removeItem(LS); localStorage.removeItem('sig-theme'); } catch (e) { /* ignore */ }
+  assign({});
 }
 
 export function exportJSON() {

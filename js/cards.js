@@ -8,7 +8,7 @@ export const RARITIES = [
   { id: 'r1', name: 'Comune',      dust: 1,   color: '#c3ced9' },
   { id: 'r2', name: 'Non comune',  dust: 4,   color: '#22b26a' },
   { id: 'r3', name: 'Rara',        dust: 16,  color: '#1fc8d6' },
-  { id: 'r4', name: 'Molto rara',  dust: 64,  color: '#8b5cf6' },
+  { id: 'r4', name: 'Epica',       dust: 64,  color: '#8b5cf6' },
   { id: 'r5', name: 'Leggendaria', dust: 256, color: '#e0a92a' },
 ];
 

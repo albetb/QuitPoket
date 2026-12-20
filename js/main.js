@@ -1,7 +1,7 @@
 // Boot: load data and catalog, wire the views, keep the timer ticking.
-import { load, onChange } from './store.js';
+import { load, onChange, state } from './store.js';
 import { $ } from './util.js';
-import { update, packsSeen, newPackArrived } from './actions.js';
+import { update, packsSeen, newPackArrived, packsIntroSeen } from './actions.js';
 import { loadCatalog } from './cards.js';
 import * as tracker from './ui/tracker.js';
 import * as packs from './ui/packs.js';
@@ -22,7 +22,12 @@ function route() {
   }
   $('title').textContent = VIEWS[v];
   document.body.classList.toggle('lock', v === 'pacchetti');
-  if (v === 'pacchetti') packsSeen();
+  $('openSet').hidden = v !== 'tracker';
+  if (v === 'pacchetti') {
+    packsSeen();
+    // First visit after setup: explain cards and packs before the welcome packs are opened.
+    if (state.setup.done && !state.setup.packsIntro && !$('packsIntroDlg').open) $('packsIntroDlg').showModal();
+  }
   window.scrollTo(0, 0);
 }
 
@@ -44,17 +49,28 @@ async function boot() {
   load();
   onChange(renderAll);
   tracker.init();
-  settings.init({ toast: tracker.toast });
+  settings.init({ toast: tracker.toast, onFirstSave: () => { location.hash = '#pacchetti'; } });
   let catalog = [];
   try { catalog = await loadCatalog(); }
   catch (e) { tracker.toast('Carte non disponibili: ricarica la pagina'); }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
-  for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });
+  $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
+  $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
+  $('packsIntroDlg').addEventListener('close', packsIntroSeen);
   window.addEventListener('hashchange', route);
   update();
-  route();
-  maybeShowPacks();
+  if (!state.setup.done) {
+    // First run: settings first, with a short explanation on top.
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    route();
+    settings.open({ setup: true });
+    $('welcomeDlg').showModal();
+  } else {
+    route();
+    maybeShowPacks();
+  }
   setInterval(() => { update(); if (current === 'pacchetti') packsSeen(); }, 30000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;

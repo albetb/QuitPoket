@@ -1,5 +1,6 @@
-// Settings sheet: prices, average, start date, theme, backup.
-import { state, exportJSON, importJSON } from '../store.js';
+// Settings sheet: prices, average, start date, theme, backup, delete data.
+// On first run it opens in "setup" mode: empty required fields, no way out but saving.
+import { state, exportJSON, importJSON, wipe } from '../store.js';
 import { $, key } from '../util.js';
 import { saveCfg, update } from '../actions.js';
 
@@ -19,26 +20,40 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-export function init({ toast }) {
+/** Open the settings. setup: first run, the fields start empty and must be filled. */
+export function open({ setup = false } = {}) {
+  const dlg = $('setDlg'), c = state.cfg;
+  $('price').value = setup ? '' : c.price;
+  $('perPack').value = c.perPack;
+  $('base').value = setup ? '' : c.base;
+  for (const id of ['price', 'perPack', 'base']) $(id).required = setup;
+  $('price').placeholder = 'es. 5,50';
+  $('base').placeholder = 'es. 12';
+  $('start').value = c.start || ''; $('start').max = key(new Date());
+  $('bkMsg').textContent = '';
+  $('setTitle').textContent = setup ? 'Quanto fumi?' : 'Impostazioni';
+  $('cancelSet').hidden = setup;
+  $('dataGroup').hidden = setup;
+  dlg.dataset.locked = setup ? '1' : '';
+  if (!dlg.open) dlg.showModal();
+}
+
+export function init({ toast, onFirstSave }) {
   const dlg = $('setDlg');
-  $('openSet').addEventListener('click', () => {
-    const c = state.cfg;
-    $('price').value = c.price; $('perPack').value = c.perPack; $('base').value = c.base;
-    $('start').value = c.start || ''; $('start').max = key(new Date());
-    $('bkMsg').textContent = '';
-    dlg.showModal();
-  });
+  $('openSet').addEventListener('click', () => open());
   $('cancelSet').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('cancel', e => { if (dlg.dataset.locked) e.preventDefault(); }); // Esc during setup
   $('setForm').addEventListener('submit', e => {
     e.preventDefault();
-    saveCfg({
+    const first = saveCfg({
       price: Math.max(0, +$('price').value || 0),
       perPack: Math.max(1, Math.round(+$('perPack').value || 20)),
-      base: Math.max(0, Math.round(+$('base').value || 0)),
+      base: Math.max(1, Math.round(+$('base').value || 1)),
       start: $('start').value || '',
     });
+    dlg.dataset.locked = '';
     dlg.close();
-    toast('Impostazioni salvate');
+    if (first) onFirstSave(); else toast('Impostazioni salvate');
   });
 
   $('theme').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) applyTheme(b.dataset.m); });
@@ -56,8 +71,21 @@ export function init({ toast }) {
       importJSON(await f.text());
       update();
       $('bkMsg').textContent = 'Backup caricato';
+      if (dlg.dataset.locked && state.setup.done) { dlg.dataset.locked = ''; dlg.close(); }
     } catch (err) {
       $('bkMsg').textContent = 'Questo file non è un backup valido';
     }
+  });
+
+  // Delete all data: a switch must be turned on before the button works.
+  const wd = $('wipeDlg');
+  $('wipeBtn').addEventListener('click', () => { $('wipeSure').checked = false; $('wipeYes').disabled = true; wd.showModal(); });
+  $('wipeSure').addEventListener('change', e => { $('wipeYes').disabled = !e.target.checked; });
+  $('wipeNo').addEventListener('click', () => wd.close());
+  $('wipeYes').addEventListener('click', () => {
+    if (!$('wipeSure').checked) return;
+    wipe();
+    location.hash = '';
+    location.reload();
   });
 }

@@ -19,7 +19,15 @@ const timerText = g => {
 const progress = g => hoursToNext(g) === null ? 1 : Math.max(0, Math.min(1, g.prog / BASE_H));
 
 export function render() {
-  const g = state.game; if (!g) return;
+  const g = state.game;
+  $('pkRow').hidden = !g;
+  if (!g) {
+    // Before the first settings are saved there is no game yet.
+    $('pkBadge').hidden = true;
+    busy(true);
+    stage().innerHTML = '<div class="bigpack empty">' + packHTML() + '</div><div class="hint">Salva le impostazioni nel Tracker<br>per ricevere i pacchetti di benvenuto.</div>';
+    return;
+  }
   const n = pending(g), t = timerText(g);
 
   // Tracker row

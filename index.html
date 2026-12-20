@@ -38,7 +38,7 @@
  </div>
 
  <main class="wrap">
-  <a class="pkrow soft" href="#pacchetti" aria-label="Pacchetti">
+  <a class="pkrow soft" id="pkRow" href="#pacchetti" aria-label="Pacchetti">
    <span class="pkmini"><span class="pack"></span><span class="pk-n" id="rowN" hidden>0</span></span>
    <span class="pkrow-t"><span id="rowTxt">Prossimo pacchetto</span><span class="pk-bar"><i id="rowBar"></i></span></span>
    <span class="pk-pen" id="rowPen" aria-live="polite"></span>
@@ -119,7 +119,7 @@
 <dialog id="setDlg">
  <form class="sheet" id="setForm">
   <div class="grab"></div>
-  <h3 tabindex="-1" autofocus>Impostazioni</h3>
+  <h3 tabindex="-1" autofocus id="setTitle">Impostazioni</h3>
   <div class="group">
    <label for="price">Prezzo di un pacchetto (€)</label>
    <div class="f"><input id="price" type="number" step="0.05" min="0" inputmode="decimal"></div>
@@ -129,7 +129,6 @@
   <div class="group">
    <label for="base">Media giornaliera</label>
    <div class="f"><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
-   <small>Ogni sigaretta allunga il timer dei pacchetti di 12 ore divise per la media.</small>
    <label for="start">Conta a partire dal</label>
    <div class="f"><input id="start" type="date"></div>
   </div>
@@ -144,6 +143,11 @@
    <input type="file" id="bkFile" accept="application/json,.json" hidden>
    <small id="bkMsg" aria-live="polite"></small>
   </div>
+  <div class="group" id="dataGroup">
+   <label>Dati</label>
+   <small>Cancella da questo telefono sigarette, impostazioni, carte e pacchetti.</small>
+   <button type="button" class="btn danger" id="wipeBtn">Elimina tutti i dati</button>
+  </div>
   <div class="row"><button type="button" class="btn" id="cancelSet">Annulla</button><button class="btn pri" type="submit">Salva</button></div>
  </form>
 </dialog>
@@ -157,6 +161,37 @@
  </div>
 </dialog>
 
+
+<!-- ============ Pop-ups ============ -->
+<dialog id="welcomeDlg" class="pop" aria-labelledby="welcomeT">
+ <div class="popin">
+  <div class="popicon">👋</div>
+  <h3 id="welcomeT">Benvenuto in QuitPoket</h3>
+  <p>Per iniziare inserisci quanto spendi e quanto fumi: il prezzo di un pacchetto, quante sigarette contiene e quante ne fumi in media al giorno.</p>
+  <p>Servono a calcolare quanto risparmi e ogni quanto ricevi i pacchetti di carte.</p>
+  <button class="btn pri" id="welcomeOk" autofocus>Inizia</button>
+ </div>
+</dialog>
+
+<dialog id="packsIntroDlg" class="pop" aria-labelledby="packsIntroT">
+ <div class="popin">
+  <div class="popicon"><span class="pack" style="--pw:54px"></span></div>
+  <h3 id="packsIntroT">Colleziona le carte</h3>
+  <p>Ogni carta è una sostanza del fumo di tabacco: scopri cos’è e cosa fa al corpo.</p>
+  <p>I pacchetti arrivano tanto più spesso quanto meno fumi: ogni sigaretta allunga l’attesa del prossimo.</p>
+  <p><b>Per cominciare, 5 pacchetti in regalo!</b></p>
+  <button class="btn pri" id="packsIntroOk" autofocus>Apri i pacchetti</button>
+ </div>
+</dialog>
+
+<dialog id="wipeDlg" class="pop" aria-labelledby="wipeT">
+ <div class="popin">
+  <h3 id="wipeT">Eliminare tutti i dati?</h3>
+  <p>Verranno cancellati le sigarette registrate, le impostazioni, le carte, la polvere e i pacchetti. Non si può annullare: se vuoi conservarli, esporta prima un backup.</p>
+  <label class="switch"><input type="checkbox" role="switch" id="wipeSure"><span></span>Voglio eliminare tutto definitivamente</label>
+  <div class="row"><button class="btn" id="wipeNo">Annulla</button><button class="btn danger" id="wipeYes" disabled>Elimina</button></div>
+ </div>
+</dialog>
 
 </body>
 </html>
