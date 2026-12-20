@@ -96,6 +96,14 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
   (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).
+- **Filtri della collezione**: due righe di pulsanti. Prima riga: **Possedute** (solo le carte che hai) e le
+  rarità; seconda riga: le statistiche. Niente pulsante "Tutte": senza nulla selezionato si vede tutto. Si possono
+  selezionare più pulsanti; un secondo tocco li deseleziona. Dentro una riga i pulsanti si sommano (Comune o Rara;
+  Cancro o Cuore), tra le righe si combinano (Possedute e Rare e con Cancro).
+- **Dettaglio della carta (collezione)**: è un carosello. Ai lati si vedono i bordi delle carte vicine (più piccole
+  e sbiadite); scorrendo a destra o sinistra si passa alla carta successiva o precedente, toccando un bordo la si
+  porta al centro. Il carosello contiene **solo le carte dei filtri attivi**, nello stesso ordine della griglia;
+  sotto la carta c'è la posizione (es. 3/29). Una carta diventa "vista" quando il carosello si ferma su di lei.
 - **Barre delle statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
   pulsante funzioni; cancella tutto e riporta al primo avvio.

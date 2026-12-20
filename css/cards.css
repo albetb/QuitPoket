@@ -103,9 +103,14 @@
 .new-dot{position:absolute;left:-4px;top:-6px;z-index:2;padding:0 7px;height:22px;border-radius:99px;background:var(--bad);color:#fff;font:900 11px/22px Nunito,sans-serif}
 
 /* card detail sheet */
-.cardview{display:flex;flex-direction:column;align-items:center;gap:12px}
-.cardview .tcard{--w:min(68vw,300px)}
-.cardview .hint{color:var(--mute);font-size:14px;font-weight:700}
+/* carousel: the track bleeds to the sheet edges so the neighbours' borders show on both sides */
+.cv-track{--w:min(66vw,280px);--gap:14px;display:flex;gap:var(--gap);margin:0 -18px;padding:8px calc(50% - var(--w)/2) 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.cv-track::-webkit-scrollbar{display:none}
+.cv-slide{flex:none;width:var(--w);scroll-snap-align:center;scroll-snap-stop:always;transition:transform .25s,opacity .25s;transform:scale(.9);opacity:.55}
+.cv-slide.cur{transform:none;opacity:1}
+.cv-slide .tcard{--w:100%}
+.cv-hint{color:var(--mute);font-size:14px;font-weight:700;text-align:center;min-height:20px}
+@media(prefers-reduced-motion:reduce){.cv-slide{transition:none}}
 
 /* ---- opening (packs tab) ---- */
 #view-pacchetti{position:relative}

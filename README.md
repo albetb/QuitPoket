@@ -11,7 +11,7 @@ davanti si riconosce, dietro si impara cos'è e cosa fa al corpo.
   media finché non li correggi o li segni senza fumo.
 - **Pacchetti**: senza fumare ne arriva uno ogni 6 ore; ogni sigaretta allunga l'attesa del prossimo.
   Ogni pacchetto contiene 5 carte, che si girano una alla volta.
-- **Collezione**: l'album delle 111 carte, con filtri per rarità e per organo colpito. I doppioni diventano
+- **Collezione**: l'album delle 111 carte, con filtri (possedute, rarità, organo colpito). I doppioni diventano
   polvere, con cui si creano le carte mancanti.
 
 Le regole del gioco e tutte le scelte fatte finora sono in [docs/decisioni.md](docs/decisioni.md).

@@ -6,6 +6,7 @@ import { moleculeSVG } from './molecule.js';
 const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 
 export const ICONS = {
+  owned: svg('<path d="M4.5 12.5l5 5 10-11"/>'),
   cancer: svg('<path d="M12 3c-2 0-3.2 1.6-3.2 3.6 0 2.6 3.2 6.6 3.2 6.6s3.2-4 3.2-6.6C15.2 4.6 14 3 12 3z"/><path d="M10.3 11.6 6.5 20.5l3-.8 1.6 2.3 2.4-6"/><path d="M13.7 11.6l3.8 8.9-3-.8-1.6 2.3"/>'),
   lungs: svg('<path d="M12 3v7"/><path d="M12 10c-.8 1.2-2 1.6-3 1.4M12 10c.8 1.2 2 1.6 3 1.4"/><path d="M8.5 6.5C5.5 6.5 3 12 3 16.5c0 2.2 1 3.5 3 3.5 2.2 0 3.5-1.3 3.5-3.5V7.5a1 1 0 0 0-1-1z"/><path d="M15.5 6.5c3 0 5.5 5.5 5.5 10 0 2.2-1 3.5-3 3.5-2.2 0-3.5-1.3-3.5-3.5V7.5a1 1 0 0 1 1-1z"/>'),
   heart: svg('<path d="M12 20.5s-7.5-4.6-9.2-9.4A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.2 4.5c-1.7 4.8-9.2 9.4-9.2 9.4z"/><path d="M6 12h3l1.5-2.5 2 5 1.5-2.5h4"/>'),

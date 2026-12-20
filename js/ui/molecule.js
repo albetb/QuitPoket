@@ -47,20 +47,29 @@ export function moleculeSVG(m, color) {
     }
   }
 
-  let atoms = '';
+  // Letters always sit on top of the bonds: the same letters, drawn thicker, cut the lines out of a mask,
+  // so no line (double bonds, wide symbols like Cl) ever crosses or touches a letter.
+  let atoms = '', cut = '';
+  const halo = f(fs * 0.3);
+  const put = (x, y, s, size, c) => {
+    atoms += text(x, y, s, size, c);
+    cut += text(x, y, s, size, '#000').replace('<text ', `<text stroke="#000" stroke-width="${halo}" stroke-linejoin="round" `);
+  };
   m.a.forEach(([e, , , ch], i) => {
     if (!lettered[i]) return;
     const [x, y] = pts[i], c = elColor(e);
-    atoms += text(x, y, e, fs, c);
+    put(x, y, e, fs, c);
     if (ch) {
       // Charge sign up and away from the bonds.
       let vx = 0, vy = 0;
       for (const k of nb[i]) { vx += pts[k][0] - x; vy += pts[k][1] - y; }
       const sx = vx > 0.1 ? -1 : 1;
-      atoms += text(x + sx * fs * 0.62, y - fs * 0.6, ch > 0 ? '+' : '−', fs * 0.6, c);
+      put(x + sx * fs * 0.62, y - fs * 0.6, ch > 0 ? '+' : '−', fs * 0.6, c);
     }
   });
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round">${bonds}</g>${atoms}</svg>`;
+  const id = 'mk' + (++uid);
+  const mask = cut ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/>${cut}</mask>` : '';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${mask}<g style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round"${cut ? ` mask="url(#${id})"` : ''}>${bonds}</g>${atoms}</svg>`;
 }
 
 /** A pure element (metal, isotope): one big sphere with its symbol and, for isotopes, the mass number. */
@@ -72,6 +81,7 @@ function single(e, iso, color) {
     + text(50 + (iso ? 6 : 0), 52, e, 26, 'currentColor') + '</svg>';
 }
 
+let uid = 0; // unique mask ids: many cards share one page
 const f = v => Math.round(v * 10) / 10;
 const text = (x, y, s, size, fill) =>
   `<text x="${f(x)}" y="${f(y)}" font-size="${f(size)}" font-weight="900" fill="${fill}" text-anchor="middle" dominant-baseline="central" font-family="Nunito,system-ui,sans-serif">${s}</text>`;

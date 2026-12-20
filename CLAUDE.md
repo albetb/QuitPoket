@@ -51,7 +51,7 @@ garantita del benvenuto è decisa in `actions.openPack`.
 ## Trappole
 
 - **Si ridisegna tutto ogni 30 s** (`setInterval(update)`) e a ogni salvataggio. Lo stato temporaneo dell'interfaccia
-  va protetto: la carta girata nel dettaglio della collezione (`album.js`: firma `shown` + `flipped`) e la sequenza
+  va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura, poi si ridisegna solo la carta la cui firma è cambiata, conservando il lato girato e lo scroll) e la sequenza
   di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
   `openPack`). Una nuova vista con stato temporaneo deve fare lo stesso.
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
