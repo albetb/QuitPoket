@@ -37,13 +37,21 @@ export function render() {
   if (open) renderCard();
 }
 
+// The detail view is redrawn only when what it shows changes (the app re-renders every 30 s),
+// and it keeps the side the card was turned to.
+let shown = '', flipped = false;
+
 function renderCard() {
   const g = state.game, c = open, n = g.coll[c.id] || 0, R = RARITIES[c.rarity];
   const cost = craftCost(c.rarity);
+  const sig = `${c.id}:${n}:${n ? '' : g.dust}`;
+  if (sig === shown) return;
+  shown = sig;
   if (n) {
     $('cvBody').innerHTML = `${cardHTML(c, catalog.length, { tag: 'button', attrs: 'id="cvCard" aria-label="Gira la carta"' })}
 <div class="hint">${n > 1 ? `Ne hai ${n} · ` : ''}Tocca la carta per girarla</div>`;
     $('cvCraft').hidden = true;
+    $('cvCard').classList.toggle('flipped', flipped);
   } else {
     $('cvBody').innerHTML = `<div style="width:min(52vw,220px)">${missingHTML(c, false)}</div>
 <div class="hint">Carta ${pad3(c.id)} · <span style="color:${R.color}">${R.name}</span> · non ancora trovata</div>`;
@@ -69,12 +77,16 @@ export function init(cat) {
   $('agrid').addEventListener('click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
     open = catalog.find(c => c.id === +b.dataset.id);
+    shown = ''; flipped = false;
     markSeen(open.id);
     renderCard();
     dlg.showModal();
   });
-  $('cvBody').addEventListener('click', e => { e.target.closest('#cvCard')?.classList.toggle('flipped'); });
+  $('cvBody').addEventListener('click', e => {
+    const card = e.target.closest('#cvCard');
+    if (card) flipped = card.classList.toggle('flipped');
+  });
   $('cvCraft').addEventListener('click', () => { if (open && craft(open)) markSeen(open.id); });
   $('cvClose').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('close', () => { open = null; });
+  dlg.addEventListener('close', () => { open = null; shown = ''; });
 }

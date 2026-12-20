@@ -31,8 +31,10 @@ export function render() {
   const n = pending(g), t = timerText(g);
 
   // Tracker row
+  // Tracker row: grey pack when there is nothing to open, green when there is, number from 2 up.
   $('rowN').textContent = n;
-  $('rowN').hidden = !n;
+  $('rowN').hidden = n < 2;
+  $('rowPack').classList.toggle('empty', !n);
   $('rowTxt').innerHTML = hoursToNext(g) === null ? 'Timer in pausa: apri un pacchetto'
     : `${t.lbl} <b class="${t.debt ? 'debt' : ''}">${t.num}</b>`;
   $('rowBar').style.width = progress(g) * 100 + '%';
@@ -58,7 +60,12 @@ function showJump(d) {
   el.textContent = d < 0 ? '+' + fmtDur(-d) : '−' + fmtDur(d);
   el.classList.toggle('gain', d > 0);
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  // Drop the class once the bubble has faded (animation: 1.8 s), or it would replay whenever
+  // the tab is shown again.
+  clearTimeout(jumpTimer);
+  jumpTimer = setTimeout(() => el.classList.remove('go'), 1900);
 }
+let jumpTimer;
 
 /* ---- the opening stage ---- */
 const stage = () => $('stage');
