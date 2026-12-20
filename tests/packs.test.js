@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, tick, pending, hoursToNext, takePack, owed, progress, BASE_H, MAX_PENDING, MAX_TIMER_H, WELCOME_PACKS } from '../js/packs.js';
+import { newGame, tick, pending, hoursToNext, takePack, owed, progress, dayPenalty, BASE_H, MAX_PENDING, MAX_TIMER_H, WELCOME_PACKS } from '../js/packs.js';
 import fs from 'node:fs';
 import { rollPack, addToCollection, craft, craftCost, SLOTS } from '../js/cards.js';
 import { key, HOUR } from '../js/util.js';
@@ -25,6 +25,7 @@ const at = h => T0 + h * HOUR;
 // Old timer tests start with a single pending pack, as if the other welcome packs were opened.
 const fresh = (t, w) => { const g = newGame(t, w.ctx); g.opened = WELCOME_PACKS - 1; return g; };
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const cost = n => dayPenalty(n, 6);      // a day's penalty for n cigarettes, average 6
 
 test('one pending pack, then a pack every 6 hours', () => {
   const w = world(); const g = fresh(T0, w);
@@ -35,15 +36,23 @@ test('one pending pack, then a pack every 6 hours', () => {
   close(hoursToNext(g), 5.5);
 });
 
-test('a cigarette costs 12h / average and can create debt', () => {
+test('each cigarette of the day costs more than the one before; the average costs 12h', () => {
+  close(dayPenalty(10, 10), 12);
+  close(dayPenalty(1, 10) * 60, 39.6);                       // the 1st: 40 min (72 flat)
+  close((dayPenalty(10, 10) - dayPenalty(9, 10)) * 60, 104.4); // the 10th: 1h44
+  for (let i = 1; i < 30; i++) assert.ok(cost(i + 1) - cost(i) > cost(i) - cost(i - 1));
+  close(dayPenalty(3, 0), dayPenalty(3, 1));                 // no average: like 1
+});
+
+test('a cigarette pushes the timer back and can create debt', () => {
   const w = world(6); const g = fresh(T0, w);
   tick(g, at(5.5), w.ctx);               // 30 min to the next pack
   w.smokes.push(at(5.5)); tick(g, at(5.5), w.ctx);
-  close(hoursToNext(g), 2.5);            // 0.5 + 2h penalty
-  close(g.prog, 3.5);
-  w.smokes.push(at(5.5), at(5.5)); tick(g, at(5.5), w.ctx);
-  close(g.prog, -0.5);                   // debt
-  close(hoursToNext(g), 6.5);
+  close(hoursToNext(g), 0.5 + cost(1));
+  w.smokes.push(at(5.5), at(5.5), at(5.5)); tick(g, at(5.5), w.ctx);
+  close(g.prog, 5.5 - 6);                // 4 cigarettes = 6.67h, 6h on this pack: debt
+  close(hoursToNext(g), MAX_TIMER_H - 5.5);
+  close(owed(g), cost(4));
 });
 
 test('smoking exactly the average yields 2 packs a day, a smoke-free day yields 4', () => {
@@ -59,28 +68,28 @@ test('smoking exactly the average yields 2 packs a day, a smoke-free day yields 
 });
 
 test("time passed always counts: the user's example", () => {
-  const w = world(24); const g = fresh(T0, w); g.opened = g.earned;  // 12h / 24 = 30 min a cigarette
+  const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
   tick(g, at(1), w.ctx);
   w.smokes.push(at(1)); tick(g, at(1), w.ctx);
-  close(hoursToNext(g), 5.5);            // timer of 6h30, 1h already passed
-  close(progress(g), 1 / 6.5);
+  close(hoursToNext(g), 5 + cost(1));    // timer of 6h + penalty, 1h already passed
+  close(progress(g), 1 / (6 + cost(1)));
 });
 
 test('one pack never takes more than 12h: the excess moves to the next packs', () => {
   const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
   tick(g, at(1), w.ctx);
-  for (let i = 0; i < 5; i++) w.smokes.push(at(1));   // 10h of penalty
+  for (let i = 0; i < 5; i++) w.smokes.push(at(1));   // 9h10 of penalty
   tick(g, at(1), w.ctx);
   close(hoursToNext(g), MAX_TIMER_H - 1);
-  close(owed(g), 10);
+  close(owed(g), cost(5));
   tick(g, at(12), w.ctx); assert.equal(pending(g), 1);
-  close(hoursToNext(g), BASE_H + 4);      // the next pack takes the 4h left
-  close(owed(g), 4);
+  close(hoursToNext(g), BASE_H + cost(5) - 6);  // the next pack takes what is left
+  close(owed(g), cost(5) - 6);
 });
 
 test('penalty beyond 4 packs is dropped', () => {
   const w = world(6); w.free['2026-12-21'] = 1; const g = fresh(T0, w); g.opened = g.earned;
-  for (let i = 0; i < 18; i++) w.smokes.push(at(1));  // 36h of penalty
+  for (let i = 0; i < 18; i++) w.smokes.push(at(1));  // 72h of penalty
   tick(g, at(1), w.ctx);
   close(owed(g), MAX_PENDING * (MAX_TIMER_H - BASE_H));
   close(hoursToNext(g), MAX_TIMER_H - 1);
@@ -90,15 +99,15 @@ test('penalty beyond 4 packs is dropped', () => {
 
 test('a refund gives back what the day added, never more', () => {
   const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
-  for (let i = 0; i < 18; i++) w.smokes.push(at(1));  // 36h, only 24h counted
+  for (let i = 0; i < 18; i++) w.smokes.push(at(1));  // 72h, only 24h counted
   tick(g, at(1), w.ctx);
-  w.smokes.length = 0; tick(g, at(1), w.ctx);         // all deleted: 24h back, not 36h
+  w.smokes.length = 0; tick(g, at(1), w.ctx);         // all deleted: 24h back, not 72h
   close(owed(g), 0); close(hoursToNext(g), BASE_H - 1);
   const w2 = world(6); const g2 = fresh(T0, w2); g2.opened = g2.earned;
   w2.smokes.push(at(1)); tick(g2, at(1), w2.ctx);
-  tick(g2, at(9), w2.ctx); assert.equal(pending(g2), 1);  // the 2h were served with that pack
+  tick(g2, at(9), w2.ctx); assert.equal(pending(g2), 1);  // the penalty was served with that pack
   w2.smokes.pop(); tick(g2, at(9), w2.ctx);
-  close(hoursToNext(g2), BASE_H - 1 - 2);                  // served already: back as progress
+  close(hoursToNext(g2), 3);                               // served already: back as progress
 });
 
 test('a game saved before the caps keeps its debt within them', () => {
@@ -113,9 +122,9 @@ test('clock stops at 4 pending, smoking still adds debt', () => {
   tick(g, at(18), w.ctx); assert.equal(pending(g), MAX_PENDING);
   assert.equal(hoursToNext(g), null);
   tick(g, at(20), w.ctx); close(g.prog, 0);
-  w.smokes.push(at(20)); tick(g, at(20), w.ctx); close(g.prog, -2);
+  w.smokes.push(at(20)); tick(g, at(20), w.ctx); close(g.prog, -cost(1));
   takePack(g); tick(g, at(21), w.ctx);
-  close(g.prog, -1);                      // the 2h paused were not counted
+  close(g.prog, 1 - cost(1));                      // the 2h paused were not counted
 });
 
 test('an unrecorded day is charged at midnight and refunded when marked free', () => {
@@ -134,7 +143,7 @@ test('adding a cigarette to an estimated day replaces the estimate', () => {
   const total = () => g.earned * BASE_H + g.prog - g.debt; // progress including packs earned
   tick(g, mid, w.ctx); const p = total();
   w.smokes.push(at(2)); tick(g, mid, w.ctx);   // a smoke on Sunday, added on Monday
-  close(total() - p, 12 - 2);
+  close(total() - p, 12 - cost(1));
   g.opened = g.earned;                         // (packs stay earned)
   w.smokes.pop(); tick(g, mid, w.ctx);         // deleted again: the estimate is charged back
   close(total() - p, 0);
@@ -143,12 +152,12 @@ test('adding a cigarette to an estimated day replaces the estimate', () => {
 test('days before the start date are neither charged nor refunded', () => {
   const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
   tick(g, at(1), w.ctx);
-  w.smokes.push(at(1)); tick(g, at(1), w.ctx); close(owed(g), 2);
+  w.smokes.push(at(1)); tick(g, at(1), w.ctx); close(owed(g), cost(1));
   w.start = '2026-12-21';                        // start moved to Monday
   w.smokes.push(at(1), at(1)); tick(g, at(1), w.ctx);
-  close(owed(g), 2);                             // added on Sunday: no penalty
+  close(owed(g), cost(1));                       // added on Sunday: no penalty
   w.smokes.length = 0; tick(g, at(1), w.ctx);
-  close(owed(g), 2);                             // and no refund either
+  close(owed(g), cost(1));                             // and no refund either
   tick(g, at(17), w.ctx); close(owed(g), 0);     // Sunday is not estimated at midnight
 });
 

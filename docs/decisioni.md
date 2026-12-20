@@ -18,8 +18,12 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 ## Timer e pacchetti
 
 - Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
-- Ogni sigaretta allunga il timer di 12 h / media, anche oltre il doppio della media, e vale anche quando è
-  aggiunta dal calendario (registrarle dopo, o tutte insieme, non fa risparmiare niente).
+- Ogni sigaretta allunga il timer, e **ogni sigaretta del giorno costa un po' più della precedente**: la i-esima
+  costa 12 h / media × (½ + (i − ½) / media). Una giornata alla media costa sempre 12 h (come un giorno non
+  registrato); con media 10 la 1ª costa 40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6.
+  Così fumare meno rende di più e fumare di più pesa di più. Il costo dipende solo da quante sigarette ha il giorno,
+  quindi vale anche per quelle aggiunte dal calendario: registrarle dopo, o tutte insieme, non fa risparmiare niente.
+  La curva vale dal 20/12/2026: i giorni già addebitati non sono stati ricalcolati.
 - **Tetto di 12 h per pacchetto**: il timer di un pacchetto (6 h + la sua penalità) non supera mai 12 h; il tempo
   già passato conta sempre (6 h, passa 1 h, +30 min → timer di 6 h 30, ne mancano 5 h 30). La penalità che non ci
   sta passa ai pacchetti successivi, ognuno sempre entro le 12 h; oltre **4 pacchetti** di penalità (24 h) il resto

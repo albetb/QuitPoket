@@ -2,7 +2,8 @@
 //
 // Rules (see "Tracker collezione di carte.md"):
 //  - without smoking a pack arrives every BASE_H hours (4 a day);
-//  - each cigarette pushes the timer back by DAY_PENALTY_H / average (12 h / average);
+//  - a day's cigarettes push the timer back by dayPenalty(n): each one costs a little more than the
+//    one before, and a day at the average costs DAY_PENALTY_H (12 h), like an unrecorded day;
 //  - a past day with nothing recorded costs DAY_PENALTY_H, refunded if marked smoke-free
 //    or replaced by the real count;
 //  - penalties are charged when they are recorded and never rewrite the past;
@@ -40,9 +41,16 @@ export const WELCOME_PACKS = 5;   // can exceed MAX_PENDING: the clock waits unt
 export const GAME_VERSION = 2;
 
 export const pending = g => g.earned - g.opened;
-export const penaltyPerCig = media => DAY_PENALTY_H / Math.max(1, media);
+/**
+ * Penalty hours for n cigarettes in a day. The i-th costs 12h/m * (1/2 + (i - 1/2)/m): about half the
+ * flat 12h/m for the first, about 1.5x at the average, more beyond. n = m costs exactly 12 h.
+ */
+export function dayPenalty(n, media) {
+  const m = Math.max(1, media);
+  return DAY_PENALTY_H / 2 * (n / m + (n / m) ** 2);
+}
 
-const hoursOf = (c, media) => c.est ? DAY_PENALTY_H : c.n * penaltyPerCig(media);
+const hoursOf = (c, media) => c.est ? DAY_PENALTY_H : dayPenalty(c.n, media);
 const same = (a, b) => a.n === b.n && !!a.est === !!b.est;
 
 export function newGame(now, ctx) {
