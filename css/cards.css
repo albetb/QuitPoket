@@ -65,7 +65,11 @@
 .sbar::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 100%);background:var(--fill);border-radius:99px}
 .sbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),var(--card) calc(100%/6 - 1px) calc(100%/6))}
 .sbar.est::before{background:repeating-linear-gradient(-45deg,var(--fill) 0 3px,color-mix(in srgb,var(--fill) 35%,transparent) 3px 6px)}
-.r-3 .front::after,.r-4 .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;animation:sheen 3.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:soft-light}
+/* Sheen on Epic and Legendary: a band in the rarity colour on the light card (white would vanish there),
+   a soft white light on the dark one. */
+.r-3 .front::after,.r-4 .front::after{content:"";position:absolute;inset:0;--sheen:color-mix(in srgb,var(--rc) 38%,transparent);background:linear-gradient(115deg,transparent 35%,var(--sheen) 50%,transparent 65%);background-size:250% 100%;animation:sheen 3.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:multiply}
+:root[data-mode=dark] :is(.r-3,.r-4) .front::after{--sheen:rgba(255,255,255,.45);mix-blend-mode:soft-light}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) :is(.r-3,.r-4) .front::after{--sheen:rgba(255,255,255,.45);mix-blend-mode:soft-light}}
 .r-4 .front{box-shadow:inset 0 0 0 3.2cqw var(--rc),inset 0 0 0 4.4cqw #f7d77a,0 8px 24px rgba(224,169,42,.35)}
 @keyframes sheen{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
 

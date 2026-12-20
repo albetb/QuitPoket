@@ -17,7 +17,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Banner with the tilted title */
-.banner{position:relative;height:var(--banh);overflow:hidden}
+.banner{position:relative;z-index:2;height:var(--banh);overflow-x:clip;overflow-y:visible}
 .banner::before{content:"";position:absolute;inset:0 0 auto 0;height:80px;background:linear-gradient(100deg,#17c98a,#7ee8a0 60%,#b6f2a4);clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
 .top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding-bottom:6px}
 .top h1{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-4deg);transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}
