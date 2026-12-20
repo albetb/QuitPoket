@@ -120,7 +120,8 @@
 /* ---- opening (packs tab) ---- */
 #view-pacchetti{position:relative}
 #view-pacchetti main{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 118px - var(--navh) - env(safe-area-inset-bottom));padding-top:8px;padding-bottom:12px}
-.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.stage::-webkit-scrollbar{display:none}
 .stage .hint{color:var(--mute);font-weight:800;font-size:15px;min-height:22px;text-align:center}
 .stage .step{font:800 14px Nunito,sans-serif;color:var(--mute)}
 .bigpack .pack{--pw:min(42vw,clamp(120px,28dvh,200px))}
@@ -143,3 +144,6 @@
 .summary .new-dot{font-size:10px;height:20px;line-height:20px;padding:0 6px}
 .stage .row{width:100%}
 .glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--glow,transparent),transparent 55%);opacity:.45;transition:background .4s}
+
+/* Short screens: tighter spacing so the summary fits without scrolling. */
+@media (max-height:620px){.stage{gap:8px}.summary{gap:8px}#view-pacchetti main{gap:6px}}

@@ -21,6 +21,7 @@ function route() {
     if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('title').textContent = VIEWS[v];
+  document.body.classList.toggle('lock', v === 'pacchetti');
   if (v === 'pacchetti') packsSeen();
   window.scrollTo(0, 0);
 }
