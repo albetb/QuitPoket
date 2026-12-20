@@ -41,6 +41,7 @@ rigenerare le carte.
 npm run serve   # http://localhost:8080 (i moduli JS non funzionano aprendo il file direttamente)
 npm test        # test del motore del timer, delle carte e del catalogo
 npm run cards   # rigenera data/sostanze.json dal foglio data/sostanze.tsv
+npm run molecole  # riscarica le strutture da PubChem (serve internet; solo se cambiano le sostanze)
 ```
 
 Quando modifichi un file dell'app, cambia il nome della cache in `sw.js` (`quitpoket-vN`), e aggiungi i file nuovi
@@ -55,15 +56,19 @@ alla sua lista `APP`, altrimenti i telefoni restano sulla versione vecchia.
 | `js/actions.js` | Ogni modifica ai dati passa da qui, così il timer è sempre aggiornato |
 | `js/ui/` | Le viste: tracker, pacchetti, collezione, impostazioni, carta |
 | `data/sostanze.tsv` | **Il foglio** delle 111 sostanze (si apre con Excel o Google Sheets) |
-| `data/sostanze.json` | Generato dal foglio con `npm run cards`: non modificarlo a mano |
+| `data/molecole.json` | Strutture 2D delle molecole scaricate da PubChem con `npm run molecole` |
+| `data/sostanze.json` | Generato dal foglio (più le molecole) con `npm run cards`: non modificarlo a mano |
 | `tools/build-cards.mjs` | Calcola statistiche e rarità dal foglio |
+| `tools/fetch-molecules.mjs` | Scarica da PubChem la struttura di ogni sostanza (per numero CAS) |
 | `fonti/` | Elenchi ufficiali IARC e CLP usati per verificare il foglio |
 | `docs/decisioni.md` | Regole del gioco e decisioni di prodotto |
 
 ## Il foglio delle sostanze
 
 Le 111 sostanze sono la lista FDA delle *Harmful and Potentially Harmful Constituents* (93 del 2012 + 18 aggiunte ad
-aprile 2026). Dopo aver modificato `data/sostanze.tsv` lancia `npm run cards` e poi `npm test`.
+aprile 2026). Dopo aver modificato `data/sostanze.tsv` lancia `npm run cards` e poi `npm test`. Se hai aggiunto o
+cambiato una sostanza (numero CAS o formula) lancia prima `npm run molecole`: scarica la struttura e controlla che la
+formula di PubChem coincida con quella del foglio.
 
 | Colonna | Cosa contiene |
 | --- | --- |

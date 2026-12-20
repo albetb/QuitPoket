@@ -13,6 +13,7 @@ npm run serve                                  # http://localhost:8080 (i moduli
 npm test                                       # node --test: motore timer, carte, catalogo, pull rate
 node --test --test-name-pattern="welcome"      # un solo test (per nome)
 npm run cards                                  # rigenera data/sostanze.json da data/sostanze.tsv
+npm run molecole                               # riscarica data/molecole.json da PubChem (rete)
 ```
 
 Nessuna build, nessuna dipendenza: HTML, CSS e moduli ES serviti così come sono (GitHub Pages da `main`, cartella `/`).
@@ -40,6 +41,9 @@ un gioco di versione diversa viene ricreato da zero.
 calcola i livelli 0–6, le stime e le rarità per classifica con quote fisse e scrive `data/sostanze.json`, che l'app
 carica a runtime. Non modificare il JSON a mano. I test verificano quote e coerenza del catalogo.
 `fonti/` contiene gli elenchi ufficiali IARC e CLP usati per verificare il foglio (incrocio per numero CAS).
+Le molecole: `tools/fetch-molecules.mjs` scarica da PubChem le coordinate 2D (per CAS, accettando solo il composto con
+la formula del foglio) in `data/molecole.json`; `build-cards` le copia nel campo `mol` di ogni carta e
+`js/ui/molecule.js` le disegna come formula di struttura.
 
 **Carte e pacchetti (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
 garantita del benvenuto è decisa in `actions.openPack`.

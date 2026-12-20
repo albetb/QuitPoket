@@ -29,7 +29,7 @@ export function open({ setup = false } = {}) {
   for (const id of ['price', 'perPack', 'base']) $(id).required = setup;
   $('price').placeholder = 'es. 5,50';
   $('base').placeholder = 'es. 12';
-  $('start').value = c.start || ''; $('start').max = key(new Date());
+  $('start').value = c.start || key(new Date()); $('start').max = key(new Date());
   $('bkMsg').textContent = '';
   $('setTitle').textContent = setup ? 'Quanto fumi?' : 'Impostazioni';
   $('cancelSet').hidden = setup;

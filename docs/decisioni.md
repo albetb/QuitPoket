@@ -79,6 +79,11 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
   orizzontale sopra "N da aprire", oppure il numero in un riquadro quando sono più di 4.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
+- **Molecola sulla carta**: struttura vera (coordinate 2D di PubChem) disegnata come **formula di struttura** dei
+  libri: linee nel colore della rarità (grigio scurito per le comuni, per leggersi sul bianco), carboni sottintesi,
+  altri atomi come lettere colorate (O rosso, N blu, Cl verde), cariche formali. Idrogeni nascosti, tranne nelle
+  molecole con al massimo 2 atomi pesanti (NH₃, CH₂O, HCN). Metalli e isotopi: una sfera con il simbolo.
+  Miscele: cresoli → o-cresolo; diossine → TCDD (il CAS del foglio).
 - **Carta**: nome che si rimpicciolisce invece di essere tagliato; retro con solo descrizione e "dove si trova".
   Statistiche e fonti sul retro sono state tolte: andranno mostrate da un'altra parte.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
@@ -86,7 +91,6 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 
 ## Da fare
 
-- Disegnare le molecole vere (ora sono generate dall'id della carta).
 - Far rileggere le descrizioni delle sostanze.
 - Decidere dove mostrare statistiche dettagliate e fonti di ogni carta.
 - Forse in futuro: sincronizzazione tra dispositivi, APK.

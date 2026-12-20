@@ -90,8 +90,13 @@ const free = cards.filter(c => c._force === null)
 let i = 0;
 for (let r = 4; r >= 0; r--) for (let k = 0; k < left[r]; k++) free[i++].rarity = r;
 
-const out = cards.map(({ _score, _max, _rid, _force, ...c }) => ({ ...c, score: _score }));
-fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
+// 2D structures (tools/fetch-molecules.mjs), merged here so the app loads one file.
+const MOL = JSON.parse(fs.readFileSync(new URL('../data/molecole.json', import.meta.url), 'utf8'));
+const missing = cards.filter(c => !MOL[c.id]).map(c => c.id);
+if (missing.length) console.warn('Senza struttura (npm run molecole):', missing.join(', '));
+const out = cards.map(({ _score, _max, _rid, _force, ...c }) => ({ ...c, score: _score, mol: MOL[c.id] }));
+// One card per line: readable diffs without spreading the coordinates over thousands of lines.
+fs.writeFileSync(OUT, '[\n' + out.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
 
 // ---- report ----
 const names = ['R1', 'R2', 'R3', 'R4', 'R5'];

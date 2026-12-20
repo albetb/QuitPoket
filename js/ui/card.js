@@ -1,6 +1,7 @@
 // Card markup: front, info back, opening cover, missing silhouette.
 import { RARITIES, STATS, STAT_MAX } from '../cards.js';
 import { esc } from '../util.js';
+import { moleculeSVG } from './molecule.js';
 
 const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 
@@ -16,54 +17,6 @@ export const ICONS = {
 
 const pad3 = n => String(n).padStart(3, '0');
 
-/** Deterministic pseudo-random generator from a seed. */
-function rng(seed) {
-  let s = seed * 9301 + 49297;
-  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
-}
-
-/**
- * Placeholder molecule drawn from the card id: atoms on a hexagonal lattice, linked in a chain
- * with a few branches. Replaced by the real structure when the substance sheet is ready.
- */
-export function molecule(id, color) {
-  const r = rng(id + 11);
-  const dirs = [[1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0], [-0.5, -0.866], [0.5, -0.866]];
-  const atoms = [[0, 0]], bonds = [];
-  const n = 4 + Math.floor(r() * 5);
-  const seen = new Set(['0,0']);
-  for (let i = 1; i < n * 3 && atoms.length < n; i++) {
-    const from = atoms.length > 2 && r() < 0.3 ? Math.floor(r() * atoms.length) : atoms.length - 1;
-    const d = dirs[Math.floor(r() * 6)];
-    const p = [atoms[from][0] + d[0], atoms[from][1] + d[1]];
-    const k = p.map(v => Math.round(v * 10)).join();
-    if (seen.has(k)) continue;
-    seen.add(k);
-    atoms.push(p);
-    bonds.push([from, atoms.length - 1, r() < 0.2]);
-  }
-  const xs = atoms.map(a => a[0]), ys = atoms.map(a => a[1]);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1);
-  const sc = 64 / span, P = a => [50 + (a[0] - cx) * sc, 50 + (a[1] - cy) * sc];
-  const sizes = atoms.map(() => 6 + Math.floor(r() * 3) * 2);
-  let out = '';
-  for (const [a, b, dbl] of bonds) {
-    const [x1, y1] = P(atoms[a]), [x2, y2] = P(atoms[b]);
-    out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
-    if (dbl) {
-      const dx = (y2 - y1), dy = -(x2 - x1), l = Math.hypot(dx, dy) || 1;
-      out += `<line x1="${x1 + dx / l * 4}" y1="${y1 + dy / l * 4}" x2="${x2 + dx / l * 4}" y2="${y2 + dy / l * 4}" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>`;
-    }
-  }
-  atoms.forEach((a, i) => {
-    const [x, y] = P(a), s = sizes[i];
-    out += `<circle cx="${x}" cy="${y}" r="${s}" fill="${i % 3 ? 'var(--card)' : color}" stroke="${color}" stroke-width="2.5"/>`;
-    out += `<circle cx="${x - s * 0.35}" cy="${y - s * 0.35}" r="${s * 0.28}" fill="#fff" opacity=".55"/>`;
-  });
-  return `<svg viewBox="0 0 100 100" style="color:var(--mute)" aria-hidden="true">${out}</svg>`;
-}
-
 const bar = (v, est) => `<b class="sbar${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>`;
 
 function statsRow(c) {
@@ -76,7 +29,7 @@ function statsRow(c) {
 export function front(c, total) {
   const R = RARITIES[c.rarity];
   return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${R.name}">${'<i></i>'.repeat(c.rarity + 1)}</span></div>
-<div class="c-art">${molecule(c.id, R.color)}</div>
+<div class="c-art">${moleculeSVG(c.mol, c.rarity ? R.color : `color-mix(in srgb, ${R.color} 55%, var(--ink))`)}</div>
 <div class="c-name" style="--len:${[...c.name].length}">${esc(c.name)}</div><div class="c-formula">${esc(c.formula)}</div>
 <div class="c-stats">${statsRow(c)}</div></div>`;
 }
