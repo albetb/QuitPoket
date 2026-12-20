@@ -28,6 +28,10 @@ export function open({ setup = false } = {}) {
   $('perPack').value = c.perPack;
   $('base').value = setup ? '' : c.base;
   for (const id of ['price', 'perPack', 'base']) $(id).required = setup;
+  // The average is chosen once: afterwards it changes only with the Sunday bonus.
+  $('base').readOnly = !setup;
+  $('baseHelp').hidden = !setup;
+  $('baseHelp').textContent = t('settings.baseSetup');
   $('price').placeholder = t('settings.pricePh');
   $('base').placeholder = t('settings.basePh');
   $('start').value = c.start || key(new Date()); $('start').max = key(new Date());
@@ -49,7 +53,7 @@ export function init({ toast, onFirstSave }) {
     const first = saveCfg({
       price: Math.max(0, +$('price').value || 0),
       perPack: Math.max(1, Math.round(+$('perPack').value || 20)),
-      base: Math.max(1, Math.round(+$('base').value || 1)),
+      base: Math.max(0, Math.round(+$('base').value || 0)),
       start: $('start').value || '',
     });
     dlg.dataset.locked = '';

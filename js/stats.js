@@ -25,46 +25,40 @@ export function startKey() {
 /**
  * What a day counts as, seen from the moment `now`.
  *  off  – future, or before the start date with nothing recorded
- *  real – recorded cigarettes (today counts as real even at 0)
- *  free – marked smoke-free
- *  est  – past day with nothing recorded: worth the daily average
+ *  real – the cigarettes recorded; a day with nothing recorded counts as zero
  */
 export function dayVal(k, now = Date.now()) {
   const tk = key(now), real = counts[k] || 0;
   if (k > tk) return { n: 0, kind: 'off' };
   if (real > 0) return { n: real, kind: 'real' };
   if (k < startKey()) return { n: 0, kind: 'off' };
-  if (state.free[k]) return { n: 0, kind: 'free' };
-  if (k === tk) return { n: 0, kind: 'real' };
-  return { n: state.cfg.base, kind: 'est' };
+  return { n: 0, kind: 'real' };
 }
 
-/** Day state as the pack timer charges it: an estimated day or a count. */
-export function dayCharge(k, now) {
+/** Day state as the pack timer charges it: the cigarettes recorded. */
+export function dayCharge(k) {
   // Before the "Conta a partire dal" date nothing is charged or refunded, whatever is recorded.
   if (state.cfg.start && k < state.cfg.start) return null;
-  const v = dayVal(k, now);
-  return v.kind === 'est' ? { n: 0, est: true } : { n: countOn(k), est: false };
+  return { n: countOn(k) };
 }
 
 /** Green (0) to red (>= average). */
 export function color(n) {
-  const r = Math.min(n / Math.max(1, state.cfg.base || 20), 1), s = Math.sin(Math.PI * r);
+  const r = Math.min(n / Math.max(1, state.cfg.base), 1), s = Math.sin(Math.PI * r);
   return `hsl(${145 - 143 * r} ${62 + 26 * s}% ${44 + 6 * s}%)`;
 }
 
-/** Cigarettes avoided since the start date, compared with the average. */
+/** Cigarettes avoided since the start date, compared with the average declared at the start. */
 export function savings() {
   const tk = key(Date.now());
-  let days = 0, tot = 0, est = 0;
+  let days = 0, tot = 0;
   for (let k = startKey(); k <= tk; k = nextKey(k)) {
     const v = dayVal(k);
     if (v.kind === 'off') continue;
     days++; tot += v.n;
-    if (v.kind === 'est') est++;
   }
-  const avoided = Math.max(0, state.cfg.base * days - tot);
-  return { days, est, avoided, money: avoided * perCig() };
+  const avoided = Math.max(0, (state.cfg.base0 ?? state.cfg.base) * days - tot);
+  return { days, avoided, money: avoided * perCig() };
 }
 
 /** Average per counted day in the month of `view`. */

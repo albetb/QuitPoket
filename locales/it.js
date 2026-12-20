@@ -48,20 +48,14 @@ export default {
   'tracker.prevMonth': 'Mese precedente',
   'tracker.nextMonth': 'Mese successivo',
   'tracker.calDay': { one: '{day}: {n} sigaretta', other: '{day}: {n} sigarette' },
-  'tracker.calDayEst': { one: '{day}: stimata {n} sigaretta', other: '{day}: stimate {n} sigarette' },
 
   // ---- Scheda del giorno ----
   'day.today': 'Oggi',
   'day.count': { one: '{n} sigaretta · {money}', other: '{n} sigarette · {money}' },
-  'day.countEst': { one: 'Stimata {n} sigaretta · {money}', other: 'Stimate {n} sigarette · {money}' },
-  'day.noteEst': 'Nessuna registrazione: per i calcoli questo giorno vale la tua media ({base}). Aggiungi le sigarette che ricordi oppure segnalo come giornata senza fumo.',
-  'day.noteFree': 'Giornata senza fumo, complimenti! 🎉',
   'day.noteBefore': 'Questo giorno è prima della data di inizio, quindi non entra nei calcoli.',
   'day.time': 'Orario',
   'day.add': 'Aggiungi',
   'day.future': 'Non puoi aggiungere un orario nel futuro',
-  'day.markFree': 'Segna come giornata senza fumo',
-  'day.unmarkFree': 'Togli "senza fumo"',
 
   // ---- Pacchetti ----
   'packs.next': 'Prossimo pacchetto tra',
@@ -71,6 +65,7 @@ export default {
   'packs.pausedRow': 'Timer in pausa: apri un pacchetto',
   'packs.toOpen': '{n} da aprire',
   'packs.toOpenBox': 'da aprire',
+  'packs.extra': { one: '{n} pacchetto extra', other: '{n} pacchetti extra' },
   'packs.noGame': 'Salva le impostazioni nel Tracker<br>per ricevere i pacchetti di benvenuto.',
   'packs.noCards': 'Carte non disponibili',
   'packs.open': 'Apri il pacchetto',
@@ -86,6 +81,17 @@ export default {
   'packs.sumDust': '+{dust} polvere',
   'packs.again': 'Apri un altro ({n})',
   'packs.done': 'Fatto',
+
+  // ---- Premio della domenica ----
+  'week.title': 'La tua settimana',
+  'week.text': 'Questa settimana hai fumato in media {avg} sigarette al giorno. La tua media è {base}: cosa vuoi fare?',
+  'week.noDown': 'Per poter abbassare la media, la settimana deve stare sotto {lim} sigarette al giorno.',
+  'week.down': 'Abbassa la media a {n}',
+  'week.keep': 'Resta a {n}',
+  'week.up': 'Alza la media a {n}',
+  'week.packs': { one: '+{n} pacchetto extra', other: '+{n} pacchetti extra' },
+  'week.noPacks': 'nessun pacchetto',
+  'week.got': { one: '+{n} pacchetto extra!', other: '+{n} pacchetti extra!' },
 
   // ---- Rivelazione di una carta (pacchetti e creazione) ----
   'reveal.flip': 'Gira la carta',
@@ -106,7 +112,7 @@ export default {
   'album.tapFlip': 'Tocca la carta per girarla',
   'album.notFound': 'Non ancora trovata',
   'album.info': 'Statistiche e fonti',
-  'craft.need': 'Servono {cost} polvere (ne hai {dust})',
+  'craft.need': 'Servono {cost} polveri (ne hai {dust})',
   'craft.button': 'Crea con {cost} polvere',
   'craft.dialog': 'Crea una carta',
   'craft.title': 'Crea la carta {num}',
@@ -177,6 +183,7 @@ export default {
   'settings.perPack': 'Sigarette per pacchetto',
   'settings.base': 'Media giornaliera',
   'settings.basePh': 'es. 12',
+  'settings.baseSetup': 'Sceglila bene: dopo si cambia solo la domenica, con i pacchetti extra.',
   'settings.start': 'Conta a partire dal',
   'settings.theme': 'Tema',
   'settings.themeLight': 'Chiaro',
@@ -204,6 +211,7 @@ export default {
   'intro.title': 'Colleziona le carte',
   'intro.p1': 'Ogni carta è una sostanza del fumo di tabacco: scopri cos’è e cosa fa al corpo.',
   'intro.p2': 'I pacchetti arrivano tanto più spesso quanto meno fumi: ogni sigaretta allunga l’attesa del prossimo.',
+  'intro.sunday': 'Ogni domenica ricevi pacchetti extra, e ancora di più se abbassi la tua media.',
   'intro.p3': '<b>Per cominciare, 5 pacchetti in regalo!</b>',
   'intro.ok': 'Apri i pacchetti',
   'wipe.title': 'Eliminare tutti i dati?',

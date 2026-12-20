@@ -1,29 +1,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, tick, pending, hoursToNext, takePack, owed, progress, dayPenalty, BASE_H, MAX_PENDING, MAX_TIMER_H, WELCOME_PACKS } from '../js/packs.js';
+import { newGame, tick, pending, toOpen, packsOpened, hoursToNext, takePack, owed, progress, dayPenalty, BASE_H, MAX_PENDING, MAX_TIMER_H, WELCOME_PACKS } from '../js/packs.js';
+import { bonus, weekAvg, offer, settleWeeks, choose, sundayOf, BIG } from '../js/weekly.js';
 import fs from 'node:fs';
 import { rollPack, addToCollection, craft, craftCost, SLOTS } from '../js/cards.js';
 import { key, HOUR } from '../js/util.js';
 
-// A tiny world: smokes per day, smoke-free days, today's date drives "est".
+// A tiny world: smokes per day; a day with nothing recorded counts as zero.
 function world(media = 6) {
-  const w = { media, smokes: [], free: {} };
+  const w = { media, smokes: [] };
   w.count = k => w.smokes.filter(t => key(t) === k).length;
   w.ctx = {
     media,
-    charge: (k, now) => {
-      if (w.start && k < w.start) return null;
-      const n = w.count(k);
-      if (k < key(now) && n === 0 && !w.free[k]) return { n: 0, est: true };
-      return { n, est: false };
-    },
+    charge: k => (w.start && k < w.start ? null : { n: w.count(k) }),
   };
   return w;
 }
 const T0 = new Date(2026, 11, 20, 8, 0).getTime(); // Sunday 08:00
 const at = h => T0 + h * HOUR;
-// Old timer tests start with a single pending pack, as if the other welcome packs were opened.
-const fresh = (t, w) => { const g = newGame(t, w.ctx); g.opened = WELCOME_PACKS - 1; return g; };
+// Timer tests start with a single timer pack waiting and no extra packs.
+const fresh = (t, w) => { const g = newGame(t, w.ctx); g.extra = 0; g.earned = 1; return g; };
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 const cost = n => dayPenalty(n, 6);      // a day's penalty for n cigarettes, average 6
 
@@ -60,8 +56,8 @@ test('smoking exactly the average yields 2 packs a day, a smoke-free day yields 
   const w = world(6); const g = newGame(d2, w.ctx); g.opened = g.earned;
   for (let i = 0; i < 6; i++) { const t = d2 + (i * 4 + 1) * HOUR; tick(g, t, w.ctx); w.smokes.push(t); tick(g, t, w.ctx); g.opened = g.earned; }
   tick(g, d3, w.ctx);
-  assert.equal(g.earned - WELCOME_PACKS, 2);
-  const w2 = world(6); w2.free['2026-12-21'] = 1;
+  assert.equal(g.earned, 2);
+  const w2 = world(6);
   const g2 = newGame(d2, w2.ctx); g2.opened = g2.earned;
   tick(g2, d3, w2.ctx);
   assert.equal(pending(g2), 4);
@@ -88,7 +84,7 @@ test('one pack never takes more than 12h: the excess moves to the next packs', (
 });
 
 test('penalty beyond 4 packs is dropped', () => {
-  const w = world(6); w.free['2026-12-21'] = 1; const g = fresh(T0, w); g.opened = g.earned;
+  const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
   for (let i = 0; i < 18; i++) w.smokes.push(at(1));  // 72h of penalty
   tick(g, at(1), w.ctx);
   close(owed(g), MAX_PENDING * (MAX_TIMER_H - BASE_H));
@@ -144,7 +140,7 @@ test('a game saved before the caps keeps its debt within them', () => {
 });
 
 test('clock stops at 4 pending, smoking still adds debt', () => {
-  const w = world(6); w.free['2026-12-20'] = 1; const g = fresh(T0, w);
+  const w = world(6); const g = fresh(T0, w);
   tick(g, at(18), w.ctx); assert.equal(pending(g), MAX_PENDING);
   assert.equal(hoursToNext(g), null);
   tick(g, at(20), w.ctx); close(g.prog, 0);
@@ -153,26 +149,32 @@ test('clock stops at 4 pending, smoking still adds debt', () => {
   close(g.prog, 1 - cost(1));                      // the 2h paused were not counted
 });
 
-test('an unrecorded day is charged at midnight and refunded when marked free', () => {
+test('an unrecorded day counts as zero: nothing is charged at midnight', () => {
   const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
-  const mid = new Date(2026, 11, 21).getTime();
-  tick(g, mid, w.ctx);                    // Sunday ends: nothing recorded after start? T0 day had no smokes
-  close(g.prog, 4 - 6);                   // 16h -> 2 packs + 4h, then Sunday costs 12h: 6h on this pack
-  close(owed(g), 12);                     // and 6h on the next one
-  w.free['2026-12-20'] = 1; tick(g, mid, w.ctx);
-  close(g.prog, 4); close(owed(g), 0);
+  tick(g, new Date(2026, 11, 21).getTime(), w.ctx);
+  close(g.prog, 4); close(owed(g), 0);   // 16h -> 2 packs + 4h
 });
 
-test('adding a cigarette to an estimated day replaces the estimate', () => {
+test('a cigarette added to a past day is charged when added, and refunded when deleted', () => {
   const w = world(6); const g = fresh(T0, w);
   const mid = new Date(2026, 11, 21, 9).getTime();
   const total = () => g.earned * BASE_H + g.prog - g.debt; // progress including packs earned
   tick(g, mid, w.ctx); const p = total();
   w.smokes.push(at(2)); tick(g, mid, w.ctx);   // a smoke on Sunday, added on Monday
-  close(total() - p, 12 - cost(1));
-  g.opened = g.earned;                         // (packs stay earned)
-  w.smokes.pop(); tick(g, mid, w.ctx);         // deleted again: the estimate is charged back
+  close(total() - p, -cost(1));
+  w.smokes.pop(); tick(g, mid, w.ctx);
   close(total() - p, 0);
+});
+
+test('a game saved before the extra packs: estimated days stay served, the bonus starts next Sunday', () => {
+  const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
+  delete g.extra; delete g.xOpened; delete g.week; delete g.minBase;
+  g.charged['2026-12-19'] = { n: 0, est: true, s: [[12, 0]] };
+  const mon = new Date(2026, 11, 21, 9).getTime();
+  tick(g, mon, w.ctx);
+  assert.equal(g.extra, 0); assert.equal(g.week, '2026-12-20'); assert.equal(g.minBase, 6);
+  assert.deepEqual(g.charged['2026-12-19'], { n: 0, s: [] });
+  close(owed(g), 0);                     // no refund for the estimate
 });
 
 test('days before the start date are neither charged nor refunded', () => {
@@ -233,13 +235,65 @@ test('ensure: a pack without the rarity gets it in the last slot', () => {
   for (let i = 0; i < 200; i++) assert.ok(rollPack(CAT, Math.random, { ensure: 3 }).some(c => c.rarity === 3));
 });
 
-test('welcome: 5 packs, clock waits until fewer than 4', () => {
+test('welcome: 5 extra packs, the clock runs; timer packs are opened first', () => {
   const w = world(); const g = newGame(T0, w.ctx);
-  assert.equal(pending(g), WELCOME_PACKS);
-  assert.equal(hoursToNext(g), null);
-  tick(g, at(3), w.ctx); assert.equal(pending(g), 5);
-  takePack(g); takePack(g); tick(g, at(4), w.ctx);
-  close(hoursToNext(g), 5);                   // the clock restarted once fewer than 4 were waiting
+  assert.equal(pending(g), 0); assert.equal(g.extra, WELCOME_PACKS); assert.equal(toOpen(g), WELCOME_PACKS);
+  close(hoursToNext(g), BASE_H);
+  tick(g, at(6), w.ctx); assert.equal(pending(g), 1); assert.equal(toOpen(g), 6);
+  takePack(g); assert.equal(pending(g), 0); assert.equal(g.extra, 5);
+  takePack(g); assert.equal(g.extra, 4); assert.equal(packsOpened(g), 2);
+  for (let i = 0; i < 4; i++) assert.ok(takePack(g));
+  assert.equal(takePack(g), false);
+});
+
+// ---- Sunday bonus ----
+const SUN = '2026-12-27', SAT = '2026-12-26';
+
+test('sunday bonus: amounts, lower averages get more', () => {
+  assert.deepEqual([0, 1, 2, 3, 5, 10, 20, 30].map(bonus), [16, 9, 7, 6, 4, 3, 3, 2]);
+  assert.equal(sundayOf('2026-12-21'), '2026-12-20');
+  assert.equal(sundayOf('2026-12-20'), '2026-12-20');
+});
+
+test('sunday bonus: the week runs from Monday (or the start) to Saturday, unrecorded days are zero', () => {
+  const n = { '2026-12-21': 7, '2026-12-26': 5 };
+  close(weekAvg(SUN, '2026-01-01', k => n[k] || 0), 2);   // 12 in 6 days
+  close(weekAvg(SUN, SAT, k => n[k] || 0), 5);            // started on Saturday: one day
+  assert.equal(weekAvg(SUN, SUN, () => 0), null);         // started on Sunday: no week yet
+});
+
+test('sunday bonus: down only below the average + 1, big bonus only for a new lowest average', () => {
+  assert.equal(offer(SUN, 10, 10, 11).down, null);
+  assert.deepEqual(offer(SUN, 10, 10, 10.9).down, { to: 9, packs: BIG * bonus(9) });
+  assert.deepEqual(offer(SUN, 10, 8, 3).down, { to: 9, packs: bonus(9) });   // 8 already reached
+  assert.equal(offer(SUN, 0, 0, 0).down, null);
+  const o = offer(SUN, 10, 10, 2);
+  assert.equal(o.keep, bonus(10)); assert.equal(o.up, 11);
+});
+
+test('sunday bonus: choosing, and a Sunday left without a choice', () => {
+  const w = world(10); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);  // Tuesday
+  assert.equal(g.week, '2026-12-20');
+  const wk = { base: 10, startK: '2026-12-22', countOn: () => 0 };
+  assert.equal(settleWeeks(g, SAT, wk), null);
+  const o = settleWeeks(g, SUN, wk);
+  assert.equal(o.day, SUN); assert.equal(o.avg, 0);
+  const r = choose(g, o, 'down');
+  assert.deepEqual(r, { base: 9, packs: BIG * bonus(9) });
+  assert.equal(g.minBase, 9); assert.equal(g.extra, WELCOME_PACKS + r.packs);
+  assert.equal(settleWeeks(g, SUN, { ...wk, base: 9 }), null);     // chosen: no offer again
+  const e = g.extra;
+  assert.equal(settleWeeks(g, '2027-01-11', { ...wk, base: 9 }), null);  // two Sundays missed
+  assert.equal(g.extra, e + 2 * bonus(9)); assert.equal(g.week, '2027-01-10');
+  const up = choose(g, offer('2027-01-17', 9, 9, 3), 'up');
+  assert.deepEqual(up, { base: 10, packs: 0 });
+});
+
+test('sunday bonus: a game started on Sunday waits for the next one', () => {
+  const w = world(10); const g = newGame(new Date(2026, 11, 20, 9).getTime(), w.ctx);
+  assert.equal(settleWeeks(g, '2026-12-20', { base: 10, startK: '2026-12-20', countOn: () => 0 }), null);
+  assert.equal(g.extra, WELCOME_PACKS);
+  assert.ok(settleWeeks(g, SUN, { base: 10, startK: '2026-12-20', countOn: () => 0 }));
 });
 
 test('cards: duplicates become dust, crafting', () => {

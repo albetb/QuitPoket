@@ -3,35 +3,39 @@
 // Rules (see "Tracker collezione di carte.md"):
 //  - without smoking a pack arrives every BASE_H hours (4 a day);
 //  - a day's cigarettes push the timer back by dayPenalty(n): each one costs a little more than the
-//    one before, and a day at the average costs DAY_PENALTY_H (12 h), like an unrecorded day;
-//  - a past day with nothing recorded costs DAY_PENALTY_H, refunded if marked smoke-free
-//    or replaced by the real count;
+//    one before, and a day at the average costs DAY_PENALTY_H (12 h);
+//  - a day with nothing recorded counts as zero cigarettes (no estimate);
 //  - penalties are charged when they are recorded and never rewrite the past;
 //  - the timer of one pack never exceeds MAX_TIMER_H in total (BASE_H + its penalty): time
 //    already passed always counts, the excess moves to the next packs, and what does not fit
 //    in MAX_PENDING packs is dropped;
-//  - a refund (a day marked smoke-free, a cigarette deleted) undoes the day's latest charges first
+//  - a refund (a cigarette deleted) undoes the day's latest charges first
 //    and gives back only what they actually added: a cigarette dropped by the caps gives back
 //    nothing. What comes back is penalty still waiting first, then progress (a late fix is free);
 //  - at most MAX_PENDING packs wait unopened: the clock stops, but penalties still count;
+//  - extra packs (welcome, Sunday bonus) are counted apart, with no limit, and do not stop the clock;
+//    the timer's packs are opened first;
 //  - packs already earned are never taken back.
 //
 // game = {
 //   v, start, last,      // version, game start and last tick (ms)
 //   prog,                // hours elapsed toward the next pack minus its penalty `pen` (can be negative)
 //   pen, debt,           // penalty hours on the current pack (<= MAX_EXTRA_H) / waiting for the next ones
-//   earned, opened,      // packs earned / opened since the start
-//   charged,             // {'YYYY-MM-DD': {n, est, s}} what each day has been charged so far;
+//   earned, opened,      // timer packs earned / opened since the start
+//   extra, xOpened,      // extra packs waiting / extra packs opened
+//   charged,             // {'YYYY-MM-DD': {n, s}} what each day has been charged so far;
 //                        //   s = [[added, dropped], ...] each charge, oldest first: hours actually
 //                        //   added and hours dropped by the caps (or not charged: before the game)
 //   dust, coll,          // dust balance, {cardId: copies owned}
 //   seen,                // {cardId: 0} cards obtained and not yet looked at
 //   topGiven,            // the welcome top-rarity card has been given
 //   lastSeenEarned,      // `earned` the last time the packs tab was shown
+//   week, minBase,       // Sunday bonus: last Sunday handled, lowest average reached (see weekly.js)
 // }
-// ctx = { charge(dayKey, nowMs) -> {n, est} | null (day not counted: left as it is), media }
+// ctx = { charge(dayKey, nowMs) -> {n} | null (day not counted: left as it is), media }
 
 import { HOUR, key, nextKey, nextMidnight } from './util.js';
+import { sundayOf, prevKey } from './weekly.js';
 
 export const BASE_H = 6;
 export const MAX_PENDING = 4;
@@ -39,10 +43,15 @@ export const DAY_PENALTY_H = 12;
 export const MAX_TIMER_H = 12;    // one pack never takes longer than this, penalty included
 export const MAX_EXTRA_H = MAX_TIMER_H - BASE_H;
 const MAX_QUEUED_H = MAX_PENDING * MAX_EXTRA_H; // penalty spread over at most MAX_PENDING packs
-export const WELCOME_PACKS = 5;   // can exceed MAX_PENDING: the clock waits until fewer than 4 are left
+export const WELCOME_PACKS = 5;   // extra packs: they do not stop the clock
 export const GAME_VERSION = 2;
 
+/** Timer packs waiting (at most MAX_PENDING, except in games saved before the extra packs). */
 export const pending = g => g.earned - g.opened;
+/** Every pack waiting to be opened: the timer's and the extra ones. */
+export const toOpen = g => pending(g) + (g.extra || 0);
+/** Packs opened since the start, of any kind. */
+export const packsOpened = g => g.opened + (g.xOpened || 0);
 /**
  * Penalty hours for n cigarettes in a day. The i-th costs 12h/m * (1/2 + (i - 1/2)/m): about half the
  * flat 12h/m for the first, about 1.5x at the average, more beyond. n = m costs exactly 12 h.
@@ -52,29 +61,40 @@ export function dayPenalty(n, media) {
   return DAY_PENALTY_H / 2 * (n / m + (n / m) ** 2);
 }
 
-const hoursOf = (c, media) => c.est ? DAY_PENALTY_H : dayPenalty(c.n, media);
-const same = (a, b) => a.n === b.n && !!a.est === !!b.est;
+const hoursOf = (c, media) => dayPenalty(c.n, media);
 
 export function newGame(now, ctx) {
   const g = {
     v: GAME_VERSION, start: now, last: now, prog: 0, pen: 0, debt: 0,
-    earned: WELCOME_PACKS, opened: 0,
+    earned: 0, opened: 0, extra: WELCOME_PACKS, xOpened: 0,
     charged: {}, dust: 0, coll: {}, seen: {},
     topGiven: false, lastSeenEarned: 0,
+    // The first Sunday bonus comes on the first Sunday after the start day.
+    week: sundayOf(key(now)), minBase: ctx.media,
   };
   // Cigarettes already smoked today, before the game existed, are not charged.
-  const c = { n: 0, est: false, ...ctx.charge(key(now), now) };
-  g.charged[key(now)] = { n: c.n, est: !!c.est, s: [[0, hoursOf(c, ctx.media)]] };
+  const c = { n: 0, ...ctx.charge(key(now), now) };
+  g.charged[key(now)] = { n: c.n, s: [[0, hoursOf(c, ctx.media)]] };
   return g;
 }
 
-/** Games saved before the caps: the old debt becomes waiting penalty, within the caps. */
-function migrate(g) {
-  if (g.pen !== undefined) return;
-  const d = Math.max(0, -g.prog);
-  g.pen = Math.min(MAX_EXTRA_H, d);
-  g.debt = Math.min(MAX_QUEUED_H - g.pen, d - g.pen);
-  if (g.prog < 0) g.prog = -g.pen;
+/** Bring a game saved by an older version up to the current fields. */
+function migrate(g, now, ctx) {
+  // Before the caps: the old debt becomes waiting penalty, within the caps.
+  if (g.pen === undefined) {
+    const d = Math.max(0, -g.prog);
+    g.pen = Math.min(MAX_EXTRA_H, d);
+    g.debt = Math.min(MAX_QUEUED_H - g.pen, d - g.pen);
+    if (g.prog < 0) g.prog = -g.pen;
+  }
+  // Before the extra packs and the Sunday bonus. Days that were estimated (12 h, nothing recorded)
+  // now count as zero: what they charged stays served, so nothing is refunded.
+  if (g.extra === undefined) {
+    g.extra = 0; g.xOpened = 0;
+    for (const [k, c] of Object.entries(g.charged)) if (c.est) g.charged[k] = { n: 0, s: [] };
+    g.week = sundayOf(prevKey(key(now)));
+    g.minBase = ctx.media;
+  }
 }
 
 /** A pack is complete: start the next one, which takes its share of the waiting penalty. */
@@ -140,26 +160,25 @@ function reconcile(g, now, ctx) {
   for (let k = key(g.start); k <= today; k = nextKey(k)) {
     const want = ctx.charge(k, now);
     if (!want) continue;                 // not counted (before the start date): no charge, no refund
-    const had = g.charged[k] || { n: 0, est: false, s: [] };
-    if (same(want, had)) continue;
+    const had = g.charged[k] || { n: 0, s: [] };
+    if (want.n === had.n) continue;
     const full = hoursOf(had, ctx.media);
     // Days charged before this history was kept: h = what was added (all of it if unknown).
     const s = had.s ? had.s.map(x => x.slice()) : [[had.h ?? full, full - (had.h ?? full)]];
     const delta = hoursOf(want, ctx.media) - full;
     if (delta > 0) { const a = penalize(g, delta); s.push([a, delta - a]); }
     else refund(g, undo(s, -delta));
-    g.charged[k] = { n: want.n, est: !!want.est, s };
+    g.charged[k] = { n: want.n, s };
   }
   settle(g);
 }
 
 /**
- * Bring the game up to `now`: run the clock day by day (so a day that ends unrecorded is
- * charged at its midnight), then charge whatever changed. Call after every change and
- * periodically.
+ * Bring the game up to `now`: run the clock day by day (each day is charged as it stood at its
+ * midnight), then charge whatever changed. Call after every change and periodically.
  */
 export function tick(g, now, ctx) {
-  migrate(g);
+  migrate(g, now, ctx);
   while (g.last < now) {
     const m = nextMidnight(g.last);
     if (m > now) { advance(g, now); break; }
@@ -182,10 +201,9 @@ export function hoursToNext(g) {
   return BASE_H - g.prog;
 }
 
-/** Take one pack off the pending count. Returns false if there is none. */
+/** Take one pack to open: a timer pack first (it restarts the clock), else an extra one. */
 export function takePack(g) {
-  if (pending(g) <= 0) return false;
-  g.opened++;
-  settle(g);
-  return true;
+  if (pending(g) > 0) { g.opened++; settle(g); return true; }
+  if (g.extra > 0) { g.extra--; g.xOpened++; return true; }
+  return false;
 }

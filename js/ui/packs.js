@@ -1,7 +1,7 @@
 // Packs: the timer row on the tracker, and the Pacchetti tab where packs are opened.
 import { state } from '../store.js';
 import { $, fmtDur, buzz } from '../util.js';
-import { pending, hoursToNext, MAX_PENDING, progress as share } from '../packs.js';
+import { pending, toOpen, hoursToNext, MAX_PENDING, progress as share } from '../packs.js';
 import { RARITIES, CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
@@ -32,9 +32,8 @@ export function render() {
     stage().innerHTML = `<div class="bigpack empty">${packHTML()}</div><div class="hint">${t('packs.noGame')}</div>`;
     return;
   }
-  const n = pending(g), tm = timerText(g);
+  const n = toOpen(g), p = pending(g), x = g.extra || 0, tm = timerText(g);
 
-  // Tracker row
   // Tracker row: grey pack when there is nothing to open, green when there is, number from 2 up.
   $('rowN').textContent = n;
   $('rowN').hidden = n < 2;
@@ -51,9 +50,12 @@ export function render() {
   $('pkLbl').textContent = tm.lbl;
   $('pkTime').textContent = tm.num;
   $('pkBar').style.width = progress(g) * 100 + '%';
-  $('pkDots').innerHTML = n > MAX_PENDING
-    ? `<b class="box">${n}</b><span>${t('packs.toOpenBox')}</span>`
-    : `<span class="slots">${Array.from({ length: MAX_PENDING }, (_, i) => `<b class="${i < n ? 'on' : ''}"></b>`).join('')}</span><span>${t('packs.toOpen', { n })}</span>`;
+  // Timer packs as 4 squares (a box in games saved before the extra packs, which could hold more);
+  // extra packs, when there are some, in a small box on the left of the squares.
+  const xbox = x ? `<b class="xbox" title="${t('packs.extra', { n: x })}">${x}</b>` : '';
+  $('pkDots').innerHTML = p > MAX_PENDING
+    ? `<span class="pk-row">${xbox}<b class="box">${p}</b></span><span>${t('packs.toOpenBox')}</span>`
+    : `<span class="pk-row">${xbox}<span class="slots">${Array.from({ length: MAX_PENDING }, (_, i) => `<b class="${i < p ? 'on' : ''}"></b>`).join('')}</span></span><span>${t('packs.toOpen', { n })}</span>`;
 
   if (!res) showIdle();
 }
@@ -77,7 +79,7 @@ const busy = on => $('pkTimer').hidden = on;
 
 function showIdle() {
   busy(false); glow();
-  const n = pending(state.game);
+  const n = toOpen(state.game);
   if (!catalog?.length) { stage().innerHTML = `<div class="hint">${t('packs.noCards')}</div>`; return; }
   stage().innerHTML = n
     ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}">${packHTML(t('packs.band', { n: CARDS_PER_PACK }))}</button>
@@ -139,7 +141,7 @@ function flip() {
 
 function summary() {
   done = true; glow();
-  const n = pending(state.game);
+  const n = toOpen(state.game);
   const news = res.filter(r => r.isNew).length, dust = res.reduce((s, r) => s + r.dust, 0);
   stage().innerHTML = `<div class="step">${news ? t('packs.sumNew', { n: news }) : t('packs.sumNone')}${dust ? ' · ' + t('packs.sumDust', { dust }) : ''}</div>
 <div class="summary">${res.map((r, i) => `<div class="tile" style="animation-delay:${i * 60}ms">${r.isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${cardHTML(r.card, catalog.length)}</div>`).join('')}</div>
@@ -164,6 +166,9 @@ export function init(cat, { goAlbum }) {
     }
   });
 }
+
+/** A pack is being opened (cards still to reveal): no pop-up should cover it. */
+export const opening = () => !!res && !done;
 
 /** Leaving the tab after the summary resets the stage; mid-reveal it is kept. */
 export function leave() { if (res && done) finish(); }

@@ -1,7 +1,8 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
 import { state, commit, newId } from './store.js';
-import { recount, dayCharge } from './stats.js';
-import { tick, newGame, takePack, BASE_H, WELCOME_PACKS, GAME_VERSION } from './packs.js';
+import { recount, dayCharge, countOn, startKey } from './stats.js';
+import { tick, newGame, takePack, toOpen, packsOpened, BASE_H, WELCOME_PACKS, GAME_VERSION } from './packs.js';
+import { settleWeeks, choose } from './weekly.js';
 import { rollPack, addToCollection, craft as craftCard } from './cards.js';
 import { key } from './util.js';
 
@@ -14,14 +15,31 @@ export const onTimerJump = fn => listeners.push(fn);
 // Progress including packs earned and penalty waiting for the next packs.
 const total = g => g.earned * BASE_H + g.prog - g.debt;
 
-/** Recount, bring the timer up to now, no save. The game exists only once settings were saved. */
+let offer = null;   // this Sunday's choice, while it is still to make
+
+/** Recount, bring the timer and the Sunday bonus up to now, no save. The game exists only once settings were saved. */
 function sync() {
   recount();
   if (!state.setup.done) return;
   const now = Date.now();
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
+  state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
   tick(state.game, now, ctx);
+  offer = settleWeeks(state.game, key(now), { base: state.cfg.base, startK: startKey(), countOn });
+}
+
+/** This Sunday's offer ({day, avg, base, keep, down, up}, see weekly.js), or null. */
+export const weekOffer = () => offer;
+
+/** Make this Sunday's choice ('keep' | 'down' | 'up'). Returns the extra packs given, or null. */
+export function chooseWeek(c) {
+  sync();
+  if (!offer) return null;
+  const o = offer;
+  let packs = 0;
+  change(() => { const r = choose(state.game, o, c); state.cfg.base = r.base; packs = r.packs; });
+  return packs;
 }
 
 /** Bring everything up to date, save and re-render. */
@@ -42,24 +60,23 @@ function change(fn) {
 }
 
 export function addSmoke(t) {
-  change(() => {
-    state.smokes.push({ id: newId(), t });
-    delete state.free[key(t)];
-  });
+  change(() => { state.smokes.push({ id: newId(), t }); });
 }
 
 export function delSmoke(id) {
   change(() => { state.smokes = state.smokes.filter(s => s.id !== id); });
 }
 
-export function setFree(k, on) {
-  change(() => { if (on) state.free[k] = 1; else delete state.free[k]; });
-}
-
-/** Save the settings. The first save completes the setup and creates the game (welcome packs). */
+/**
+ * Save the settings. The first save completes the setup and creates the game (welcome packs).
+ * The average is set only then: later it changes only with the Sunday bonus.
+ */
 export function saveCfg(cfg) {
   const first = !state.setup.done;
-  change(() => { state.cfg = cfg; state.setup.done = true; });
+  change(() => {
+    state.cfg = first ? { ...cfg, base0: cfg.base } : { ...cfg, base: state.cfg.base, base0: state.cfg.base0 };
+    state.setup.done = true;
+  });
   return first;
 }
 
@@ -72,12 +89,12 @@ export function openPack(catalog) {
   update();
   const g = state.game;
   if (!takePack(g)) return null;
-  // The last welcome pack hides a top-rarity card in its last slot.
-  const guaranteeTop = !g.topGiven && g.opened >= WELCOME_PACKS;
+  // The 5th pack opened (the last welcome pack) hides a top-rarity card in its last slot.
+  const guaranteeTop = !g.topGiven && packsOpened(g) >= WELCOME_PACKS;
   if (guaranteeTop) g.topGiven = true;
-  // The 4th welcome pack holds an Epic card if none has come yet (in its last slot, unless drawn).
+  // The 4th pack holds an Epic card if none has come yet (in its last slot, unless drawn).
   const EPIC = 3;
-  const ensure = g.opened === WELCOME_PACKS - 1 && !catalog.some(c => c.rarity === EPIC && g.coll[c.id])
+  const ensure = packsOpened(g) === WELCOME_PACKS - 1 && !catalog.some(c => c.rarity === EPIC && g.coll[c.id])
     ? EPIC : null;
   const res = addToCollection(g, rollPack(catalog, Math.random, { guaranteeTop, ensure }));
   for (const r of res) if (r.isNew) g.seen[r.card.id] = 0; // 0 = new, not yet looked at in the album
@@ -100,7 +117,7 @@ export function packsSeen() {
 /** A pack arrived since the packs tab was last looked at, and some are waiting. */
 export const newPackArrived = () => {
   const g = state.game;
-  return !!g && g.earned > (g.lastSeenEarned || 0) && g.earned > g.opened;
+  return !!g && g.earned > (g.lastSeenEarned || 0) && toOpen(g) > 0;
 };
 
 export function markSeen(id) {

@@ -48,20 +48,14 @@ export default {
   'tracker.prevMonth': 'Previous month',
   'tracker.nextMonth': 'Next month',
   'tracker.calDay': { one: '{day}: {n} cigarette', other: '{day}: {n} cigarettes' },
-  'tracker.calDayEst': { one: '{day}: an estimated {n} cigarette', other: '{day}: an estimated {n} cigarettes' },
 
   // ---- Day sheet ----
   'day.today': 'Today',
   'day.count': { one: '{n} cigarette · {money}', other: '{n} cigarettes · {money}' },
-  'day.countEst': { one: 'An estimated {n} cigarette · {money}', other: 'An estimated {n} cigarettes · {money}' },
-  'day.noteEst': 'Nothing logged: for the calculations this day counts as your average ({base}). Add the cigarettes you remember, or mark it as a smoke-free day.',
-  'day.noteFree': 'Smoke-free day, well done! 🎉',
   'day.noteBefore': 'This day is before the start date, so it isn’t counted.',
   'day.time': 'Time',
   'day.add': 'Add',
   'day.future': 'You can’t add a time in the future',
-  'day.markFree': 'Mark as a smoke-free day',
-  'day.unmarkFree': 'Remove "smoke-free"',
 
   // ---- Packs ----
   'packs.next': 'Next pack in',
@@ -71,6 +65,7 @@ export default {
   'packs.pausedRow': 'Timer paused: open a pack',
   'packs.toOpen': '{n} to open',
   'packs.toOpenBox': 'to open',
+  'packs.extra': { one: '{n} extra pack', other: '{n} extra packs' },
   'packs.noGame': 'Save your settings in the Tracker<br>to get your welcome packs.',
   'packs.noCards': 'Cards unavailable',
   'packs.open': 'Open the pack',
@@ -86,6 +81,17 @@ export default {
   'packs.sumDust': '+{dust} dust',
   'packs.again': 'Open another ({n})',
   'packs.done': 'Done',
+
+  // ---- Sunday bonus ----
+  'week.title': 'Your week',
+  'week.text': 'This week you smoked {avg} cigarettes a day on average. Your average is {base}: what do you want to do?',
+  'week.noDown': 'To lower your average, the week has to stay under {lim} cigarettes a day.',
+  'week.down': 'Lower the average to {n}',
+  'week.keep': 'Stay at {n}',
+  'week.up': 'Raise the average to {n}',
+  'week.packs': { one: '+{n} extra pack', other: '+{n} extra packs' },
+  'week.noPacks': 'no packs',
+  'week.got': { one: '+{n} extra pack!', other: '+{n} extra packs!' },
 
   // ---- Card reveal (packs and crafting) ----
   'reveal.flip': 'Flip the card',
@@ -177,6 +183,7 @@ export default {
   'settings.perPack': 'Cigarettes per pack',
   'settings.base': 'Daily average',
   'settings.basePh': 'e.g. 12',
+  'settings.baseSetup': 'Choose carefully: later it only changes on Sundays, with the extra packs.',
   'settings.start': 'Count starting from',
   'settings.theme': 'Theme',
   'settings.themeLight': 'Light',
@@ -204,6 +211,7 @@ export default {
   'intro.title': 'Collect the cards',
   'intro.p1': 'Each card is a substance found in tobacco smoke: discover what it is and what it does to the body.',
   'intro.p2': 'The less you smoke, the more often card packs arrive: each cigarette makes the wait for the next one a little longer.',
+  'intro.sunday': 'Every Sunday you get extra packs, and even more if you lower your average.',
   'intro.p3': '<b>To get you started, 5 free packs!</b>',
   'intro.ok': 'Open the packs',
   'wipe.title': 'Delete all data?',

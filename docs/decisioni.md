@@ -22,8 +22,7 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 
 - Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
 - Ogni sigaretta allunga il timer, e **ogni sigaretta del giorno costa un po' più della precedente**: la i-esima
-  costa 12 h / media × (½ + (i − ½) / media). Una giornata alla media costa sempre 12 h (come un giorno non
-  registrato); con media 10 la 1ª costa 40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6.
+  costa 12 h / media × (½ + (i − ½) / media). Una giornata alla media costa sempre 12 h; con media 10 la 1ª costa 40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6.
   Così fumare meno rende di più e fumare di più pesa di più. Il costo dipende solo da quante sigarette ha il giorno,
   quindi vale anche per quelle aggiunte dal calendario: registrarle dopo, o tutte insieme, non fa risparmiare niente.
   La curva vale dal 20/12/2026: i giorni già addebitati non sono stati ricalcolati.
@@ -37,23 +36,46 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - I giorni **prima di "Conta a partire dal"** non contano per i pacchetti: le sigarette aggiunte lì dal calendario
   non danno penalità, e spostare la data in avanti non restituisce penalità già date.
 - Massimo **4 pacchetti in attesa**: il timer si ferma, ma le sigarette fumate intanto contano comunque
-  (così non conviene tenere pacchetti chiusi per fumare "gratis").
+  (così non conviene tenere pacchetti chiusi per fumare "gratis"). I **pacchetti extra** (benvenuto e domenica)
+  si contano a parte, senza limite, e non fermano il timer; si aprono prima quelli del timer.
 - Le penalità si applicano **quando la sigaretta viene registrata**, mai riscrivendo il passato:
   i pacchetti già ottenuti non si perdono mai.
-- Un giorno passato senza registrazioni costa 12 h a mezzanotte (vale la media). Se poi lo segni "senza fumo"
-  le 12 h tornano; se aggiungi le sigarette vere, la stima viene sostituita dal conteggio reale.
-  Un rimborso annulla prima le ultime registrazioni del giorno e restituisce solo quello che avevano aggiunto
+- Un giorno senza registrazioni **vale zero sigarette** (dal 21/12/2026; prima valeva la media e costava 12 h:
+  quelle penalità già date restano). Non c'è più il pulsante "giornata senza fumo".
+  Un rimborso (una sigaretta cancellata) annulla prima le ultime registrazioni del giorno e restituisce solo quello che avevano aggiunto
   davvero: una sigaretta scartata dal tetto, se annullata, non restituisce niente (altrimenti superare il tetto e
   poi annullare cancellerebbe penalità vere). Torna prima la penalità ancora in attesa, poi come avanzamento del
   timer, così correggere tardi non costa niente.
 - Il gioco parte al **primo salvataggio delle impostazioni**; le sigarette di quel giorno già registrate non contano.
 
+## Media e premio della domenica
+
+Prima chi abbassava la media nelle impostazioni prendeva penalità più alte per le stesse sigarette (dichiarare un
+progresso non conveniva), e si poteva alzare la media per ammorbidire le penalità. Ora:
+
+- La media si sceglie **una volta sola**, al primo avvio (anche 0). Nelle impostazioni si vede ma non si cambia.
+- **Ogni domenica** si apre una finestra che resta finché non si sceglie:
+  - **Resta**: la media non cambia, premio piccolo. Sempre offerta.
+  - **Abbassa di 1**: premio grande. Offerta solo se la media della settimana è **strettamente minore di
+    media + 1** e la media non è già 0.
+  - **Alza di 1**: nessun premio. Sempre offerta.
+- La settimana va da **lunedì a sabato** (o dalla data "Conta a partire dal", se è dopo lunedì: basta un giorno);
+  i giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
+- Premio piccolo = 2 + 14 / (media + 1), arrotondato: media 0 → 16, 1 → 9, 2 → 7, 3 → 6, 5 → 4, 10–20 → 3,
+  30 → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
+- Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
+  piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
+- Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo (una volta per ogni domenica).
+- I premi vanno nei **pacchetti extra**.
+- I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
+- Le partite già in corso il 21/12/2026 tengono la media che avevano; il primo premio è la domenica dopo.
+
 ## Benvenuto e primo avvio
 
 1. Al primo avvio si aprono le impostazioni (prezzo e media vuoti e obbligatori) con sopra un pop-up di benvenuto.
    Non si chiudono finché non si salva (o non si importa un backup).
-2. Il primo salvataggio crea il gioco con **5 pacchetti di benvenuto** e porta alla tab Pacchetti.
-   I pacchetti di benvenuto possono superare il massimo di 4: il timer riparte quando ne restano meno di 4.
+2. Il primo salvataggio crea il gioco con **5 pacchetti di benvenuto**, come pacchetti extra (il timer parte
+   subito), e porta alla tab Pacchetti.
 3. Alla prima visita della tab Pacchetti un pop-up spiega carte e pacchetti.
 4. L'**ultima carta del quinto pacchetto** aperto è sempre Leggendaria. È nascosto all'utente.
 5. Se all'apertura del **quarto pacchetto** l'utente non ha ancora nessuna Epica e il pacchetto non ne contiene,
@@ -102,7 +124,8 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - **Tracker**: riga sottile con il timer; pacchetto piccolo grigio se non ce ne sono, verde se ce ne sono,
   numero sopra solo da 2 in su. Al tocco del pulsante grande appare "+x min" rosso (senza pill, solo ombra).
 - **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
-  orizzontale sopra "N da aprire", oppure il numero in un riquadro quando sono più di 4.
+  orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono pacchetti extra, un piccolo riquadro
+  arancione con il loro numero a sinistra dei quadratini.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
   Una **Leggendaria** non si gira subito: al tocco la carta trema e si illumina d'oro mentre le scintille vengono
   risucchiate (circa 1 s, tocchi ignorati), poi lampo, esplosione di scintille e la carta si gira.

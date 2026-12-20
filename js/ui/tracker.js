@@ -2,7 +2,7 @@
 import { state } from '../store.js';
 import { $, pad, key, parse, eur, fmt1, nowHM, buzz } from '../util.js';
 import { countOn, dayVal, color, savings, monthAvg, perCig, startKey } from '../stats.js';
-import { addSmoke, delSmoke, setFree } from '../actions.js';
+import { addSmoke, delSmoke } from '../actions.js';
 import { t, fmtDate } from '../i18n.js';
 
 let view = new Date(); view.setDate(1);
@@ -44,7 +44,7 @@ export function render() {
     return { d, v: dayVal(key(d)) };
   });
   const wmax = Math.max(cfg.base || 1, ...wk.map(w => w.v.n), 1);
-  $('week').innerHTML = wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><em>${v.kind === 'off' ? '–' : (v.kind === 'est' ? '~' : '') + v.n}</em><i class="${v.kind === 'est' ? 'est' : ''}" style="height:${v.kind === 'off' ? 0 : Math.max(3, v.n / wmax * 80)}%;background:${v.kind === 'off' ? 'var(--line)' : color(v.n)}"></i>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join('');
+  $('week').innerHTML = wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><em>${v.kind === 'off' ? '–' : v.n}</em><i style="height:${v.kind === 'off' ? 0 : Math.max(3, v.n / wmax * 80)}%;background:${v.kind === 'off' ? 'var(--line)' : color(v.n)}"></i>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join('');
 
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
   $('monthTitle').textContent = fmtDate(view, { month: 'long', year: 'numeric' });
@@ -52,10 +52,10 @@ export function render() {
   let h = '<span class="day blank"></span>'.repeat(lead);
   for (let d = 1; d <= dim; d++) {
     const k = key(new Date(y, m, d)), v = dayVal(k);
-    const cls = ['day', v.kind !== 'off' ? 'on' : '', v.kind === 'est' ? 'est' : '', v.kind === 'free' ? 'free' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : '', k === sel ? 'sel' : ''].join(' ');
+    const cls = ['day', v.kind !== 'off' ? 'on' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : '', k === sel ? 'sel' : ''].join(' ');
     const st = v.kind !== 'off' ? `background-color:${color(v.n)}` : '';
-    const label = v.kind === 'off' ? '' : (v.kind === 'est' ? '~' : '') + v.n;
-    h += `<button class="${cls}" data-k="${k}" style="${st}" aria-label="${t(v.kind === 'est' ? 'tracker.calDayEst' : 'tracker.calDay', { day: d, n: v.n })}"><span class="d">${d}</span><span class="c">${label}</span></button>`;
+    const label = v.kind === 'off' ? '' : v.n;
+    h += `<button class="${cls}" data-k="${k}" style="${st}" aria-label="${t('tracker.calDay', { day: d, n: v.n })}"><span class="d">${d}</span><span class="c">${label}</span></button>`;
   }
   $('grid').innerHTML = h;
   $('next').disabled = y > today.getFullYear() || (y === today.getFullYear() && m >= today.getMonth());
@@ -63,21 +63,14 @@ export function render() {
 }
 
 function renderDay() {
-  const k = sel, tk = key(new Date()), v = dayVal(k), pc = perCig(), cfg = state.cfg;
+  const k = sel, tk = key(new Date()), v = dayVal(k), pc = perCig();
   const list = state.smokes.filter(s => key(s.t) === k);
   $('detTitle').textContent = k === tk ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
-  $('detMeta').textContent = v.kind === 'est' ? t('day.countEst', { n: v.n, money: eur(v.n * pc) })
-    : t('day.count', { n: list.length, money: eur(list.length * pc) });
+  $('detMeta').textContent = t('day.count', { n: list.length, money: eur(list.length * pc) });
   const note = $('detNote');
-  if (v.kind === 'est') { note.hidden = false; note.textContent = t('day.noteEst', { base: cfg.base }); }
-  else if (v.kind === 'free') { note.hidden = false; note.textContent = t('day.noteFree'); }
-  else if (v.kind === 'off' && k < startKey()) { note.hidden = false; note.textContent = t('day.noteBefore'); }
-  else note.hidden = true;
+  note.hidden = !(v.kind === 'off' && k < startKey());
+  if (!note.hidden) note.textContent = t('day.noteBefore');
   $('times').innerHTML = list.map(s => { const d = new Date(s.t); return `<li>${pad(d.getHours())}:${pad(d.getMinutes())}<button data-del="${s.id}" aria-label="${t('common.delete')}">✕</button></li>`; }).join('');
-  const fb = $('freeBtn');
-  fb.hidden = !(v.kind === 'est' || v.kind === 'free');
-  fb.textContent = t(v.kind === 'free' ? 'day.unmarkFree' : 'day.markFree');
-  fb.className = v.kind === 'free' ? 'btn ghost' : 'btn ok';
 }
 
 export function init() {
@@ -103,7 +96,6 @@ export function init() {
   dayDlg.addEventListener('close', () => { sel = null; render(); });
   $('closeDay').addEventListener('click', () => dayDlg.close());
   $('times').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) delSmoke(b.dataset.del); });
-  $('freeBtn').addEventListener('click', () => setFree(sel, dayVal(sel).kind !== 'free'));
   $('addBtn').addEventListener('click', () => {
     const v = $('addTime').value; if (!v) { $('addTime').focus(); return; }
     const [hh, mm] = v.split(':').map(Number), d = parse(sel); d.setHours(hh, mm);

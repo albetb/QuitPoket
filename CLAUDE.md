@@ -31,8 +31,10 @@ Nessuna build, nessuna dipendenza: HTML, CSS e moduli ES serviti così come sono
 (`charge(dayKey, now)`, `media`). Non ricalcola la storia: tiene in `game.charged` cosa è già stato addebitato a ogni
 giorno e a ogni `tick` addebita o rimborsa solo la differenza (`reconcile`). È questo che garantisce che le penalità
 valgano dal momento della registrazione e che i pacchetti ottenuti non si perdano. `tick` avanza giorno per giorno
-perché un giorno non registrato viene addebitato alla sua mezzanotte. `stats.js` fornisce `dayCharge`/`dayVal`
-(giorni reali, stimati, senza fumo, fuori dal conteggio).
+(ogni giorno è addebitato com'era alla sua mezzanotte). `stats.js` fornisce `dayCharge`/`dayVal` (un giorno non
+registrato vale zero; prima di "Conta a partire dal" è fuori dal conteggio).
+**Premio della domenica (`weekly.js`, puro)**: la media (`cfg.base`) si sceglie solo al primo avvio e poi cambia
+solo con la scelta della domenica; i premi vanno in `game.extra`, pacchetti extra fuori dal limite di 4.
 
 **Il gioco esiste solo dopo il primo salvataggio delle impostazioni** (`state.setup.done`); prima `state.game` è
 `null` e le viste devono gestirlo. Se cambi la struttura di `game` in modo incompatibile, alza `GAME_VERSION`:

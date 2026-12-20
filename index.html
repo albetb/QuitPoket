@@ -111,7 +111,6 @@
   <div class="note" id="detNote" hidden></div>
   <ul class="times" id="times"></ul>
   <div class="f"><input type="time" id="addTime" data-i18n-attr="aria-label:day.time"><button class="btn pri" id="addBtn" data-i18n="day.add"></button></div>
-  <button class="btn ok" id="freeBtn" hidden></button>
   <button class="btn ghost" id="closeDay" data-i18n="common.close"></button>
  </div>
 </dialog>
@@ -129,6 +128,7 @@
   <div class="group">
    <label for="base" data-i18n="settings.base"></label>
    <div class="f"><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
+   <small id="baseHelp"></small>
    <label for="start" data-i18n="settings.start"></label>
    <div class="f"><input id="start" type="date"></div>
   </div>
@@ -195,8 +195,19 @@
   <h3 id="packsIntroT" data-i18n="intro.title"></h3>
   <p data-i18n="intro.p1"></p>
   <p data-i18n="intro.p2"></p>
+  <p data-i18n="intro.sunday"></p>
   <p data-i18n-html="intro.p3"></p>
   <button class="btn pri" id="packsIntroOk" autofocus data-i18n="intro.ok"></button>
+ </div>
+</dialog>
+
+<dialog id="weekDlg" class="pop" aria-labelledby="weekT">
+ <div class="popin">
+  <div class="popicon">🎁</div>
+  <h3 id="weekT" data-i18n="week.title"></h3>
+  <p id="weekTxt"></p>
+  <div class="wk-opts" id="weekOpts"></div>
+  <small class="wk-note" id="weekNote" hidden></small>
  </div>
 </dialog>
 

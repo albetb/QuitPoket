@@ -48,20 +48,14 @@ export default {
   'tracker.prevMonth': 'Mes anterior',
   'tracker.nextMonth': 'Mes siguiente',
   'tracker.calDay': { one: '{day}: {n} cigarrillo', other: '{day}: {n} cigarrillos' },
-  'tracker.calDayEst': { one: '{day}: {n} cigarrillo estimado', other: '{day}: {n} cigarrillos estimados' },
 
   // ---- Ficha del día ----
   'day.today': 'Hoy',
   'day.count': { one: '{n} cigarrillo · {money}', other: '{n} cigarrillos · {money}' },
-  'day.countEst': { one: '{n} cigarrillo estimado · {money}', other: '{n} cigarrillos estimados · {money}' },
-  'day.noteEst': 'Sin registros: para los cálculos este día cuenta como tu media ({base}). Añade los cigarrillos que recuerdes o márcalo como día sin fumar.',
-  'day.noteFree': '¡Día sin fumar, enhorabuena! 🎉',
   'day.noteBefore': 'Este día es anterior a la fecha de inicio, así que no entra en los cálculos.',
   'day.time': 'Hora',
   'day.add': 'Añadir',
   'day.future': 'No puedes añadir una hora en el futuro',
-  'day.markFree': 'Marcar como día sin fumar',
-  'day.unmarkFree': 'Quitar "sin fumar"',
 
   // ---- Sobres ----
   'packs.next': 'Próximo sobre en',
@@ -71,6 +65,7 @@ export default {
   'packs.pausedRow': 'En pausa: abre un sobre',
   'packs.toOpen': '{n} por abrir',
   'packs.toOpenBox': 'por abrir',
+  'packs.extra': { one: '{n} sobre extra', other: '{n} sobres extra' },
   'packs.noGame': 'Guarda los ajustes en el Registro<br>para recibir los sobres de bienvenida.',
   'packs.noCards': 'Cartas no disponibles',
   'packs.open': 'Abrir el sobre',
@@ -86,6 +81,17 @@ export default {
   'packs.sumDust': '+{dust} de polvo',
   'packs.again': 'Abrir otro ({n})',
   'packs.done': 'Listo',
+
+  // ---- Premio del domingo ----
+  'week.title': 'Tu semana',
+  'week.text': 'Esta semana has fumado de media {avg} cigarrillos al día. Tu media es {base}: ¿qué quieres hacer?',
+  'week.noDown': 'Para poder bajar la media, la semana tiene que quedar por debajo de {lim} cigarrillos al día.',
+  'week.down': 'Bajar la media a {n}',
+  'week.keep': 'Quedarse en {n}',
+  'week.up': 'Subir la media a {n}',
+  'week.packs': { one: '+{n} sobre extra', other: '+{n} sobres extra' },
+  'week.noPacks': 'ningún sobre',
+  'week.got': { one: '¡+{n} sobre extra!', other: '¡+{n} sobres extra!' },
 
   // ---- Revelación de una carta (sobres y creación) ----
   'reveal.flip': 'Girar la carta',
@@ -177,6 +183,7 @@ export default {
   'settings.perPack': 'Cigarrillos por cajetilla',
   'settings.base': 'Media diaria',
   'settings.basePh': 'p. ej. 12',
+  'settings.baseSetup': 'Elígela bien: después solo cambia los domingos, con los sobres extra.',
   'settings.start': 'Contar desde el',
   'settings.theme': 'Tema',
   'settings.themeLight': 'Claro',
@@ -204,6 +211,7 @@ export default {
   'intro.title': 'Colecciona las cartas',
   'intro.p1': 'Cada carta es una sustancia del humo del tabaco: descubre qué es y qué le hace al cuerpo.',
   'intro.p2': 'Los sobres llegan más a menudo cuanto menos fumas: cada cigarrillo alarga la espera del siguiente.',
+  'intro.sunday': 'Cada domingo recibes sobres extra, y aún más si bajas tu media.',
   'intro.p3': '<b>Para empezar, ¡5 sobres de regalo!</b>',
   'intro.ok': 'Abrir los sobres',
   'wipe.title': '¿Eliminar todos los datos?',
