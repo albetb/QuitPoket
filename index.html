@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tracker</title>
+<title>QuitPoket</title>
 <meta name="description" content="Conta le sigarette, guarda quanto risparmi e colleziona le carte delle sostanze del fumo: meno fumi, più pacchetti ricevi.">
 <meta name="theme-color" content="#17c98a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QuitPoket">
+<meta name="application-name" content="QuitPoket">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -67,12 +69,14 @@
  <div class="glow"></div>
  <main class="wrap">
   <section class="packs soft" id="pkTimer">
-   <div class="pk-t">
-    <div class="lbl" id="pkLbl">Prossimo pacchetto tra</div>
-    <div class="num" id="pkTime">–</div>
-    <div class="pk-bar"><i id="pkBar"></i></div>
-    <div class="pk-dots" id="pkDots"></div>
+   <div class="pk-head">
+    <div class="pk-t">
+     <div class="lbl" id="pkLbl">Prossimo pacchetto tra</div>
+     <div class="num" id="pkTime">–</div>
+    </div>
+    <div class="pk-count" id="pkDots" aria-live="polite"></div>
    </div>
+   <div class="pk-bar"><i id="pkBar"></i></div>
   </section>
   <div class="stage" id="stage"></div>
  </main>

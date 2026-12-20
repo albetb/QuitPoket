@@ -1,6 +1,6 @@
 {
-  "name": "Tracker",
-  "short_name": "Tracker",
+  "name": "QuitPoket",
+  "short_name": "QuitPoket",
   "description": "Conta le sigarette e colleziona le carte delle sostanze del fumo.",
   "lang": "it",
   "start_url": "./",

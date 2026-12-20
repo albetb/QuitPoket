@@ -38,7 +38,9 @@ export function render() {
   $('pkTime').innerHTML = t.num + (t.debt ? `<small>${t.debt}</small>` : '');
   $('pkTime').classList.toggle('debt', !!t.debt);
   $('pkBar').style.width = progress(g) * 100 + '%';
-  $('pkDots').innerHTML = Array.from({ length: Math.max(MAX_PENDING, n) }, (_, i) => `<b class="${i < n ? 'on' : ''}"></b>`).join('') + `<span>${n} da aprire</span>`;
+  $('pkDots').innerHTML = n > MAX_PENDING
+    ? `<b class="box">${n}</b><span>da aprire</span>`
+    : `<span class="slots">${Array.from({ length: MAX_PENDING }, (_, i) => `<b class="${i < n ? 'on' : ''}"></b>`).join('')}</span><span>${n} da aprire</span>`;
 
   if (!res) showIdle();
 }
@@ -110,7 +112,7 @@ function summary() {
   const news = res.filter(r => r.isNew).length, dust = res.reduce((s, r) => s + r.dust, 0);
   stage().innerHTML = `<div class="step">${news ? `${news} ${news === 1 ? 'carta nuova' : 'carte nuove'}` : 'Nessuna carta nuova'}${dust ? ` · +${dust} polvere` : ''}</div>
 <div class="summary">${res.map((r, i) => `<div class="tile" style="animation-delay:${i * 60}ms">${r.isNew ? '<span class="new-dot">NUOVA</span>' : ''}${cardHTML(r.card, catalog.length)}</div>`).join('')}</div>
-<div class="row"><button class="btn" data-act="album">Vai alla collezione</button>${n ? `<button class="btn pri" data-act="again">Apri un altro (${n})</button>` : '<button class="btn pri" data-act="close">Fatto</button>'}</div>`;
+<div class="row"><button class="btn" data-act="album">Collezione</button>${n ? `<button class="btn pri" data-act="again">Apri un altro (${n})</button>` : '<button class="btn pri" data-act="close">Fatto</button>'}</div>`;
 }
 
 function finish() { res = null; render(); }

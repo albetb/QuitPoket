@@ -77,24 +77,13 @@ export function front(c, total) {
   const R = RARITIES[c.rarity];
   return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${R.name}">${'<i></i>'.repeat(c.rarity + 1)}</span></div>
 <div class="c-art">${molecule(c.id, R.color)}</div>
-<div class="c-name">${esc(c.name)}</div><div class="c-formula">${esc(c.formula)}</div>
+<div class="c-name" style="--len:${[...c.name].length}">${esc(c.name)}</div><div class="c-formula">${esc(c.formula)}</div>
 <div class="c-stats">${statsRow(c)}</div></div>`;
 }
 
-const host = u => new URL(u).hostname.replace(/^www\./, '');
-
 export function info(c) {
-  const rows = STATS.map(st => {
-    const v = c.stats[st.id] || 0, est = c.est?.includes(st.id);
-    const why = (c.why?.[st.id] || []).join(' · ') || 'nessuna classificazione';
-    return `<li><span>${ICONS[st.id]}${st.name}</span>${bar(v, est)}<em>${v}</em><small>${esc(why)}</small></li>`;
-  }).join('');
-  const src = (c.sources || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(' · ');
   return `<div class="face b info"><h4>${esc(c.full || c.name)}</h4><p>${esc(c.desc)}</p>
-<h5>Dove si trova</h5><p>${esc(c.where)}</p>
-<h5>Effetti (0–${STAT_MAX})</h5><ul class="slist">${rows}</ul>
-${c.est?.length ? '<p class="estnote"><b class="sbar est" style="--v:1"></b> a strisce: valore stimato, mancano dati ufficiali</p>' : ''}
-<h5>Fonti</h5><p>${src}</p></div>`;
+<h5>Dove si trova</h5><p>${esc(c.where)}</p></div>`;
 }
 
 export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
