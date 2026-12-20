@@ -20,6 +20,8 @@ function sync() {
   const now = Date.now();
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
+  // TEMPORANEO, per provare la creazione delle carte: 1000 polvere una volta sola per gioco. Da togliere.
+  if (!state.game.testDust) { state.game.dust += 1000; state.game.testDust = true; }
   tick(state.game, now, ctx);
 }
 

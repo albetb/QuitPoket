@@ -57,7 +57,7 @@ const slideSig = c => { const g = state.game, n = g.coll[c.id] || 0; return `${n
 function slideHTML(c) {
   return (state.game.coll[c.id] || 0)
     ? cardHTML(c, catalog.length, { tag: 'button', attrs: 'aria-label="Gira la carta"' })
-    : missingHTML(c, false);
+    : missingHTML(c, false, true);
 }
 
 function buildTrack(i) {
@@ -93,14 +93,15 @@ function renderCard() {
     s[k].innerHTML = slideHTML(c);
     if (flipped) s[k].querySelector('.tcard')?.classList.add('flipped');
   });
-  const c = open, n = g.coll[c.id] || 0, R = RARITIES[c.rarity], cost = craftCost(c.rarity);
+  const c = open, n = g.coll[c.id] || 0, cost = craftCost(c.rarity);
   const pos = deck.length > 1 ? ` · ${cur + 1}/${deck.length}` : '';
   $('cvHint').innerHTML = n
     ? `${n > 1 ? `Ne hai ${n} · ` : ''}Tocca la carta per girarla${pos}`
-    : `Carta ${pad3(c.id)} · <span style="color:${R.color}">${R.name}</span> · non ancora trovata${pos}`;
+    : `Non ancora trovata${pos}`;
   $('cvInfo').hidden = !n;
   const b = $('cvCraft');
-  b.hidden = !!n;
+  b.classList.toggle('off', !!n);
+  b.tabIndex = n ? -1 : 0;
   if (!n) {
     b.disabled = g.dust < cost;
     b.textContent = g.dust < cost ? `Servono ${cost} polvere (ne hai ${g.dust})` : `Crea con ${cost} polvere`;

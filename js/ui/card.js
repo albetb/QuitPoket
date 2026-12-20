@@ -53,8 +53,10 @@ export function cardHTML(c, total, { mode = 'album', tag = 'div', attrs = '' } =
   return `<${tag} class="tcard r-${c.rarity}" style="--rc:${R.color}" ${attrs}><div class="in">${faces}</div></${tag}>`;
 }
 
-export const missingHTML = (c, canCraft) =>
-  `<div class="miss${canCraft ? ' can' : ''}">${ICONS.hex}<b>${pad3(c.id)}</b></div>`;
+/** Missing card. With `rarity` (detail carousel) it also shows the rarity's border and symbol, faded. */
+export const missingHTML = (c, canCraft, rarity = false) => rarity
+  ? `<div class="miss rar" style="--rc:${RARITIES[c.rarity].color}">${ICONS.hex}<b>${pad3(c.id)}</b><span class="c-rar">${'<i></i>'.repeat(c.rarity + 1)}</span></div>`
+  : `<div class="miss${canCraft ? ' can' : ''}">${ICONS.hex}<b>${pad3(c.id)}</b></div>`;
 
 export const packHTML = (label = '') =>
   `<div class="pack">${ICONS.hex}${label ? `<span class="band">${label}</span>` : ''}</div>`;

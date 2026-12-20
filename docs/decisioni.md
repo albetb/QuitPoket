@@ -104,6 +104,10 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   e sbiadite); scorrendo a destra o sinistra si passa alla carta successiva o precedente, toccando un bordo la si
   porta al centro. Il carosello contiene **solo le carte dei filtri attivi**, nello stesso ordine della griglia;
   sotto la carta c'è la posizione (es. 3/29). Una carta diventa "vista" quando il carosello si ferma su di lei.
+  Carta non trovata nel carosello: sagoma con il numero, bordo e simbolo della rarità nel suo colore ma trasparenti;
+  sotto c'è solo "Non ancora trovata" e la posizione. Nella griglia resta lo spazio vuoto con il numero.
+  Il pulsante "Crea con N polvere" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
+  possedute), così scorrendo la carta non si sposta.
 - **Barre delle statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
   pulsante funzioni; cancella tutto e riporta al primo avvio.
