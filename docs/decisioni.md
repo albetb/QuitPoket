@@ -108,6 +108,10 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   sotto c'è solo "Non ancora trovata" e la posizione. Nella griglia resta lo spazio vuoto con il numero.
   Il pulsante "Crea con N polvere" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
   possedute), così scorrendo la carta non si sposta.
+- **Creare una carta con la polvere** apre una schermata intera, come l'apertura di un pacchetto: prima la carta
+  coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta
+  si gira al tocco con gli stessi effetti dei pacchetti (carica della Leggendaria, alone e scintille di Epiche e
+  Leggendarie), poi un tocco chiude. Nella griglia non c'è più il segno ✦ sulle carte che si possono creare.
 - **Barre delle statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
   pulsante funzioni; cancella tutto e riporta al primo avvio.

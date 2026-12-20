@@ -5,6 +5,7 @@ import { RARITIES, STATS, craftCost, ownedCount } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
 import { cardHTML, missingHTML, ICONS } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
+import { chargeUp, charges, shine, revealBuzz } from './reveal.js';
 
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
@@ -41,7 +42,7 @@ export function render() {
   const list = visible();
   $('agrid').innerHTML = list.length ? list.map(c => {
     const n = g.coll[c.id] || 0;
-    const inner = n ? cardHTML(c, catalog.length) : missingHTML(c, g.dust >= craftCost(c.rarity));
+    const inner = n ? cardHTML(c, catalog.length) : missingHTML(c);
     const isNew = g.seen && c.id in g.seen;
     return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : 'Carta ' + pad3(c.id) + ' mancante'}">${isNew ? '<span class="new-dot">NUOVA</span>' : ''}${n > 1 ? `<span class="cnt">×${n}</span>` : ''}${inner}</button>`;
   }).join('') : '<p class="empty">Nessuna carta con questi filtri</p>';
@@ -52,12 +53,12 @@ export function render() {
 // on opening; the 30 s re-render only redraws a slide whose content changed, keeping its flip and the scroll.
 let deck = [], cur = -1, sigs = [], seenT = 0;
 
-const slideSig = c => { const g = state.game, n = g.coll[c.id] || 0; return `${n}:${n ? '' : g.dust >= craftCost(c.rarity)}`; };
+const slideSig = c => String(state.game.coll[c.id] || 0);
 
 function slideHTML(c) {
   return (state.game.coll[c.id] || 0)
     ? cardHTML(c, catalog.length, { tag: 'button', attrs: 'aria-label="Gira la carta"' })
-    : missingHTML(c, false, true);
+    : missingHTML(c, true);
 }
 
 function buildTrack(i) {
@@ -108,6 +109,64 @@ function renderCard() {
   }
 }
 
+/* ---- crafting with dust: a full screen like opening a pack ---- */
+// Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn.
+let forging = null, fFlipped = false, fCharging = false;
+const forgeGlow = c => $('forgeDlg').style.setProperty('--glow', c || 'transparent');
+
+function forgeAsk(c) {
+  const g = state.game, cost = craftCost(c.rarity);
+  if (g.dust < cost) return;
+  forging = c;
+  const d = ICONS.dust;
+  $('forgeStage').innerHTML = `<div class="step">Crea la carta ${pad3(c.id)}</div>
+${cardHTML(c, catalog.length, { mode: 'deal' })}
+<div class="cost"><div><span>Hai</span><b>${d}${g.dust}</b></div><div><span>Costa</span><b class="neg">−${cost}</b></div><div><span>Ti resta</span><b>${d}${g.dust - cost}</b></div></div>
+<div class="row"><button class="btn" data-act="cancel">Annulla</button><button class="btn pri" data-act="craft">Crea</button></div>`;
+  forgeGlow();
+  $('forgeDlg').showModal();
+}
+
+function forgeDo() {
+  const c = forging;
+  if (!c || !craft(c)) return $('forgeDlg').close();
+  markSeen(c.id);
+  fFlipped = false; fCharging = false;
+  $('forgeStage').innerHTML = `<div class="step">Carta ${pad3(c.id)}</div>
+${cardHTML(c, catalog.length, { mode: 'deal', tag: 'button', attrs: 'id="fCard" aria-label="Gira la carta"' })}
+<div class="rname" id="fName">&nbsp;</div>
+<div class="tag" id="fTag"></div>
+<div class="hint" id="fHint">Tocca per girare</div>`;
+}
+
+function forgeTap() {
+  if (fCharging) return;
+  if (fFlipped) return $('forgeDlg').close();
+  const el = $('fCard');
+  if (!charges(forging)) return forgeFlip();
+  fCharging = true;
+  $('fHint').innerHTML = '&nbsp;';
+  forgeGlow(RARITIES[forging.rarity].color);
+  chargeUp(el, alive => { fCharging = false; if (alive && forging) forgeFlip(); });
+}
+
+function forgeFlip() {
+  const c = forging, R = RARITIES[c.rarity], el = $('fCard');
+  fFlipped = true;
+  el.classList.add('flipped');
+  el.setAttribute('aria-label', 'Chiudi');
+  shine(el, c);
+  $('fName').textContent = R.name;
+  $('fName').style.color = R.color;
+  forgeGlow(c.rarity >= 2 ? R.color : '');
+  const tag = $('fTag');
+  tag.className = 'tag new';
+  tag.textContent = 'Nuova!';
+  requestAnimationFrame(() => tag.classList.add('show'));
+  $('fHint').textContent = 'Tocca per chiudere';
+  revealBuzz(c);
+}
+
 export function init(cat) {
   catalog = cat;
   $('alDust').innerHTML = ICONS.dust + '<span> 0</span>';
@@ -146,7 +205,14 @@ export function init(cat) {
     e.preventDefault();
     scrollTo(Math.max(0, Math.min(deck.length - 1, cur + (e.key === 'ArrowRight' ? 1 : -1))), true);
   });
-  $('cvCraft').addEventListener('click', () => { if (open && craft(open)) markSeen(open.id); });
+  $('cvCraft').addEventListener('click', () => { if (open) forgeAsk(open); });
+  $('forgeStage').addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'cancel') return $('forgeDlg').close();
+    if (act === 'craft') return forgeDo();
+    if (e.target.closest('#fCard')) forgeTap();
+  });
+  $('forgeDlg').addEventListener('close', () => { forging = null; forgeGlow(); });
   $('cvClose').addEventListener('click', () => dlg.close());
   // Statistics and sources: built once when opened (static per card, so the 30 s re-render doesn't touch it).
   const info = $('infoDlg');

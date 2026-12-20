@@ -5,7 +5,7 @@ const APP = [
   './', 'index.html', 'manifest.webmanifest',
   'css/base.css', 'css/tracker.css', 'css/cards.css',
   'js/main.js', 'js/util.js', 'js/store.js', 'js/stats.js', 'js/packs.js', 'js/cards.js', 'js/actions.js',
-  'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/cardinfo.js', 'js/ui/tracker.js', 'js/ui/packs.js', 'js/ui/album.js', 'js/ui/settings.js',
+  'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/cardinfo.js', 'js/ui/reveal.js', 'js/ui/tracker.js', 'js/ui/packs.js', 'js/ui/album.js', 'js/ui/settings.js',
   'data/sostanze.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

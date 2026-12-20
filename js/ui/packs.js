@@ -5,6 +5,7 @@ import { pending, hoursToNext, MAX_PENDING, BASE_H } from '../packs.js';
 import { RARITIES, CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { cardHTML, packHTML } from './card.js';
+import { chargeUp, charges, shine, revealBuzz } from './reveal.js';
 
 let catalog = null;
 
@@ -106,66 +107,23 @@ ${cardHTML(res[idx].card, catalog.length, { mode: 'deal', tag: 'button', attrs: 
 <div class="hint" id="hint">Tocca per girare</div>`;
 }
 
-/* ---- sparkles: Epic (3) and Legendary (4) ---- */
-const EPIC = 3, LEGEND = 4;
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rnd = (a, b) => a + Math.random() * (b - a);
-const fx = (cls, color, items) => `<span class="fx ${cls}" style="--c:${color}" aria-hidden="true">${items.join('')}</span>`;
-
-// Gentle twinkles around the edges of a just revealed card, so they do not cover the molecule.
-function twinkles(color, n) {
-  return fx('twinkle', color, Array.from({ length: n }, () => {
-    const side = Math.floor(Math.random() * 4), along = rnd(-4, 104), off = rnd(-7, 9);
-    const [x, y] = [[along, off], [100 - off, along], [along, 100 - off], [off, along]][side];
-    return `<i style="--x:${x}%;--y:${y}%;--s:${rnd(7, 15).toFixed(1)}px;--d:${rnd(1.8, 2.9).toFixed(2)}s;--t:${rnd(0, 2.6).toFixed(2)}s"></i>`;
-  }));
-}
-
-// Sparks flying out from the centre (burst) or drawn into it (gather).
-function sparks(cls, color, n, dist, dur) {
-  return fx(cls, color, Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2 + rnd(-.25, .25), d = dist * rnd(.55, 1);
-    return `<i style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px;--s:${rnd(6, 14).toFixed(1)}px;--d:${rnd(dur * .7, dur).toFixed(2)}s;--t:${rnd(0, dur * .35).toFixed(2)}s"></i>`;
-  }));
-}
-
 // A Legendary is not shown at once: the card shakes and glows while sparks gather, then a flash.
 function charge() {
-  const el = $('dealt'), c = RARITIES[LEGEND].color;
+  const el = $('dealt');
   charging = true;
-  el.style.setProperty('--c', c);
-  el.insertAdjacentHTML('afterbegin', '<span class="aura" aria-hidden="true"></span>');
-  el.insertAdjacentHTML('beforeend', sparks('gather', c, 18, 190, .8));
-  el.classList.add('charge');
   $('hint').innerHTML = '&nbsp;';
-  glow(c);
-  buzz([30, 90, 30, 90, 30, 90, 60]);
-  setTimeout(() => {
+  glow(RARITIES[4].color);
+  chargeUp(el, alive => {
     charging = false;
-    if (!res || $('dealt') !== el) return;   // the stage was redrawn meanwhile
-    el.classList.remove('charge');
-    el.querySelector('.gather')?.remove();
-    const f = document.createElement('div');
-    f.className = 'flash'; f.style.setProperty('--c', c);
-    document.body.append(f);
-    setTimeout(() => f.remove(), 800);
-    el.insertAdjacentHTML('beforeend', sparks('burst', c, 26, 230, 1));
-    setTimeout(() => el.querySelector('.burst')?.remove(), 1600);
-    flip();
-  }, 1100);
+    if (alive && res && $('dealt') === el) flip();   // else the stage was redrawn meanwhile
+  });
 }
 
 function flip() {
   const r = res[idx], R = RARITIES[r.card.rarity];
   flipped = true;
   $('dealt').classList.add('flipped');
-  if (r.card.rarity >= EPIC && !still()) {
-    const el = $('dealt');
-    el.style.setProperty('--c', R.color);
-    if (!el.querySelector('.aura')) el.insertAdjacentHTML('afterbegin', '<span class="aura" aria-hidden="true"></span>');
-    el.classList.add('shine');
-    el.insertAdjacentHTML('beforeend', twinkles(R.color, r.card.rarity === LEGEND ? 14 : 9));
-  }
+  shine($('dealt'), r.card);
   $('dealt').setAttribute('aria-label', 'Carta successiva');
   $('rname').textContent = R.name;
   $('rname').style.color = R.color;
@@ -175,7 +133,7 @@ function flip() {
   tag.textContent = r.isNew ? 'Nuova!' : `Doppia · +${r.dust} polvere`;
   requestAnimationFrame(() => tag.classList.add('show'));
   $('hint').textContent = idx < res.length - 1 ? 'Tocca per la prossima' : 'Tocca per il riepilogo';
-  buzz(r.card.rarity >= 3 ? [40, 60, 80] : r.card.rarity >= 2 ? 50 : 20);
+  revealBuzz(r.card);
 }
 
 function summary() {
@@ -199,7 +157,7 @@ export function init(cat, { goAlbum }) {
     if (e.target.closest('#bigPack')) return tear();
     if (e.target.closest('#dealt')) {
       if (charging) return;
-      if (!flipped) return res[idx].card.rarity === LEGEND && !still() ? charge() : flip();
+      if (!flipped) return charges(res[idx].card) ? charge() : flip();
       idx++;
       return idx < res.length ? showCard() : summary();
     }
