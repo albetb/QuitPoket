@@ -1,5 +1,5 @@
 /* Theme, surfaces, buttons, sheets and navigation shared by every view. */
-:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--teal:#1fc8d6;--teal2:#12a9c4;--good:#22b26a;--bad:#e5534b;--navh:68px}
+:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--teal:#1fc8d6;--teal2:#12a9c4;--good:#22b26a;--bad:#e5534b;--navh:68px;--banh:100px}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 /* Like a native app: a long press never selects text or opens the iOS menu; text fields still work. */
@@ -17,8 +17,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Banner with the tilted title */
-.banner{position:relative;height:118px;overflow:hidden}
-.banner::before{content:"";position:absolute;inset:0 0 auto 0;height:96px;background:linear-gradient(100deg,#17c98a,#7ee8a0 60%,#b6f2a4);clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
+.banner{position:relative;height:var(--banh);overflow:hidden}
+.banner::before{content:"";position:absolute;inset:0 0 auto 0;height:80px;background:linear-gradient(100deg,#17c98a,#7ee8a0 60%,#b6f2a4);clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
 .top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding-bottom:6px}
 .top h1{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-4deg);transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}
 .icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}

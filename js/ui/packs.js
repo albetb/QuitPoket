@@ -1,7 +1,7 @@
 // Packs: the timer row on the tracker, and the Pacchetti tab where packs are opened.
 import { state } from '../store.js';
 import { $, fmtDur, buzz } from '../util.js';
-import { pending, hoursToNext, MAX_PENDING, BASE_H } from '../packs.js';
+import { pending, hoursToNext, MAX_PENDING, progress as share } from '../packs.js';
 import { RARITIES, CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { cardHTML, packHTML } from './card.js';
@@ -14,12 +14,12 @@ let res = null, idx = 0, flipped = false, done = false, charging = false;
 
 const timerText = g => {
   const h = hoursToNext(g);
-  // The time left already includes any debt: it is never shown apart or in red, so that smoking
-  // more than usual does not feel like a punishment.
+  // The time left already includes the penalty on this pack (never more than 12 h in all); the
+  // penalty waiting for the next packs is never shown, so smoking more does not feel like a punishment.
   if (h === null) return { lbl: 'Timer in pausa', num: 'Apri un pacchetto' };
   return { lbl: 'Prossimo pacchetto tra', num: fmtDur(h) };
 };
-const progress = g => hoursToNext(g) === null ? 1 : Math.max(0, Math.min(1, g.prog / BASE_H));
+const progress = g => hoursToNext(g) === null ? 1 : share(g);
 
 export function render() {
   const g = state.game;

@@ -11,7 +11,8 @@ const listeners = [];
 /** fn(deltaHours): called when a change moved the timer (negative = further away). */
 export const onTimerJump = fn => listeners.push(fn);
 
-const total = g => g.earned * BASE_H + g.prog;
+// Progress including packs earned and penalty waiting for the next packs.
+const total = g => g.earned * BASE_H + g.prog - g.debt;
 
 /** Recount, bring the timer up to now, no save. The game exists only once settings were saved. */
 function sync() {
@@ -20,8 +21,6 @@ function sync() {
   const now = Date.now();
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
-  // TEMPORANEO, per provare la creazione delle carte: 1000 polvere una volta sola per gioco. Da togliere.
-  if (!state.game.testDust) { state.game.dust += 1000; state.game.testDust = true; }
   tick(state.game, now, ctx);
 }
 

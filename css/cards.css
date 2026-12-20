@@ -119,7 +119,7 @@
 
 /* ---- opening (packs tab) ---- */
 #view-pacchetti{position:relative}
-#view-pacchetti main{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 118px - var(--navh) - env(safe-area-inset-bottom));padding-top:8px;padding-bottom:12px}
+#view-pacchetti main{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--banh) - var(--navh) - env(safe-area-inset-bottom));padding-top:8px;padding-bottom:12px}
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .stage::-webkit-scrollbar{display:none}
 .stage .hint{color:var(--mute);font-weight:800;font-size:15px;min-height:22px;text-align:center}
@@ -130,7 +130,7 @@
 .bigpack.tear{animation:tear .45s ease-in forwards}
 @keyframes float{50%{transform:translateY(-8px) rotate(1.5deg)}}
 @keyframes tear{30%{transform:scale(1.08) rotate(-3deg)}100%{transform:scale(1.3);opacity:0}}
-.stage .tcard{--w:min(64vw,280px,calc((100dvh - 118px - var(--navh) - 190px) * 5 / 7));animation:deal .35s cubic-bezier(.3,.7,.3,1.2)}
+.stage .tcard{--w:min(64vw,280px,calc((100dvh - var(--banh) - var(--navh) - 190px) * 5 / 7));animation:deal .35s cubic-bezier(.3,.7,.3,1.2)}
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}
 .tag{font:900 18px Nunito,sans-serif;padding:6px 16px;border-radius:99px;min-height:36px;opacity:0;transform:scale(.8);transition:opacity .25s .3s,transform .25s .3s}
 .tag.show{opacity:1;transform:none}

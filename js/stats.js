@@ -41,6 +41,8 @@ export function dayVal(k, now = Date.now()) {
 
 /** Day state as the pack timer charges it: an estimated day or a count. */
 export function dayCharge(k, now) {
+  // Before the "Conta a partire dal" date nothing is charged or refunded, whatever is recorded.
+  if (state.cfg.start && k < state.cfg.start) return null;
   const v = dayVal(k, now);
   return v.kind === 'est' ? { n: 0, est: true } : { n: countOn(k), est: false };
 }

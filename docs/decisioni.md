@@ -18,14 +18,24 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 ## Timer e pacchetti
 
 - Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
-- Ogni sigaretta allunga il timer di 12 h / media, **sempre**, anche oltre il doppio della media.
-- Il timer può andare in **debito** (progresso sotto zero).
-- Massimo **4 pacchetti in attesa**: il timer si ferma, ma le sigarette fumate intanto aggiungono comunque debito
+- Ogni sigaretta allunga il timer di 12 h / media, anche oltre il doppio della media, e vale anche quando è
+  aggiunta dal calendario (registrarle dopo, o tutte insieme, non fa risparmiare niente).
+- **Tetto di 12 h per pacchetto**: il timer di un pacchetto (6 h + la sua penalità) non supera mai 12 h; il tempo
+  già passato conta sempre (6 h, passa 1 h, +30 min → timer di 6 h 30, ne mancano 5 h 30). La penalità che non ci
+  sta passa ai pacchetti successivi, ognuno sempre entro le 12 h; oltre **4 pacchetti** di penalità (24 h) il resto
+  non conta. Così registrare 10 sigarette insieme non dà mai un timer lunghissimo, e chi fuma di più ottiene
+  comunque meno pacchetti.
+- La penalità in attesa per i pacchetti successivi non si mostra mai.
+- I giorni **prima di "Conta a partire dal"** non contano per i pacchetti: le sigarette aggiunte lì dal calendario
+  non danno penalità, e spostare la data in avanti non restituisce penalità già date.
+- Massimo **4 pacchetti in attesa**: il timer si ferma, ma le sigarette fumate intanto contano comunque
   (così non conviene tenere pacchetti chiusi per fumare "gratis").
 - Le penalità si applicano **quando la sigaretta viene registrata**, mai riscrivendo il passato:
   i pacchetti già ottenuti non si perdono mai.
 - Un giorno passato senza registrazioni costa 12 h a mezzanotte (vale la media). Se poi lo segni "senza fumo"
   le 12 h tornano; se aggiungi le sigarette vere, la stima viene sostituita dal conteggio reale.
+  Un rimborso restituisce al massimo quello che quel giorno aveva aggiunto davvero (dopo i tetti): prima la
+  penalità ancora in attesa, poi come avanzamento del timer, così correggere tardi non costa niente.
 - Il gioco parte al **primo salvataggio delle impostazioni**; le sigarette di quel giorno già registrate non contano.
 
 ## Benvenuto e primo avvio
