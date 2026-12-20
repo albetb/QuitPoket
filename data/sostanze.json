@@ -1,0 +1,1778 @@
+[
+ {
+  "id": 1,
+  "name": "Sostanza 001",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 2,
+  "name": "Sostanza 002",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 3,
+  "name": "Sostanza 003",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 4,
+  "name": "Sostanza 004",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 5,
+  "name": "Sostanza 005",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 6,
+  "name": "Sostanza 006",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 7,
+  "name": "Sostanza 007",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 8,
+  "name": "Sostanza 008",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": true,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 9,
+  "name": "Sostanza 009",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 10,
+  "name": "Sostanza 010",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 11,
+  "name": "Sostanza 011",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 12,
+  "name": "Sostanza 012",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 13,
+  "name": "Sostanza 013",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 14,
+  "name": "Sostanza 014",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 15,
+  "name": "Sostanza 015",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 16,
+  "name": "Sostanza 016",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 17,
+  "name": "Sostanza 017",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 18,
+  "name": "Sostanza 018",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": true,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 19,
+  "name": "Sostanza 019",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 20,
+  "name": "Sostanza 020",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 21,
+  "name": "Sostanza 021",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 22,
+  "name": "Sostanza 022",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 23,
+  "name": "Sostanza 023",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": true,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 24,
+  "name": "Sostanza 024",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 25,
+  "name": "Sostanza 025",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 26,
+  "name": "Sostanza 026",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 27,
+  "name": "Sostanza 027",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 28,
+  "name": "Sostanza 028",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 29,
+  "name": "Sostanza 029",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 30,
+  "name": "Sostanza 030",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 31,
+  "name": "Sostanza 031",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 32,
+  "name": "Sostanza 032",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 33,
+  "name": "Sostanza 033",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 34,
+  "name": "Sostanza 034",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 35,
+  "name": "Sostanza 035",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 36,
+  "name": "Sostanza 036",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 37,
+  "name": "Sostanza 037",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 38,
+  "name": "Sostanza 038",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 39,
+  "name": "Sostanza 039",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 40,
+  "name": "Sostanza 040",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 41,
+  "name": "Sostanza 041",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 42,
+  "name": "Sostanza 042",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 43,
+  "name": "Sostanza 043",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 44,
+  "name": "Sostanza 044",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 45,
+  "name": "Sostanza 045",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 46,
+  "name": "Sostanza 046",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 47,
+  "name": "Sostanza 047",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 48,
+  "name": "Sostanza 048",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 49,
+  "name": "Sostanza 049",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 50,
+  "name": "Sostanza 050",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 51,
+  "name": "Sostanza 051",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 52,
+  "name": "Sostanza 052",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": true,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 53,
+  "name": "Sostanza 053",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 54,
+  "name": "Sostanza 054",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": true,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 55,
+  "name": "Sostanza 055",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 56,
+  "name": "Sostanza 056",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 57,
+  "name": "Sostanza 057",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": true,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 58,
+  "name": "Sostanza 058",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 59,
+  "name": "Sostanza 059",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": true,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 60,
+  "name": "Sostanza 060",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 61,
+  "name": "Sostanza 061",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 62,
+  "name": "Sostanza 062",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 63,
+  "name": "Sostanza 063",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 64,
+  "name": "Sostanza 064",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 65,
+  "name": "Sostanza 065",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 66,
+  "name": "Sostanza 066",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 67,
+  "name": "Sostanza 067",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 68,
+  "name": "Sostanza 068",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 69,
+  "name": "Sostanza 069",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 70,
+  "name": "Sostanza 070",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 71,
+  "name": "Sostanza 071",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 72,
+  "name": "Sostanza 072",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 73,
+  "name": "Sostanza 073",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 74,
+  "name": "Sostanza 074",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 75,
+  "name": "Sostanza 075",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 76,
+  "name": "Sostanza 076",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 77,
+  "name": "Sostanza 077",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 78,
+  "name": "Sostanza 078",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 79,
+  "name": "Sostanza 079",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 80,
+  "name": "Sostanza 080",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 81,
+  "name": "Sostanza 081",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 82,
+  "name": "Sostanza 082",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 83,
+  "name": "Sostanza 083",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 84,
+  "name": "Sostanza 084",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 85,
+  "name": "Sostanza 085",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 86,
+  "name": "Sostanza 086",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 87,
+  "name": "Sostanza 087",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 88,
+  "name": "Sostanza 088",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 89,
+  "name": "Sostanza 089",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 90,
+  "name": "Sostanza 090",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": true,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 91,
+  "name": "Sostanza 091",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 92,
+  "name": "Sostanza 092",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 93,
+  "name": "Sostanza 093",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 94,
+  "name": "Sostanza 094",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 95,
+  "name": "Sostanza 095",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 96,
+  "name": "Sostanza 096",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 97,
+  "name": "Sostanza 097",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": true,
+   "heart": false,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 98,
+  "name": "Sostanza 098",
+  "formula": "",
+  "stats": {
+   "cancer": 3,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 99,
+  "name": "Sostanza 099",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 100,
+  "name": "Sostanza 100",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 101,
+  "name": "Sostanza 101",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 102,
+  "name": "Sostanza 102",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": true,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 103,
+  "name": "Sostanza 103",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 104,
+  "name": "Sostanza 104",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 105,
+  "name": "Sostanza 105",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 106,
+  "name": "Sostanza 106",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": true,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 107,
+  "name": "Sostanza 107",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": true,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 108,
+  "name": "Sostanza 108",
+  "formula": "",
+  "stats": {
+   "cancer": 1,
+   "lungs": false,
+   "heart": false,
+   "repro": false,
+   "addict": false
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 109,
+  "name": "Sostanza 109",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": false,
+   "heart": false,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 110,
+  "name": "Sostanza 110",
+  "formula": "",
+  "stats": {
+   "cancer": 2,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "id": 111,
+  "name": "Sostanza 111",
+  "formula": "",
+  "stats": {
+   "cancer": 0,
+   "lungs": true,
+   "heart": true,
+   "repro": true,
+   "addict": true
+  },
+  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
+  "where": "Da compilare.",
+  "source": "",
+  "placeholder": true
+ }
+]
