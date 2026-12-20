@@ -13,7 +13,9 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Le sigarette registrate nella vecchia versione artefatto non sono state migrate.
 - **Tono**: l'app non deve far sentire in colpa. Il debito del timer non si mostra mai (né testo né rosso).
   Il "+x min" rosso quando si registra una sigaretta resta: è una penalità e va vista.
-- **Lingua**: tutta l'interfaccia in italiano.
+- **Lingua**: tutta l'interfaccia in italiano, ma predisposta per altre lingue: i testi stanno in `locales/`, non
+  nel codice (vedi README, "Testi e traduzioni"). L'italiano è la lingua di riferimento e il ripiego per un testo non
+  tradotto. Il selettore della lingua compare nelle impostazioni solo quando c'è più di una lingua.
 
 ## Timer e pacchetti
 
@@ -72,7 +74,8 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 ## Polvere
 
 - Ogni doppione diventa polvere, polvere unica: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
-- Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640 / 2560.
+- Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
+  la polvere di 5 doppioni (1280), la metà.
 
 ## Statistiche
 

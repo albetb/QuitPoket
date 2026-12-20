@@ -4,7 +4,8 @@ import { $, fmtDur, buzz } from '../util.js';
 import { pending, hoursToNext, MAX_PENDING, progress as share } from '../packs.js';
 import { RARITIES, CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
-import { cardHTML, packHTML } from './card.js';
+import { t } from '../i18n.js';
+import { cardHTML, packHTML, rarityName } from './card.js';
 import { chargeUp, charges, shine, revealBuzz } from './reveal.js';
 
 let catalog = null;
@@ -16,8 +17,8 @@ const timerText = g => {
   const h = hoursToNext(g);
   // The time left already includes the penalty on this pack (never more than 12 h in all); the
   // penalty waiting for the next packs is never shown, so smoking more does not feel like a punishment.
-  if (h === null) return { lbl: 'Timer in pausa', num: 'Apri un pacchetto' };
-  return { lbl: 'Prossimo pacchetto tra', num: fmtDur(h) };
+  if (h === null) return { lbl: t('packs.paused'), num: t('packs.pausedOpen') };
+  return { lbl: t('packs.next'), num: fmtDur(h) };
 };
 const progress = g => hoursToNext(g) === null ? 1 : share(g);
 
@@ -28,18 +29,18 @@ export function render() {
     // Before the first settings are saved there is no game yet.
     $('pkBadge').hidden = true;
     busy(true);
-    stage().innerHTML = '<div class="bigpack empty">' + packHTML() + '</div><div class="hint">Salva le impostazioni nel Tracker<br>per ricevere i pacchetti di benvenuto.</div>';
+    stage().innerHTML = `<div class="bigpack empty">${packHTML()}</div><div class="hint">${t('packs.noGame')}</div>`;
     return;
   }
-  const n = pending(g), t = timerText(g);
+  const n = pending(g), tm = timerText(g);
 
   // Tracker row
   // Tracker row: grey pack when there is nothing to open, green when there is, number from 2 up.
   $('rowN').textContent = n;
   $('rowN').hidden = n < 2;
   $('rowPack').classList.toggle('empty', !n);
-  $('rowTxt').innerHTML = hoursToNext(g) === null ? 'Timer in pausa: apri un pacchetto'
-    : `${t.lbl} <b>${t.num}</b>`;
+  $('rowTxt').innerHTML = hoursToNext(g) === null ? t('packs.pausedRow')
+    : `${tm.lbl} <b>${tm.num}</b>`;
   $('rowBar').style.width = progress(g) * 100 + '%';
 
   // Tab badge
@@ -47,12 +48,12 @@ export function render() {
   $('pkBadge').textContent = n;
 
   // Packs tab timer
-  $('pkLbl').textContent = t.lbl;
-  $('pkTime').textContent = t.num;
+  $('pkLbl').textContent = tm.lbl;
+  $('pkTime').textContent = tm.num;
   $('pkBar').style.width = progress(g) * 100 + '%';
   $('pkDots').innerHTML = n > MAX_PENDING
-    ? `<b class="box">${n}</b><span>da aprire</span>`
-    : `<span class="slots">${Array.from({ length: MAX_PENDING }, (_, i) => `<b class="${i < n ? 'on' : ''}"></b>`).join('')}</span><span>${n} da aprire</span>`;
+    ? `<b class="box">${n}</b><span>${t('packs.toOpenBox')}</span>`
+    : `<span class="slots">${Array.from({ length: MAX_PENDING }, (_, i) => `<b class="${i < n ? 'on' : ''}"></b>`).join('')}</span><span>${t('packs.toOpen', { n })}</span>`;
 
   if (!res) showIdle();
 }
@@ -77,12 +78,12 @@ const busy = on => $('pkTimer').hidden = on;
 function showIdle() {
   busy(false); glow();
   const n = pending(state.game);
-  if (!catalog?.length) { stage().innerHTML = '<div class="hint">Carte non disponibili</div>'; return; }
+  if (!catalog?.length) { stage().innerHTML = `<div class="hint">${t('packs.noCards')}</div>`; return; }
   stage().innerHTML = n
-    ? `<button class="bigpack" id="bigPack" aria-label="Apri il pacchetto">${packHTML(CARDS_PER_PACK + ' carte')}</button>
-<div class="hint">Tocca per aprire</div>`
+    ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}">${packHTML(t('packs.band', { n: CARDS_PER_PACK }))}</button>
+<div class="hint">${t('packs.tapOpen')}</div>`
     : `<div class="bigpack empty">${packHTML()}</div>
-<div class="hint">Nessun pacchetto da aprire.</div>`;
+<div class="hint">${t('packs.none')}</div>`;
 }
 
 function tear() {
@@ -100,11 +101,11 @@ function tear() {
 function showCard() {
   flipped = false;
   glow();
-  stage().innerHTML = `<div class="step">Carta ${idx + 1} di ${res.length}</div>
-${cardHTML(res[idx].card, catalog.length, { mode: 'deal', tag: 'button', attrs: 'id="dealt" aria-label="Gira la carta"' })}
+  stage().innerHTML = `<div class="step">${t('packs.step', { i: idx + 1, n: res.length })}</div>
+${cardHTML(res[idx].card, catalog.length, { mode: 'deal', tag: 'button', attrs: `id="dealt" aria-label="${t('reveal.flip')}"` })}
 <div class="rname" id="rname">&nbsp;</div>
 <div class="tag" id="tag"></div>
-<div class="hint" id="hint">Tocca per girare</div>`;
+<div class="hint" id="hint">${t('reveal.tapFlip')}</div>`;
 }
 
 // A Legendary is not shown at once: the card shakes and glows while sparks gather, then a flash.
@@ -124,15 +125,15 @@ function flip() {
   flipped = true;
   $('dealt').classList.add('flipped');
   shine($('dealt'), r.card);
-  $('dealt').setAttribute('aria-label', 'Carta successiva');
-  $('rname').textContent = R.name;
+  $('dealt').setAttribute('aria-label', t('packs.nextCard'));
+  $('rname').textContent = rarityName(r.card.rarity);
   $('rname').style.color = R.color;
   glow(r.card.rarity >= 2 ? R.color : '');
   const tag = $('tag');
   tag.className = 'tag ' + (r.isNew ? 'new' : 'dup');
-  tag.textContent = r.isNew ? 'Nuova!' : `Doppia · +${r.dust} polvere`;
+  tag.textContent = r.isNew ? t('reveal.new') : t('reveal.dup', { dust: r.dust });
   requestAnimationFrame(() => tag.classList.add('show'));
-  $('hint').textContent = idx < res.length - 1 ? 'Tocca per la prossima' : 'Tocca per il riepilogo';
+  $('hint').textContent = t(idx < res.length - 1 ? 'packs.tapNext' : 'packs.tapSummary');
   revealBuzz(r.card);
 }
 
@@ -140,9 +141,9 @@ function summary() {
   done = true; glow();
   const n = pending(state.game);
   const news = res.filter(r => r.isNew).length, dust = res.reduce((s, r) => s + r.dust, 0);
-  stage().innerHTML = `<div class="step">${news ? `${news} ${news === 1 ? 'carta nuova' : 'carte nuove'}` : 'Nessuna carta nuova'}${dust ? ` · +${dust} polvere` : ''}</div>
-<div class="summary">${res.map((r, i) => `<div class="tile" style="animation-delay:${i * 60}ms">${r.isNew ? '<span class="new-dot">NUOVA</span>' : ''}${cardHTML(r.card, catalog.length)}</div>`).join('')}</div>
-<div class="row"><button class="btn" data-act="album">Collezione</button>${n ? `<button class="btn pri" data-act="again">Apri un altro (${n})</button>` : '<button class="btn pri" data-act="close">Fatto</button>'}</div>`;
+  stage().innerHTML = `<div class="step">${news ? t('packs.sumNew', { n: news }) : t('packs.sumNone')}${dust ? ' · ' + t('packs.sumDust', { dust }) : ''}</div>
+<div class="summary">${res.map((r, i) => `<div class="tile" style="animation-delay:${i * 60}ms">${r.isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${cardHTML(r.card, catalog.length)}</div>`).join('')}</div>
+<div class="row"><button class="btn" data-act="album">${t('tab.album')}</button>${n ? `<button class="btn pri" data-act="again">${t('packs.again', { n })}</button>` : `<button class="btn pri" data-act="close">${t('packs.done')}</button>`}</div>`;
 }
 
 function finish() { res = null; render(); }

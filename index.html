@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QuitPoket</title>
-<meta name="description" content="Conta le sigarette, guarda quanto risparmi e colleziona le carte delle sostanze del fumo: meno fumi, più pacchetti ricevi.">
+<meta name="description" content="Conta le sigarette, guarda quanto risparmi e colleziona le carte delle sostanze del fumo: meno fumi, più pacchetti ricevi." data-i18n-attr="content:app.description">
 <meta name="theme-color" content="#17c98a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -23,8 +23,8 @@
 <body>
 
 <header class="banner"><div class="wrap top">
- <h1 id="title">Tracker</h1>
- <button class="icon soft" id="openSet" aria-label="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ <h1 id="title"></h1>
+ <button class="icon soft" id="openSet" data-i18n-attr="aria-label:settings.title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
 <!-- ============ Tracker ============ -->
@@ -32,31 +32,31 @@
  <div class="wrap hero">
   <div class="ringbox">
    <svg viewBox="0 0 100 100"><circle id="ringBg" cx="50" cy="50" r="45"/><circle id="ring" cx="50" cy="50" r="45" stroke="#22b26a" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>
-   <button class="smoke" id="smoke" aria-label="Registra una sigaretta"><div class="num" id="todayN">0</div></button>
+   <button class="smoke" id="smoke" data-i18n-attr="aria-label:tracker.smoke"><div class="num" id="todayN">0</div></button>
   </div>
-  <div class="subrow"><span class="sub" id="sub" aria-live="polite">Tocca il pulsante ogni volta che fumi</span><button class="pill soft" id="undo" disabled aria-label="Annulla l'ultima sigaretta" title="Annulla l'ultima">↶</button></div>
+  <div class="subrow"><span class="sub" id="sub" aria-live="polite" data-i18n="tracker.hint"></span><button class="pill soft" id="undo" disabled data-i18n-attr="aria-label:tracker.undo;title:tracker.undoTitle">↶</button></div>
  </div>
 
  <main class="wrap">
-  <a class="pkrow soft" id="pkRow" href="#pacchetti" aria-label="Pacchetti">
+  <a class="pkrow soft" id="pkRow" href="#pacchetti" data-i18n-attr="aria-label:tab.packs">
    <span class="pkmini" id="rowPack"><span class="pack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8v6.6M20 16.6l-5.7-3.3M4 16.6l5.7-3.3"/></svg></span><span class="pk-n" id="rowN" hidden>0</span></span>
-   <span class="pkrow-t"><span id="rowTxt">Prossimo pacchetto</span><span class="pk-bar"><i id="rowBar"></i></span></span>
+   <span class="pkrow-t"><span id="rowTxt" data-i18n="packs.nextRow"></span><span class="pk-bar"><i id="rowBar"></i></span></span>
    <span class="pk-pen" id="rowPen" aria-live="polite"></span>
   </a>
 
   <section class="top2">
-   <div class="soft save"><div class="lbl">Risparmiati finora</div><div class="num" id="saved">€0,00</div></div>
-   <div class="soft avg"><div class="lbl">Media</div><div class="num" id="sAvg">0</div></div>
+   <div class="soft save"><div class="lbl" data-i18n="tracker.saved"></div><div class="num" id="saved">€0,00</div></div>
+   <div class="soft avg"><div class="lbl" data-i18n="tracker.avg"></div><div class="num" id="sAvg">0</div></div>
   </section>
 
   <section class="card soft">
-   <h2>Ultimi 7 giorni</h2>
+   <h2 data-i18n="tracker.week"></h2>
    <div class="week" id="week"></div>
   </section>
 
   <section class="card soft">
-   <div class="calhead"><h2 id="monthTitle">Mese</h2>
-    <div class="nav"><button class="soft" id="prev" aria-label="Mese precedente">‹</button><button class="soft" id="next" aria-label="Mese successivo">›</button></div>
+   <div class="calhead"><h2 id="monthTitle"></h2>
+    <div class="nav"><button class="soft" id="prev" data-i18n-attr="aria-label:tracker.prevMonth">‹</button><button class="soft" id="next" data-i18n-attr="aria-label:tracker.nextMonth">›</button></div>
    </div>
    <div class="grid" id="dows"></div>
    <div class="grid" id="grid"></div>
@@ -71,7 +71,7 @@
   <section class="packs soft" id="pkTimer">
    <div class="pk-head">
     <div class="pk-t">
-     <div class="lbl" id="pkLbl">Prossimo pacchetto tra</div>
+     <div class="lbl" id="pkLbl" data-i18n="packs.next"></div>
      <div class="num" id="pkTime">–</div>
     </div>
     <div class="pk-count" id="pkDots" aria-live="polite"></div>
@@ -87,68 +87,72 @@
  <main class="wrap">
   <section class="album-head soft">
    <div class="num" id="alOwned">0</div>
-   <div class="dust" id="alDust" title="Polvere"></div>
+   <div class="dust" id="alDust" data-i18n-attr="title:album.dust"></div>
    <div class="pk-bar"><i id="alBar"></i></div>
   </section>
-  <div class="chips" id="fRar" role="group" aria-label="Filtra per rarità"></div>
-  <div class="chips" id="fStat" role="group" aria-label="Filtra per statistica"></div>
+  <div class="chips" id="fRar" role="group" data-i18n-attr="aria-label:album.filterRarity"></div>
+  <div class="chips" id="fStat" role="group" data-i18n-attr="aria-label:album.filterStat"></div>
   <div class="agrid" id="agrid"></div>
  </main>
 </div>
 
-<div class="tabs"><nav aria-label="Sezioni">
- <a href="#" data-v="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="4"/></svg>Tracker</a>
- <a href="#pacchetti" data-v="pacchetti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 6.5h14M5 17.5h14"/><path d="M12 9.2l2.4 1.4v2.8L12 14.8l-2.4-1.4v-2.8z"/></svg>Pacchetti<span class="badge" id="pkBadge" hidden></span></a>
- <a href="#collezione" data-v="album"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>Collezione<span class="badge dot" id="alBadge" hidden></span></a>
+<div class="tabs"><nav data-i18n-attr="aria-label:app.sections">
+ <a href="#" data-v="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="4"/></svg><span data-i18n="tab.tracker"></span></a>
+ <a href="#pacchetti" data-v="pacchetti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 6.5h14M5 17.5h14"/><path d="M12 9.2l2.4 1.4v2.8L12 14.8l-2.4-1.4v-2.8z"/></svg><span data-i18n="tab.packs"></span><span class="badge" id="pkBadge" hidden></span></a>
+ <a href="#collezione" data-v="album"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg><span data-i18n="tab.album"></span><span class="badge dot" id="alBadge" hidden></span></a>
 </nav></div>
 
 <!-- ============ Sheets ============ -->
 <dialog id="dayDlg">
  <div class="sheet">
   <div class="grab"></div>
-  <h3 id="detTitle" tabindex="-1" autofocus>Oggi</h3>
+  <h3 id="detTitle" tabindex="-1" autofocus></h3>
   <div class="meta" id="detMeta"></div>
   <div class="note" id="detNote" hidden></div>
   <ul class="times" id="times"></ul>
-  <div class="f"><input type="time" id="addTime" aria-label="Orario"><button class="btn pri" id="addBtn">Aggiungi</button></div>
-  <button class="btn ok" id="freeBtn" hidden>Segna come giornata senza fumo</button>
-  <button class="btn ghost" id="closeDay">Chiudi</button>
+  <div class="f"><input type="time" id="addTime" data-i18n-attr="aria-label:day.time"><button class="btn pri" id="addBtn" data-i18n="day.add"></button></div>
+  <button class="btn ok" id="freeBtn" hidden></button>
+  <button class="btn ghost" id="closeDay" data-i18n="common.close"></button>
  </div>
 </dialog>
 
 <dialog id="setDlg">
  <form class="sheet" id="setForm">
   <div class="grab"></div>
-  <h3 tabindex="-1" autofocus id="setTitle">Impostazioni</h3>
+  <h3 tabindex="-1" autofocus id="setTitle"></h3>
   <div class="group">
-   <label for="price">Prezzo di un pacchetto (€)</label>
+   <label for="price" data-i18n="settings.price"></label>
    <div class="f"><input id="price" type="number" step="0.05" min="0" inputmode="decimal"></div>
-   <label for="perPack">Sigarette per pacchetto</label>
+   <label for="perPack" data-i18n="settings.perPack"></label>
    <div class="f"><input id="perPack" type="number" step="1" min="1" inputmode="numeric"></div>
   </div>
   <div class="group">
-   <label for="base">Media giornaliera</label>
+   <label for="base" data-i18n="settings.base"></label>
    <div class="f"><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
-   <label for="start">Conta a partire dal</label>
+   <label for="start" data-i18n="settings.start"></label>
    <div class="f"><input id="start" type="date"></div>
   </div>
   <div class="group">
-   <label id="themeL">Tema</label>
-   <div class="seg" id="theme" role="group" aria-labelledby="themeL"><button type="button" data-m="light">Chiaro</button><button type="button" data-m="dark">Scuro</button><button type="button" data-m="auto">Telefono</button></div>
+   <label id="themeL" data-i18n="settings.theme"></label>
+   <div class="seg" id="theme" role="group" aria-labelledby="themeL"><button type="button" data-m="light" data-i18n="settings.themeLight"></button><button type="button" data-m="dark" data-i18n="settings.themeDark"></button><button type="button" data-m="auto" data-i18n="settings.themeAuto"></button></div>
+  </div>
+  <div class="group" id="langGroup" hidden>
+   <label id="langL" data-i18n="settings.language"></label>
+   <div class="seg" id="lang" role="group" aria-labelledby="langL"></div>
   </div>
   <div class="group">
-   <label>Backup</label>
-   <small>I dati stanno solo su questo telefono. Scarica un backup ogni tanto.</small>
-   <div class="row"><button type="button" class="btn" id="bkExport">Esporta</button><button type="button" class="btn" id="bkImport">Importa</button></div>
+   <label data-i18n="settings.backup"></label>
+   <small data-i18n="settings.backupHelp"></small>
+   <div class="row"><button type="button" class="btn" id="bkExport" data-i18n="settings.export"></button><button type="button" class="btn" id="bkImport" data-i18n="settings.import"></button></div>
    <input type="file" id="bkFile" accept="application/json,.json" hidden>
    <small id="bkMsg" aria-live="polite"></small>
   </div>
   <div class="group" id="dataGroup">
-   <label>Dati</label>
-   <small>Cancella da questo telefono sigarette, impostazioni, carte e pacchetti.</small>
-   <button type="button" class="btn danger" id="wipeBtn">Elimina tutti i dati</button>
+   <label data-i18n="settings.data"></label>
+   <small data-i18n="settings.dataHelp"></small>
+   <button type="button" class="btn danger" id="wipeBtn" data-i18n="settings.wipe"></button>
   </div>
-  <div class="row"><button type="button" class="btn" id="cancelSet">Annulla</button><button class="btn pri" type="submit">Salva</button></div>
+  <div class="row"><button type="button" class="btn" id="cancelSet" data-i18n="common.cancel"></button><button class="btn pri" type="submit" data-i18n="common.save"></button></div>
  </form>
 </dialog>
 
@@ -158,11 +162,11 @@
   <button class="btn ok cv-craft" id="cvCraft"></button>
   <div class="cv-track" id="cvBody"></div>
   <div class="hint cv-hint" id="cvHint"></div>
-  <div class="row cvrow"><button class="btn" id="cvClose">Chiudi</button><button class="btn ibtn" id="cvInfo" aria-label="Statistiche e fonti">i</button></div>
+  <div class="row cvrow"><button class="btn" id="cvClose" data-i18n="common.close"></button><button class="btn ibtn" id="cvInfo" data-i18n-attr="aria-label:album.info">i</button></div>
  </div>
 </dialog>
 
-<dialog id="forgeDlg" class="full" aria-label="Crea una carta">
+<dialog id="forgeDlg" class="full" data-i18n-attr="aria-label:craft.dialog">
  <div class="glow"></div>
  <div class="stage" id="forgeStage"></div>
 </dialog>
@@ -171,7 +175,7 @@
  <div class="sheet">
   <div class="grab"></div>
   <div id="ifBody"></div>
-  <button class="btn ghost" id="ifClose">Chiudi</button>
+  <button class="btn ghost" id="ifClose" data-i18n="common.close"></button>
  </div>
 </dialog>
 
@@ -180,30 +184,30 @@
 <dialog id="welcomeDlg" class="pop" aria-labelledby="welcomeT">
  <div class="popin">
   <div class="popicon">👋</div>
-  <h3 id="welcomeT">Benvenuto in QuitPoket</h3>
-  <p>Per iniziare inserisci quanto spendi e quanto fumi: il prezzo di un pacchetto, quante sigarette contiene e quante ne fumi in media al giorno.</p>
-  <p>Servono a calcolare quanto risparmi e ogni quanto ricevi i pacchetti di carte.</p>
-  <button class="btn pri" id="welcomeOk" autofocus>Inizia</button>
+  <h3 id="welcomeT" data-i18n="welcome.title"></h3>
+  <p data-i18n="welcome.p1"></p>
+  <p data-i18n="welcome.p2"></p>
+  <button class="btn pri" id="welcomeOk" autofocus data-i18n="welcome.ok"></button>
  </div>
 </dialog>
 
 <dialog id="packsIntroDlg" class="pop" aria-labelledby="packsIntroT">
  <div class="popin">
   <div class="popicon"><span class="pack" style="--pw:54px"></span></div>
-  <h3 id="packsIntroT">Colleziona le carte</h3>
-  <p>Ogni carta è una sostanza del fumo di tabacco: scopri cos’è e cosa fa al corpo.</p>
-  <p>I pacchetti arrivano tanto più spesso quanto meno fumi: ogni sigaretta allunga l’attesa del prossimo.</p>
-  <p><b>Per cominciare, 5 pacchetti in regalo!</b></p>
-  <button class="btn pri" id="packsIntroOk" autofocus>Apri i pacchetti</button>
+  <h3 id="packsIntroT" data-i18n="intro.title"></h3>
+  <p data-i18n="intro.p1"></p>
+  <p data-i18n="intro.p2"></p>
+  <p data-i18n-html="intro.p3"></p>
+  <button class="btn pri" id="packsIntroOk" autofocus data-i18n="intro.ok"></button>
  </div>
 </dialog>
 
 <dialog id="wipeDlg" class="pop" aria-labelledby="wipeT">
  <div class="popin">
-  <h3 id="wipeT">Eliminare tutti i dati?</h3>
-  <p>Verranno cancellati le sigarette registrate, le impostazioni, le carte, la polvere e i pacchetti. Non si può annullare: se vuoi conservarli, esporta prima un backup.</p>
-  <label class="switch"><input type="checkbox" role="switch" id="wipeSure"><span></span>Voglio eliminare tutto definitivamente</label>
-  <div class="row"><button class="btn" id="wipeNo">Annulla</button><button class="btn danger" id="wipeYes" disabled>Elimina</button></div>
+  <h3 id="wipeT" data-i18n="wipe.title"></h3>
+  <p data-i18n="wipe.text"></p>
+  <label class="switch"><input type="checkbox" role="switch" id="wipeSure"><span></span><span data-i18n="wipe.sure"></span></label>
+  <div class="row"><button class="btn" id="wipeNo" data-i18n="common.cancel"></button><button class="btn danger" id="wipeYes" disabled data-i18n="common.delete"></button></div>
  </div>
 </dialog>
 

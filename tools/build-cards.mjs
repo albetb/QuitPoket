@@ -10,6 +10,10 @@
 //   column "valori" overrides a level: "heart=~4" is an estimate (striped bar), "addict=6" a fixed value.
 // Rarity: cards ranked by total score; top 5 R5, next 20 R4, then 28 R3, 29 R2, 29 R1.
 // Column "rarita" (1-5) forces a card's rarity; quotas still hold.
+//
+// Translations: for every data/sostanze.<lang>.tsv (columns n, nome, nome_completo, descrizione, dove, note) it also
+// writes data/sostanze.<lang>.json with only those texts; the app lays them over the Italian catalogue.
+// Source names are texts of the interface ('source.<id>' in locales/), here only their id.
 
 import fs from 'node:fs';
 
@@ -24,9 +28,13 @@ const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹
 /** 'C2H4O' -> 'C₂H₄O', '210Po' -> '²¹⁰Po' */
 const pretty = f => f.replace(/^\d+/, m => [...m].map(d => SUP[d]).join('')).replace(/\d/g, d => SUB[d]);
 
-const lines = fs.readFileSync(SRC, 'utf8').replace(/^﻿/, '').trim().split(/\r?\n/);
-const head = lines.shift().split('\t');
-const rows = lines.map(l => Object.fromEntries(l.split('\t').map((v, i) => [head[i], v.trim()])));
+/** Rows of a TSV sheet as objects keyed by the header. */
+function readTSV(file) {
+  const lines = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  const head = lines.shift().split('\t').map(h => h.trim());
+  return lines.map(l => Object.fromEntries(l.split('\t').map((v, i) => [head[i], v.trim()])));
+}
+const rows = readTSV(SRC);
 
 const clamp = v => Math.max(0, Math.min(6, v));
 
@@ -78,9 +86,9 @@ const cards = rows.map(r => {
     stats, est, why, iarc: r.iarc === '-' ? null : r.iarc,
     cas: r.cas, desc: r.descrizione, where: r.dove, note: r.note || undefined,
     sources: [
-      { name: 'FDA, elenco HPHC', url: FDA_URL },
-      ...(r.iarc !== '-' ? [{ name: 'IARC, classificazioni', url: IARC_URL }] : []),
-      ...(r.carc !== '-' || r.repr !== '-' || +r.inal ? [{ name: 'ECHA, CLP Allegato VI', url: CLP_URL }] : []),
+      { id: 'fda', url: FDA_URL },
+      ...(r.iarc !== '-' ? [{ id: 'iarc', url: IARC_URL }] : []),
+      ...(r.carc !== '-' || r.repr !== '-' || +r.inal ? [{ id: 'clp', url: CLP_URL }] : []),
     ],
     _score: total, _max: max, _rid: r.ridotta === 'si', _force: r.rarita ? +r.rarita - 1 : null,
   };
@@ -99,7 +107,7 @@ for (let r = 4; r >= 0; r--) for (let k = 0; k < left[r]; k++) free[i++].rarity 
 const MOL = JSON.parse(fs.readFileSync(new URL('../data/molecole.json', import.meta.url), 'utf8'));
 const missing = cards.filter(c => !MOL[c.id]).map(c => c.id);
 if (missing.length) console.warn('Senza struttura (npm run molecole):', missing.join(', '));
-const PUBCHEM = cid => ({ name: 'PubChem, struttura', url: `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}` });
+const PUBCHEM = cid => ({ id: 'pubchem', url: `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}` });
 const out = cards.map(({ _score, _max, _rid, _force, ...c }) => ({
   ...c, sources: [...c.sources, ...(MOL[c.id]?.cid ? [PUBCHEM(MOL[c.id].cid)] : [])], score: _score, mol: MOL[c.id],
 }));
@@ -115,3 +123,26 @@ for (let r = 4; r >= 0; r--) {
   if (r >= 3) console.log('   ' + l.map(c => `${c.name} ${c.score}`).join(', '));
 }
 console.log(`Scritto ${OUT}: ${out.length} carte`);
+
+// ---- translations of the card texts ----
+// A cell left empty or still equal to the Italian is not written: the app shows the Italian.
+const TEXT = { nome: 'name', nome_completo: 'full', descrizione: 'desc', dove: 'where', note: 'note' };
+const byId = Object.fromEntries(rows.map(r => [r.n, r]));
+for (const f of fs.readdirSync('data')) {
+  const m = f.match(/^sostanze\.([a-z]{2,3}(?:-[A-Z]{2})?)\.tsv$/);
+  if (!m) continue;
+  const texts = {};
+  let cells = 0;
+  for (const r of readTSV('data/' + f)) {
+    const it = byId[r.n];
+    if (!it) { console.warn(`${f}: riga ${r.n} non esiste nel foglio italiano`); continue; }
+    for (const [col, field] of Object.entries(TEXT)) {
+      if (!r[col] || r[col] === it[col]) continue;
+      (texts[r.n] ||= {})[field] = r[col];
+      cells++;
+    }
+  }
+  const outT = `data/sostanze.${m[1]}.json`;
+  fs.writeFileSync(outT, '{\n' + Object.entries(texts).map(([id, v]) => JSON.stringify(id) + ':' + JSON.stringify(v)).join(',\n') + '\n}\n');
+  console.log(`Scritto ${outT}: ${cells} testi tradotti`);
+}

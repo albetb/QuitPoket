@@ -44,8 +44,8 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 .popicon{font-size:42px;line-height:1;display:grid;place-items:center;min-height:54px}
 .switch{display:flex;align-items:center;gap:12px;text-align:left;font-weight:800;font-size:15px;padding:12px 14px;margin-top:6px;border-radius:16px;background:var(--inset);cursor:pointer}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
-.switch span{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:var(--line);transition:background .2s}
-.switch span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.switch input+span{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:var(--line);transition:background .2s}
+.switch input+span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
 .switch input:checked+span{background:var(--bad)}
 .switch input:checked+span::after{transform:translateX(20px)}
 .switch input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}

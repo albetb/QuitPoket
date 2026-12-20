@@ -3,6 +3,7 @@
 import { state, exportJSON, importJSON, wipe } from '../store.js';
 import { $, key } from '../util.js';
 import { saveCfg, update } from '../actions.js';
+import { t, lang, LANGS, saveLang } from '../i18n.js';
 
 function applyTheme(m) {
   if (m === 'light' || m === 'dark') document.documentElement.dataset.mode = m;
@@ -27,11 +28,11 @@ export function open({ setup = false } = {}) {
   $('perPack').value = c.perPack;
   $('base').value = setup ? '' : c.base;
   for (const id of ['price', 'perPack', 'base']) $(id).required = setup;
-  $('price').placeholder = 'es. 5,50';
-  $('base').placeholder = 'es. 12';
+  $('price').placeholder = t('settings.pricePh');
+  $('base').placeholder = t('settings.basePh');
   $('start').value = c.start || key(new Date()); $('start').max = key(new Date());
   $('bkMsg').textContent = '';
-  $('setTitle').textContent = setup ? 'Quanto fumi?' : 'Impostazioni';
+  $('setTitle').textContent = t(setup ? 'settings.setupTitle' : 'settings.title');
   $('cancelSet').hidden = setup;
   $('dataGroup').hidden = setup;
   dlg.dataset.locked = setup ? '1' : '';
@@ -53,7 +54,7 @@ export function init({ toast, onFirstSave }) {
     });
     dlg.dataset.locked = '';
     dlg.close();
-    if (first) onFirstSave(); else toast('Impostazioni salvate');
+    if (first) onFirstSave(); else toast(t('settings.saved'));
   });
 
   $('theme').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) applyTheme(b.dataset.m); });
@@ -61,19 +62,31 @@ export function init({ toast, onFirstSave }) {
   try { m = localStorage.getItem('sig-theme') || 'auto'; } catch (e) { /* ignore */ }
   applyTheme(m);
 
-  $('bkExport').addEventListener('click', () => { download(); $('bkMsg').textContent = 'Backup scaricato'; });
+  // Language: shown only once there is more than one; a choice reloads the app in that language.
+  const langs = Object.entries(LANGS);
+  $('langGroup').hidden = langs.length < 2;
+  $('lang').style.gridTemplateColumns = `repeat(${Math.min(langs.length, 3)},minmax(0,1fr))`;
+  $('lang').innerHTML = langs.map(([code, name]) => `<button type="button" data-l="${code}" lang="${code}" aria-pressed="${code === lang}">${name}</button>`).join('');
+  $('lang').addEventListener('click', e => {
+    const b = e.target.closest('[data-l]');
+    if (!b || b.dataset.l === lang) return;
+    saveLang(b.dataset.l);
+    location.reload();
+  });
+
+  $('bkExport').addEventListener('click', () => { download(); $('bkMsg').textContent = t('settings.exported'); });
   $('bkImport').addEventListener('click', () => $('bkFile').click());
   $('bkFile').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
-    if (!confirm('Sostituire tutti i dati di questo telefono con quelli del backup?')) return;
+    if (!confirm(t('settings.importAsk'))) return;
     try {
       importJSON(await f.text());
       update();
-      $('bkMsg').textContent = 'Backup caricato';
+      $('bkMsg').textContent = t('settings.imported');
       if (dlg.dataset.locked && state.setup.done) { dlg.dataset.locked = ''; dlg.close(); }
     } catch (err) {
-      $('bkMsg').textContent = 'Questo file non è un backup valido';
+      $('bkMsg').textContent = t('settings.importBad');
     }
   });
 

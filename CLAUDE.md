@@ -14,6 +14,7 @@ npm test                                       # node --test: motore timer, cart
 node --test --test-name-pattern="welcome"      # un solo test (per nome)
 npm run cards                                  # rigenera data/sostanze.json da data/sostanze.tsv
 npm run molecole                               # riscarica data/molecole.json da PubChem (rete)
+npm run i18n                                   # conta il testo da tradurre e controlla le traduzioni
 ```
 
 Nessuna build, nessuna dipendenza: HTML, CSS e moduli ES serviti così come sono (GitHub Pages da `main`, cartella `/`).
@@ -60,6 +61,10 @@ garantita del benvenuto è decisa in `actions.openPack`.
   adatta (`flex:1; min-height:0`). Su telefono `100vh` è più alto dello schermo visibile: usa `dvh`.
 - **Service worker (`sw.js`)**: a ogni modifica di file dell'app cambia il nome di `CACHE` (`quitpoket-vN`),
   e aggiungi i file nuovi alla lista `APP`, altrimenti i telefoni restano sulla versione vecchia o perdono l'offline.
+- **Niente testi nel codice**: ogni testo visibile (anche aria-label, title, placeholder) va in `locales/it.js` e si
+  usa con `t('chiave', { valori })` da `js/i18n.js`, o con `data-i18n*` in `index.html`. Plurali come
+  `{ one, other }`, numeri e date con `lang`/`fmtDate`, non con `'it-IT'`. Non chiamare `t` una variabile locale in
+  un modulo che importa `t`. `npm test` fallisce se il codice usa una chiave che non esiste.
 - I testi dell'app sono in italiano; il debito del timer non va mai mostrato all'utente (vedi decisioni).
 
 ## Verifica dell'interfaccia

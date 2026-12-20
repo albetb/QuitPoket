@@ -3,7 +3,8 @@ import { state } from '../store.js';
 import { $, esc } from '../util.js';
 import { RARITIES, STATS, craftCost, ownedCount } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
-import { cardHTML, missingHTML, ICONS } from './card.js';
+import { t } from '../i18n.js';
+import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { chargeUp, charges, shine, revealBuzz } from './reveal.js';
 
@@ -21,9 +22,9 @@ const hasStat = (c, s) => (c.stats[s] || 0) > 0;
 export const newCount = () => Object.keys(state.game?.seen || {}).length;
 
 function chips() {
-  $('fRar').innerHTML = `<button data-r="own" aria-pressed="${fOwned}">${ICONS.owned}Possedute</button>` +
-    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}"><i style="background:${R.color}"></i>${R.name}</button>`).join('');
-  $('fStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}">${ICONS[s.id]}${s.name}</button>`).join('');
+  $('fRar').innerHTML = `<button data-r="own" aria-pressed="${fOwned}">${ICONS.owned}${t('album.owned')}</button>` +
+    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}"><i style="background:${R.color}"></i>${rarityName(i)}</button>`).join('');
+  $('fStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}">${ICONS[s.id]}${statName(s.id)}</button>`).join('');
 }
 
 /** The cards the filters let through, in catalogue order (the grid and the detail carousel). */
@@ -44,8 +45,8 @@ export function render() {
     const n = g.coll[c.id] || 0;
     const inner = n ? cardHTML(c, catalog.length) : missingHTML(c);
     const isNew = g.seen && c.id in g.seen;
-    return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : 'Carta ' + pad3(c.id) + ' mancante'}">${isNew ? '<span class="new-dot">NUOVA</span>' : ''}${n > 1 ? `<span class="cnt">×${n}</span>` : ''}${inner}</button>`;
-  }).join('') : '<p class="empty">Nessuna carta con questi filtri</p>';
+    return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${n > 1 ? `<span class="cnt">×${n}</span>` : ''}${inner}</button>`;
+  }).join('') : `<p class="empty">${t('album.empty')}</p>`;
   if (open) renderCard();
 }
 
@@ -57,14 +58,14 @@ const slideSig = c => String(state.game.coll[c.id] || 0);
 
 function slideHTML(c) {
   return (state.game.coll[c.id] || 0)
-    ? cardHTML(c, catalog.length, { tag: 'button', attrs: 'aria-label="Gira la carta"' })
+    ? cardHTML(c, catalog.length, { tag: 'button', attrs: `aria-label="${t('reveal.flip')}"` })
     : missingHTML(c, true);
 }
 
 function buildTrack(i) {
-  const t = $('cvBody');
+  const track = $('cvBody');
   sigs = deck.map(slideSig);
-  t.innerHTML = deck.map((c, k) => `<div class="cv-slide" data-i="${k}">${slideHTML(c)}</div>`).join('');
+  track.innerHTML = deck.map((c, k) => `<div class="cv-slide" data-i="${k}">${slideHTML(c)}</div>`).join('');
   cur = -1;
   setCur(i);
 }
@@ -97,15 +98,15 @@ function renderCard() {
   const c = open, n = g.coll[c.id] || 0, cost = craftCost(c.rarity);
   const pos = deck.length > 1 ? ` · ${cur + 1}/${deck.length}` : '';
   $('cvHint').innerHTML = n
-    ? `${n > 1 ? `Ne hai ${n} · ` : ''}Tocca la carta per girarla${pos}`
-    : `Non ancora trovata${pos}`;
+    ? `${n > 1 ? t('album.copies', { n }) + ' · ' : ''}${t('album.tapFlip')}${pos}`
+    : t('album.notFound') + pos;
   $('cvInfo').hidden = !n;
   const b = $('cvCraft');
   b.classList.toggle('off', !!n);
   b.tabIndex = n ? -1 : 0;
   if (!n) {
     b.disabled = g.dust < cost;
-    b.textContent = g.dust < cost ? `Servono ${cost} polvere (ne hai ${g.dust})` : `Crea con ${cost} polvere`;
+    b.textContent = t(g.dust < cost ? 'craft.need' : 'craft.button', { cost, dust: g.dust });
   }
 }
 
@@ -119,10 +120,10 @@ function forgeAsk(c) {
   if (g.dust < cost) return;
   forging = c;
   const d = ICONS.dust;
-  $('forgeStage').innerHTML = `<div class="step">Crea la carta ${pad3(c.id)}</div>
+  $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: pad3(c.id) })}</div>
 ${cardHTML(c, catalog.length, { mode: 'deal' })}
-<div class="cost"><div><span>Hai</span><b>${d}${g.dust}</b></div><div><span>Costa</span><b class="neg">−${cost}</b></div><div><span>Ti resta</span><b>${d}${g.dust - cost}</b></div></div>
-<div class="row"><button class="btn" data-act="cancel">Annulla</button><button class="btn pri" data-act="craft">Crea</button></div>`;
+<div class="cost"><div><span>${t('craft.have')}</span><b>${d}${g.dust}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${d}${g.dust - cost}</b></div></div>
+<div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn pri" data-act="craft">${t('craft.do')}</button></div>`;
   forgeGlow();
   $('forgeDlg').showModal();
 }
@@ -132,11 +133,11 @@ function forgeDo() {
   if (!c || !craft(c)) return $('forgeDlg').close();
   markSeen(c.id);
   fFlipped = false; fCharging = false;
-  $('forgeStage').innerHTML = `<div class="step">Carta ${pad3(c.id)}</div>
-${cardHTML(c, catalog.length, { mode: 'deal', tag: 'button', attrs: 'id="fCard" aria-label="Gira la carta"' })}
+  $('forgeStage').innerHTML = `<div class="step">${t('craft.card', { num: pad3(c.id) })}</div>
+${cardHTML(c, catalog.length, { mode: 'deal', tag: 'button', attrs: `id="fCard" aria-label="${t('reveal.flip')}"` })}
 <div class="rname" id="fName">&nbsp;</div>
 <div class="tag" id="fTag"></div>
-<div class="hint" id="fHint">Tocca per girare</div>`;
+<div class="hint" id="fHint">${t('reveal.tapFlip')}</div>`;
 }
 
 function forgeTap() {
@@ -154,16 +155,16 @@ function forgeFlip() {
   const c = forging, R = RARITIES[c.rarity], el = $('fCard');
   fFlipped = true;
   el.classList.add('flipped');
-  el.setAttribute('aria-label', 'Chiudi');
+  el.setAttribute('aria-label', t('common.close'));
   shine(el, c);
-  $('fName').textContent = R.name;
+  $('fName').textContent = rarityName(c.rarity);
   $('fName').style.color = R.color;
   forgeGlow(c.rarity >= 2 ? R.color : '');
   const tag = $('fTag');
   tag.className = 'tag new';
-  tag.textContent = 'Nuova!';
+  tag.textContent = t('reveal.new');
   requestAnimationFrame(() => tag.classList.add('show'));
-  $('fHint').textContent = 'Tocca per chiudere';
+  $('fHint').textContent = t('reveal.tapClose');
   revealBuzz(c);
 }
 

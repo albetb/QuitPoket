@@ -53,7 +53,7 @@ export function commit() {
 
 /** Delete every piece of the user's data from this device. */
 export function wipe() {
-  try { localStorage.removeItem(LS); localStorage.removeItem('sig-theme'); } catch (e) { /* ignore */ }
+  try { for (const k of [LS, 'sig-theme', 'qp-lang']) localStorage.removeItem(k); } catch (e) { /* ignore */ }
   assign({});
 }
 

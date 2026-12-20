@@ -3,12 +3,13 @@ import { load, onChange, state } from './store.js';
 import { $ } from './util.js';
 import { update, packsSeen, newPackArrived, packsIntroSeen } from './actions.js';
 import { loadCatalog } from './cards.js';
+import { setupI18n, t, lang } from './i18n.js';
 import * as tracker from './ui/tracker.js';
 import * as packs from './ui/packs.js';
 import * as album from './ui/album.js';
 import * as settings from './ui/settings.js';
 
-const VIEWS = { tracker: 'Tracker', pacchetti: 'Pacchetti', album: 'Collezione' };
+const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album' };
 let current = null;
 
@@ -20,7 +21,7 @@ function route() {
   for (const a of document.querySelectorAll('.tabs a')) {
     if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  $('title').textContent = VIEWS[v];
+  $('title').textContent = t(VIEWS[v]);
   document.body.classList.toggle('lock', v === 'pacchetti');
   $('openSet').hidden = v !== 'tracker';
   if (v === 'pacchetti') {
@@ -46,13 +47,14 @@ function renderAll() {
 }
 
 async function boot() {
+  await setupI18n();
   load();
   onChange(renderAll);
   tracker.init();
   settings.init({ toast: tracker.toast, onFirstSave: () => { location.hash = '#pacchetti'; } });
   let catalog = [];
-  try { catalog = await loadCatalog(); }
-  catch (e) { tracker.toast('Carte non disponibili: ricarica la pagina'); }
+  try { catalog = await loadCatalog(lang); }
+  catch (e) { tracker.toast(t('error.catalog')); }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });

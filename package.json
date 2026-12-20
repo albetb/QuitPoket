@@ -6,6 +6,7 @@
     "test": "node --test",
     "cards": "node tools/build-cards.mjs",
     "molecole": "node tools/fetch-molecules.mjs",
+    "i18n": "node tools/i18n.mjs",
     "serve": "python -m http.server 8080"
   }
 }

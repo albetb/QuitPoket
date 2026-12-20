@@ -2,24 +2,21 @@
 
 export const CARDS_PER_PACK = 5; // = SLOTS.length
 export const CRAFT_DUPES = 10; // a missing card costs as much dust as 10 duplicates of its rarity
+const LEGEND_CRAFT_DUPES = 5;  // the Legendary card is cheaper: 5 duplicates of its rarity
+const LEGEND = 4;
 
 // R1..R5, from most common to rarest. dust: what one duplicate is worth (x4 per level).
+// Names are texts: 'rarity.<id>' (Comune, Non comune, Rara, Epica, Leggendaria).
 export const RARITIES = [
-  { id: 'r1', name: 'Comune',      dust: 1,   color: '#c3ced9' },
-  { id: 'r2', name: 'Non comune',  dust: 4,   color: '#22b26a' },
-  { id: 'r3', name: 'Rara',        dust: 16,  color: '#1fc8d6' },
-  { id: 'r4', name: 'Epica',       dust: 64,  color: '#8b5cf6' },
-  { id: 'r5', name: 'Leggendaria', dust: 256, color: '#e0a92a' },
+  { id: 'r1', dust: 1,   color: '#c3ced9' },
+  { id: 'r2', dust: 4,   color: '#22b26a' },
+  { id: 'r3', dust: 16,  color: '#1fc8d6' },
+  { id: 'r4', dust: 64,  color: '#8b5cf6' },
+  { id: 'r5', dust: 256, color: '#e0a92a' },
 ];
 
-// Statistics, each 0-6 (see tools/build-cards.mjs for how they are computed).
-export const STATS = [
-  { id: 'cancer', name: 'Cancro' },
-  { id: 'lungs',  name: 'Polmoni' },
-  { id: 'heart',  name: 'Cuore' },
-  { id: 'repro',  name: 'Riproduzione' },
-  { id: 'addict', name: 'Dipendenza' },
-];
+// Statistics, each 0-6 (see tools/build-cards.mjs for how they are computed). Names are texts: 'stat.<id>'.
+export const STATS = [{ id: 'cancer' }, { id: 'lungs' }, { id: 'heart' }, { id: 'repro' }, { id: 'addict' }];
 export const STAT_MAX = 6;
 
 // Pull rates per card slot: [rarity index, probability], the rest goes to `def`.
@@ -31,13 +28,25 @@ export const SLOTS = [
   { def: 2, odds: [[4, 0.01], [3, 0.10]] },
 ];
 
-export const craftCost = r => RARITIES[r].dust * CRAFT_DUPES;
+export const craftCost = r => RARITIES[r].dust * (r === LEGEND ? LEGEND_CRAFT_DUPES : CRAFT_DUPES);
 
-export async function loadCatalog(url = 'data/sostanze.json') {
+/**
+ * The catalogue (Italian texts). With lang other than Italian, the texts of data/sostanze.<lang>.json are laid over
+ * it; a card or field that is not translated, or a missing file, stays in Italian.
+ */
+export async function loadCatalog(lang = 'it', url = 'data/sostanze.json') {
   const res = await fetch(url);
   if (!res.ok) throw new Error('Catalogo non trovato');
-  return res.json();
+  const catalog = await res.json();
+  if (lang === 'it') return catalog;
+  try {
+    const tr = await fetch(url.replace(/\.json$/, `.${lang}.json`));
+    return tr.ok ? localizeCatalog(catalog, await tr.json()) : catalog;
+  } catch (e) { return catalog; }
 }
+
+/** Lay translated texts ({id: {name, full, desc, where, note}}) over the catalogue. */
+export const localizeCatalog = (catalog, texts) => catalog.map(c => ({ ...c, ...(texts[c.id] || {}) }));
 
 function rollSlot(slot, rng) {
   let x = rng();

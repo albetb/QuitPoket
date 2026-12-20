@@ -1,6 +1,7 @@
 // Card markup: front, info back, opening cover, missing silhouette.
 import { RARITIES, STATS, STAT_MAX } from '../cards.js';
 import { esc } from '../util.js';
+import { t } from '../i18n.js';
 import { moleculeSVG } from './molecule.js';
 
 const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
@@ -18,18 +19,21 @@ export const ICONS = {
 
 const pad3 = n => String(n).padStart(3, '0');
 
+export const rarityName = r => t('rarity.' + RARITIES[r].id);
+export const statName = id => t('stat.' + id);
+
 const bar = (v, est) => `<b class="sbar${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>`;
 
 function statsRow(c) {
   return STATS.map(st => {
     const v = c.stats[st.id] || 0, est = c.est?.includes(st.id);
-    return `<span class="${v ? '' : 'off'}" title="${st.name}: ${v}/${STAT_MAX}${est ? ' (stima)' : ''}">${ICONS[st.id]}${bar(v, est)}</span>`;
+    return `<span class="${v ? '' : 'off'}" title="${t(est ? 'card.statEst' : 'card.stat', { stat: statName(st.id), v, max: STAT_MAX })}">${ICONS[st.id]}${bar(v, est)}</span>`;
   }).join('');
 }
 
 export function front(c, total) {
   const R = RARITIES[c.rarity];
-  return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${R.name}">${'<i></i>'.repeat(c.rarity + 1)}</span></div>
+  return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${rarityName(c.rarity)}">${'<i></i>'.repeat(c.rarity + 1)}</span></div>
 <div class="c-art">${moleculeSVG(c.mol, c.rarity ? R.color : `color-mix(in srgb, ${R.color} 55%, var(--ink))`)}</div>
 <div class="c-name" style="--len:${[...c.name].length}">${esc(c.name)}</div><div class="c-formula">${esc(c.formula)}</div>
 <div class="c-stats">${statsRow(c)}</div></div>`;
@@ -37,7 +41,7 @@ export function front(c, total) {
 
 export function info(c) {
   return `<div class="face b info"><h4>${esc(c.full || c.name)}</h4><p>${esc(c.desc)}</p>
-<h5>Dove si trova</h5><p>${esc(c.where)}</p></div>`;
+<h5>${t('card.where')}</h5><p>${esc(c.where)}</p></div>`;
 }
 
 export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;

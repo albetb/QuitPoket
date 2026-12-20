@@ -1,4 +1,5 @@
 // Small helpers shared by every module.
+import { t, lang } from './i18n.js';
 
 export const $ = id => document.getElementById(id);
 export const pad = n => String(n).padStart(2, '0');
@@ -31,16 +32,17 @@ export const nextMidnight = ms => {
   return d.getTime();
 };
 
-export const eur = v => '€' + v.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const fmt1 = v => v.toLocaleString('it-IT', { maximumFractionDigits: 1 });
+/** Money in the current language; the currency symbol and its place come from the 'fmt.money' text. */
+export const eur = v => t('fmt.money', { v: v.toLocaleString(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+export const fmt1 = v => v.toLocaleString(lang, { maximumFractionDigits: 1 });
 
-/** Hours -> '3 h 05 min', '45 min', '2 h'. */
+/** Hours -> '3 h 05 min', '45 min', '2 h' (words from the texts 'fmt.*'). */
 export function fmtDur(h) {
   const mins = Math.max(0, Math.ceil(h * 60));
   const hh = Math.floor(mins / 60), mm = mins % 60;
-  if (!hh) return mm + ' min';
-  if (!mm) return hh + ' h';
-  return hh + ' h ' + pad(mm) + ' min';
+  if (!hh) return t('fmt.min', { m: mm });
+  if (!mm) return t('fmt.h', { h: hh });
+  return t('fmt.hmin', { h: hh, m: pad(mm) });
 }
 
 export const nowHM = () => {

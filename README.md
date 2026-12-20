@@ -42,6 +42,7 @@ npm run serve   # http://localhost:8080 (i moduli JS non funzionano aprendo il f
 npm test        # test del motore del timer, delle carte e del catalogo
 npm run cards   # rigenera data/sostanze.json dal foglio data/sostanze.tsv
 npm run molecole  # riscarica le strutture da PubChem (serve internet; solo se cambiano le sostanze)
+npm run i18n    # quanto testo c'è da tradurre e controllo delle traduzioni
 ```
 
 Quando modifichi un file dell'app, cambia il nome della cache in `sw.js` (`quitpoket-vN`), e aggiungi i file nuovi
@@ -55,13 +56,39 @@ alla sua lista `APP`, altrimenti i telefoni restano sulla versione vecchia.
 | `js/store.js` | Stato, salvataggio nel browser, backup JSON, eliminazione dati |
 | `js/actions.js` | Ogni modifica ai dati passa da qui, così il timer è sempre aggiornato |
 | `js/ui/` | Le viste: tracker, pacchetti, collezione, impostazioni, carta |
+| `js/i18n.js` | Lingua, `t()` per i testi, traduzione dell'HTML statico |
+| `locales/it.js` | **Tutti i testi dell'interfaccia**, in italiano (la lingua di riferimento) |
 | `data/sostanze.tsv` | **Il foglio** delle 111 sostanze (si apre con Excel o Google Sheets) |
 | `data/molecole.json` | Strutture 2D delle molecole scaricate da PubChem con `npm run molecole` |
 | `data/sostanze.json` | Generato dal foglio (più le molecole) con `npm run cards`: non modificarlo a mano |
 | `tools/build-cards.mjs` | Calcola statistiche e rarità dal foglio |
 | `tools/fetch-molecules.mjs` | Scarica da PubChem la struttura di ogni sostanza (per numero CAS) |
+| `tools/i18n.mjs` | Conta il testo da tradurre, controlla le traduzioni, prepara una lingua nuova |
 | `fonti/` | Elenchi ufficiali IARC e CLP usati per verificare il foglio |
 | `docs/decisioni.md` | Regole del gioco e decisioni di prodotto |
+
+## Testi e traduzioni
+
+Nessun testo è scritto nel codice: l'interfaccia prende tutto da `locales/it.js` con `t('chiave', { valori })`, e
+`index.html` ha solo le chiavi (`data-i18n`, `data-i18n-html`, `data-i18n-attr`). Per cambiare un testo si modifica
+`locales/it.js`; per un testo nuovo si aggiunge lì una chiave. Le regole per chi traduce (segnaposti `{n}`, plurali
+`{ one, other }`) sono in cima al file. I testi delle carte restano nel foglio `data/sostanze.tsv`.
+
+Numeri, date, giorni della settimana e plurali seguono la lingua scelta (`Intl`). La lingua si sceglie da sola in base
+al telefono; con più di una lingua compare anche in **Impostazioni → Lingua**.
+
+### Tradurre l'app in una lingua nuova
+
+1. `npm run i18n -- nuova en` crea `locales/en.js` e `data/sostanze.en.tsv`, copie dell'italiano da tradurre
+   (il foglio ha solo le colonne di testo: nome, nome completo, descrizione, dove, note).
+2. Traduci i valori in `locales/en.js` (non le chiavi) e le celle del foglio.
+3. In `js/i18n.js` aggiungi la lingua a `LANGS` (`en: 'English'`).
+4. `npm run cards` scrive `data/sostanze.en.json` con i testi tradotti delle carte.
+5. In `sw.js` aggiungi `locales/en.js` e `data/sostanze.en.json` alla lista `APP` e cambia il nome di `CACHE`.
+6. `npm run i18n` e `npm test`: segnalano chiavi mancanti, segnaposti diversi e testi rimasti in italiano.
+
+Un testo o una carta non tradotti si vedono in italiano. Restano fuori: il nome dell'app e la descrizione in
+`manifest.webmanifest` (un solo manifest per tutte le lingue).
 
 ## Il foglio delle sostanze
 
