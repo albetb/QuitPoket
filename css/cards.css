@@ -109,7 +109,7 @@
 
 /* card detail sheet */
 /* carousel: the track bleeds to the sheet edges so the neighbours' borders show on both sides */
-.cv-track{--w:min(66vw,280px);--gap:14px;display:flex;gap:var(--gap);margin:0 -18px;padding:8px calc(50% - var(--w)/2) 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.cv-track{--w:min(66vw,280px);--gap:14px;--bleed:18px;display:flex;gap:var(--gap);margin:0 calc(-1 * var(--bleed));padding:8px calc(50% + var(--bleed) - var(--w)/2) 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .cv-track::-webkit-scrollbar{display:none}
 .cv-slide{flex:none;width:var(--w);scroll-snap-align:center;scroll-snap-stop:always;transition:transform .25s,opacity .25s;transform:scale(.9);opacity:.55}
 .cv-slide.cur{transform:none;opacity:1}
