@@ -1,1778 +1,3930 @@
 [
  {
   "id": 1,
-  "name": "Sostanza 001",
-  "formula": "",
+  "name": "Acetaldeide",
+  "full": "Acetaldeide",
+  "fda": "Acetaldehyde",
+  "formula": "C₂H₄O",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 0,
+   "addict": 4
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "lista ridotta FDA"
+   ],
+   "lungs": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": [
+    "FDA",
+    "lista ridotta FDA"
+   ]
+  },
+  "iarc": "2B",
+  "desc": "Si forma bruciando gli zuccheri del tabacco. Irrita le vie respiratorie, danneggia il DNA e sembra rafforzare l’effetto della nicotina, rendendo più difficile smettere.",
+  "where": "Si forma nel corpo quando si beve alcol ed è tra le cause dei postumi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 11
  },
  {
   "id": 2,
-  "name": "Sostanza 002",
-  "formula": "",
+  "name": "Acetammide",
+  "full": "Acetammide",
+  "fda": "Acetamide",
+  "formula": "C₂H₅NO",
   "stats": {
-   "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto azotato prodotto dalla combustione. Negli animali da laboratorio causa tumori del fegato.",
+  "where": "Usata nell’industria come solvente e per produrre plastiche.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 3,
-  "name": "Sostanza 003",
-  "formula": "",
+  "name": "Acido acetico",
+  "full": "Acido acetico",
+  "fda": "Acetic Acid",
+  "formula": "C₂H₄O₂",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "L’acido dell’aceto, aggiunto come aroma o prodotto dalla combustione. Inalato con il fumo irrita gola e bronchi.",
+  "where": "È l’acido che dà il sapore all’aceto.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 4,
-  "name": "Sostanza 004",
-  "formula": "",
+  "name": "Acetoina",
+  "full": "Acetoina (3-idrossi-2-butanone)",
+  "fda": "Acetoin",
+  "formula": "C₄H₈O₂",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Aroma burroso aggiunto al tabacco. Mangiata è innocua, ma scaldata e inalata può irritare e danneggiare le vie respiratorie.",
+  "where": "È usata come aroma di burro nei prodotti da forno.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 5,
-  "name": "Sostanza 005",
-  "formula": "",
+  "name": "Acetone",
+  "full": "Acetone",
+  "fda": "Acetone",
+  "formula": "C₃H₆O",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Solvente che si forma quando il tabacco brucia. Inalato irrita naso, gola e polmoni.",
+  "where": "È il solvente dei comuni levasmalto.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 6,
-  "name": "Sostanza 006",
-  "formula": "",
+  "name": "2,3-Pentandione",
+  "full": "2,3-Pentandione (acetilpropionile)",
+  "fda": "Acetyl Propionyl",
+  "formula": "C₅H₈O₂",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Aroma burroso simile al diacetile. Inalato può danneggiare le piccole vie aeree dei polmoni.",
+  "where": "È usato come aroma di burro in alimenti confezionati.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 7,
-  "name": "Sostanza 007",
-  "formula": "",
+  "name": "Acroleina",
+  "full": "Acroleina",
+  "fda": "Acrolein",
+  "formula": "C₃H₄O",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 6,
+   "heart": 4,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "IARC 2A",
+    "lista ridotta FDA"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione",
+    "lista ridotta FDA"
+   ],
+   "heart": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Gas molto irritante prodotto dalla combustione. Paralizza le ciglia che puliscono i bronchi, favorisce la bronchite cronica e danneggia i vasi sanguigni.",
+  "where": "Si sprigiona quando l’olio da cucina fuma in padella.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 4,
+  "score": 14
  },
  {
   "id": 8,
-  "name": "Sostanza 008",
-  "formula": "",
+  "name": "Acrilammide",
+  "full": "Acrilammide",
+  "fda": "Acrylamide",
+  "formula": "C₃H₅NO",
   "stats": {
-   "cancer": 2,
-   "lungs": true,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Si forma quando zuccheri e proteine vengono scaldati ad alta temperatura. Danneggia il DNA e il sistema nervoso.",
+  "where": "Si forma nelle patatine fritte e nel pane molto tostato.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 9,
-  "name": "Sostanza 009",
-  "formula": "",
+  "name": "Acrilonitrile",
+  "full": "Acrilonitrile",
+  "fda": "Acrylonitrile",
+  "formula": "C₃H₃N",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 6,
+   "lungs": 5,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B",
+    "lista ridotta FDA"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione",
+    "lista ridotta FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Gas tossico prodotto dalla combustione. È cancerogeno per l’uomo, legato al tumore del polmone, e irrita le vie respiratorie.",
+  "where": "Si usa per produrre plastiche e fibre acriliche.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 11
  },
  {
   "id": 10,
-  "name": "Sostanza 010",
-  "formula": "",
+  "name": "Aflatossina B1",
+  "full": "Aflatossina B1",
+  "fda": "Aflatoxin B1",
+  "formula": "C₁₇H₁₂O₆",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Tossina prodotta da muffe che crescono sul tabacco conservato male. È uno dei cancerogeni più potenti per il fegato.",
+  "where": "Può contaminare arachidi, mais e frutta secca conservati nell’umido.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 11,
-  "name": "Sostanza 011",
-  "formula": "",
+  "name": "4-Amminobifenile",
+  "full": "4-Amminobifenile",
+  "fda": "4-Aminobiphenyl",
+  "formula": "C₁₂H₁₁N",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 6,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1A",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Ammina aromatica del fumo. È una delle cause accertate del tumore della vescica nei fumatori.",
+  "where": "Usata in passato per i coloranti, oggi vietata in molti Paesi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 12,
-  "name": "Sostanza 012",
-  "formula": "",
+  "name": "1-Naftilammina",
+  "full": "1-Naftilammina (1-amminonaftalene)",
+  "fda": "1-Aminonaphthalene",
+  "formula": "C₁₀H₉N",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 3",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Ammina aromatica del fumo. È sospettata di contribuire ai tumori della vescica.",
+  "where": "Usata per produrre coloranti e pesticidi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 13,
-  "name": "Sostanza 013",
-  "formula": "",
+  "name": "2-Naftilammina",
+  "full": "2-Naftilammina (2-amminonaftalene)",
+  "fda": "2-Aminonaphthalene",
+  "formula": "C₁₀H₉N",
   "stats": {
-   "cancer": 0,
-   "lungs": true,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "cancer": 6,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1A",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Ammina aromatica del fumo, cancerogena accertata: causa il tumore della vescica.",
+  "where": "Causò tumori della vescica tra gli operai dei coloranti; oggi non si produce più.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 14,
-  "name": "Sostanza 014",
-  "formula": "",
+  "name": "Ammoniaca",
+  "full": "Ammoniaca",
+  "fda": "Ammonia",
+  "formula": "NH₃",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 5,
+   "heart": 0,
+   "repro": 0,
+   "addict": 1
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [
+   "addict"
+  ],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA",
+    "CLP inalazione",
+    "lista ridotta FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": [
+    "stima"
+   ]
+  },
+  "iarc": null,
+  "desc": "Gas irritante presente nel fumo, a volte aggiunto alla miscela. Irrita le vie respiratorie e può rendere la nicotina più facile da assorbire.",
+  "where": "È nei detergenti per vetri e nei fertilizzanti.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 15,
-  "name": "Sostanza 015",
-  "formula": "",
+  "name": "Anabasina",
+  "full": "Anabasina",
+  "fda": "Anabasine",
+  "formula": "C₁₀H₁₄N₂",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 3
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": [
+    "FDA"
+   ]
+  },
+  "iarc": null,
+  "desc": "Alcaloide parente della nicotina. Agisce sugli stessi recettori del cervello e contribuisce alla dipendenza.",
+  "where": "Si trova anche nella pianta tossica Nicotiana glauca.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 16,
-  "name": "Sostanza 016",
-  "formula": "",
+  "name": "o-Anisidina",
+  "full": "o-Anisidina",
+  "fda": "o-Anisidine",
+  "formula": "C₇H₉NO",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": true,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Ammina aromatica del fumo. Negli animali causa tumori della vescica.",
+  "where": "Usata per produrre coloranti.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 17,
-  "name": "Sostanza 017",
-  "formula": "",
+  "name": "Arsenico",
+  "full": "Arsenico",
+  "fda": "Arsenic",
+  "formula": "As",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 5,
+   "lungs": 0,
+   "heart": 3,
+   "repro": 3,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1A"
+   ],
+   "lungs": [],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [
+    "FDA"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Elemento tossico che la pianta assorbe dal terreno e dai pesticidi. Causa tumori di polmone, pelle e vescica e danneggia cuore e vasi.",
+  "where": "Può trovarsi nell’acqua di falda di alcune zone e nel riso.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 11
  },
  {
   "id": 18,
-  "name": "Sostanza 018",
-  "formula": "",
+  "name": "A-α-C",
+  "full": "A-α-C (2-ammino-9H-pirido[2,3-b]indolo)",
+  "fda": "A-α-C",
+  "formula": "C₁₁H₉N₃",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": true,
-   "repro": true,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "Si forma anche nella carne e nel pesce cotti alla griglia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 19,
-  "name": "Sostanza 019",
-  "formula": "",
+  "name": "Benz[a]antracene",
+  "full": "Benz[a]antracene",
+  "fda": "Benz[a]anthracene",
+  "formula": "C₁₈H₁₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 3,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nei gas di scarico e nel catrame di carbone.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 20,
-  "name": "Sostanza 020",
-  "formula": "",
+  "name": "Benz[j]aceantrilene",
+  "full": "Benz[j]aceantrilene",
+  "fda": "Benz[j]aceanthrylene",
+  "formula": "C₂₀H₁₂",
   "stats": {
    "cancer": 2,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nella fuliggine della combustione del carbone.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 21,
-  "name": "Sostanza 021",
-  "formula": "",
+  "name": "Benzene",
+  "full": "Benzene",
+  "fda": "Benzene",
+  "formula": "C₆H₆",
   "stats": {
-   "cancer": 0,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 6,
+   "lungs": 0,
+   "heart": 4,
+   "repro": 4,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1A",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "repro": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Solvente volatile che si forma bruciando il tabacco: il fumo è la principale fonte per chi fuma. Causa leucemia e danneggia il midollo osseo.",
+  "where": "È nei vapori della benzina e nei gas di scarico.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 4,
+  "score": 14
  },
  {
   "id": 22,
-  "name": "Sostanza 022",
-  "formula": "",
+  "name": "Benzo[b]fluorantene",
+  "full": "Benzo[b]fluorantene",
+  "fda": "Benzo[b]fluoranthene",
+  "formula": "C₂₀H₁₂",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": true,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 3,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nei fumi dei motori diesel e nei cibi affumicati.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 23,
-  "name": "Sostanza 023",
-  "formula": "",
+  "name": "Benzo[k]fluorantene",
+  "full": "Benzo[k]fluorantene",
+  "fda": "Benzo[k]fluoranthene",
+  "formula": "C₂₀H₁₂",
   "stats": {
    "cancer": 3,
-   "lungs": true,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 3,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nella fuliggine e nell’asfalto caldo.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 24,
-  "name": "Sostanza 024",
-  "formula": "",
+  "name": "Benzofurano",
+  "full": "Benzofurano",
+  "fda": "Benzo[b]furan",
+  "formula": "C₈H₆O",
   "stats": {
-   "cancer": 0,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto prodotto dalla combustione. Negli animali causa tumori di fegato e reni.",
+  "where": "Si trova nel catrame di carbone.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 25,
-  "name": "Sostanza 025",
-  "formula": "",
+  "name": "Benzo[a]pirene",
+  "full": "Benzo[a]pirene",
+  "fda": "Benzo[a]pyrene",
+  "formula": "C₂₀H₁₂",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 6,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 2,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [
+    "CLP Repr 1B",
+    "lista ridotta FDA"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Il più studiato tra gli IPA del fumo. Si lega al DNA delle cellule dei bronchi e provoca le mutazioni tipiche del tumore del polmone.",
+  "where": "Si forma nella carne alla brace e nel fumo dei camini a legna.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 8
  },
  {
   "id": 26,
-  "name": "Sostanza 026",
-  "formula": "",
+  "name": "Benzo[c]fenantrene",
+  "full": "Benzo[c]fenantrene",
+  "fda": "Benzo[c]phenanthrene",
+  "formula": "C₁₈H₁₂",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nel catrame di carbone e nei gas di scarico.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 27,
-  "name": "Sostanza 027",
-  "formula": "",
+  "name": "Acetato di benzile",
+  "full": "Acetato di benzile",
+  "fda": "Benzyl Acetate",
+  "formula": "C₉H₁₀O₂",
   "stats": {
-   "cancer": 3,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "IARC 3"
+   ],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Aroma al gelsomino aggiunto al tabacco. Scaldato e inalato può irritare le vie respiratorie.",
+  "where": "Dà il profumo di gelsomino a profumi e saponi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 28,
-  "name": "Sostanza 028",
-  "formula": "",
+  "name": "Berillio",
+  "full": "Berillio",
+  "fda": "Beryllium",
+  "formula": "Be",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 5,
+   "lungs": 2,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B"
+   ],
+   "lungs": [
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Metallo tossico. Inalato causa il tumore del polmone e la berilliosi, una grave malattia cronica dei polmoni.",
+  "where": "Si usa in leghe per l’elettronica e l’aerospazio.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 7
  },
  {
   "id": 29,
-  "name": "Sostanza 029",
-  "formula": "",
+  "name": "1,3-Butadiene",
+  "full": "1,3-Butadiene",
+  "fda": "1,3-Butadiene",
+  "formula": "C₄H₆",
   "stats": {
-   "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 6,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 4,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1A",
+    "lista ridotta FDA"
+   ],
+   "lungs": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "heart": [],
+   "repro": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Gas prodotto dalla combustione, tra i cancerogeni più importanti del fumo. Causa leucemie e linfomi.",
+  "where": "Si usa per produrre la gomma sintetica ed è nei gas di scarico.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 4,
+  "score": 14
  },
  {
   "id": 30,
-  "name": "Sostanza 030",
-  "formula": "",
+  "name": "Butirraldeide",
+  "full": "Butirraldeide",
+  "fda": "Butyraldehyde",
+  "formula": "C₄H₈O",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": true,
-   "addict": true
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Aldeide dall’odore pungente, aggiunta come aroma o prodotta dalla combustione. Irrita le vie respiratorie.",
+  "where": "Si usa per produrre plastiche e gomme.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 31,
-  "name": "Sostanza 031",
-  "formula": "",
+  "name": "Cadmio",
+  "full": "Cadmio",
+  "fda": "Cadmium",
+  "formula": "Cd",
   "stats": {
-   "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 5,
+   "lungs": 5,
+   "heart": 0,
+   "repro": 3,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [
+    "FDA",
+    "CLP Repr 2"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Metallo pesante che la pianta di tabacco accumula dal terreno. Resta in reni e polmoni per decenni: causa tumore del polmone, enfisema e danni ai reni.",
+  "where": "Si trova nelle batterie al nichel-cadmio.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 4,
+  "score": 13
  },
  {
   "id": 32,
-  "name": "Sostanza 032",
-  "formula": "",
+  "name": "Acido caffeico",
+  "full": "Acido caffeico",
+  "fda": "Caffeic acid",
+  "formula": "C₉H₈O₄",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto naturale della pianta. Ad alte dosi causa tumori negli animali; il rischio per l’uomo è incerto.",
+  "where": "È presente nel caffè, nella frutta e nella verdura.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 33,
-  "name": "Sostanza 033",
-  "formula": "",
+  "name": "Monossido di carbonio",
+  "full": "Monossido di carbonio",
+  "fda": "Carbon monoxide",
+  "formula": "CO",
   "stats": {
    "cancer": 0,
-   "lungs": true,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 5,
+   "repro": 6,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [
+   "heart"
+  ],
+  "why": {
+   "cancer": [],
+   "lungs": [],
+   "heart": [
+    "stima"
+   ],
+   "repro": [
+    "FDA",
+    "CLP Repr 1A",
+    "lista ridotta FDA"
+   ],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Gas senza odore prodotto dalla combustione. Prende il posto dell’ossigeno nel sangue: cuore, cervello e, in gravidanza, il feto ne ricevono meno.",
+  "where": "È lo stesso gas delle stufe e delle caldaie difettose.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 3,
+  "score": 11
  },
  {
   "id": 34,
-  "name": "Sostanza 034",
-  "formula": "",
+  "name": "Catecolo",
+  "full": "Catecolo",
+  "fda": "Catechol",
+  "formula": "C₆H₆O₂",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto della combustione. Negli animali causa tumori dello stomaco e potenzia altri cancerogeni del fumo.",
+  "where": "Si usa per produrre pesticidi e profumi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 35,
-  "name": "Sostanza 035",
-  "formula": "",
+  "name": "Diossine",
+  "full": "Diossine e furani clorurati",
+  "fda": "Chlorinated dioxins/furans",
+  "formula": "C₁₂H₄Cl₄O₂",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 3,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [
+    "FDA"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Sottoprodotti della combustione di materiale che contiene cloro. Si accumulano nei grassi per anni e alterano ormoni, sviluppo e difese immunitarie.",
+  "where": "Si formano bruciando rifiuti all’aperto.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 7
  },
  {
   "id": 36,
-  "name": "Sostanza 036",
-  "formula": "",
+  "name": "Cromo",
+  "full": "Cromo",
+  "fda": "Chromium",
+  "formula": "Cr",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 5,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 4,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [
+    "FDA",
+    "CLP Repr 1B"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Metallo assorbito dalla pianta. Nella forma esavalente causa tumore del polmone e danneggia le vie respiratorie.",
+  "where": "Il cromo esavalente si usa nelle cromature e nelle concerie.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 13
  },
  {
   "id": 37,
-  "name": "Sostanza 037",
-  "formula": "",
+  "name": "Crisene",
+  "full": "Crisene",
+  "fda": "Chrysene",
+  "formula": "C₁₈H₁₂",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 3,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nel catrame e nel creosoto delle vecchie traversine.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 38,
-  "name": "Sostanza 038",
-  "formula": "",
+  "name": "Cobalto",
+  "full": "Cobalto",
+  "fda": "Cobalt",
+  "formula": "Co",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "cancer": 4,
+   "lungs": 1,
+   "heart": 3,
+   "repro": 2,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [
+    "CLP inalazione"
+   ],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [
+    "CLP Repr 1B"
+   ],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Metallo assorbito dal terreno. In grandi quantità danneggia il muscolo del cuore e inalato può causare asma.",
+  "where": "È nelle batterie al litio e fa parte della vitamina B12.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 10
  },
  {
   "id": 39,
-  "name": "Sostanza 039",
-  "formula": "",
+  "name": "Cumarina",
+  "full": "Cumarina",
+  "fda": "Coumarin",
+  "formula": "C₉H₆O₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "cancer": 0,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "IARC 3"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Aroma vanigliato aggiunto al tabacco per il profumo. È vietata come aroma negli alimenti perché ad alte dosi danneggia il fegato.",
+  "where": "Si trova nella cannella cassia e nell’erba fienella.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 0
  },
  {
   "id": 40,
-  "name": "Sostanza 040",
-  "formula": "",
+  "name": "Cresoli",
+  "full": "Cresoli (o-, m-, p-cresolo)",
+  "fda": "Cresols",
+  "formula": "C₇H₈O",
   "stats": {
-   "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 1,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA"
+   ],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Composti simili al fenolo, prodotti dalla combustione. Irritano le vie respiratorie e favoriscono l’azione di altri cancerogeni.",
+  "where": "Si usano in disinfettanti e conservanti per il legno.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 4
  },
  {
   "id": 41,
-  "name": "Sostanza 041",
-  "formula": "",
+  "name": "Crotonaldeide",
+  "full": "Crotonaldeide",
+  "fda": "Crotonaldehyde",
+  "formula": "C₄H₆O",
   "stats": {
    "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 2,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "lista ridotta FDA"
+   ],
+   "lungs": [
+    "CLP inalazione",
+    "lista ridotta FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Aldeide molto irritante della combustione. Danneggia il DNA e le vie respiratorie.",
+  "where": "Si usa nella produzione di gomme e pesticidi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 42,
-  "name": "Sostanza 042",
-  "formula": "",
+  "name": "Ciclopenta[cd]pirene",
+  "full": "Ciclopenta[cd]pirene",
+  "fda": "Cyclopenta[c,d]pyrene",
+  "formula": "C₁₈H₁₀",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nei gas di scarico e nella fuliggine.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 43,
-  "name": "Sostanza 043",
-  "formula": "",
+  "name": "Diacetile",
+  "full": "Diacetile (2,3-butandione)",
+  "fda": "Diacetyl",
+  "formula": "C₄H₆O₂",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": true,
-   "addict": false
+   "lungs": 5,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [
+   "lungs"
+  ],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "stima"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Aroma di burro. Inalato causa la bronchiolite obliterante, il \"polmone da popcorn\", che restringe per sempre le piccole vie aeree.",
+  "where": "Era l’aroma burro dei popcorn da microonde.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 44,
-  "name": "Sostanza 044",
-  "formula": "",
+  "name": "Dibenz[a,h]antracene",
+  "full": "Dibenz[a,h]antracene",
+  "fda": "Dibenz[a,h]anthracene",
+  "formula": "C₂₂H₁₄",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nella fuliggine e nel catrame.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 45,
-  "name": "Sostanza 045",
-  "formula": "",
+  "name": "Dibenzo[a,e]pirene",
+  "full": "Dibenzo[a,e]pirene",
+  "fda": "Dibenzo[a,e]pyrene",
+  "formula": "C₂₄H₁₄",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 1,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 3"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nelle emissioni della combustione del carbone.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 1
  },
  {
   "id": 46,
-  "name": "Sostanza 046",
-  "formula": "",
+  "name": "Dibenzo[a,h]pirene",
+  "full": "Dibenzo[a,h]pirene",
+  "fda": "Dibenzo[a,h]pyrene",
+  "formula": "C₂₄H₁₄",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nella fuliggine del carbone.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 47,
-  "name": "Sostanza 047",
-  "formula": "",
+  "name": "Dibenzo[a,i]pirene",
+  "full": "Dibenzo[a,i]pirene",
+  "fda": "Dibenzo[a,i]pyrene",
+  "formula": "C₂₄H₁₄",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nel catrame di carbone.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 48,
-  "name": "Sostanza 048",
-  "formula": "",
+  "name": "Dibenzo[a,l]pirene",
+  "full": "Dibenzo[a,l]pirene",
+  "fda": "Dibenzo[a,l]pyrene",
+  "formula": "C₂₄H₁₄",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "IPA presente in piccole quantità, ma tra i cancerogeni più potenti mai studiati negli animali: danneggia il DNA anche a dosi minime.",
+  "where": "Si trova nel fumo del carbone e nei gas di scarico.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 49,
-  "name": "Sostanza 049",
-  "formula": "",
+  "name": "Glicole dietilenico",
+  "full": "Glicole dietilenico",
+  "fda": "Diethylene Glycol",
+  "formula": "C₄H₁₀O₃",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Liquido dolciastro usato per mantenere umido il tabacco. Se ingerito è molto tossico per reni e sistema nervoso.",
+  "where": "È stato causa di avvelenamenti da sciroppi e dentifrici contraffatti.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 0,
+  "score": 0
  },
  {
   "id": 50,
-  "name": "Sostanza 050",
-  "formula": "",
+  "name": "2,6-Dimetilanilina",
+  "full": "2,6-Dimetilanilina",
+  "fda": "2,6-Dimethylaniline",
+  "formula": "C₈H₁₁N",
   "stats": {
-   "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina aromatica del fumo. Negli animali causa tumori della cavità nasale.",
+  "where": "Si usa per produrre anestetici locali come la lidocaina.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 51,
-  "name": "Sostanza 051",
-  "formula": "",
+  "name": "Acetato di etile",
+  "full": "Acetato di etile",
+  "fda": "Ethyl Acetate",
+  "formula": "C₄H₈O₂",
   "stats": {
-   "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Solvente dall’odore fruttato usato come aroma. Inalato irrita gola e vie respiratorie.",
+  "where": "È il solvente di molti levasmalto e colle.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 52,
-  "name": "Sostanza 052",
-  "formula": "",
+  "name": "Uretano",
+  "full": "Carbammato di etile (uretano)",
+  "fda": "Ethyl carbamate (urethane)",
+  "formula": "C₃H₇NO₂",
   "stats": {
-   "cancer": 2,
-   "lungs": true,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 3,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [
+    "FDA"
+   ],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Si forma durante la combustione e la fermentazione. Negli animali causa tumori e danni allo sviluppo.",
+  "where": "Si trova in tracce in distillati e alimenti fermentati.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 7
  },
  {
   "id": 53,
-  "name": "Sostanza 053",
-  "formula": "",
+  "name": "Etilbenzene",
+  "full": "Etilbenzene",
+  "fda": "Ethylbenzene",
+  "formula": "C₈H₁₀",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo aromatico. Negli animali causa tumori di reni e polmoni.",
+  "where": "È un componente della benzina e delle vernici.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 54,
-  "name": "Sostanza 054",
-  "formula": "",
+  "name": "Glicole etilenico",
+  "full": "Glicole etilenico",
+  "fda": "Ethylene Glycol",
+  "formula": "C₂H₆O₂",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": true,
-   "repro": false,
-   "addict": true
+   "lungs": 3,
+   "heart": 0,
+   "repro": 3,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [
+    "FDA"
+   ],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Liquido usato per mantenere umido il tabacco. Inalato irrita le vie respiratorie; ad alte dosi danneggia reni e sviluppo del feto.",
+  "where": "È il principale ingrediente dell’antigelo per auto.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 55,
-  "name": "Sostanza 055",
-  "formula": "",
+  "name": "Ossido di etilene",
+  "full": "Ossido di etilene",
+  "fda": "Ethylene oxide",
+  "formula": "C₂H₄O",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 5,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 4,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [
+    "FDA",
+    "CLP Repr 1B"
+   ],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Gas reattivo che danneggia direttamente il DNA. Causa linfomi e leucemie, irrita le vie respiratorie e riduce la fertilità.",
+  "where": "Si usa per sterilizzare gli strumenti medici.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 13
  },
  {
   "id": 56,
-  "name": "Sostanza 056",
-  "formula": "",
+  "name": "Formaldeide",
+  "full": "Formaldeide",
+  "fda": "Formaldehyde",
+  "formula": "CH₂O",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 6,
+   "lungs": 5,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B",
+    "lista ridotta FDA"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione",
+    "lista ridotta FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Gas irritante prodotto dalla combustione. Causa tumori del naso e della gola e leucemia, e danneggia le vie respiratorie.",
+  "where": "Si libera da mobili in truciolato e colle.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 11
  },
  {
   "id": 57,
-  "name": "Sostanza 057",
-  "formula": "",
+  "name": "Furano",
+  "full": "Furano",
+  "fda": "Furan",
+  "formula": "C₄H₄O",
   "stats": {
-   "cancer": 2,
-   "lungs": true,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto volatile che si forma scaldando gli zuccheri. Negli animali causa tumori del fegato.",
+  "where": "Si forma nel caffè tostato e nei cibi in scatola.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 58,
-  "name": "Sostanza 058",
-  "formula": "",
+  "name": "Furfurale",
+  "full": "Furfurale",
+  "fda": "Furfural",
+  "formula": "C₅H₄O₂",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "lungs": 4,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "IARC 3"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Aldeide che si forma bruciando gli zuccheri. Irrita occhi e vie respiratorie.",
+  "where": "Si forma nel pane tostato e nel caffè.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 59,
-  "name": "Sostanza 059",
-  "formula": "",
+  "name": "Glu-P-1",
+  "full": "Glu-P-1 (2-ammino-6-metildipirido[1,2-a:3',2'-d]imidazolo)",
+  "fda": "Glu-P-1",
+  "formula": "C₁₁H₁₀N₄",
   "stats": {
    "cancer": 2,
-   "lungs": true,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "Si forma anche nella carne e nel pesce cotti alla griglia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 60,
-  "name": "Sostanza 060",
-  "formula": "",
+  "name": "Glu-P-2",
+  "full": "Glu-P-2 (2-amminodipirido[1,2-a:3',2'-d]imidazolo)",
+  "fda": "Glu-P-2",
+  "formula": "C₁₀H₈N₄",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "Si forma anche nella carne e nel pesce cotti alla griglia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 61,
-  "name": "Sostanza 061",
-  "formula": "",
+  "name": "Glicerolo",
+  "full": "Glicerolo (glicerina)",
+  "fda": "Glycerol",
+  "formula": "C₃H₈O₃",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Liquido dolce usato per mantenere umido il tabacco. Scaldato e inalato può irritare le vie respiratorie.",
+  "where": "È negli alimenti, nei cosmetici e nei liquidi delle sigarette elettroniche.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 62,
-  "name": "Sostanza 062",
-  "formula": "",
+  "name": "Glicidolo",
+  "full": "Glicidolo",
+  "fda": "Glycidol",
+  "formula": "C₃H₆O₂",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 2,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [
+    "CLP Repr 1B"
+   ],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Composto reattivo che danneggia il DNA. Negli animali causa tumori in molti organi.",
+  "where": "Si forma nella raffinazione degli oli vegetali.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 63,
-  "name": "Sostanza 063",
-  "formula": "",
+  "name": "Idrazina",
+  "full": "Idrazina",
+  "fda": "Hydrazine",
+  "formula": "N₂H₄",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Composto azotato molto reattivo e corrosivo. Danneggia le vie respiratorie e negli animali causa tumori del polmone.",
+  "where": "Si usa come carburante per razzi e satelliti.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 8
  },
  {
   "id": 64,
-  "name": "Sostanza 064",
-  "formula": "",
+  "name": "Acido cianidrico",
+  "full": "Acido cianidrico (cianuro di idrogeno)",
+  "fda": "Hydrogen cyanide",
+  "formula": "HCN",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 5,
+   "heart": 3,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Gas molto velenoso che impedisce alle cellule di usare l’ossigeno. Danneggia le ciglia che puliscono i bronchi e affatica cuore e vasi.",
+  "where": "Si libera quando bruciano plastiche, lana e seta.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 3,
+  "score": 8
  },
  {
   "id": 65,
-  "name": "Sostanza 065",
-  "formula": "",
+  "name": "Indeno[1,2,3-cd]pirene",
+  "full": "Indeno[1,2,3-cd]pirene",
+  "fda": "Indeno[1,2,3-cd]pyrene",
+  "formula": "C₂₂H₁₂",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo policiclico aromatico (IPA): si forma quando il tabacco brucia in modo incompleto. Si lega al DNA e negli animali causa tumori.",
+  "where": "Si trova nei gas di scarico e nel fumo di legna.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 66,
-  "name": "Sostanza 066",
-  "formula": "",
+  "name": "IQ",
+  "full": "IQ (2-ammino-3-metilimidazo[4,5-f]chinolina)",
+  "fda": "IQ",
+  "formula": "C₁₁H₁₀N₄",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "Si forma anche nella carne e nel pesce cotti alla griglia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 67,
-  "name": "Sostanza 067",
-  "formula": "",
+  "name": "Acetato di isoamile",
+  "full": "Acetato di isoamile",
+  "fda": "Isoamyl Acetate",
+  "formula": "C₇H₁₄O₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Aroma di banana aggiunto al tabacco. Inalato irrita le vie respiratorie.",
+  "where": "Dà il sapore di banana a caramelle e gomme da masticare.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 68,
-  "name": "Sostanza 068",
-  "formula": "",
+  "name": "Acetato di isobutile",
+  "full": "Acetato di isobutile",
+  "fda": "Isobutyl Acetate",
+  "formula": "C₆H₁₂O₂",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Aroma fruttato aggiunto al tabacco. Inalato irrita le vie respiratorie.",
+  "where": "Si usa nelle vernici e come aroma alimentare.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 69,
-  "name": "Sostanza 069",
-  "formula": "",
+  "name": "Isoprene",
+  "full": "Isoprene",
+  "fda": "Isoprene",
+  "formula": "C₅H₈",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Idrocarburo prodotto in grandi quantità dalla combustione del tabacco. Negli animali causa tumori in diversi organi.",
+  "where": "Viene emesso naturalmente dagli alberi; si usa per la gomma sintetica.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 70,
-  "name": "Sostanza 070",
-  "formula": "",
+  "name": "Piombo",
+  "full": "Piombo",
+  "fda": "Lead",
+  "formula": "Pb",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 3,
+   "repro": 5,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A"
+   ],
+   "lungs": [],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [
+    "FDA",
+    "CLP Repr 1A"
+   ],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Metallo pesante che si accumula nelle ossa. Danneggia il sistema nervoso, alza la pressione e nuoce allo sviluppo del feto e dei bambini.",
+  "where": "Era nella benzina e nelle vernici delle case vecchie.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 11
  },
  {
   "id": 71,
-  "name": "Sostanza 071",
-  "formula": "",
+  "name": "MeA-α-C",
+  "full": "MeA-α-C (2-ammino-3-metil-9H-pirido[2,3-b]indolo)",
+  "fda": "MeA-α-C",
+  "formula": "C₁₂H₁₁N₃",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "Si forma anche nella carne e nel pesce cotti alla griglia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 72,
-  "name": "Sostanza 072",
-  "formula": "",
+  "name": "Mercurio",
+  "full": "Mercurio",
+  "fda": "Mercury",
+  "formula": "Hg",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "lungs": 0,
+   "heart": 0,
+   "repro": 4,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [
+    "FDA",
+    "CLP Repr 1B"
+   ],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Metallo che danneggia sistema nervoso e reni. In gravidanza nuoce allo sviluppo del cervello del feto.",
+  "where": "È nei vecchi termometri e, come metilmercurio, nei grandi pesci predatori.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 73,
-  "name": "Sostanza 073",
-  "formula": "",
+  "name": "Acetato di metile",
+  "full": "Acetato di metile",
+  "fda": "Methyl Acetate",
+  "formula": "C₃H₆O₂",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Solvente dall’odore dolce usato come aroma. Inalato irrita le vie respiratorie.",
+  "where": "Si usa in colle e levasmalto.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 74,
-  "name": "Sostanza 074",
-  "formula": "",
+  "name": "Butanone",
+  "full": "Butanone (metiletilchetone)",
+  "fda": "Methyl ethyl ketone",
+  "formula": "C₄H₈O",
   "stats": {
    "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Solvente prodotto dalla combustione. Inalato irrita naso, gola e polmoni.",
+  "where": "Si usa in vernici, colle e diluenti.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 75,
-  "name": "Sostanza 075",
-  "formula": "",
+  "name": "5-Metilcrisene",
+  "full": "5-Metilcrisene",
+  "fda": "5-Methylchrysene",
+  "formula": "C₁₉H₁₄",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "IPA presente in piccole quantità, ma tra i più potenti cancerogeni del fumo negli studi sugli animali.",
+  "where": "Si trova nei gas di scarico.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 76,
-  "name": "Sostanza 076",
-  "formula": "",
+  "name": "NNK",
+  "full": "NNK (4-(metilnitrosammino)-1-(3-piridil)-1-butanone)",
+  "fda": "NNK",
+  "formula": "C₁₀H₁₅N₃O₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 5,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Nitrosammina che esiste solo nel tabacco: si forma dalla nicotina durante la concia. È tra le cause principali del tumore del polmone nei fumatori.",
+  "where": "Si trova quasi solo nei prodotti del tabacco.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 77,
-  "name": "Sostanza 077",
-  "formula": "",
+  "name": "Naftalene",
+  "full": "Naftalene",
+  "fda": "Naphthalene",
+  "formula": "C₁₀H₈",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "IPA semplice prodotto dalla combustione. Danneggia le cellule delle vie respiratorie e negli animali causa tumori del naso e del polmone.",
+  "where": "È la sostanza delle vecchie palline antitarme.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 78,
-  "name": "Sostanza 078",
-  "formula": "",
+  "name": "n-Butanolo",
+  "full": "n-Butanolo",
+  "fda": "n-Butanol",
+  "formula": "C₄H₁₀O",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Alcol usato come solvente e aroma. Inalato irrita le vie respiratorie.",
+  "where": "Si usa in vernici e prodotti per la pulizia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 79,
-  "name": "Sostanza 079",
-  "formula": "",
+  "name": "Nichel",
+  "full": "Nichel",
+  "fda": "Nickel",
+  "formula": "Ni",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 5,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1A"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Metallo assorbito dal terreno. I suoi composti inalati causano tumori del polmone e del naso e infiammano le vie respiratorie.",
+  "where": "È nelle monete e nei gioielli, dove causa allergie della pelle.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 9
  },
  {
   "id": 80,
-  "name": "Sostanza 080",
-  "formula": "",
+  "name": "Nicotina",
+  "full": "Nicotina",
+  "fda": "Nicotine",
+  "formula": "C₁₀H₁₄N₂",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 0,
+   "heart": 4,
+   "repro": 4,
+   "addict": 6
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [
+   "heart"
+  ],
+  "why": {
+   "cancer": [],
+   "lungs": [],
+   "heart": [
+    "stima"
+   ],
+   "repro": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "addict": [
+    "valore fissato"
+   ]
+  },
+  "iarc": null,
+  "desc": "La sostanza che crea la dipendenza dal fumo. Arriva al cervello in pochi secondi, alza battito e pressione e in gravidanza danneggia lo sviluppo del feto.",
+  "where": "È nei cerotti e nelle gomme per smettere di fumare ed era usata come insetticida.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 4,
+  "score": 14
  },
  {
   "id": 81,
-  "name": "Sostanza 081",
-  "formula": "",
+  "name": "Nitrobenzene",
+  "full": "Nitrobenzene",
+  "fda": "Nitrobenzene",
+  "formula": "C₆H₅NO₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 4,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [
+    "FDA",
+    "CLP Repr 1B"
+   ],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto aromatico tossico. Riduce la capacità del sangue di trasportare ossigeno e danneggia la fertilità maschile.",
+  "where": "Si usa per produrre l’anilina, base di coloranti e plastiche.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 10
  },
  {
   "id": 82,
-  "name": "Sostanza 082",
-  "formula": "",
+  "name": "Nitrometano",
+  "full": "Nitrometano",
+  "fda": "Nitromethane",
+  "formula": "CH₃NO₂",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto della combustione. Negli animali causa tumori di polmone e fegato.",
+  "where": "È il carburante delle auto da corsa e dei modellini.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 83,
-  "name": "Sostanza 083",
-  "formula": "",
+  "name": "2-Nitropropano",
+  "full": "2-Nitropropano",
+  "fda": "2-Nitropropane",
+  "formula": "C₃H₇NO₂",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto della combustione. Negli animali causa tumori del fegato.",
+  "where": "Si usa come solvente per inchiostri e vernici.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 84,
-  "name": "Sostanza 084",
-  "formula": "",
+  "name": "NDELA",
+  "full": "N-Nitrosodietanolammina (NDELA)",
+  "fda": "N-Nitrosodiethanolamine (NDELA)",
+  "formula": "C₄H₁₀N₂O₃",
   "stats": {
    "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "Può contaminare cosmetici e fluidi da taglio.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 85,
-  "name": "Sostanza 085",
-  "formula": "",
+  "name": "NDEA",
+  "full": "N-Nitrosodietilammina (NDEA)",
+  "fda": "N-Nitrosodiethylamine",
+  "formula": "C₄H₁₀N₂O",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "È stata trovata come impurità in alcuni farmaci, poi ritirati.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 4
  },
  {
   "id": 86,
-  "name": "Sostanza 086",
-  "formula": "",
+  "name": "NDMA",
+  "full": "N-Nitrosodimetilammina (NDMA)",
+  "fda": "N-Nitrosodimethylamine (NDMA)",
+  "formula": "C₂H₆N₂O",
   "stats": {
-   "cancer": 0,
-   "lungs": true,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "È stata trovata in alcuni farmaci, poi ritirati, e in tracce nei salumi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 4
  },
  {
   "id": 87,
-  "name": "Sostanza 087",
-  "formula": "",
+  "name": "NMEA",
+  "full": "N-Nitrosometiletilammina (NMEA)",
+  "fda": "N-Nitrosomethylethylamine",
+  "formula": "C₃H₈N₂O",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "Può formarsi in tracce negli alimenti conservati con nitriti.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 88,
-  "name": "Sostanza 088",
-  "formula": "",
+  "name": "NMOR",
+  "full": "N-Nitrosomorfolina (NMOR)",
+  "fda": "N-Nitrosomorpholine (NMOR)",
+  "formula": "C₄H₈N₂O₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "Può formarsi nelle gomme e nei fluidi industriali.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 89,
-  "name": "Sostanza 089",
-  "formula": "",
+  "name": "NNN",
+  "full": "N'-Nitrosonornicotina (NNN)",
+  "fda": "N-Nitrosonornicotine (NNN)",
+  "formula": "C₉H₁₁N₃O",
   "stats": {
-   "cancer": 0,
-   "lungs": true,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "cancer": 5,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "lista ridotta FDA"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Nitrosammina che esiste solo nel tabacco, derivata dalla nornicotina. Causa tumori dell’esofago e della bocca.",
+  "where": "Si trova quasi solo nei prodotti del tabacco.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 90,
-  "name": "Sostanza 090",
-  "formula": "",
+  "name": "NPIP",
+  "full": "N-Nitrosopiperidina (NPIP)",
+  "fda": "N-Nitrosopiperidine (NPIP)",
+  "formula": "C₅H₁₀N₂O",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": true,
-   "repro": true,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "Può formarsi in tracce nei salumi e nel pepe conservato.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 91,
-  "name": "Sostanza 091",
-  "formula": "",
+  "name": "NPYR",
+  "full": "N-Nitrosopirrolidina (NPYR)",
+  "fda": "N-Nitrosopyrrolidine (NPYR)",
+  "formula": "C₄H₈N₂O",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "Si forma nella pancetta fritta.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 92,
-  "name": "Sostanza 092",
-  "formula": "",
+  "name": "NSAR",
+  "full": "N-Nitrososarcosina (NSAR)",
+  "fda": "N-Nitrososarcosine (NSAR)",
+  "formula": "C₃H₆N₂O₃",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Nitrosammina: famiglia di cancerogeni potenti che danneggiano il DNA. Negli animali causa tumori anche a dosi basse.",
+  "where": "Può formarsi in tracce negli alimenti conservati con nitriti.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 93,
-  "name": "Sostanza 093",
-  "formula": "",
+  "name": "Nornicotina",
+  "full": "Nornicotina",
+  "fda": "Nornicotine",
+  "formula": "C₉H₁₂N₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 3
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": [
+    "FDA"
+   ]
+  },
+  "iarc": null,
+  "desc": "Alcaloide del tabacco simile alla nicotina. Contribuisce alla dipendenza e si trasforma nella cancerogena NNN.",
+  "where": "Si forma anche nel corpo, a partire dalla nicotina.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 94,
-  "name": "Sostanza 094",
-  "formula": "",
+  "name": "Fenolo",
+  "full": "Fenolo",
+  "fda": "Phenol",
+  "formula": "C₆H₆O",
   "stats": {
-   "cancer": 3,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 0,
+   "lungs": 4,
+   "heart": 3,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "IARC 3"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Composto della combustione. Irrita e danneggia le vie respiratorie e favorisce l’azione di altri cancerogeni.",
+  "where": "Si usa come disinfettante e per produrre plastiche.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 7
  },
  {
   "id": 95,
-  "name": "Sostanza 095",
-  "formula": "",
+  "name": "PhIP",
+  "full": "PhIP (2-ammino-1-metil-6-fenilimidazo[4,5-b]piridina)",
+  "fda": "PhIP",
+  "formula": "C₁₃H₁₂N₄",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "È l’ammina più abbondante nella carne alla griglia ben cotta.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 96,
-  "name": "Sostanza 096",
-  "formula": "",
+  "name": "Polonio-210",
+  "full": "Polonio-210",
+  "fda": "Polonium-210",
+  "formula": "²¹⁰Po",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": true
+   "cancer": 4,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Elemento radioattivo che si deposita sulle foglie di tabacco dai fertilizzanti fosfatici. Emette radiazioni alfa direttamente nei bronchi.",
+  "where": "Esiste in natura in tracce ed è tra le sostanze più radiotossiche conosciute.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 4
  },
  {
   "id": 97,
-  "name": "Sostanza 097",
-  "formula": "",
+  "name": "Acido propionico",
+  "full": "Acido propionico",
+  "fda": "Propionic Acid",
+  "formula": "C₃H₆O₂",
   "stats": {
-   "cancer": 2,
-   "lungs": true,
-   "heart": false,
-   "repro": true,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Acido usato come conservante e aroma. Inalato irrita le vie respiratorie.",
+  "where": "È un conservante del pane in cassetta (E280).",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 98,
-  "name": "Sostanza 098",
-  "formula": "",
+  "name": "Propionaldeide",
+  "full": "Propionaldeide",
+  "fda": "Propionaldehyde",
+  "formula": "C₃H₆O",
   "stats": {
-   "cancer": 3,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 3,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [
+    "FDA"
+   ],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Aldeide della combustione. Irrita le vie respiratorie e danneggia i vasi sanguigni.",
+  "where": "Si usa per produrre plastiche e profumi.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 99,
-  "name": "Sostanza 099",
-  "formula": "",
+  "name": "Glicole propilenico",
+  "full": "Glicole propilenico",
+  "fda": "Propylene Glycol",
+  "formula": "C₃H₈O₂",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": null,
+  "desc": "Liquido usato per mantenere umido il tabacco. Scaldato e inalato irrita le vie respiratorie.",
+  "where": "È negli alimenti, nei farmaci e nei liquidi delle sigarette elettroniche.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 100,
-  "name": "Sostanza 100",
-  "formula": "",
+  "name": "Ossido di propilene",
+  "full": "Ossido di propilene",
+  "fda": "Propylene oxide",
+  "formula": "C₃H₆O",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Gas reattivo che danneggia il DNA. Irrita le vie respiratorie e negli animali causa tumori del naso.",
+  "where": "Si usa per produrre poliuretani e per sterilizzare la frutta secca.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 6
  },
  {
   "id": 101,
-  "name": "Sostanza 101",
-  "formula": "",
+  "name": "Chinolina",
+  "full": "Chinolina",
+  "fda": "Quinoline",
+  "formula": "C₉H₇N",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto azotato della combustione. Negli animali causa tumori del fegato.",
+  "where": "Si trova nel catrame di carbone.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 3
  },
  {
   "id": 102,
-  "name": "Sostanza 102",
-  "formula": "",
+  "name": "Selenio",
+  "full": "Selenio",
+  "fda": "Selenium",
+  "formula": "Se",
   "stats": {
-   "cancer": 1,
-   "lungs": true,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 0,
+   "lungs": 4,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "IARC 3"
+   ],
+   "lungs": [
+    "FDA",
+    "CLP inalazione"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Elemento necessario in tracce ma tossico in quantità maggiori. Inalato irrita e danneggia i polmoni.",
+  "where": "È un micronutriente, abbondante nelle noci del Brasile.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 4
  },
  {
   "id": 103,
-  "name": "Sostanza 103",
-  "formula": "",
+  "name": "Stirene",
+  "full": "Stirene",
+  "fda": "Styrene",
+  "formula": "C₈H₈",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 3,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 1,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2A"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [
+    "CLP Repr 2"
+   ],
+   "addict": []
+  },
+  "iarc": "2A",
+  "desc": "Idrocarburo della combustione. È legato a tumori del sangue e negli animali causa tumori del polmone.",
+  "where": "Si usa per produrre il polistirolo.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 1,
+  "score": 4
  },
  {
   "id": 104,
-  "name": "Sostanza 104",
-  "formula": "",
+  "name": "o-Toluidina",
+  "full": "o-Toluidina",
+  "fda": "o-Toluidine",
+  "formula": "C₇H₉N",
   "stats": {
-   "cancer": 0,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 5,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Ammina aromatica del fumo che causa il tumore della vescica.",
+  "where": "Si usa per produrre coloranti e gomma.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 105,
-  "name": "Sostanza 105",
-  "formula": "",
+  "name": "Toluene",
+  "full": "Toluene",
+  "fda": "Toluene",
+  "formula": "C₇H₈",
   "stats": {
    "cancer": 0,
-   "lungs": true,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "lungs": 4,
+   "heart": 0,
+   "repro": 4,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "IARC 3"
+   ],
+   "lungs": [
+    "FDA",
+    "lista ridotta FDA"
+   ],
+   "heart": [],
+   "repro": [
+    "FDA",
+    "CLP Repr 2",
+    "lista ridotta FDA"
+   ],
+   "addict": []
+  },
+  "iarc": "3",
+  "desc": "Solvente della combustione. Irrita le vie respiratorie, danneggia il sistema nervoso e in gravidanza lo sviluppo del feto.",
+  "where": "È nelle vernici, nei diluenti e nella benzina.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 8
  },
  {
   "id": 106,
-  "name": "Sostanza 106",
-  "formula": "",
+  "name": "Trp-P-1",
+  "full": "Trp-P-1 (3-ammino-1,4-dimetil-5H-pirido[4,3-b]indolo)",
+  "fda": "Trp-P-1",
+  "formula": "C₁₃H₁₃N₃",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": true,
-   "addict": false
+   "cancer": 2,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "Si forma anche nella carne e nel pesce cotti alla griglia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 107,
-  "name": "Sostanza 107",
-  "formula": "",
+  "name": "Trp-P-2",
+  "full": "Trp-P-2 (3-ammino-1-metil-5H-pirido[4,3-b]indolo)",
+  "fda": "Trp-P-2",
+  "formula": "C₁₂H₁₁N₃",
   "stats": {
    "cancer": 2,
-   "lungs": false,
-   "heart": true,
-   "repro": false,
-   "addict": false
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Ammina eterociclica: si forma quando le proteine del tabacco bruciano ad alta temperatura. Negli animali causa tumori, soprattutto del fegato.",
+  "where": "Si forma anche nella carne e nel pesce cotti alla griglia.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 0,
+  "score": 2
  },
  {
   "id": 108,
-  "name": "Sostanza 108",
-  "formula": "",
+  "name": "Uranio-235",
+  "full": "Uranio-235",
+  "fda": "Uranium-235",
+  "formula": "²³⁵U",
   "stats": {
-   "cancer": 1,
-   "lungs": false,
-   "heart": false,
-   "repro": false,
-   "addict": false
+   "cancer": 4,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1"
+   ],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Elemento radioattivo assorbito dal terreno e dai fertilizzanti. Inalato con il fumo espone i polmoni alle radiazioni.",
+  "where": "È il combustibile delle centrali nucleari.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 3,
+  "score": 7
  },
  {
   "id": 109,
-  "name": "Sostanza 109",
-  "formula": "",
+  "name": "Uranio-238",
+  "full": "Uranio-238",
+  "fda": "Uranium-238",
+  "formula": "²³⁸U",
   "stats": {
-   "cancer": 2,
-   "lungs": false,
-   "heart": false,
-   "repro": true,
-   "addict": true
+   "cancer": 4,
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1"
+   ],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Elemento radioattivo assorbito dal terreno e dai fertilizzanti. Inalato con il fumo espone i polmoni alle radiazioni.",
+  "where": "È la forma più comune di uranio nelle rocce.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 7
  },
  {
   "id": 110,
-  "name": "Sostanza 110",
-  "formula": "",
+  "name": "Acetato di vinile",
+  "full": "Acetato di vinile",
+  "fda": "Vinyl acetate",
+  "formula": "C₄H₆O₂",
   "stats": {
    "cancer": 2,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "lungs": 3,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 2B"
+   ],
+   "lungs": [
+    "FDA"
+   ],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "2B",
+  "desc": "Composto della combustione. Irrita le vie respiratorie e negli animali causa tumori del naso.",
+  "where": "Si usa per colle vinilici e vernici.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 5
  },
  {
   "id": 111,
-  "name": "Sostanza 111",
-  "formula": "",
+  "name": "Cloruro di vinile",
+  "full": "Cloruro di vinile",
+  "fda": "Vinyl chloride",
+  "formula": "C₂H₃Cl",
   "stats": {
-   "cancer": 0,
-   "lungs": true,
-   "heart": true,
-   "repro": true,
-   "addict": true
+   "cancer": 5,
+   "lungs": 0,
+   "heart": 0,
+   "repro": 0,
+   "addict": 0
   },
-  "desc": "Scheda da compilare: cos’è la sostanza e cosa fa al corpo.",
-  "where": "Da compilare.",
-  "source": "",
-  "placeholder": true
+  "est": [],
+  "why": {
+   "cancer": [
+    "FDA",
+    "IARC 1",
+    "CLP 1A"
+   ],
+   "lungs": [],
+   "heart": [],
+   "repro": [],
+   "addict": []
+  },
+  "iarc": "1",
+  "desc": "Gas che causa un raro tumore del fegato, l’angiosarcoma.",
+  "where": "Si usa per produrre il PVC.",
+  "sources": [
+   "https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs",
+   "https://monographs.iarc.who.int/agents-classified-by-the-iarc/"
+  ],
+  "rarity": 2,
+  "score": 5
  }
 ]

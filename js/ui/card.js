@@ -1,5 +1,5 @@
 // Card markup: front, info back, opening cover, missing silhouette.
-import { RARITIES, STATS } from '../cards.js';
+import { RARITIES, STATS, STAT_MAX } from '../cards.js';
 import { esc } from '../util.js';
 
 const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
@@ -64,11 +64,13 @@ export function molecule(id, color) {
   return `<svg viewBox="0 0 100 100" style="color:var(--mute)" aria-hidden="true">${out}</svg>`;
 }
 
-function statsRow(s) {
-  const pips = [1, 2, 3].map(i => `<i class="${(s.cancer || 0) >= i ? 'on' : ''}"></i>`).join('');
-  let h = `<span class="${s.cancer ? '' : 'off'}" title="Cancro">${ICONS.cancer}<span class="pips">${pips}</span></span>`;
-  for (const st of STATS) h += `<span class="${s[st.id] ? '' : 'off'}" title="${st.name}">${ICONS[st.id]}</span>`;
-  return h;
+const bar = (v, est) => `<b class="sbar${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>`;
+
+function statsRow(c) {
+  return STATS.map(st => {
+    const v = c.stats[st.id] || 0, est = c.est?.includes(st.id);
+    return `<span class="${v ? '' : 'off'}" title="${st.name}: ${v}/${STAT_MAX}${est ? ' (stima)' : ''}">${ICONS[st.id]}${bar(v, est)}</span>`;
+  }).join('');
 }
 
 export function front(c, total) {
@@ -76,13 +78,23 @@ export function front(c, total) {
   return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${R.name}">${'<i></i>'.repeat(c.rarity + 1)}</span></div>
 <div class="c-art">${molecule(c.id, R.color)}</div>
 <div class="c-name">${esc(c.name)}</div><div class="c-formula">${esc(c.formula)}</div>
-<div class="c-stats">${statsRow(c.stats)}</div></div>`;
+<div class="c-stats">${statsRow(c)}</div></div>`;
 }
 
+const host = u => new URL(u).hostname.replace(/^www\./, '');
+
 export function info(c) {
-  const ph = c.placeholder ? ' ph' : '';
-  const src = c.source ? `<h5>Fonte</h5><p><a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(new URL(c.source).hostname)}</a></p>` : '';
-  return `<div class="face b info"><h4>${esc(c.name)}</h4><p class="${ph}">${esc(c.desc)}</p><h5>Dove si trova</h5><p class="${ph}">${esc(c.where)}</p>${src}</div>`;
+  const rows = STATS.map(st => {
+    const v = c.stats[st.id] || 0, est = c.est?.includes(st.id);
+    const why = (c.why?.[st.id] || []).join(' · ') || 'nessuna classificazione';
+    return `<li><span>${ICONS[st.id]}${st.name}</span>${bar(v, est)}<em>${v}</em><small>${esc(why)}</small></li>`;
+  }).join('');
+  const src = (c.sources || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(' · ');
+  return `<div class="face b info"><h4>${esc(c.full || c.name)}</h4><p>${esc(c.desc)}</p>
+<h5>Dove si trova</h5><p>${esc(c.where)}</p>
+<h5>Effetti (0–${STAT_MAX})</h5><ul class="slist">${rows}</ul>
+${c.est?.length ? '<p class="estnote"><b class="sbar est" style="--v:1"></b> a strisce: valore stimato, mancano dati ufficiali</p>' : ''}
+<h5>Fonti</h5><p>${src}</p></div>`;
 }
 
 export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;

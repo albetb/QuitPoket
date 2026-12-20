@@ -16,6 +16,9 @@
 //   earned, opened,      // packs earned / opened since the start
 //   charged,             // {'YYYY-MM-DD': {n, est}} what each day has been charged so far
 //   dust, coll,          // dust balance, {cardId: copies owned}
+//   seen,                // {cardId: 0} cards obtained and not yet looked at
+//   topGiven,            // the welcome top-rarity card has been given
+//   lastSeenEarned,      // `earned` the last time the packs tab was shown
 // }
 // ctx = { charge(dayKey, nowMs) -> {n, est}, media }
 
@@ -24,7 +27,8 @@ import { HOUR, key, nextKey, nextMidnight } from './util.js';
 export const BASE_H = 6;
 export const MAX_PENDING = 4;
 export const DAY_PENALTY_H = 12;
-export const WELCOME_PACKS = 1;
+export const WELCOME_PACKS = 5;   // can exceed MAX_PENDING: the clock waits until fewer than 4 are left
+export const GAME_VERSION = 2;
 
 export const pending = g => g.earned - g.opened;
 export const penaltyPerCig = media => DAY_PENALTY_H / Math.max(1, media);
@@ -34,9 +38,10 @@ const same = (a, b) => a.n === b.n && !!a.est === !!b.est;
 
 export function newGame(now, ctx) {
   const g = {
-    v: 1, start: now, last: now, prog: 0,
+    v: GAME_VERSION, start: now, last: now, prog: 0,
     earned: WELCOME_PACKS, opened: 0,
-    charged: {}, dust: 0, coll: {},
+    charged: {}, dust: 0, coll: {}, seen: {},
+    topGiven: false, lastSeenEarned: 0,
   };
   // Cigarettes already smoked today, before the game existed, are not charged.
   g.charged[key(now)] = ctx.charge(key(now), now);

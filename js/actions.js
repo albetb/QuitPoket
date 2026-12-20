@@ -1,7 +1,7 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
 import { state, commit, newId } from './store.js';
 import { recount, dayCharge } from './stats.js';
-import { tick, newGame, takePack, BASE_H } from './packs.js';
+import { tick, newGame, takePack, BASE_H, WELCOME_PACKS, GAME_VERSION } from './packs.js';
 import { rollPack, addToCollection, craft as craftCard } from './cards.js';
 import { key } from './util.js';
 
@@ -17,7 +17,8 @@ const total = g => g.earned * BASE_H + g.prog;
 function sync() {
   recount();
   const now = Date.now();
-  if (!state.game) state.game = newGame(now, ctx);
+  // Version 1 had placeholder cards: start the collection over with the real ones.
+  if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
   tick(state.game, now, ctx);
 }
 
@@ -61,8 +62,10 @@ export function openPack(catalog) {
   update();
   const g = state.game;
   if (!takePack(g)) return null;
-  const res = addToCollection(g, rollPack(catalog));
-  g.seen = g.seen || {};
+  // The last welcome pack hides a top-rarity card in its last slot.
+  const guaranteeTop = !g.topGiven && g.opened >= WELCOME_PACKS;
+  if (guaranteeTop) g.topGiven = true;
+  const res = addToCollection(g, rollPack(catalog, Math.random, { guaranteeTop }));
   for (const r of res) if (r.isNew) g.seen[r.card.id] = 0; // 0 = new, not yet looked at in the album
   update();
   return res;
@@ -73,6 +76,18 @@ export function craft(card) {
   if (ok) update();
   return ok;
 }
+
+/** The packs tab has been looked at: no automatic jump to it until a new pack arrives. */
+export function packsSeen() {
+  const g = state.game;
+  if (g && g.lastSeenEarned !== g.earned) { g.lastSeenEarned = g.earned; commit(); }
+}
+
+/** A pack arrived since the packs tab was last looked at, and some are waiting. */
+export const newPackArrived = () => {
+  const g = state.game;
+  return !!g && g.earned > (g.lastSeenEarned || 0) && g.earned > g.opened;
+};
 
 export function markSeen(id) {
   if (state.game?.seen && id in state.game.seen) { delete state.game.seen[id]; commit(); }

@@ -9,7 +9,7 @@ let catalog = [];
 let fRar = null, fStat = null, open = null;
 
 const pad3 = n => String(n).padStart(3, '0');
-const hasStat = (c, s) => s === 'cancer' ? c.stats.cancer > 0 : !!c.stats[s];
+const hasStat = (c, s) => (c.stats[s] || 0) > 0;
 
 /** Number of cards obtained and not yet looked at, for the tab badge. */
 export const newCount = () => Object.keys(state.game?.seen || {}).length;
@@ -17,8 +17,7 @@ export const newCount = () => Object.keys(state.game?.seen || {}).length;
 function chips() {
   $('fRar').innerHTML = `<button data-r="" aria-pressed="${fRar === null}">Tutte</button>` +
     RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar === i}"><i style="background:${R.color}"></i>${R.name}</button>`).join('');
-  const stats = [{ id: 'cancer', name: 'Cancro' }, ...STATS];
-  $('fStat').innerHTML = stats.map(s => `<button data-s="${s.id}" aria-pressed="${fStat === s.id}">${ICONS[s.id]}${s.name}</button>`).join('');
+  $('fStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat === s.id}">${ICONS[s.id]}${s.name}</button>`).join('');
 }
 
 export function render() {
