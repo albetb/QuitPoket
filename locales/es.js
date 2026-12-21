@@ -15,7 +15,6 @@ export default {
   'tab.tracker': 'Registro',
   'tab.packs': 'Sobres',
   'tab.album': 'Colección',
-  'album.locked': 'La colección se abre con tu primera carta: ¡abre un sobre!',
   'error.catalog': 'Cartas no disponibles: recarga la página',
 
   // ---- Formatos ----
@@ -201,7 +200,6 @@ export default {
   'duel.introP1': 'Enfréntate a 10 rivales, uno tras otro: tu primera victoria contra cada uno te regala un sobre.',
   'duel.introMake': 'Crear un mazo',
   'duel.introOk': 'Entendido',
-  'duel.needCards': 'Para luchar necesitas al menos {need} cartas distintas: tienes {n}. ¡Abre más sobres!',
   'duel.decks': 'Tus mazos',
   'duel.decksHint': 'Toca un mazo para llevarlo a la batalla',
   'duel.deckN': 'Mazo {n}',
@@ -224,8 +222,6 @@ export default {
   'duel.pvpResume': 'Partida en curso: toca para seguir',
 
   'deck.title': 'Mazo {n}',
-  'deck.hint': 'Toca las cartas para ponerlas en el mazo o quitarlas',
-  'deck.full': 'Mazo completo: quita una carta para cambiarla',
   'deck.count': '{n}/{max}',
   'deck.save': 'Guardar',
   'deck.delete': 'Eliminar',

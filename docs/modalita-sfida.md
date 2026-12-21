@@ -49,7 +49,7 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
   - se dopo 40 turni i mazzi sono uguali c'è lo **spareggio**: vince **chi vince la mano successiva**, e a ogni
     pareggio la scelta della statistica passa all'altro, così giocano tutti e due.
 - **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Pacchetti e Collezione (la barra in basso passa a 4 colonne).
-- Per giocare servono **almeno 10 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola compare un avviso con quante carte diverse si hanno, e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto i pacchetti di benvenuto.
+- Per giocare servono **almeno 10 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola non succede niente (nessun avviso), e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto i pacchetti di benvenuto.
 - Alla fine dei 40 turni le carte nel **piatto non contano** per nessuno: si confrontano solo i mazzi.
 - **Lingue diverse**: due telefoni in lingue diverse possono sfidarsi. Il QR contiene solo numeri e ognuno vede le carte nella propria lingua.
 - **Statistiche giocabili: le 5 della carta** (cancro, polmoni, cuore, riproduzione, dipendenza), senza il totale. Scegliere una statistica che ha quasi sempre zero è una scommessa: i pareggi finiscono nel piatto.

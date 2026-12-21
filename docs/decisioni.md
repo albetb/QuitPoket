@@ -151,9 +151,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - 10 battaglie in ordine, ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
   l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
-- **La tab Sfida è disattivata (grigia) finché non si hanno 10 carte diverse**: chi la tocca prima vede un avviso con
-  quante ne ha, così non ci si entra prima di aver aperto i pacchetti di benvenuto.
-  Per questo i testi dentro la Sfida non ricordano che servono 10 carte: è l'unico avviso.
+- **La tab Sfida è disattivata (grigia) finché non si hanno 10 carte diverse**, così non ci si entra prima di aver
+  aperto i pacchetti di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia.
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
   nessun premio, sbloccata dalla prima vittoria contro il computer.
@@ -165,7 +164,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 ## Interfaccia
 
 - **Quattro tab**: Tracker, Pacchetti (badge rosso con i pacchetti da aprire), Collezione (punto per le carte nuove), Sfida.
-- **Tab disattivate finché sono vuote** (grigie; toccandole compare un avviso, e un link diretto riporta al Tracker):
+- **Tab disattivate finché sono vuote** (grigie; toccandole non succede niente, senza avvisi, e un link diretto riporta al Tracker):
   la **Collezione** fino alla prima carta, la **Sfida** fino a 10 carte diverse (vedi sopra).
 - L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
   che la tab è stata vista (non a ogni apertura: registrare una sigaretta deve restare immediato).
@@ -178,6 +177,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono pacchetti extra, un piccolo riquadro
   arancione con il loro numero a sinistra dei quadratini.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
+  Il pulsante info (probabilità) in alto **svanisce gradualmente** quando si apre un pacchetto e ricompare allo stesso
+  modo quando si torna al pacchetto da aprire (dopo il riepilogo).
   Una **Leggendaria** non si gira subito: al tocco la carta trema e si illumina d'oro mentre le scintille vengono
   risucchiate (circa 1 s, tocchi ignorati), poi lampo, esplosione di scintille e la carta si gira.
   Le **Epiche e Leggendarie** appena girate hanno un alone che pulsa e lievi scintilline nel colore della rarità

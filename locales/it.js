@@ -15,7 +15,6 @@ export default {
   'tab.tracker': 'Tracker',
   'tab.packs': 'Pacchetti',
   'tab.album': 'Collezione',
-  'album.locked': 'La collezione si apre con la prima carta: apri un pacchetto!',
   'error.catalog': 'Carte non disponibili: ricarica la pagina',
 
   // ---- Formati ----
@@ -201,7 +200,6 @@ export default {
   'duel.introP1': 'Affronta 10 avversari, uno dopo l’altro: la prima vittoria contro ognuno ti regala un pacchetto.',
   'duel.introMake': 'Crea un mazzo',
   'duel.introOk': 'Ho capito',
-  'duel.needCards': 'Per combattere ti servono almeno {need} carte diverse: ne hai {n}. Apri altri pacchetti!',
   'duel.decks': 'I tuoi mazzi',
   'duel.decksHint': 'Tocca un mazzo per portarlo in battaglia',
   'duel.deckN': 'Mazzo {n}',
@@ -224,8 +222,6 @@ export default {
   'duel.pvpResume': 'Partita in corso: tocca per riprendere',
 
   'deck.title': 'Mazzo {n}',
-  'deck.hint': 'Tocca le carte per metterle nel mazzo o toglierle',
-  'deck.full': 'Mazzo completo: togli una carta per cambiarla',
   'deck.count': '{n}/{max}',
   'deck.save': 'Salva',
   'deck.delete': 'Elimina',

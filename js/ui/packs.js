@@ -129,8 +129,12 @@ function summary() {
 
 function finish() { res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }
 
-/* While a pack is being torn open the bottom navigation is hidden, so the user cannot change tab mid-reveal. */
-const navHidden = () => document.body.classList.toggle('opening', opening());
+/* While a pack is being torn open the bottom navigation is hidden, so the user cannot change tab mid-reveal; the info
+   button fades out for the whole opening, summary included, and comes back with the idle pack. */
+const navHidden = () => {
+  document.body.classList.toggle('opening', opening());
+  document.body.classList.toggle('unpacking', !!res);
+};
 
 export function init(cat, { goAlbum }) {
   catalog = cat;

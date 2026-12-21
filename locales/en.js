@@ -15,7 +15,6 @@ export default {
   'tab.tracker': 'Tracker',
   'tab.packs': 'Packs',
   'tab.album': 'Collection',
-  'album.locked': 'Your collection opens with your first card: open a pack!',
   'error.catalog': 'Cards unavailable: reload the page',
 
   // ---- Formats ----
@@ -201,7 +200,6 @@ export default {
   'duel.introP1': 'Face 10 opponents, one after another: your first win against each one gives you a pack.',
   'duel.introMake': 'Build a deck',
   'duel.introOk': 'Got it',
-  'duel.needCards': 'To fight you need at least {need} different cards: you have {n}. Open more packs!',
   'duel.decks': 'Your decks',
   'duel.decksHint': 'Tap a deck to take it into battle',
   'duel.deckN': 'Deck {n}',
@@ -224,8 +222,6 @@ export default {
   'duel.pvpResume': 'Game in progress: tap to resume',
 
   'deck.title': 'Deck {n}',
-  'deck.hint': 'Tap the cards to put them in the deck or take them out',
-  'deck.full': 'Deck complete: take a card out to swap it',
   'deck.count': '{n}/{max}',
   'deck.save': 'Save',
   'deck.delete': 'Delete',

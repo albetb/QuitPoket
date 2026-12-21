@@ -47,6 +47,9 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 .popin>.btn{margin-top:8px}
 .popin .row{margin-top:8px}
 .topbtns{display:flex;gap:8px;align-items:center}
+/* The info button of the packs tab fades out while a pack is opened (js/ui/packs.js) and back in afterwards. */
+#openRates{transition:opacity .35s ease,transform .35s cubic-bezier(.3,.7,.3,1),visibility 0s}
+body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .35s ease,visibility 0s .35s}
 .rmark{display:inline-flex;align-items:center;gap:5px;min-height:18px}
 .rmark i{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:var(--rc)}
 .rmark .star{width:20px;height:20px}

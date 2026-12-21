@@ -18,8 +18,8 @@ const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfi
 // Tabs disabled until there is something in them: the collection until the first card, the Sfida until a deck's worth.
 const owned = () => state.game ? Object.values(state.game.coll).filter(n => n > 0).length : 0;
 const LOCKS = {
-  album: { tab: 'albumTab', locked: () => !owned(), text: () => t('album.locked') },
-  sfida: { tab: 'duelTab', locked: () => duel.locked(), text: () => duel.lockedText() },
+  album: { tab: 'albumTab', locked: () => !owned() },
+  sfida: { tab: 'duelTab', locked: () => duel.locked() },
 };
 let current = null;
 
@@ -109,7 +109,7 @@ async function boot() {
   $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
   $('packsIntroDlg').addEventListener('close', () => { packsIntroSeen(); showWeek(); });
-  for (const l of Object.values(LOCKS)) $(l.tab).addEventListener('click', e => { if (l.locked()) { e.preventDefault(); tracker.toast(l.text()); } });
+  for (const l of Object.values(LOCKS)) $(l.tab).addEventListener('click', e => { if (l.locked()) e.preventDefault(); });
   window.addEventListener('hashchange', route);
   update();
   if (!state.setup.done) {

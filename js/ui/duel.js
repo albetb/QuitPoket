@@ -26,7 +26,6 @@ const canPlay = g => ownedIds(g).length >= DECK_SIZE;
 
 /** The Sfida tab stays disabled until the collection has DECK_SIZE different cards. */
 export const locked = () => !state.game || !canPlay(state.game);
-export const lockedText = () => t('duel.needCards', { need: DECK_SIZE, n: state.game ? ownedIds(state.game).length : 0 });
 /** A deck's name: the one given, else "Mazzo N". */
 const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
@@ -190,15 +189,23 @@ function deckState() {
   $('dkCount').textContent = t('deck.count', { n: pick.size, max: DECK_SIZE });
   $('dkCount').classList.toggle('full', full);
   $('dkGrid').classList.toggle('full', full);
-  $('dkHint').textContent = t(full ? 'deck.full' : 'deck.hint');
   $('dkSave').disabled = !validDeck(state.game, [...pick]);
+}
+
+/** A card tapped with the deck full: the count flashes (the class goes at the end, or it would restart). */
+function bump() {
+  const c = $('dkCount');
+  c.classList.remove('bump');
+  void c.offsetWidth; // restart it if it is still running
+  c.classList.add('bump');
+  c.addEventListener('animationend', () => c.classList.remove('bump'), { once: true });
 }
 
 function toggleCard(b) {
   const id = +b.dataset.id;
   if (pick.has(id)) pick.delete(id);
   else if (pick.size < DECK_SIZE) pick.add(id);
-  else return;
+  else return bump();
   b.setAttribute('aria-pressed', pick.has(id));
   deckState();
 }

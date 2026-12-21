@@ -66,7 +66,8 @@
 .dk-ed .chips{flex:none;padding-bottom:4px}
 .dk-count{flex:none;font:900 18px Nunito,sans-serif;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
 .dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
-.dk-hint{color:var(--mute);font-weight:700;font-size:14px;min-height:21px}
+.dk-count.bump{animation:dkBump .55s ease-in-out}
+@keyframes dkBump{0%,50%,100%{transform:scale(1)}25%,75%{transform:scale(1.18);background:linear-gradient(180deg,#ff8a80,var(--bad));color:#fff}}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:8px 4px 12px;margin:0 -4px}
 .dkgrid::-webkit-scrollbar{display:none}
 .dkgrid .tile>.tcard{content-visibility:auto;border-radius:7%/5%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}
