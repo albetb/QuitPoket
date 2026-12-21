@@ -105,14 +105,32 @@ test(`battle: equal decks at turn ${MAX_TURNS}: the next point wins`, () => {
   assert.equal(b.over, 'e');
 });
 
-test('battle: past the limit a tie does not end the game', () => {
+test('battle: in the tie-break a tie does not end the game and passes the choice to the other side', () => {
   const by = fake([card(1, 5), card(2, 5), card(3, 4), card(4, 1), card(5, 1), card(6, 0)]);
   const b = fixed([1, 3, 5], [2, 4, 6]);
   b.turn = MAX_TURNS;
   playTurn(b, 'cancer', by);                // tie: the pot waits for a winner
   assert.equal(b.over, null);
+  assert.equal(b.att, 'e');
   playTurn(b, 'cancer', by);
   assert.equal(b.over, 'p');
+});
+
+test(`battle: a tie at turn ${MAX_TURNS} with different decks ends the game, the pot does not count`, () => {
+  const by = fake([card(1, 5), card(2, 5), card(3), card(4), card(5), card(6)]);
+  const b = fixed([1, 3, 5], [2, 4]);
+  b.turn = MAX_TURNS - 1;
+  playTurn(b, 'cancer', by);                // tie: 2 cards against 1, 2 in the pot
+  assert.equal(b.over, 'p');
+});
+
+test(`battle: a tie at turn ${MAX_TURNS} with equal decks keeps the same attacker`, () => {
+  const by = fake([card(1, 5), card(2, 5), card(3), card(4)]);
+  const b = fixed([1, 3], [2, 4]);
+  b.turn = MAX_TURNS - 1;
+  playTurn(b, 'cancer', by);
+  assert.equal(b.over, null);
+  assert.equal(b.att, 'p');
 });
 
 test('battle: the attacker picks among statistics above 0; a card with none only has cancer', () => {

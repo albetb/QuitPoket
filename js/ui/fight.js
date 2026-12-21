@@ -25,7 +25,8 @@ let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = 
 const svg = (d, w = 2.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const X = svg('<path d="M6 6l12 12M18 6 6 18"/>');
 const UNDO = svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 2.4);
-const foeName = () => esc(cfg.pvp ? cfg.foe : t('enemy.' + cfg.enemy.id));
+const foeText = () => cfg.pvp ? cfg.foe : t('enemy.' + cfg.enemy.id);
+const foeName = () => esc(foeText());
 const glow = c => $('fightDlg').style.setProperty('--glow', c || 'transparent');
 // The pauses give time to read what happens (the same with reduced motion); dropped if the battle was closed or
 // rebuilt (undo) meanwhile.
@@ -78,7 +79,14 @@ function nextTurn() {
   phase = 'deal';
   glow();
   counts();
-  $('ftTurn').textContent = t('fight.turn', { n: b.turn + 1, max: MAX_TURNS });
+  // The tie-break (battle.js): after MAX_TURNS turns with equal decks the next won turn wins. A red pulse around the
+  // screen while it lasts, and a banner when it starts.
+  const sd = b.turn >= MAX_TURNS;
+  $('ftSd')?.remove(); // the banner of a turn taken back (undo)
+  $('fightDlg').classList.toggle('sudden', sd);
+  $('ftTurn').classList.toggle('sd', sd);
+  $('ftTurn').textContent = sd ? t('fight.sudden') : t('fight.turn', { n: b.turn + 1, max: MAX_TURNS });
+  const wait = b.turn === MAX_TURNS ? (banner(), 2250) : 250;
   const pc = look(b.p[0]), ec = look(b.e[0]);
   $('ftCards').className = 'ft-cards';
   $('ftMe').className = 'ft-slot me';
@@ -92,10 +100,16 @@ function nextTurn() {
   if (cfg.pvp) {
     // Undo goes back to the turn before; on a result, "Cambia statistica" does it for the turn just played.
     $('ftUndo').hidden = !cfg.pvp.moves.length;
-    later(250, b.att === 'p' ? showBars : showDefence);
+    later(wait, b.att === 'p' ? showBars : showDefence);
     return;
   }
-  later(250, () => b.att === 'p' ? coach(tipsFor('p'), showBars) : coach(tipsFor('e'), cpuTurn));
+  later(wait, () => b.att === 'p' ? coach(tipsFor('p'), showBars) : coach(tipsFor('e'), cpuTurn));
+}
+
+function banner() {
+  $('fight').insertAdjacentHTML('beforeend', `<div class="ft-sd" id="ftSd" role="status"><b>${t('fight.suddenT')}</b><span>${t('fight.suddenText')}</span></div>`);
+  buzz([70, 110, 70, 420, 70, 110, 70]);
+  later(2200, () => $('ftSd')?.remove());
 }
 
 /* ---- the statistic bars ---- */
@@ -164,7 +178,10 @@ function reveal(k) {
     const w = res.win;
     $('ftMe').classList.add(w === 'p' ? 'win' : w ? 'lose' : 'tie');
     $('ftFoe').classList.add(w === 'e' ? 'win' : w ? 'lose' : 'tie');
-    $('ftMsg').textContent = t(w === 'p' ? 'fight.win' : w === 'e' ? 'fight.lose' : 'fight.tie');
+    // A tie in the tie-break passes the choice to the other side (battle.js): say who picks now.
+    const sdTie = !w && !b.over && b.turn > MAX_TURNS;
+    $('ftMsg').textContent = sdTie ? t(b.att === 'p' ? 'fight.suddenTieYou' : 'fight.suddenTie', { name: foeText() })
+      : t(w === 'p' ? 'fight.win' : w === 'e' ? 'fight.lose' : 'fight.tie');
     $('ftMsg').className = 'ft-msg ' + (w === 'p' ? 'good' : w === 'e' ? 'bad' : 'even');
     glow(w === 'p' ? '#22b26a' : w === 'e' ? '#e5534b' : '');
     buzz(w === 'p' ? [30, 50, 60] : w === 'e' ? 60 : 30);
@@ -272,6 +289,7 @@ function confetti() {
 
 function end() {
   phase = 'end';
+  $('fightDlg').classList.remove('sudden');
   const won = b.over === 'p', name = foeName();
   let reward = '', unlocked = '', buttons, loseText = 'end.loseText';
   if (cfg.pvp) {
@@ -314,6 +332,7 @@ function again() {
 function close(then) {
   // Between two phones, leaving ends the game: a new one needs the QR codes again.
   if (cfg?.pvp) savePvp(null);
+  $('fightDlg').classList.remove('sudden');
   $('fightDlg').close();
   then?.();
 }

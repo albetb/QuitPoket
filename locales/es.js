@@ -260,6 +260,11 @@ export default {
   'fight.win': '¡Turno ganado!',
   'fight.lose': 'Turno perdido',
   'fight.tie': 'Empate: las cartas van al bote',
+  'fight.sudden': 'Desempate',
+  'fight.suddenT': '¡Desempate!',
+  'fight.suddenText': 'Quien gane esta mano gana la partida',
+  'fight.suddenTie': '¡Empate! Ahora elige {name}',
+  'fight.suddenTieYou': '¡Empate! Ahora eliges tú',
   'fight.tap': 'Toca para continuar',
   'fight.quit': 'Abandonar la batalla',
   'fight.quitTitle': '¿Abandonar la batalla?',
@@ -423,5 +428,4 @@ export default {
   'dust.rarity': 'Rareza',
   'dust.dupe': 'Repetida',
   'dust.cost': 'Coste',
-  'dust.craft': 'El coste es el polvo para crear una carta que te falta: {n} repetidas de su rareza, {leg} para una Legendaria.',
 };

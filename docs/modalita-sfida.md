@@ -44,8 +44,10 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario;
-  - altrimenti la partita dura al massimo **50 turni**, e vince chi ha il mazzo più grande;
-  - se dopo 50 turni i mazzi sono uguali, si continua e vince **chi fa il punto successivo**.
+  - altrimenti la partita dura al massimo **50 turni**, e vince chi ha il mazzo più grande, anche se il 50° turno
+    finisce pari;
+  - se dopo 50 turni i mazzi sono uguali c'è lo **spareggio**: vince **chi vince la mano successiva**, e a ogni
+    pareggio la scelta della statistica passa all'altro, così giocano tutti e due.
 - **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Pacchetti e Collezione (la barra in basso passa a 4 colonne).
 - Per giocare servono **almeno 10 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola compare un avviso con quante carte diverse si hanno, e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto i pacchetti di benvenuto.
 - Alla fine dei 50 turni le carte nel **piatto non contano** per nessuno: si confrontano solo i mazzi.
@@ -161,7 +163,7 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
 - **Schermata di vittoria** curata, nello stile dell'apertura dei pacchetti: titolo, mazzo finale, numero di turni, e il **premio** (il pacchetto, con un pulsante che porta alla tab Pacchetti per aprirlo).
 - Se il premio non c'è (battaglia già vinta, premio del giorno già preso, sfida tra due giocatori), la schermata lo dice senza enfasi.
 - **Schermata di sconfitta** che non fa sentire in colpa: incoraggia a riprovare, con "Rigioca" e "Cambia mazzo".
-- Pareggio impossibile: dopo 50 turni con i mazzi uguali si continua fino al punto successivo.
+- Pareggio impossibile: dopo 50 turni con i mazzi uguali si va allo spareggio, fino alla prossima mano vinta.
 
 ## Vincoli
 
@@ -220,7 +222,7 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 
 #### Come è fatto (seconda versione)
 
-- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`), nonce (4 byte), i 10 ID, le 50 statistiche da 3 bit (19 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 65 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato, si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due").
+- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`), nonce (4 byte), i 10 ID, le 50 statistiche da 3 bit (19 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 65 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due").
 - **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
 - **Ognuno gioca dal proprio lato**: in `battle.js` il proprio mazzo è sempre `p`, quello dell'altro `e` (le regole sono simmetriche). Gli ID delle carte dell'altro sono spostati di 1000, così la stessa carta può stare in tutti e due i mazzi. Le carte dell'altro si disegnano dal proprio catalogo (nella propria lingua), con le statistiche del QR.
 - **La partita è la lista delle mosse**: lo stato si ricalcola da capo (`replay`). "Cambia statistica" e "Annulla ultimo turno" tolgono l'ultima mossa; la rivincita aumenta il numero della partita (nuovo seme) e cambia chi comincia.
@@ -231,7 +233,7 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 ## Ruoli
 
 - Giocatore **A** = chi ha il nonce più basso, giocatore **B** = l'altro. In caso di nonce uguali si rigenera.
-- Chi sceglie la statistica: A al primo turno, poi chi ha vinto il turno precedente; in caso di pareggio sceglie di nuovo lo stesso giocatore.
+- Chi sceglie la statistica: A al primo turno, poi chi ha vinto il turno precedente; in caso di pareggio sceglie di nuovo lo stesso giocatore (nello spareggio, dopo il 50° turno, sceglie l'altro).
 
 ## Il turno, sullo schermo
 

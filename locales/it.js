@@ -260,6 +260,11 @@ export default {
   'fight.win': 'Turno vinto!',
   'fight.lose': 'Turno perso',
   'fight.tie': 'Pareggio: le carte vanno nel piatto',
+  'fight.sudden': 'Spareggio',
+  'fight.suddenT': 'Spareggio!',
+  'fight.suddenText': 'Chi vince questa mano vince la partita',
+  'fight.suddenTie': 'Pareggio! Ora sceglie {name}',
+  'fight.suddenTieYou': 'Pareggio! Ora scegli tu',
   'fight.tap': 'Tocca per continuare',
   'fight.quit': 'Abbandona la battaglia',
   'fight.quitTitle': 'Abbandonare la battaglia?',
@@ -423,5 +428,4 @@ export default {
   'dust.rarity': 'Rarità',
   'dust.dupe': 'Doppione',
   'dust.cost': 'Costo',
-  'dust.craft': 'Il costo è la polvere per creare una carta che ti manca: {n} doppioni della sua rarità, {leg} per una Leggendaria.',
 };

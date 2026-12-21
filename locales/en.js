@@ -260,6 +260,11 @@ export default {
   'fight.win': 'Turn won!',
   'fight.lose': 'Turn lost',
   'fight.tie': 'Tie: the cards go to the pot',
+  'fight.sudden': 'Tiebreaker',
+  'fight.suddenT': 'Tiebreaker!',
+  'fight.suddenText': 'Whoever wins this hand wins the game',
+  'fight.suddenTie': 'Tie! Now {name} picks',
+  'fight.suddenTieYou': 'Tie! Now you pick',
   'fight.tap': 'Tap to continue',
   'fight.quit': 'Leave the battle',
   'fight.quitTitle': 'Leave the battle?',
@@ -423,5 +428,4 @@ export default {
   'dust.rarity': 'Rarity',
   'dust.dupe': 'Duplicate',
   'dust.cost': 'Cost',
-  'dust.craft': 'The cost is the dust needed to craft a card you are missing: {n} duplicates of its rarity, {leg} for a Legendary one.',
 };

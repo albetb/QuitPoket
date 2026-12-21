@@ -51,6 +51,16 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 .rmark i{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:var(--rc)}
 .rmark .star{width:20px;height:20px}
 .bonus td.grp{font-weight:900;vertical-align:middle}
+/* pull rates: each group is one row, its rarities stacked in lines of the same height; the marks start at the
+   left of a box as wide as the widest (4 gems), centred in the column, the star centred on the first gem */
+.rates td{padding-top:3px;padding-bottom:3px}
+.rates .rl{display:flex;align-items:center;justify-content:flex-end;height:32px}
+.rates .rbox{width:62px;margin:0 auto}
+.rates .rbox .rl{justify-content:flex-start}
+/* marks in the info tables: same height for gems and star (rows stay even), the first gem's corner inside the cell,
+   the star centred on the first gem */
+.bonus .rmark{height:20px;padding-left:2px;vertical-align:middle}
+.bonus .rmark .star{margin-left:-4.5px}
 .popicon{display:grid;place-items:center;min-height:64px}
 .popicon svg{width:64px;height:64px;overflow:visible}
 .art-defs{position:absolute;width:0;height:0;overflow:hidden}
