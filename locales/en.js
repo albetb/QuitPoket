@@ -199,7 +199,6 @@ export default {
   'tab.duel': 'Battle',
   'duel.introTitle': 'Battle',
   'duel.introP1': 'Face 10 opponents, one after another: your first win against each one gives you a pack.',
-  'duel.introP2': 'To fight you need a deck of 10 cards from your collection.',
   'duel.introMake': 'Build a deck',
   'duel.introOk': 'Got it',
   'duel.needCards': 'To fight you need at least {need} different cards: you have {n}. Open more packs!',
@@ -236,7 +235,7 @@ export default {
   'deck.delTitle': 'Delete the deck?',
   'deck.delText': '{name} will be deleted. The cards stay in your collection.',
   'deck.introTitle': 'Your deck',
-  'deck.introP1': 'Pick 10 cards to take into battle. Each turn one statistic is compared: the higher value wins.',
+  'deck.introP1': 'Pick the cards to take into battle. Each turn one statistic is compared: the higher value wins.',
   'deck.introP2': 'Cards you win only count during the game, and yours always stay yours. You can save up to 4 decks.',
   'deck.introOk': 'Got it',
 
@@ -250,7 +249,7 @@ export default {
   'pre.prize.tag.daily': 'Today',
   'pre.prize.tag.done': 'Come back tomorrow',
   'pre.go': 'Fight',
-  'pre.noDeck': 'First build a deck of 10 cards.',
+  'pre.noDeck': 'First build a deck.',
 
   'fight.dialog': 'Battle',
   'fight.turn': 'Turn {n}/{max}',

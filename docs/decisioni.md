@@ -153,6 +153,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
 - **La tab Sfida è disattivata (grigia) finché non si hanno 10 carte diverse**: chi la tocca prima vede un avviso con
   quante ne ha, così non ci si entra prima di aver aperto i pacchetti di benvenuto.
+  Per questo i testi dentro la Sfida non ricordano che servono 10 carte: è l'unico avviso.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia.
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
   nessun premio, sbloccata dalla prima vittoria contro il computer.

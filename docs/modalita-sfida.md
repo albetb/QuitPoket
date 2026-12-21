@@ -148,8 +148,8 @@ Simulazione di 2000 partite per nemico, con le regole di questo documento e le s
 
 Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna nello stato che è stata vista).
 
-1. **Prima apertura della tab Sfida**: un pop-up spiega che per giocare serve un mazzo di 10 carte della propria collezione, e porta a crearne uno. (La tab si apre solo con 10 carte diverse: prima è disattivata.)
-2. **Prima apertura dell'editor del mazzo**: una breve spiegazione: stai scegliendo 10 carte, che porti in battaglia; le carte che vinci valgono solo durante la partita e restano sempre tue; puoi salvare fino a 4 mazzi.
+1. **Prima apertura della tab Sfida**: un pop-up spiega le battaglie e porta a creare il primo mazzo. Non parla delle 10 carte: la tab si apre solo con 10 carte diverse (prima è disattivata), quindi chi la apre le ha già, e il contatore dell'editor mostra quante ne servono.
+2. **Prima apertura dell'editor del mazzo**: una breve spiegazione: stai scegliendo le carte che porti in battaglia; le carte che vinci valgono solo durante la partita e restano sempre tue; puoi salvare fino a 4 mazzi.
 3. **Prima battaglia contro il computer**: un **tutorial** guidato, passo per passo, sul primo turno o i primi turni:
    - questa è la tua carta, quella dell'avversario è coperta;
    - scegli una statistica: vince il valore più alto;

@@ -199,7 +199,6 @@ export default {
   'tab.duel': 'Desafío',
   'duel.introTitle': 'Desafío',
   'duel.introP1': 'Enfréntate a 10 rivales, uno tras otro: tu primera victoria contra cada uno te regala un sobre.',
-  'duel.introP2': 'Para luchar necesitas un mazo de 10 cartas de tu colección.',
   'duel.introMake': 'Crear un mazo',
   'duel.introOk': 'Entendido',
   'duel.needCards': 'Para luchar necesitas al menos {need} cartas distintas: tienes {n}. ¡Abre más sobres!',
@@ -236,7 +235,7 @@ export default {
   'deck.delTitle': '¿Eliminar el mazo?',
   'deck.delText': '{name} se eliminará. Las cartas siguen en tu colección.',
   'deck.introTitle': 'Tu mazo',
-  'deck.introP1': 'Elige 10 cartas para llevar a la batalla. En cada turno se compara una estadística: gana el valor más alto.',
+  'deck.introP1': 'Elige las cartas para llevar a la batalla. En cada turno se compara una estadística: gana el valor más alto.',
   'deck.introP2': 'Las cartas que ganas solo valen durante la partida, y las tuyas siempre siguen siendo tuyas. Puedes guardar hasta 4 mazos.',
   'deck.introOk': 'Entendido',
 
@@ -250,7 +249,7 @@ export default {
   'pre.prize.tag.daily': 'De hoy',
   'pre.prize.tag.done': 'Vuelve mañana',
   'pre.go': 'Luchar',
-  'pre.noDeck': 'Primero crea un mazo de 10 cartas.',
+  'pre.noDeck': 'Primero crea un mazo.',
 
   'fight.dialog': 'Batalla',
   'fight.turn': 'Turno {n}/{max}',

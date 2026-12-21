@@ -199,7 +199,6 @@ export default {
   'tab.duel': 'Sfida',
   'duel.introTitle': 'Sfida',
   'duel.introP1': 'Affronta 10 avversari, uno dopo l’altro: la prima vittoria contro ognuno ti regala un pacchetto.',
-  'duel.introP2': 'Per combattere ti serve un mazzo di 10 carte della tua collezione.',
   'duel.introMake': 'Crea un mazzo',
   'duel.introOk': 'Ho capito',
   'duel.needCards': 'Per combattere ti servono almeno {need} carte diverse: ne hai {n}. Apri altri pacchetti!',
@@ -236,7 +235,7 @@ export default {
   'deck.delTitle': 'Eliminare il mazzo?',
   'deck.delText': '{name} verrà eliminato. Le carte restano nella tua collezione.',
   'deck.introTitle': 'Il tuo mazzo',
-  'deck.introP1': 'Scegli 10 carte da portare in battaglia. A ogni turno si confronta una statistica: vince il valore più alto.',
+  'deck.introP1': 'Scegli le carte da portare in battaglia. A ogni turno si confronta una statistica: vince il valore più alto.',
   'deck.introP2': 'Le carte che vinci valgono solo durante la partita, e le tue restano sempre tue. Puoi salvare fino a 4 mazzi.',
   'deck.introOk': 'Ho capito',
 
@@ -250,7 +249,7 @@ export default {
   'pre.prize.tag.daily': 'Di oggi',
   'pre.prize.tag.done': 'Torna domani',
   'pre.go': 'Combatti',
-  'pre.noDeck': 'Prima crea un mazzo di 10 carte.',
+  'pre.noDeck': 'Prima crea un mazzo.',
 
   'fight.dialog': 'Battaglia',
   'fight.turn': 'Turno {n}/{max}',

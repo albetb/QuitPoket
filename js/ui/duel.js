@@ -99,10 +99,8 @@ export function render() {
     return;
   }
   const d = duel();
-  const top = canPlay(g)
-    ? decksHTML(d)
-    : `<section class="soft duel-need"><p>${t('duel.needCards', { need: DECK_SIZE, n: ownedIds(g).length })}</p></section>`;
-  const out = top + pvpHTML(d) + battlesHTML(d);
+  // The tab is locked until there are enough cards for a deck (locked()): here there always are.
+  const out = decksHTML(d) + pvpHTML(d) + battlesHTML(d);
   // Redrawn every 30 s (the boss timer): only touch the page when something changed.
   if (out !== html) $('duelMain').innerHTML = html = out;
 }
@@ -111,7 +109,7 @@ export function render() {
 export function enter() {
   const g = state.game;
   if (!g || duel().seen.tab || $('duelIntroDlg').open) return;
-  $('duelIntroOk').textContent = t(canPlay(g) && !duel().decks.length ? 'duel.introMake' : 'duel.introOk');
+  $('duelIntroOk').textContent = t(!duel().decks.length ? 'duel.introMake' : 'duel.introOk');
   $('duelIntroDlg').showModal();
 }
 
@@ -219,15 +217,15 @@ function openPre(i) {
   const d = duel(), day = today(), en = enemyOf(i, day), r = rewardState(d, i, day);
   if (r === 'locked') return;
   chosen = i;
-  const ready = canPlay(state.game) && d.decks[d.sel];
+  const ready = d.decks[d.sel];
   $('preBody').innerHTML = `<div class="grab"></div>
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
 ${i === BOSS ? `<p class="pre-boss">${t('pre.boss', { name: enemyName(en) })}</p>` : ''}
 <div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : ''}${prizeCard(r)}</div>
-${ready ? '' : `<p class="pre-boss">${t(canPlay(state.game) ? 'pre.noDeck' : 'duel.needCards', { need: DECK_SIZE, n: ownedIds(state.game).length })}</p>`}
-<div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : canPlay(state.game) ? `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>` : ''}</div>`;
+${ready ? '' : `<p class="pre-boss">${t('pre.noDeck')}</p>`}
+<div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>`}</div>`;
   $('preDlg').showModal();
 }
 
@@ -265,7 +263,7 @@ export function init(cat, { goPacks }) {
   $('duelIntroOk').addEventListener('click', () => $('duelIntroDlg').close());
   $('duelIntroDlg').addEventListener('close', () => {
     duelSeen('tab');
-    if (canPlay(state.game) && !duel().decks.length) openDeck(null);
+    if (!duel().decks.length) openDeck(null);
   });
   $('deckIntroOk').addEventListener('click', () => $('deckIntroDlg').close());
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
