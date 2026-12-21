@@ -27,6 +27,7 @@ export const PITY = 100;            // the PITY-th pack in a row without a Legen
 export const DUST = [1, 4, 16, 64, 256]; // dust from one duplicate, per rarity
 export const CRAFT_DUPES = 10;      // a missing card costs the dust of this many duplicates of its rarity
 export const LEGEND_CRAFT_DUPES = 5; // ...a Legendary one only this many
+export const NEW_RESET_HOUR = 6;    // at this hour every card obtained before it loses the "new" marker
 
 // ---- Sunday bonus (weekly.js) ----
 // Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.

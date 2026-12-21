@@ -5,7 +5,7 @@ import { tick, newGame, takePack, toOpen, packsOpened, GAME_VERSION } from './pa
 import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
-import { rollPack, addToCollection, craft as craftCard, pityDue, countDry } from './cards.js';
+import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew } from './cards.js';
 import { duelOf, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
 import { key } from './util.js';
 
@@ -63,6 +63,7 @@ export function chooseWeek(c) {
 /** Bring everything up to date, save and re-render. */
 export function update() {
   sync();
+  if (state.game) expireNew(state.game);
   commit();
 }
 
@@ -119,7 +120,7 @@ export function openPack(catalog) {
   const cards = rollPack(catalog, Math.random, { guaranteeTop, ensure });
   countDry(g, cards);
   const res = addToCollection(g, cards);
-  for (const r of res) if (r.isNew) g.seen[r.card.id] = 0; // 0 = new, not yet looked at in the album
+  for (const r of res) if (r.isNew) g.seen[r.card.id] = Date.now(); // new, not yet looked at in the album (see expireNew)
   update();
   return res;
 }

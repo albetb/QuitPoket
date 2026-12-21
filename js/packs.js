@@ -29,7 +29,7 @@
 //                        //   cig = hours each of its n cigarettes actually added, oldest first
 //                        //   (0 when dropped by the caps or not charged: before the game)
 //   dust, coll,          // dust balance, {cardId: copies owned}
-//   seen,                // {cardId: 0} cards obtained and not yet looked at
+//   seen,                // {cardId: ms obtained} cards obtained and not yet looked at, until the next 6 am
 //   topGiven,            // the welcome top-rarity card has been given
 //   lastSeenEarned,      // `earned` the last time the packs tab was shown
 //   week, minBase,       // Sunday bonus: last Sunday handled, lowest average reached (see weekly.js)

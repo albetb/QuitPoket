@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry } from '../js/cards.js';
+import { expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry } from '../js/cards.js';
 import { SLOTS, PITY } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
@@ -76,4 +76,14 @@ test('pullGroups: the pull rates of every slot, from the config, each adding up 
     const g = groups.find(x => SLOTS.indexOf(slot) >= x.from && SLOTS.indexOf(slot) <= x.to);
     for (const [r, p] of slot.odds) assert.equal(g.odds.find(o => o[0] === r)[1], p);
   }
+});
+
+test('expireNew: cards obtained before the last 6 am lose the new marker', () => {
+  const at = (d, h) => new Date(2026, 0, d, h).getTime();
+  const g = { seen: { 1: at(10, 23), 2: at(11, 7), 3: 0 } };
+  assert.equal(expireNew(g, at(11, 5)), true);   // 5 am: the cut is 6 am of the 10th
+  assert.deepEqual(Object.keys(g.seen), ['1', '2']);
+  assert.equal(expireNew(g, at(11, 8)), true);   // 8 am: the cut is 6 am of the 11th
+  assert.deepEqual(Object.keys(g.seen), ['2']);
+  assert.equal(expireNew(g, at(11, 9)), false);
 });

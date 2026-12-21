@@ -1,5 +1,5 @@
 // Card catalog, rarity, pack opening and dust. Pure except loadCatalog(). The numbers are in appsettings.js.
-import { SLOTS, PITY, DUST, CRAFT_DUPES, LEGEND_CRAFT_DUPES } from './appsettings.js';
+import { SLOTS, PITY, DUST, CRAFT_DUPES, LEGEND_CRAFT_DUPES, NEW_RESET_HOUR } from './appsettings.js';
 
 export const CARDS_PER_PACK = SLOTS.length;
 const LEGEND = 4;
@@ -40,6 +40,19 @@ export function pullGroups() {
     groups.push({ key, from: i, to: i, odds: [...p].filter(([, q]) => q > 1e-9).sort((a, b) => a[0] - b[0]) });
   });
   return groups.map(({ key, ...g }) => g);
+}
+
+/**
+ * Drop the "new" marker from the cards obtained before the last NEW_RESET_HOUR o'clock (local time).
+ * g.seen = {cardId: time obtained in ms}; 0, from older saves, counts as long ago. Returns true if it changed.
+ */
+export function expireNew(g, now = Date.now()) {
+  const cut = new Date(now);
+  cut.setHours(NEW_RESET_HOUR, 0, 0, 0);
+  if (cut.getTime() > now) cut.setDate(cut.getDate() - 1);
+  let changed = false;
+  for (const id of Object.keys(g.seen || {})) if (g.seen[id] < cut.getTime()) { delete g.seen[id]; changed = true; }
+  return changed;
 }
 
 export const craftCost = r => RARITIES[r].dust * (r === LEGEND ? LEGEND_CRAFT_DUPES : CRAFT_DUPES);
