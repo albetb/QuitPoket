@@ -1,5 +1,7 @@
 /* Theme, surfaces, buttons, sheets and navigation shared by every view. */
-:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--teal:#1fc8d6;--teal2:#12a9c4;--good:#22b26a;--bad:#e5534b;--navh:68px;--banh:100px}
+:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--teal:#1fc8d6;--teal2:#12a9c4;--good:#22b26a;--bad:#e5534b;--navh:68px;--banh:100px;
+  /* the welcome hand: yellow in light mode, green-teal (like a pack) in dark mode */
+  --hand-a:light-dark(#ffe08a,#7ee8a0);--hand-b:light-dark(#ffc85a,#17c98a);--hand-c:light-dark(#ffb43a,#12a9c4);--hand-line:light-dark(rgba(170,90,0,.3),rgba(10,90,100,.28))}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 /* Like a native app: a long press never selects text or opens the iOS menu; text fields still work. */
@@ -44,7 +46,9 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 .popin p b{color:var(--ink)}
 .popin>.btn{margin-top:8px}
 .popin .row{margin-top:8px}
-.popicon{font-size:42px;line-height:1;display:grid;place-items:center;min-height:54px}
+.popicon{display:grid;place-items:center;min-height:64px}
+.popicon svg{width:64px;height:64px;overflow:visible}
+.art-defs{position:absolute;width:0;height:0;overflow:hidden}
 .switch{display:flex;align-items:center;gap:12px;text-align:left;font-weight:800;font-size:15px;padding:12px 14px;margin-top:6px;border-radius:16px;background:var(--inset);cursor:pointer}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
 .switch input+span{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:var(--line);transition:background .2s}
@@ -100,9 +104,9 @@ html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:10
 .btn.wk-up{background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 4%,var(--card)),color-mix(in srgb,var(--bad) 10%,var(--card)));box-shadow:0 4px 12px color-mix(in srgb,#7a2520 24%,var(--sh)),inset 0 1px 0 var(--hi)}
 .btn.wk-down small{color:var(--good);opacity:1}
 .btn.wk-up small{color:var(--bad);opacity:.9}
-.wk-down::before,.wk-up::before{position:absolute;left:12px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:900;line-height:1}
-.wk-down::before{content:'↓';background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.35),inset 0 2px 0 rgba(255,255,255,.4)}
-.wk-up::before{content:'↑';background:linear-gradient(180deg,#f07a6f,var(--bad));box-shadow:0 3px 8px rgba(229,83,75,.3),inset 0 2px 0 rgba(255,255,255,.35)}
+.wk-down::before,.wk-up::before{position:absolute;left:12px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;content:''}
+.wk-down::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.35),inset 0 2px 0 rgba(255,255,255,.4)}
+.wk-up::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(180deg,#f07a6f,var(--bad));box-shadow:0 3px 8px rgba(229,83,75,.3),inset 0 2px 0 rgba(255,255,255,.35)}
 #weekAsk .btn{width:100%}
 #weekAskTxt{margin-bottom:16px}
 .wk-opt small{font-size:13px;font-weight:700;opacity:.85}

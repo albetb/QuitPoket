@@ -74,6 +74,12 @@ Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`. I t
   un modulo che importa `t`. `npm test` fallisce se il codice usa una chiave che non esiste.
 - L'italiano è la lingua di partenza: si scrive `it.js`, poi si traduce. In spagnolo i pacchetti sono "sobres".
 - Il debito del timer non va mai mostrato all'utente (vedi decisioni).
+- **Niente emoji né caratteri Unicode come icone** (↶, ✕, ‹ ›…): ogni simbolo è un disegno SVG nello stile dell'app.
+  Icone piccole: SVG `viewBox="0 0 24 24"`, `fill="none" stroke="currentColor"`, tratto arrotondato, come `ICONS` in
+  `js/ui/card.js`; in un `::before` CSS, SVG in data URL (vedi `.wk-down`). Disegni dei popup (`.popicon`, 64px):
+  SVG `viewBox="0 0 64 64"` con sfumature dei colori dell'app, ombra morbida e riflessi bianchi; sfumature, ombra
+  e stellina sono definite una volta in `index.html` (`.art-defs`, id `art-*`): riusale e aggiungi lì le nuove.
+  I colori che cambiano col tema vanno in variabili CSS con `light-dark()` (es. `--hand-*` in `base.css`).
 
 ## Verifica dell'interfaccia
 

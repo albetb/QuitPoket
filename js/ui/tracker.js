@@ -101,7 +101,7 @@ function renderDay() {
   const note = $('detNote');
   note.hidden = !(v.kind === 'off' && k < startKey());
   if (!note.hidden) note.textContent = t('day.noteBefore');
-  $('times').innerHTML = list.map(s => { const d = new Date(s.t); return `<li>${pad(d.getHours())}:${pad(d.getMinutes())}<button data-del="${s.id}" aria-label="${t('common.delete')}">✕</button></li>`; }).join('');
+  $('times').innerHTML = list.map(s => { const d = new Date(s.t); return `<li>${pad(d.getHours())}:${pad(d.getMinutes())}<button data-del="${s.id}" aria-label="${t('common.delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>`; }).join('');
 }
 
 export function init() {
