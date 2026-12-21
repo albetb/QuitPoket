@@ -4,7 +4,9 @@ Documento di progetto per Claude Code. Descrive la tab **Sfida**: battaglie a ca
 
 **Prima versione: solo battaglie contro il computer.** Il pulsante della sfida tra due giocatori c'è già, ma è disattivato con la scritta **"Prossimamente"**. Tutto quello che riguarda il QR e i due telefoni (da "Sfida tra due giocatori: decisioni" in poi) è la seconda versione.
 
-Stato: **prima versione costruita** (battaglie contro il computer); **seconda versione (sfida tra due giocatori) decisa, in costruzione**. Codice: `js/battle.js` (regole, puro), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia); test in `tests/battle.test.js` e `tests/duel.test.js`. Numeri da tarare in `js/appsettings.js`.
+Stato: **prima versione costruita** (battaglie contro il computer); **seconda versione (sfida tra due giocatori) costruita, da provare su due telefoni veri**.
+
+**Temporaneo, in prova:** il pulsante "Sfida un amico" resta "Prossimamente" per tutti, tranne chi ha un mazzo chiamato **"admin"** (maiuscole o minuscole non contano), così la si prova su telefoni veri senza mostrarla agli altri. È `pvpHidden` in `js/duel.js`: da togliere (con il testo `duel.soon`) quando la sfida è pronta. Codice: `js/battle.js` (regole, puro), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/pvp.js` (sfida tra due giocatori: QR, ruoli, partita dalle mosse, codice di controllo; puro), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia, contro il computer e tra due giocatori), `js/ui/pvp.js` (schermata del QR e fotocamera), `js/vendor/` (librerie del QR); test in `tests/battle.test.js`, `tests/duel.test.js` e `tests/pvp.test.js`. Numeri da tarare in `js/appsettings.js`.
 
 ## Contesto
 
@@ -177,7 +179,7 @@ Prese prima di costruire la seconda versione; dove il resto del documento dice a
 | Mazzo | Quello selezionato nella tab, mostrato in un foglio prima della partita (come per le battaglie), da cui si può cambiare. |
 | Nome dell'avversario | Il **nome del suo mazzo**, che viaggia nel QR. Se il mazzo ha il nome predefinito ("Mazzo N"), si vede **"Avversario"**: "Mazzo 1" detto dell'altro confonderebbe. |
 | Codice di controllo | **3 simboli SVG colorati** (forma e colore diversi), uguali sui due telefoni se sono allineati. Niente emoji (vietate nell'app). |
-| Andare avanti | Come contro il computer: **si tocca lo schermo**, niente pulsante "Avanti". Gli unici pulsanti sotto il risultato sono **"Cambia statistica"** e il codice di controllo; resta la X per uscire. |
+| Andare avanti | Come contro il computer: **si tocca lo schermo**, niente pulsante "Avanti". Subito sotto la scritta del risultato c'è una **pillola** con il codice di controllo e, in fondo, **"Cambia statistica"** come sola freccia indietro (il nome resta per i lettori di schermo); resta la X per uscire. |
 | Correzioni | **Solo "Annulla ultimo turno"** (si torna indietro un turno alla volta), senza la storia delle mosse. |
 | Rivincita | **Senza rifare i QR**: a fine partita tutti e due toccano "Rivincita"; stessi mazzi, nuovo mescolamento ricavato dai dati già scambiati (per esempio il seme comune più il numero della partita), e comincia l'altro giocatore. Per cambiare mazzo si rifanno i QR. |
 | Spiegazione | Un pop-up la prima volta (vedi "Primo ingresso e spiegazioni", punto 4). |
@@ -209,15 +211,24 @@ Proposta (da rifinire), codificata in modo compatto, per esempio in binario e po
 | Mazzo | 10 ID di carte (1 byte ciascuno, 1-111) |
 | Statistiche delle 10 carte | 5 valori da 0 a 6 per carta (3 bit ciascuno, circa 19 byte in tutto) |
 | Nome del mazzo | il nome scelto dal giocatore (vuoto = nome predefinito: l'altro vede "Avversario") |
-| Nonce | numero casuale del giocatore, usato per decidere i ruoli A e B |
-| Seme | seme casuale, se il gioco usa casualità (vedi sotto) |
+| Nonce | numero casuale del giocatore (32 bit): decide i ruoli A e B e, con quello dell'altro, il seme del mescolamento |
 
 Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha due vantaggi:
 
 - i due telefoni calcolano sempre con gli stessi numeri, anche se uno dei due non ha ancora l'ultima versione dell'app;
 - una modifica ai testi o alle note delle carte (come la nota della Cumarina) non blocca le partite.
 
-### Ruoli
+#### Come è fatto (seconda versione)
+
+- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`), nonce (4 byte), i 10 ID, le 50 statistiche da 3 bit (19 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 65 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato, si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due").
+- **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
+- **Ognuno gioca dal proprio lato**: in `battle.js` il proprio mazzo è sempre `p`, quello dell'altro `e` (le regole sono simmetriche). Gli ID delle carte dell'altro sono spostati di 1000, così la stessa carta può stare in tutti e due i mazzi. Le carte dell'altro si disegnano dal proprio catalogo (nella propria lingua), con le statistiche del QR.
+- **La partita è la lista delle mosse**: lo stato si ricalcola da capo (`replay`). "Cambia statistica" e "Annulla ultimo turno" tolgono l'ultima mossa; la rivincita aumenta il numero della partita (nuovo seme) e cambia chi comincia.
+- **Salvataggio**: la partita in corso sta in `localStorage` (`qp-pvp`), fuori dallo stato e dal backup, e si cancella con gli altri dati. Dopo una ricarica, il pulsante "Sfida un amico" dice "Partita in corso" e la riprende. Uscire (X o "Esci") la cancella.
+- **Il codice di controllo** è un hash dello stato scritto come giocatore A e B (non "io" e "l'altro"), quindi uguale sui due telefoni: 3 simboli da 24 (6 forme per 4 colori), due telefoni fuori passo hanno lo stesso codice 1 volta su 13824.
+- **Librerie** in `js/vendor/`, caricate solo dalla schermata del QR: `qrcode.js` (qrcode-generator 1.4.4, MIT, licenza nell'intestazione) per disegnare il QR, `jsQR.min.js` (jsQR 1.4.0, Apache 2.0, licenza in `LICENSE-jsQR.txt`) per leggerlo dove il browser non ha `BarcodeDetector`.
+
+## Ruoli
 
 - Giocatore **A** = chi ha il nonce più basso, giocatore **B** = l'altro. In caso di nonce uguali si rigenera.
 - Chi sceglie la statistica: A al primo turno, poi chi ha vinto il turno precedente; in caso di pareggio sceglie di nuovo lo stesso giocatore.
@@ -245,7 +256,7 @@ Ogni telefono è in uno di due ruoli: **attacco** (sceglie la statistica) o **di
 
 1. Al tocco, la barra scelta si illumina e si allunga, le altre escono, e parte una breve animazione di confronto: le due carte affiancate, la statistica scelta in evidenza, il vincitore che "prende" la carta dell'altro (o le due carte che vanno nel piatto).
 2. **In attacco l'animazione dura di più** (per esempio circa 2 s contro circa 0,8 s in difesa), perché la difesa tocca dopo aver sentito la statistica: così il risultato arriva sui due telefoni più o meno insieme.
-3. Sotto il risultato: il codice di controllo (3 simboli SVG colorati) e il pulsante **"Cambia statistica"**. Per andare avanti si tocca lo schermo, come contro il computer.
+3. Subito sotto la scritta del risultato, una pillola: "Controllo", i 3 simboli SVG colorati e, in fondo, **"Cambia statistica"** come freccia indietro. Per andare avanti si tocca lo schermo, come contro il computer.
 
 ### Correggere un errore
 
@@ -298,7 +309,7 @@ Tutti e due i telefoni devono eseguire **la stessa logica sugli stessi dati**. Q
 2. Tab Sfida e mazzi: preparazione, salvataggio (fino a 4), con le carte della collezione; spiegazioni del primo ingresso; pulsante della sfida tra due giocatori disattivato ("Prossimamente").
 3. Battaglie contro il computer: mazzi dei nemici (anche i tre finali) e strategie dei 10 livelli (puri, testati), lista delle battaglie con pacchetti e timer, schermata di partita, tutorial, vittoria e premi.
 
-**Prima versione: fino al punto 3.** Dopo:
+**Prima versione: fino al punto 3.** Seconda versione, costruita (dal punto 4 al 7):
 
 4. Logica pura della sfida tra due giocatori, con test: ruoli A e B, seme comune, codifica e lettura dei dati del QR (con la versione del protocollo), codice di controllo, annullamento, rivincita.
 5. Schermata della partita: attacco e difesa, "Cambia statistica", i 3 simboli, "Annulla ultimo turno", salvataggio della partita in corso, fine partita con "Rivincita".

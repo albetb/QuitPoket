@@ -4,12 +4,13 @@ import { state } from '../store.js';
 import { $, key, esc, nextMidnight, HOUR } from '../util.js';
 import { RARITIES, STATS } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState, cleanName } from '../duel.js';
+import { ownedIds, validDeck, rewardState, cleanName, battleDeck, pvpHidden } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, rarityName, statName } from './card.js';
 import * as fight from './fight.js';
+import * as pvp from './pvp.js';
 
 let catalog = [], byId = () => null, html = '';
 
@@ -35,12 +36,12 @@ const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.ra
     : `<i style="background:${RARITIES[c.rarity].color}"></i>`).join('');
 
 /** The small card of deck i: its name, its rarities and "in use". In the tab it selects the deck (and has the edit
- *  button); in the sheet before a battle it is only shown. */
-function deckCard(d, i, { pick = true } = {}) {
+ *  button); in the sheet before a battle it is only shown; on the QR screen it selects, without the edit button. */
+function deckCard(d, i, { pick = true, edit = true } = {}) {
   const name = esc(deckName(d, i)), on = i === d.sel;
   const inner = `<span class="dk-name">${name}</span><span class="dk-gems">${gems(d.decks[i])}</span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
   return pick
-    ? `<div class="dk${on ? ' on' : ''}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button><button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button></div>`
+    ? `<div class="dk${on ? ' on' : ''}${edit ? '' : ' dk-noedit'}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button>${edit ? `<button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button>` : ''}</div>`
     : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;
 }
 
@@ -54,7 +55,15 @@ function decksHTML(d) {
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2>${d.decks.length ? `<small>${t('duel.decksHint')}</small>` : ''}<div class="dk-list">${list.join('')}</div></section>`;
 }
 
-const pvpHTML = () => `<button class="btn pvp" disabled><span>${t('duel.pvp')}</span><small>${t('duel.soon')}</small></button>`;
+/** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
+function pvpHTML(d) {
+  const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span><small>${small}</small></button>`;
+  if (pvpHidden(d)) return btn(t('duel.soon'));
+  if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
+  if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
+  if (!battleDeck(state.game)) return btn(t('duel.pvpNoDeck'));
+  return btn(t('duel.pvpHint'), { on: true });
+}
 
 /** The mark on the right of a battle: pack still to win, done, locked, or today's boss pack already taken. */
 function markHTML(r) {
@@ -92,7 +101,7 @@ export function render() {
   const top = canPlay(g)
     ? decksHTML(d)
     : `<section class="soft duel-need"><p>${t('duel.needCards', { need: DECK_SIZE, n: ownedIds(g).length })}</p></section>`;
-  const out = top + pvpHTML() + battlesHTML(d);
+  const out = top + pvpHTML(d) + battlesHTML(d);
   // Redrawn every 30 s (the boss timer): only touch the page when something changed.
   if (out !== html) $('duelMain').innerHTML = html = out;
 }
@@ -229,7 +238,9 @@ export function init(cat, { goPacks }) {
   const m = new Map(cat.map(c => [c.id, c]));
   byId = id => m.get(id);
   fight.init(cat, { goPacks });
+  pvp.init(cat, { deckCard, onClose: render });
   $('duelMain').addEventListener('click', e => {
+    if (e.target.closest('[data-pvp]')) return pvp.open();
     const sel = e.target.closest('[data-sel]');
     if (sel) return selectDeck(+sel.dataset.sel);
     const ed = e.target.closest('[data-edit]');

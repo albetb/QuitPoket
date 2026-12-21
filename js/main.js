@@ -14,12 +14,18 @@ import * as duel from './ui/duel.js';
 
 const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album', sfida: 'tab.duel' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfida' };
+// Tabs disabled until there is something in them: the collection until the first card, the Sfida until a deck's worth.
+const owned = () => state.game ? Object.values(state.game.coll).filter(n => n > 0).length : 0;
+const LOCKS = {
+  album: { tab: 'albumTab', locked: () => !owned(), text: () => t('album.locked') },
+  sfida: { tab: 'duelTab', locked: () => duel.locked(), text: () => duel.lockedText() },
+};
 let current = null;
 
 function route() {
   let v = HASH[location.hash] || 'tracker';
-  // A link or an old bookmark to a disabled Sfida tab: back to the tracker.
-  if (v === 'sfida' && duel.locked()) { history.replaceState(null, '', location.pathname); v = 'tracker'; }
+  // A link or an old bookmark to a disabled tab: back to the tracker.
+  if (LOCKS[v]?.locked()) { history.replaceState(null, '', location.pathname); v = 'tracker'; }
   if (current === 'pacchetti' && v !== 'pacchetti') packs.leave();
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
@@ -64,7 +70,7 @@ function renderAll() {
   packs.render();
   album.render();
   duel.render();
-  $('duelTab').setAttribute('aria-disabled', duel.locked());
+  for (const l of Object.values(LOCKS)) $(l.tab).setAttribute('aria-disabled', l.locked());
   const n = album.newCount();
   $('alBadge').hidden = !n;
   $('alBadge').textContent = n;
@@ -100,7 +106,7 @@ async function boot() {
   $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
   $('packsIntroDlg').addEventListener('close', () => { packsIntroSeen(); showWeek(); });
-  $('duelTab').addEventListener('click', e => { if (duel.locked()) { e.preventDefault(); tracker.toast(duel.lockedText()); } });
+  for (const l of Object.values(LOCKS)) $(l.tab).addEventListener('click', e => { if (l.locked()) { e.preventDefault(); tracker.toast(l.text()); } });
   window.addEventListener('hashchange', route);
   update();
   if (!state.setup.done) {

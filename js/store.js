@@ -5,6 +5,8 @@ const LS = 'sig-tracker-v1';
 const FORMAT = 'quitpoket-backup';
 // Preferences kept outside the state (read before the app starts), but saved in the backup too.
 const PREFS = { theme: 'sig-theme', lang: 'qp-lang' };
+// The game between two phones being played (pvp.js): kept apart, not in the state nor in the backup.
+const PVP = 'qp-pvp';
 
 export const state = {
   smokes: [],      // [{id, t}] sorted by t
@@ -54,7 +56,7 @@ export function commit() {
 
 /** Delete every piece of the user's data from this device. */
 export function wipe() {
-  try { for (const k of [LS, ...Object.values(PREFS)]) localStorage.removeItem(k); } catch (e) { /* ignore */ }
+  try { for (const k of [LS, PVP, ...Object.values(PREFS)]) localStorage.removeItem(k); } catch (e) { /* ignore */ }
   assign({});
 }
 
@@ -80,4 +82,14 @@ export function importJSON(text) {
   assign(o);
   const p = o.prefs && typeof o.prefs === 'object' ? o.prefs : {};
   return { theme: typeof p.theme === 'string' ? p.theme : undefined, lang: typeof p.lang === 'string' ? p.lang : undefined };
+}
+
+/** The game between two phones saved on this one (it survives a reload), or null. */
+export function loadPvp() {
+  try { return JSON.parse(localStorage.getItem(PVP) || 'null'); } catch (e) { return null; }
+}
+
+/** Save it after every move; null deletes it. */
+export function savePvp(m) {
+  try { if (m) localStorage.setItem(PVP, JSON.stringify(m)); else localStorage.removeItem(PVP); } catch (e) { /* quota or private mode */ }
 }

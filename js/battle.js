@@ -55,19 +55,21 @@ export const newBattle = (p, e, rnd) => ({ p: shuffle(p, rnd), e: shuffle(e, rnd
  */
 export function playTurn(b, stat, byId) {
   if (b.over) throw new Error('La partita è finita');
-  const pc = byId(b.p.shift()), ec = byId(b.e.shift());
+  // The decks hold ids, moved as they are: in a game between two phones the other's cards have their own ids
+  // (pvp.js), while byId gives the card to compare and draw.
+  const pid = b.p.shift(), eid = b.e.shift(), pc = byId(pid), ec = byId(eid);
   const pv = pc.stats[stat] || 0, ev = ec.stats[stat] || 0;
   const res = { stat, att: b.att, p: pc, e: ec, pv, ev, win: pv > ev ? 'p' : ev > pv ? 'e' : null, pot: 0 };
   b.turn++;
   if (!res.win) {
-    b.pot.push([pc.id, ec.id]);
+    b.pot.push([pid, eid]);
     // Both decks ran out on a tie: each side takes its own cards back.
     if (!b.p.length && !b.e.length) { for (const [x, y] of b.pot) { b.p.push(x); b.e.push(y); } b.pot = []; }
   } else {
-    const [mine, theirs] = res.win === 'p' ? [pc, ec] : [ec, pc];
+    const [mine, theirs] = res.win === 'p' ? [pid, eid] : [eid, pid];
     const deck = res.win === 'p' ? b.p : b.e;
     res.pot = b.pot.length * 2;
-    deck.push(mine.id, theirs.id, ...b.pot.flatMap(([x, y]) => res.win === 'p' ? [x, y] : [y, x]));
+    deck.push(mine, theirs, ...b.pot.flatMap(([x, y]) => res.win === 'p' ? [x, y] : [y, x]));
     b.pot = [];
     b.att = res.win;
   }

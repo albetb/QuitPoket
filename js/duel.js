@@ -7,7 +7,7 @@
 //   sel,     // index of the deck used in battle
 //   won,     // battles won so far (they are won in order: battle i is open when i <= won)
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
-//   seen,    // { tab, deck, tutorial }: explanations already shown
+//   seen,    // { tab, deck, tutorial, pvp }: explanations already shown
 // }
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
@@ -83,3 +83,9 @@ export function winBattle(g, i, dayKey) {
   g.extra = (g.extra || 0) + BATTLE_PACKS;
   return BATTLE_PACKS;
 }
+
+/**
+ * TEMPORARY, until the game between two phones is ready: it stays "Prossimamente" unless a deck is named "admin"
+ * (upper or lower case), so it can be tried on real phones without showing it to everyone. Remove before release.
+ */
+export const pvpHidden = d => !d.names.some(n => (n || '').toLowerCase() === 'admin');

@@ -49,7 +49,9 @@ La carta da girare (in un pacchetto e nella creazione con la polvere) è una sol
 Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`.
 **Sfida (battaglie a carte)**: regole pure in `battle.js` (stesso seme e scelte = stessa partita), nemici e boss del
 giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e
-`ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s). Dettagli in
+`ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s). La sfida tra due telefoni:
+`pvp.js` (puro: QR, partita ricalcolata dalle mosse, codice di controllo) e `ui/pvp.js` (QR e fotocamera, con le due
+librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modulepreload`, ma sì in `APP` di `sw.js`). Dettagli in
 [docs/modalita-sfida.md](docs/modalita-sfida.md). I test sono divisi per modulo
 (`tests/<modulo>.test.js`, con il mondo finto condiviso in `tests/world.js`).
 
