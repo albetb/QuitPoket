@@ -11,6 +11,7 @@ import * as settings from './ui/settings.js';
 import * as weekly from './ui/weekly.js';
 import * as holiday from './ui/holiday.js';
 import * as duel from './ui/duel.js';
+import * as odds from './ui/odds.js';
 
 const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album', sfida: 'tab.duel' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfida' };
@@ -37,6 +38,7 @@ function route() {
   $('title').textContent = t(VIEWS[v]);
   document.body.classList.toggle('lock', v === 'pacchetti');
   $('openSet').hidden = v !== 'tracker';
+  $('openRates').hidden = v !== 'pacchetti';
   if (v === 'pacchetti') {
     packsSeen();
     // First visit after setup: explain cards and packs before the welcome packs are opened.
@@ -99,6 +101,7 @@ async function boot() {
   catch (e) { tracker.toast(t('error.catalog')); }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
+  odds.init();
   duel.init(catalog, { goPacks: () => { location.hash = '#pacchetti'; } });
   weekly.init({ onPacks: gotPacks });
   holiday.init({ onPacks: gotPacks });

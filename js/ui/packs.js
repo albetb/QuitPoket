@@ -96,6 +96,7 @@ function tear() {
   if (!r) { res = null; return showIdle(); }
   buzz(40);
   res = r; idx = 0; done = false;
+  navHidden();
   busy(true);
   p.classList.add('tear'); p.disabled = true;
   setTimeout(showCard, 420);
@@ -118,7 +119,7 @@ function tapCard() {
 }
 
 function summary() {
-  done = true; glow();
+  done = true; glow(); navHidden();
   const n = toOpen(state.game);
   const news = res.filter(r => r.isNew).length, dust = res.reduce((s, r) => s + r.dust, 0);
   stage().innerHTML = `<div class="step">${news ? t('packs.sumNew', { n: news }) : t('packs.sumNone')}${dust ? ' · ' + t('packs.sumDust', { dust }) : ''}</div>
@@ -126,7 +127,10 @@ function summary() {
 <div class="row"><button class="btn" data-act="album">${t('tab.album')}</button>${n ? `<button class="btn pri" data-act="again">${t('packs.again', { n })}</button>` : `<button class="btn pri" data-act="close">${t('packs.done')}</button>`}</div>`;
 }
 
-function finish() { res = null; dealt?.cancel(); dealt = null; render(); }
+function finish() { res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }
+
+/* While a pack is being torn open the bottom navigation is hidden, so the user cannot change tab mid-reveal. */
+const navHidden = () => document.body.classList.toggle('opening', opening());
 
 export function init(cat, { goAlbum }) {
   catalog = cat;

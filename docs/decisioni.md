@@ -217,6 +217,7 @@ fix da fare:
 
 quando scegli la statistica nella battaglia, quelle piu in basso quando vengono scelte si ingrandiscono verso sinistra e finiscono oltre il bordo dello schermo. dobbiamo trovare il modo per farle ingrandire comunque ma tenerle dentro lo schermo, lasciando pure un minimo di margine dal bordo.
 
+FATTO
 quando stai sbustando un pacchetto la navbar sotto deve essere nascosta, per evitare che user cambi pagina mentre sbusta. in ogni caso le carte vengono subito aggiunte alla collezione appena il pacchetto viene aperto, quindi non si rischia di perdere carte.
 
 nella tab collezione e nella navbar, c'è un simbolo di nuova carta che appare quando apri una nuova carta prima di guardarla. vorrei che dopo una certa ora, dopo le sei del mattino, tutte le carte sbloccate prima perdessero il simbolo di nuova, almeno user non deve sempre aprirle tutte ogni volta per togliere il simbolo. cosi il giorno dopo le carte non sono piu nuove e il simbolo è andato via.
@@ -225,6 +226,8 @@ da verificare la schermata di costruzione mazzo se è possibile renderla più le
 
 da verificare cosa succede quando in un match arriva il 50 turno e i giocatori hanno lo stesso numero di carte. in teoria dovrebbe succedere che il prossimo che vince la mano vince. è così? fare anche uno screenshot per vedeere cosa vedono i giocatori. deve indicare chiaramente che il prossimo che vince la mano vince, e avere un effetto grafico che metta tensione
 
+FATTO
 mettere un nuovo pulsante nella schermata pacchetti, dove c'è il pulsante opzioni nel tracker. sarà un pulsante informazioni per i pull rate dei pacchetti, spiegati chiaramente. allego foto di come vorrei la tabella. devono essere presi dai config e non hardcodati, cosi anche se cambiano i valori il testo resta allineato.
 
-mettere in collezione, che se clicchi la polvere che hai, mostra un popup che spiega a cosa serve la polvere e una tabella con i valori. devono essere presi dai config e non hardcodati, cosi anche se cambiano i valori il testo resta allineato.
+FATTO
+mettere in collezione. che se clicchi la polvere che hai, mostra un popup che spiega a cosa serve la polvere e una tabella con i valori. devono essere presi dai config e non hardcodati, cosi anche se cambiano i valori il testo resta allineato.

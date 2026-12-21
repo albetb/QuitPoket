@@ -46,6 +46,11 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 .popin p b{color:var(--ink)}
 .popin>.btn{margin-top:8px}
 .popin .row{margin-top:8px}
+.topbtns{display:flex;gap:8px;align-items:center}
+.rmark{display:inline-flex;align-items:center;gap:5px;min-height:18px}
+.rmark i{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:var(--rc)}
+.rmark .star{width:20px;height:20px}
+.bonus td.grp{font-weight:900;vertical-align:middle}
 .popicon{display:grid;place-items:center;min-height:64px}
 .popicon svg{width:64px;height:64px;overflow:visible}
 .art-defs{position:absolute;width:0;height:0;overflow:hidden}
@@ -87,12 +92,14 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
 html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:100dvh}
 
 /* Bottom navigation */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;padding:0 16px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px var(--sh)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;transition:transform .35s cubic-bezier(.3,.7,.3,1);display:flex;justify-content:center;padding:0 16px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px var(--sh)}
 .tabs nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px;height:var(--navh)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-weight:800;font-size:13px;position:relative}
 .tabs a[aria-current=page]{color:var(--teal2)}
 .tabs a svg{width:26px;height:26px}
 .tabs a[aria-disabled=true]{opacity:.4}
+/* Slides down out of the screen while a pack is being opened (js/ui/packs.js), and back up afterwards. */
+body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
 @media (max-width:360px){.tabs{padding:0 6px env(safe-area-inset-bottom)}.tabs a{font-size:12px}}
 .tabs .badge.dot{min-width:12px;width:12px;height:12px;padding:0;font-size:0;top:10px;left:calc(50% + 10px);background:var(--teal)}
 .tabs .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;text-align:center}

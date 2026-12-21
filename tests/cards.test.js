@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { rollPack, addToCollection, craft, craftCost, pityDue, countDry } from '../js/cards.js';
+import { pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry } from '../js/cards.js';
 import { SLOTS, PITY } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
@@ -65,4 +65,15 @@ test('cards: duplicates become dust, crafting', () => {
   g.dust = craftCost(4);
   assert.equal(craft(g, cat[2]), true);
   assert.equal(g.dust, 0);
+});
+
+test('pullGroups: the pull rates of every slot, from the config, each adding up to 1', () => {
+  const groups = pullGroups();
+  assert.equal(groups[0].from, 0);
+  assert.equal(groups.at(-1).to, SLOTS.length - 1);
+  for (const g of groups) assert.ok(Math.abs(g.odds.reduce((s, [, p]) => s + p, 0) - 1) < 1e-9);
+  for (const slot of SLOTS) {
+    const g = groups.find(x => SLOTS.indexOf(slot) >= x.from && SLOTS.indexOf(slot) <= x.to);
+    for (const [r, p] of slot.odds) assert.equal(g.odds.find(o => o[0] === r)[1], p);
+  }
 });

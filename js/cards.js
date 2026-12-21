@@ -26,6 +26,22 @@ export function countDry(g, cards) {
   g.dry = cards.some(c => c.rarity === LEGEND) ? 0 : (g.dry || 0) + 1;
 }
 
+/**
+ * The pull rates per card slot, slots with the same rates grouped: [{from, to, odds: [[rarity, p], ...]}],
+ * slot indexes from 0, rarities from the commonest, only those that can come out. Read from SLOTS.
+ */
+export function pullGroups() {
+  const groups = [];
+  SLOTS.forEach((slot, i) => {
+    const key = JSON.stringify(slot), last = groups[groups.length - 1];
+    if (last?.key === key) { last.to = i; return; }
+    const p = new Map(slot.odds);
+    p.set(slot.def, (p.get(slot.def) || 0) + 1 - slot.odds.reduce((s, [, q]) => s + q, 0));
+    groups.push({ key, from: i, to: i, odds: [...p].filter(([, q]) => q > 1e-9).sort((a, b) => a[0] - b[0]) });
+  });
+  return groups.map(({ key, ...g }) => g);
+}
+
 export const craftCost = r => RARITIES[r].dust * (r === LEGEND ? LEGEND_CRAFT_DUPES : CRAFT_DUPES);
 
 /**
