@@ -66,6 +66,11 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
   ridisegna quando la apri), si riscrive solo se l'HTML è cambiato, e le carte fuori
   dallo schermo saltano il lavoro (`content-visibility:auto`, per questo l'ombra sta sulla `.tcard` stessa).
+  L'editor del mazzo tiene la griglia tra un'apertura e l'altra (la ricostruisce solo se cambiano le carte
+  possedute) e usa `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il 3D del giro, che dava un layer
+  di composizione a ogni carta. Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono un
+  elemento mascherato (`.si`), non un SVG. Le animazioni che girano sempre sulle carte (il riflesso) muovono solo
+  `transform`/`opacity`: animare uno sfondo ricalcola stile e disegno di ogni carta a ogni frame.
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
   tab torna visibile.
 - **La tab Pacchetti non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si

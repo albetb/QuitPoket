@@ -117,7 +117,7 @@ export function enter() {
 /* ---- deck editor ---- */
 // The deck being edited: its index (null = new), the cards picked, its name ('' = the default) and the filters
 // (as in the collection: within a row the buttons add up, the rows combine; "Nel mazzo" keeps the picked cards).
-let editing = null, pick = new Set(), wname = '', fIn = false;
+let editing = null, pick = new Set(), wname = '', fIn = false, gridKey = '';
 const fRar = new Set(), fStat = new Set();
 const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
 
@@ -129,9 +129,16 @@ function openDeck(i) {
   fIn = false; fRar.clear(); fStat.clear();
   showName();
   $('dkDel').hidden = i === null;
-  // Owned cards, rarest and strongest first.
-  const cards = ownedIds(g).map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || a.id - b.id);
-  $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-pressed="${pick.has(c.id)}" aria-label="${esc(c.name)}">${cardHTML(c, catalog.length)}<span class="dk-check">${ICONS.owned}</span></button>`).join('');
+  // Owned cards, rarest and strongest first. The grid is built again only when they change (it is the costly
+  // part): otherwise only the picks and the filters are set again.
+  const owned = ownedIds(g), gk = owned.join();
+  if (gk !== gridKey) {
+    gridKey = gk;
+    const cards = owned.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || a.id - b.id);
+    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-pressed="${pick.has(c.id)}" aria-label="${esc(c.name)}">${cardHTML(c, catalog.length, { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span></button>`).join('');
+  } else {
+    for (const b of $('dkGrid').children) { b.setAttribute('aria-pressed', pick.has(+b.dataset.id)); b.hidden = false; }
+  }
   chips();
   deckState();
   $('deckDlg').showModal();
@@ -280,7 +287,7 @@ export function init(cat, { goPacks }) {
     if (editing !== null) deleteDeck(editing);
     $('deckDlg').close();
   });
-  $('deckDlg').addEventListener('close', () => { editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; $('dkGrid').innerHTML = ''; });
+  $('deckDlg').addEventListener('close', () => { editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; });
   // before a battle
   $('preBody').addEventListener('click', e => {
     const act = e.target.closest('[data-act]')?.dataset.act;

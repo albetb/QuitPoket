@@ -28,10 +28,18 @@ export const statName = id => t('stat.' + id);
 
 const bar = (v, est) => `<b class="sbar${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>`;
 
+// The stat icons on a card are one masked element each (the drawing of ICONS as an image, one rule per stat
+// added once here): an inline SVG is 3-5 nodes, five on every card, and grids of cards were made of them for a third.
+if (typeof document !== 'undefined') {
+  const url = id => `url("data:image/svg+xml,${encodeURIComponent(ICONS[id].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}")`;
+  const css = STATS.map(st => `.si-${st.id}{-webkit-mask-image:${url(st.id)};mask-image:${url(st.id)}}`).join('');
+  document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
+}
+
 function statsRow(c) {
   return STATS.map(st => {
     const v = c.stats[st.id] || 0, est = c.est?.includes(st.id);
-    return `<span class="${v ? '' : 'off'}" title="${t(est ? 'card.statEst' : 'card.stat', { stat: statName(st.id), v, max: STAT_MAX })}">${ICONS[st.id]}${bar(v, est)}</span>`;
+    return `<span class="${v ? '' : 'off'}" title="${t(est ? 'card.statEst' : 'card.stat', { stat: statName(st.id), v, max: STAT_MAX })}"><i class="si si-${st.id}"></i>${bar(v, est)}</span>`;
   }).join('');
 }
 
@@ -52,9 +60,11 @@ export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
 
 /**
  * Full card. mode 'album': front + info back. mode 'deal': cover first, front on flip.
+ * mode 'flat': the front only, with no 3D turn, for grids of cards that never turn (no compositing layer each).
  */
 export function cardHTML(c, total, { mode = 'album', tag = 'div', attrs = '' } = {}) {
   const R = RARITIES[c.rarity];
+  if (mode === 'flat') return `<${tag} class="tcard flat r-${c.rarity}" style="--rc:${R.color}" ${attrs}>${front(c, total)}</${tag}>`;
   const faces = mode === 'deal'
     ? front(c, total).replace('face front', 'face b front') + cover().replace('face b cover', 'face cover')
     : front(c, total) + info(c);
