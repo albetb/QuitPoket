@@ -189,6 +189,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
   che la tab è stata vista (non a ogni apertura: registrare una sigaretta deve restare immediato).
 - Ingranaggio delle impostazioni **solo nella tab Tracker**.
+- **I pannelli dal basso si chiudono trascinando la maniglia in giù**: il pannello segue il dito e lo sfondo
+  sfocato si schiarisce man mano, fino a sparire; lasciato oltre il 30% della sua altezza (o con un gesto veloce)
+  si chiude, altrimenti torna su. Solo dalla maniglia (il contenuto scorre), e non nelle impostazioni del primo avvio.
 - Come in un'app nativa, **tenendo premuto non si seleziona il testo** (né si apre il menu di iOS); nei campi da
   compilare invece sì.
 - **Tracker**: riga sottile con il timer; pacchetto piccolo grigio se non ce ne sono, verde se ce ne sono,

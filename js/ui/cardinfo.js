@@ -1,9 +1,9 @@
 // "i" sheet of a card: every statistic with its value and the official classifications behind it, notes, sources.
 // Reasons come from tools/build-cards.mjs (card.why); here they only get a readable sentence.
-import { RARITIES, STATS, STAT_MAX } from '../cards.js';
+import { STATS, STAT_MAX } from '../cards.js';
 import { esc } from '../util.js';
 import { t } from '../i18n.js';
-import { ICONS, rarityName, statName } from './card.js';
+import { ICONS, statName } from './card.js';
 
 const line = (label, text) => `<b>${label}</b>: ${text}`;
 
@@ -22,7 +22,6 @@ function reason(stat, r) {
 }
 
 export function infoSheetHTML(c) {
-  const R = RARITIES[c.rarity];
   // Only the statistics the substance actually has.
   const stats = STATS.filter(st => c.stats[st.id] > 0).map(st => {
     const v = c.stats[st.id] || 0, est = c.est?.includes(st.id), why = c.why?.[st.id] || [];
@@ -31,7 +30,7 @@ export function infoSheetHTML(c) {
 ${why.length ? `<ul>${why.map(r => `<li>${reason(st.id, r)}</li>`).join('')}</ul>` : ''}</li>`;
   }).join('');
   return `<h3 class="if-t">${esc(c.full || c.name)}</h3>
-<p class="meta">${esc(c.formula)} · CAS ${esc(c.cas || '')} · <span style="color:${R.color}">${rarityName(c.rarity)}</span></p>
+<p class="meta">${esc(c.formula)} · CAS ${esc(c.cas || '')}</p>
 ${stats ? `<ul class="stinfo">${stats}</ul>` : `<p class="if-p">${t('info.none')}</p>`}
 <p class="if-legend">${t('info.legend', { max: STAT_MAX })}${c.est?.length ? ' ' + t('info.legendEst') : ''}</p>
 ${c.note ? `<h5>${t('info.notes')}</h5><p class="if-p">${esc(c.note)}</p>` : ''}

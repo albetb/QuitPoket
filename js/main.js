@@ -12,6 +12,7 @@ import * as weekly from './ui/weekly.js';
 import * as holiday from './ui/holiday.js';
 import * as duel from './ui/duel.js';
 import * as odds from './ui/odds.js';
+import * as sheet from './ui/sheet.js';
 
 const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album', sfida: 'tab.duel' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfida' };
@@ -102,6 +103,7 @@ async function boot() {
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
   odds.init();
+  sheet.init();
   duel.init(catalog, { goPacks: () => { location.hash = '#pacchetti'; } });
   weekly.init({ onPacks: gotPacks });
   holiday.init({ onPacks: gotPacks });

@@ -82,12 +82,14 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 dialog{border:0;padding:0;background:var(--bg2);color:var(--ink);width:100%;max-width:560px;height:fit-content;max-height:calc(100dvh - 12px);overflow-y:auto;scrollbar-width:none;margin:auto auto 0;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px var(--sh);overscroll-behavior:contain;touch-action:pan-y}
 dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}
 @media(min-width:640px){dialog{margin:auto;border-radius:28px}}
-dialog::backdrop{background:light-dark(rgba(200,215,230,.6),rgba(0,0,0,.55));backdrop-filter:blur(4px)}
+dialog::backdrop{background:light-dark(rgba(200,215,230,.6),rgba(0,0,0,.55));backdrop-filter:blur(4px);opacity:calc(1 - var(--drag,0))}
 dialog::-webkit-scrollbar{display:none}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .sheet{padding:10px 18px 22px}
 .sheet h3:focus{outline:none}
-.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.grab{position:relative;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px;touch-action:none;cursor:grab}
+/* the handle is dragged to close the sheet (ui/sheet.js): a touch area much larger than the line */
+.grab::before{content:"";position:absolute;inset:-10px -90px -12px}
 .sheet h3{font-size:22px;text-transform:capitalize;text-align:center}
 .sheet .meta{color:var(--mute);margin:4px 0 14px;font-size:15px;text-align:center;font-weight:700}
 .note{background:var(--card);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:14px;box-shadow:0 4px 12px var(--sh);font-weight:600}
