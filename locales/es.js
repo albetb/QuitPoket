@@ -296,7 +296,6 @@ export default {
   'end.vs': 'VS',
   'end.turns': { one: '{n} turno', other: '{n} turnos' },
   'end.prize': 'Premio',
-  'end.prizeHint': 'Lo encontrarás en la pestaña Sobres',
   'end.taken': 'Ya recogido',
   'end.takenDay': 'Premio de hoy',
   'end.takenBoss': 'El jefe da un sobre al día: ¡vuelve mañana!',

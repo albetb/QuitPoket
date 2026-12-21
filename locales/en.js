@@ -296,7 +296,6 @@ export default {
   'end.vs': 'VS',
   'end.turns': { one: '{n} turn', other: '{n} turns' },
   'end.prize': 'Reward',
-  'end.prizeHint': 'You’ll find it in the Packs tab',
   'end.taken': 'Already taken',
   'end.takenDay': 'Today’s reward',
   'end.takenBoss': 'The boss gives one pack a day: come back tomorrow!',

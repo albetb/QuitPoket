@@ -305,7 +305,7 @@ function end() {
     const packs = won ? winBattle(i) : 0;
     if (cfg.tutorial) duelSeen('tutorial');
     unlocked = won && before === 'first' && i < BOSS ? (i + 1 < BOSS ? t('enemy.' + ENEMIES[i + 1].id) : t('duel.bossToday')) : '';
-    if (packs) prize = prizeHTML('', t('end.prize'), t('end.reward', { n: packs }), t('end.prizeHint'));
+    if (packs) prize = prizeHTML('', t('end.prize'), t('end.reward', { n: packs }));
     // No pack: the boss gives one a day (come back tomorrow), the other battles only on the first win.
     else if (won) prize = before === 'done'
       ? prizeHTML('taken', t('end.takenDay'), t('end.taken'), t('end.takenBoss'))
@@ -332,9 +332,9 @@ ${unlocked ? `<div class="eu"><span class="eu-ic">${UNLOCK}</span><span class="e
 }
 
 /** The prize box: the pack and three lines; 'taken' when the win gave none (the pack grey, with a check). */
-function prizeHTML(cls, kicker, value, hint) {
+function prizeHTML(cls, kicker, value, hint = '') {
   return `<div class="ep ${cls}"><div class="ep-pack">${packHTML()}${cls ? `<span class="ep-ok">${ICONS.owned}</span>` : ''}</div>
-<div><div class="ep-k">${kicker}</div><div class="ep-v">${value}</div><div class="ep-s">${hint}</div></div></div>`;
+<div><div class="ep-k">${kicker}</div><div class="ep-v">${value}</div>${hint ? `<div class="ep-s">${hint}</div>` : ''}</div></div>`;
 }
 
 function again() {
