@@ -250,7 +250,7 @@ test('welcome: 5 extra packs, the clock runs; timer packs are opened first', () 
 const SUN = '2026-12-27', SAT = '2026-12-26';
 
 test('sunday bonus: amounts, lower averages get more', () => {
-  assert.deepEqual([0, 1, 2, 3, 5, 10, 20, 30].map(bonus), [16, 9, 7, 6, 4, 3, 3, 2]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 10, 11, 20, 21, 40].map(bonus), [16, 10, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2]);
   assert.equal(sundayOf('2026-12-21'), '2026-12-20');
   assert.equal(sundayOf('2026-12-20'), '2026-12-20');
 });

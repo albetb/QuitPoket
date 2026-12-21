@@ -61,8 +61,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **Alza di 1**: nessun premio. Sempre offerta.
 - La settimana va da **lunedì a sabato** (o dalla data "Conta a partire dal", se è dopo lunedì: basta un giorno);
   i giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
-- Premio piccolo = 2 + 14 / (media + 1), arrotondato: media 0 → 16, 1 → 9, 2 → 7, 3 → 6, 5 → 4, 10–20 → 3,
-  30 → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
+- Premio piccolo per media: 0 → 16, 1 → 10, 2 → 8, 3 → 7, 4 → 6, 5 → 5, 6–10 → 4, 11–20 → 3, 21 e oltre → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
 - Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo (una volta per ogni domenica).

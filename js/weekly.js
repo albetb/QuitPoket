@@ -11,8 +11,9 @@ import { key, parse, nextKey } from './util.js';
 
 export const BIG = 3;                     // the down bonus is BIG times the keep bonus
 
-/** Extra packs for a week at average m. */
-export const bonus = m => Math.round(2 + 14 / (Math.max(0, m) + 1));
+/** Extra packs for a week at average m: [highest average, packs], from the lowest. */
+const TABLE = [[0, 16], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3]];
+export const bonus = m => (TABLE.find(([top]) => m <= top) || [0, 2])[1];
 
 const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
 export const prevKey = k => addDays(k, -1);

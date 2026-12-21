@@ -29,7 +29,7 @@ export function open({ setup = false } = {}) {
   $('base').value = setup ? '' : c.base;
   for (const id of ['price', 'perPack', 'base']) $(id).required = setup;
   // The average is chosen once: afterwards it changes only with the Sunday bonus.
-  $('base').readOnly = !setup;
+  $('base').disabled = !setup;
   $('baseHelp').hidden = !setup;
   $('baseHelp').textContent = t('settings.baseSetup');
   $('price').placeholder = t('settings.pricePh');
