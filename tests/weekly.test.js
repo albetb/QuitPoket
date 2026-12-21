@@ -9,7 +9,7 @@ import { world, close } from './world.js';
 const SUN = '2026-12-27', SAT = '2026-12-26';
 
 test('sunday bonus: amounts, lower averages get more', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 10, 11, 20, 21, 40].map(bonus), [16, 10, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 10, 11, 20, 21, 40].map(bonus), [14, 10, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2]);
   assert.equal(sundayOf('2026-12-21'), '2026-12-20');
   assert.equal(sundayOf('2026-12-20'), '2026-12-20');
 });
@@ -17,7 +17,7 @@ test('sunday bonus: amounts, lower averages get more', () => {
 test('sunday bonus table: rows cover every average without gaps and agree with bonus()', () => {
   const rows = bonusRows();
   assert.deepEqual(rows.map(r => [r.from, r.to, r.packs]),
-    [[0, 0, 16], [1, 1, 10], [2, 2, 8], [3, 3, 7], [4, 4, 6], [5, 5, 5], [6, 10, 4], [11, 20, 3], [21, null, 2]]);
+    [[0, 0, 14], [1, 1, 10], [2, 2, 8], [3, 3, 7], [4, 4, 6], [5, 5, 5], [6, 10, 4], [11, 20, 3], [21, null, 2]]);
   for (const r of rows) assert.equal(bonus(r.from), r.packs);
 });
 
@@ -60,4 +60,17 @@ test('sunday bonus: a game started on Sunday waits for the next one', () => {
   assert.equal(settleWeeks(g, '2026-12-20', { base: 10, startK: '2026-12-20', countOn: () => 0 }), null);
   assert.equal(g.extra, WELCOME_PACKS);
   assert.ok(settleWeeks(g, SUN, { base: 10, startK: '2026-12-20', countOn: () => 0 }));
+});
+
+test('sunday bonus: going up from 0 is starting only if the average was never above 0', () => {
+  assert.equal(offer(SUN, 0, 0, 0).smoked, false);
+  assert.equal(offer(SUN, 0, 0, 0, true).smoked, true);
+  assert.equal(offer(SUN, 3, 3, 0).smoked, true);
+  const w = world(0); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);
+  g.maxBase = 0;
+  const wk = { base: 0, startK: '2026-12-22', countOn: () => 0 };
+  assert.equal(settleWeeks(g, SUN, wk).smoked, false);
+  choose(g, offer(SUN, 0, 0, 0), 'up');
+  assert.equal(g.maxBase, 1);
+  assert.equal(settleWeeks(g, '2027-01-03', wk).smoked, true);
 });

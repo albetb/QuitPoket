@@ -7,6 +7,7 @@
 // The lower the average, the bigger the bonus. The big bonus is paid only for an average never
 // reached before: going up and down again gives the small one. A Sunday that passes without a
 // choice gives the keep bonus. A week counts only if the game started before its Sunday.
+// g.maxBase = highest average ever had: going up from 0 is "starting" only if it was never above 0.
 import { key, parse, nextKey } from './util.js';
 import { WEEK_BONUS, BIG } from './appsettings.js';
 
@@ -35,11 +36,11 @@ export function weekAvg(sunday, startK, countOn) {
   return n / d;
 }
 
-/** The choices offered on `sunday`. */
-export function offer(sunday, base, minBase, avg) {
+/** The choices offered on `sunday`. smoked = the average was ever above 0 (see g.maxBase). */
+export function offer(sunday, base, minBase, avg, smoked = base > 0) {
   const to = base - 1;
   const down = base > 0 && avg < base + 1 ? { to, packs: bonus(to) * (to < minBase ? BIG : 1) } : null;
-  return { day: sunday, avg, base, keep: bonus(base), down, up: base + 1 };
+  return { day: sunday, avg, base, keep: bonus(base), down, up: base + 1, smoked: smoked || base > 0 };
 }
 
 /**
@@ -51,7 +52,7 @@ export function settleWeeks(g, today, w) {
   for (let s = addDays(g.week, 7); s <= today; s = addDays(s, 7)) {
     const avg = key(g.start) < s ? weekAvg(s, w.startK, w.countOn) : null;
     if (avg === null) { g.week = s; continue; }   // the game had not started that week
-    if (s === today) return offer(s, w.base, g.minBase, avg);
+    if (s === today) return offer(s, w.base, g.minBase, avg, g.maxBase > 0);
     g.extra += bonus(w.base);
     g.week = s;
   }
@@ -62,7 +63,7 @@ export function settleWeeks(g, today, w) {
 export function choose(g, o, c) {
   let base = o.base, packs = 0;
   if (c === 'down' && o.down) { base = o.down.to; packs = o.down.packs; g.minBase = Math.min(g.minBase, base); }
-  else if (c === 'up') base = o.up;
+  else if (c === 'up') { base = o.up; g.maxBase = Math.max(g.maxBase || 0, base); }
   else packs = o.keep;
   g.extra += packs;
   g.week = o.day;

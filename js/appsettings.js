@@ -31,7 +31,7 @@ export const NEW_RESET_HOUR = 6;    // at this hour every card obtained before i
 
 // ---- Sunday bonus (weekly.js) ----
 // Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.
-export const WEEK_BONUS = [[0, 16], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3], [null, 2]];
+export const WEEK_BONUS = [[0, 14], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3], [null, 2]];
 export const BIG = 3;               // lowering the average gives BIG times the bonus of the new average
 
 // ---- Holidays (holidays.js) ----

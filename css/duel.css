@@ -23,7 +23,7 @@
 .bt-list{display:flex;flex-direction:column;gap:10px}
 .bt-sep{width:100%;margin:6px 0;border:0;border-top:2px solid var(--line)}
 /* every row is as tall as one with a two-line description, so the list is even */
-.bt{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 12px 10px 10px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
+.bt{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 12px 10px 13px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
 .bt:active{transform:scale(.98)}
 .bt-n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 18px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,#5ee6f0,var(--teal) 45%,var(--teal2));box-shadow:0 4px 10px rgba(31,200,214,.3);transform:skewX(-8deg)}
 .bt-n>span{display:inline-block;transform:skewX(8deg)}

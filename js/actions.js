@@ -29,6 +29,7 @@ function sync() {
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
   state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
+  state.game.maxBase ??= Math.max(state.cfg.base0, state.cfg.base);
   tick(state.game, now, ctx);
   offer = settleWeeks(state.game, key(now), { base: state.cfg.base, startK: startKey(), countOn });
   gift = holidayGift(state.game, key(now));
@@ -47,7 +48,7 @@ export function claimGift() {
   return packs;
 }
 
-/** This Sunday's offer ({day, avg, base, keep, down, up}, see weekly.js), or null. */
+/** This Sunday's offer ({day, avg, base, keep, down, up, smoked}, see weekly.js), or null. */
 export const weekOffer = () => offer;
 
 /** Make this Sunday's choice ('keep' | 'down' | 'up'). Returns the extra packs given, or null. */

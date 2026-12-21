@@ -33,6 +33,7 @@
 //   topGiven,            // the welcome top-rarity card has been given
 //   lastSeenEarned,      // `earned` the last time the packs tab was shown
 //   week, minBase,       // Sunday bonus: last Sunday handled, lowest average reached (see weekly.js)
+//   maxBase,             // highest average ever had (set in actions.sync from the declared one, see weekly.js)
 // }
 // ctx = { charge(dayKey, nowMs) -> {n} | null (day not counted: left as it is), media }
 

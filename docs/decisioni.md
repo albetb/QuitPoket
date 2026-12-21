@@ -77,11 +77,17 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **Alza di 1**: nessun premio. Sempre offerta.
 - La settimana va da **lunedì a sabato** (o dalla data "Conta a partire dal", se è dopo lunedì: basta un giorno);
   i giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
-- Premio piccolo per media: 0 → 16, 1 → 10, 2 → 8, 3 → 7, 4 → 6, 5 → 5, 6–10 → 4, 11–20 → 3, 21 e oltre → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
+- Premio piccolo per media: 0 → 14, 1 → 10, 2 → 8, 3 → 7, 4 → 6, 5 → 5, 6–10 → 4, 11–20 → 3, 21 e oltre → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
 - Abbassare o alzare chiede conferma ("Sei sicuro?" con una frase sulle conseguenze); restare no. Il pulsante per
   abbassare è tinto di verde con una freccia giù, quello per alzare tinto di rosso con una freccia su.
+- Passare da 1 a 0 e da 0 a 1 ha parole proprie. Da 1 a 0 il pulsante è "Smetti di fumare" e la conferma
+  "Vuoi smettere di fumare?" con i benefici dello smettere: non una festa, ma la scelta più sensata sotto ogni
+  aspetto. Da 0 a 1 il pulsante è "Inizia a fumare" e la conferma "Vuoi iniziare a fumare?" se la media non è mai
+  stata sopra 0 (`game.maxBase`, la più alta mai avuta, partendo da quella dichiarata), altrimenti "Ricomincia a
+  fumare" / "Vuoi ricominciare a fumare?"; sopra c'è l'etichetta "Sconsigliato" e il testo dice in modo oggettivo
+  che non porta nessun beneficio. Mai rimprovero né senso di colpa.
 - Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo (una volta per ogni domenica).
 - I premi vanno nei **pacchetti extra**.
 - I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
