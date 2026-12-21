@@ -1,5 +1,14 @@
 /* Tracker view: smoke button, savings, last 7 days, calendar, day sheet. */
-.hero{padding:10px 16px 6px}
+.hero{position:relative;padding:10px 16px 6px}
+/* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
+.basepill{position:absolute;left:16px;top:10px;z-index:1;height:30px;min-width:42px;padding:0 12px;text-align:center;border-radius:99px;font:800 13px/30px Nunito,sans-serif;color:color-mix(in srgb,var(--rc) 70%,var(--ink));background:color-mix(in srgb,var(--rc) 16%,var(--card));box-shadow:0 4px 10px var(--sh),inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 45%,transparent)}
+.basepill:active{transform:scale(.95)}
+table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight:700;font-size:15px;margin-top:4px}
+.bonus th{color:var(--mute);font-size:13px;font-weight:800;padding:0 14px 4px}
+.bonus td{padding:7px 14px;background:var(--inset)}
+.bonus th:first-child,.bonus td:first-child{text-align:left}.bonus th:last-child,.bonus td:last-child{text-align:right}
+.bonus td:first-child{border-radius:12px 0 0 12px}.bonus td:last-child{border-radius:0 12px 12px 0}
+.bonus tr.mine td{background:color-mix(in srgb,var(--rc) 22%,var(--card));color:color-mix(in srgb,var(--rc) 65%,var(--ink));font-weight:900}
 .ringbox{position:relative;width:min(76vw,290px);aspect-ratio:1;margin:6px auto 0;border-radius:50%}
 .ringbox svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ringbox circle{fill:none;stroke-width:8;stroke-linecap:round}

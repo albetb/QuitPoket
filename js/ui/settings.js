@@ -28,9 +28,9 @@ export function open({ setup = false } = {}) {
   $('perPack').value = c.perPack;
   $('base').value = setup ? '' : c.base;
   for (const id of ['price', 'perPack', 'base']) $(id).required = setup;
-  // The average is chosen once: afterwards it changes only with the Sunday bonus.
-  $('base').disabled = !setup;
-  $('baseHelp').hidden = !setup;
+  // The average is chosen once: afterwards it changes only with the Sunday bonus, so the field is not shown
+  // (it is in the pill on the tracker). Hidden, it still sends the current value with the form.
+  $('baseBox').hidden = !setup;
   $('baseHelp').textContent = t('settings.baseSetup');
   $('price').placeholder = t('settings.pricePh');
   $('base').placeholder = t('settings.basePh');
@@ -47,11 +47,17 @@ export function init({ toast, onFirstSave }) {
   const dlg = $('setDlg');
   $('openSet').addEventListener('click', () => open());
   $('cancelSet').addEventListener('click', () => dlg.close());
+  // While typing: whole numbers for cigarettes per pack and average, at most 2 decimals for the price.
+  const limit = (id, dec) => $(id).addEventListener('input', e => {
+    const el = e.target, v = el.valueAsNumber, f = 10 ** dec;
+    if (Number.isFinite(v) && Math.round(v * f) / f !== v) el.value = (Math.trunc(v * f) / f).toFixed(dec);
+  });
+  limit('price', 2); limit('perPack', 0); limit('base', 0);
   dlg.addEventListener('cancel', e => { if (dlg.dataset.locked) e.preventDefault(); }); // Esc during setup
   $('setForm').addEventListener('submit', e => {
     e.preventDefault();
     const first = saveCfg({
-      price: Math.max(0, +$('price').value || 0),
+      price: Math.max(0, Math.round((+$('price').value || 0) * 100) / 100),
       perPack: Math.max(1, Math.round(+$('perPack').value || 20)),
       base: Math.max(0, Math.round(+$('base').value || 0)),
       start: $('start').value || '',

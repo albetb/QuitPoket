@@ -55,7 +55,11 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 Prima chi abbassava la media nelle impostazioni prendeva penalità più alte per le stesse sigarette (dichiarare un
 progresso non conveniva), e si poteva alzare la media per ammorbidire le penalità. Ora:
 
-- La media si sceglie **una volta sola**, al primo avvio (anche 0). Nelle impostazioni si vede ma non si cambia.
+- La media si sceglie **una volta sola**, al primo avvio (anche 0), nella stessa card di prezzo, sigarette per
+  pacchetto e "Conta a partire dal". Dopo il primo avvio non compare più nelle impostazioni: si vede nel Tracker,
+  in una pill in alto a sinistra del pulsante (solo il numero, es. "12"), tinta col colore della rarità della sua fascia:
+  0 Leggendaria, 1–5 Epica, 6–10 Rara, 11–20 Non comune, 21+ Comune. Toccandola si apre la tabella dei pacchetti
+  della domenica per ogni media, con la riga della media attuale colorata.
 - **Ogni domenica** si apre una finestra che resta finché non si sceglie:
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta.
   - **Abbassa di 1**: premio grande. Offerta solo se la media della settimana è **strettamente minore di

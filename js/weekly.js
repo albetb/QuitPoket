@@ -14,6 +14,9 @@ export const BIG = 3;                     // the down bonus is BIG times the kee
 /** Extra packs for a week at average m: [highest average, packs], from the lowest. */
 const TABLE = [[0, 16], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3]];
 export const bonus = m => (TABLE.find(([top]) => m <= top) || [0, 2])[1];
+/** The table as rows to show: { from, to, packs }, to = null for the last one (21 and more). */
+export const bonusRows = () => [...TABLE, [null, 2]].map(([top, packs], i, a) =>
+  ({ from: i ? a[i - 1][0] + 1 : 0, to: top, packs }));
 
 const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
 export const prevKey = k => addDays(k, -1);

@@ -33,12 +33,14 @@ export const nextMidnight = ms => {
 };
 
 /** Money in the current language; the currency symbol and its place come from the 'fmt.money' text. */
-export const eur = v => t('fmt.money', { v: v.toLocaleString(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+export const eur = (v, dec = 2) => t('fmt.money', { v: v.toLocaleString(lang, { minimumFractionDigits: dec, maximumFractionDigits: dec }) });
 export const fmt1 = v => v.toLocaleString(lang, { maximumFractionDigits: 1 });
 
 /** Hours -> '3 h 05 min', '45 min', '2 h' (words from the texts 'fmt.*'). */
 export function fmtDur(h) {
-  const mins = Math.max(0, Math.ceil(h * 60));
+  // Rounded up, but a whole number of minutes stays itself: the timer's sums leave tiny errors (70 min can come
+  // out as 70.0000001), which shown as 71 made a cigarette say "+71 min" when added and "−70 min" when deleted.
+  const mins = Math.max(0, Math.ceil(h * 60 - 1e-6));
   const hh = Math.floor(mins / 60), mm = mins % 60;
   if (!hh) return t('fmt.min', { m: mm });
   if (!mm) return t('fmt.h', { h: hh });

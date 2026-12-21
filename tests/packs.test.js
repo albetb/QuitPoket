@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, tick, pending, toOpen, packsOpened, hoursToNext, takePack, owed, progress, dayPenalty, BASE_H, MAX_PENDING, MAX_TIMER_H, WELCOME_PACKS } from '../js/packs.js';
-import { bonus, weekAvg, offer, settleWeeks, choose, sundayOf, BIG } from '../js/weekly.js';
+import { bonus, bonusRows, weekAvg, offer, settleWeeks, choose, sundayOf, BIG } from '../js/weekly.js';
 import { easter, holidayOn, holidayGift, claimHoliday, HOLIDAY_PACKS } from '../js/holidays.js';
 import fs from 'node:fs';
 import { rollPack, addToCollection, craft, craftCost, SLOTS, PITY, pityDue, countDry } from '../js/cards.js';
-import { key, HOUR } from '../js/util.js';
+import { key, HOUR, fmtDur } from '../js/util.js';
 
 // A tiny world: smokes per day; a day with nothing recorded counts as zero.
 function world(media = 6) {
@@ -105,6 +105,29 @@ test('a refund gives back what the day added, never more', () => {
   tick(g2, at(9), w2.ctx); assert.equal(pending(g2), 1);  // the penalty was served with that pack
   w2.smokes.pop(); tick(g2, at(9), w2.ctx);
   close(hoursToNext(g2), 3);                               // served already: back as progress
+});
+
+test('adding many cigarettes and deleting them changes nothing, even with yesterday\'s penalty waiting', () => {
+  // Yesterday heavy (penalty on this pack and the next ones), a few today, then +20 and -20 one at a time.
+  const play = trick => {
+    const w = world(6); const g = fresh(T0, w);
+    for (const h of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) { w.smokes.push(at(h)); tick(g, at(h), w.ctx); }
+    for (const h of [25, 26]) { w.smokes.push(at(h)); tick(g, at(h), w.ctx); }
+    tick(g, at(27), w.ctx);
+    if (trick) {
+      for (let i = 0; i < 20; i++) { w.smokes.push(at(27)); tick(g, at(27), w.ctx); }
+      for (let i = 0; i < 20; i++) { w.smokes.pop(); tick(g, at(27), w.ctx); }
+    }
+    const state = { prog: g.prog, pen: g.pen, debt: g.debt, pending: pending(g) };
+    const arrivals = [];
+    for (let h = 28; h <= 27 + 72; h++) { tick(g, at(h) + 1000, w.ctx); while (pending(g) > 0) { arrivals.push(h); takePack(g); } }
+    return { state, arrivals };
+  };
+  const a = play(false), b = play(true);
+  for (const f of ['prog', 'pen', 'debt']) close(a.state[f], b.state[f]);
+  assert.equal(a.state.pending, b.state.pending);
+  assert.deepEqual(b.arrivals, a.arrivals);
+  assert.ok(a.state.pen > 0);                     // yesterday's penalty really was waiting
 });
 
 test('undoing cigarettes dropped by the caps gives nothing back', () => {
@@ -267,6 +290,13 @@ test('sunday bonus: amounts, lower averages get more', () => {
   assert.equal(sundayOf('2026-12-20'), '2026-12-20');
 });
 
+test('sunday bonus table: rows cover every average without gaps and agree with bonus()', () => {
+  const rows = bonusRows();
+  assert.deepEqual(rows.map(r => [r.from, r.to, r.packs]),
+    [[0, 0, 16], [1, 1, 10], [2, 2, 8], [3, 3, 7], [4, 4, 6], [5, 5, 5], [6, 10, 4], [11, 20, 3], [21, null, 2]]);
+  for (const r of rows) assert.equal(bonus(r.from), r.packs);
+});
+
 test('sunday bonus: the week runs from Monday (or the start) to Saturday, unrecorded days are zero', () => {
   const n = { '2026-12-21': 7, '2026-12-26': 5 };
   close(weekAvg(SUN, '2026-01-01', k => n[k] || 0), 2);   // 12 in 6 days
@@ -345,4 +375,20 @@ test('holidays: the gift is taken once per holiday, every year', () => {
   assert.equal(g.extra, HOLIDAY_PACKS);
   assert.equal(holidayGift(g, '2026-12-25'), null);
   assert.deepEqual(holidayGift(g, '2027-12-25'), { id: 'christmas', day: '2027-12-25' });
+});
+
+test('a cigarette shows the same minutes when added and when deleted', () => {
+  // Timer sums leave tiny errors around whole minutes: they must not add a minute to one side only.
+  assert.equal(fmtDur(320.00000000000006 / 60), fmtDur(320 / 60));
+  assert.equal(fmtDur(70 / 60 + 1e-12), fmtDur(70 / 60));
+  assert.notEqual(fmtDur(70.5 / 60), fmtDur(70 / 60));      // a real half minute still rounds up
+  for (let m = 0; m <= 24; m++) for (let n = 0; n < 20; n++) {
+    const w = world(m); const g = fresh(T0, w);
+    tick(g, at(1), w.ctx);                          // time passing is not part of the jump
+    for (let i = 0; i < n; i++) { w.smokes.push(at(1)); tick(g, at(1), w.ctx); }
+    const total = () => g.earned * BASE_H + g.prog - g.debt;
+    let b = total(); w.smokes.push(at(1)); tick(g, at(1), w.ctx); const up = b - total();
+    b = total(); w.smokes.pop(); tick(g, at(1), w.ctx); const down = total() - b;
+    assert.equal(fmtDur(up), fmtDur(down), `media ${m}, cigarette ${n + 1}`);
+  }
 });

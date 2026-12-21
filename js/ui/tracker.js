@@ -3,6 +3,8 @@ import { state } from '../store.js';
 import { $, pad, key, parse, eur, fmt1, nowHM, buzz } from '../util.js';
 import { countOn, dayVal, color, savings, monthAvg, perCig, startKey } from '../stats.js';
 import { addSmoke, delSmoke } from '../actions.js';
+import { RARITIES } from '../cards.js';
+import { bonusRows } from '../weekly.js';
 import { t, fmtDate } from '../i18n.js';
 
 let view = new Date(); view.setDate(1);
@@ -26,8 +28,33 @@ function renderSub() {
   $('sub').textContent = t('tracker.last', { ago });
 }
 
+// The average's colour: a rarity, from Legendary (0) down to Common (21 and more).
+const TIERS = [[0, 4], [5, 3], [10, 2], [20, 1]];
+const tierColor = m => RARITIES[(TIERS.find(([top]) => m <= top) || [0, 0])[1]].color;
+
+function renderPill() {
+  const p = $('basePill'), m = state.cfg.base;
+  p.hidden = !state.setup.done;
+  if (p.hidden) return;
+  p.textContent = m;
+  p.setAttribute('aria-label', t('tracker.basePillLabel', { n: m }));
+  p.style.setProperty('--rc', tierColor(m));
+}
+
+/** The Sunday packs for every average, the user's row coloured. */
+function openBonus() {
+  const m = state.cfg.base;
+  $('bonusRows').innerHTML = bonusRows().map(({ from, to, packs }) => {
+    const range = to === null ? `${from}+` : from === to ? `${from}` : `${from}–${to}`;
+    const mine = m >= from && (to === null || m <= to);
+    return `<tr${mine ? ` class="mine" style="--rc:${tierColor(m)}"` : ''}><td>${range}</td><td>${packs}</td></tr>`;
+  }).join('');
+  $('bonusDlg').showModal();
+}
+
 export function render() {
   const cfg = state.cfg, today = new Date(), tk = key(today);
+  renderPill();
   const nT = countOn(tk);
   $('todayN').textContent = nT;
   const C = 282.7, ratio = cfg.base ? Math.min(nT / cfg.base, 1) : (nT ? 1 : 0);
@@ -36,8 +63,12 @@ export function render() {
   if (!tt) renderSub();
   $('undo').disabled = !state.smokes.length;
 
-  $('saved').textContent = eur(savings().money);
-  $('sAvg').textContent = fmt1(monthAvg(view));
+  // From 100 € on no cents (€123, not €123,45): the number must fit its card.
+  const money = savings().money;
+  $('saved').textContent = eur(money, Math.round(money * 100) / 100 >= 100 ? 0 : 2);
+  // From two digits on no decimals (12, not 12,4): the number must fit its small box.
+  const avg = monthAvg(view);
+  $('sAvg').textContent = fmt1(Math.round(avg * 10) / 10 >= 10 ? Math.round(avg) : avg);
 
   const wk = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(today); d.setDate(d.getDate() - 6 + i);
@@ -74,6 +105,8 @@ function renderDay() {
 }
 
 export function init() {
+  $('basePill').addEventListener('click', openBonus);
+  $('bonusOk').addEventListener('click', () => $('bonusDlg').close());
   $('smoke').addEventListener('click', () => {
     buzz();
     const b = $('smoke'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');

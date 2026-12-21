@@ -20,7 +20,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .banner{position:relative;z-index:2;height:var(--banh);overflow-x:clip;overflow-y:visible}
 .banner::before{content:"";position:absolute;inset:0 0 auto 0;height:80px;background:linear-gradient(100deg,#17c98a,#7ee8a0 60%,#b6f2a4);clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
 .top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding-bottom:6px}
-.top h1{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-4deg);transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}
+/* same slope as the green band's lower edge (80px at the left, 32px at the right: 48px over the width) */
+.top h1{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-6deg);transform:rotate(calc(-1 * atan2(48px,100vw)));transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}
 .icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
 
 /* Buttons */
@@ -71,7 +72,7 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
 .sheet .f input{width:100%}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .group .row{margin-top:12px}
-#bkMsg{display:block;margin-top:4px}
+#bkMsg{display:block;margin-top:8px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
 .seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:15px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,#5ee6f0,var(--teal) 45%,var(--teal2));color:#fff;box-shadow:0 4px 10px rgba(31,200,214,.3),inset 0 2px 0 rgba(255,255,255,.4)}

@@ -53,6 +53,7 @@
 <!-- ============ Tracker ============ -->
 <div id="view-tracker">
  <div class="wrap hero">
+  <button class="basepill" id="basePill" hidden></button>
   <div class="ringbox">
    <svg viewBox="0 0 100 100"><circle id="ringBg" cx="50" cy="50" r="45"/><circle id="ring" cx="50" cy="50" r="45" stroke="#22b26a" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>
    <button class="smoke" id="smoke" data-i18n-attr="aria-label:tracker.smoke"><div class="num" id="todayN">0</div></button>
@@ -144,14 +145,14 @@
   <h3 tabindex="-1" autofocus id="setTitle"></h3>
   <div class="group">
    <label for="price" data-i18n="settings.price"></label>
-   <div class="f"><input id="price" type="number" step="0.05" min="0" inputmode="decimal"></div>
+   <div class="f"><input id="price" type="number" step="0.01" min="0" inputmode="decimal"></div>
    <label for="perPack" data-i18n="settings.perPack"></label>
    <div class="f"><input id="perPack" type="number" step="1" min="1" inputmode="numeric"></div>
-  </div>
-  <div class="group">
-   <label for="base" data-i18n="settings.base"></label>
-   <div class="f"><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
-   <small id="baseHelp"></small>
+   <div id="baseBox">
+    <label for="base" data-i18n="settings.base"></label>
+    <div class="f"><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
+    <small id="baseHelp"></small>
+   </div>
    <label for="start" data-i18n="settings.start"></label>
    <div class="f"><input id="start" type="date"></div>
   </div>
@@ -238,6 +239,15 @@
    <button class="btn pri" id="weekYes" data-i18n="week.yes"></button>
    <button class="btn ghost" id="weekBack" data-i18n="week.back"></button>
   </div>
+ </div>
+</dialog>
+
+<dialog id="bonusDlg" class="pop" aria-labelledby="bonusT">
+ <div class="popin">
+  <h3 id="bonusT" data-i18n="bonus.title"></h3>
+  <p data-i18n="bonus.text"></p>
+  <table class="bonus"><thead><tr><th data-i18n="bonus.avg"></th><th data-i18n="bonus.packs"></th></tr></thead><tbody id="bonusRows"></tbody></table>
+  <button class="btn" id="bonusOk" data-i18n="common.close"></button>
  </div>
 </dialog>
 
