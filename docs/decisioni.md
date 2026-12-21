@@ -8,6 +8,8 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 
 - **Nome**: QuitPoket (manifest, titolo, nome sulla Home).
 - **Distribuzione**: PWA statica su GitHub Pages, si aggiorna da sola a ogni push su `main`. Niente artefatto Claude.
+  Il service worker chiede prima la rete e usa la copia salvata solo offline: così la nuova versione arriva alla
+  prima apertura. Partire dalla copia salvata sarebbe più veloce, ma ogni aggiornamento richiederebbe due aperture.
   Un'APK forse in futuro (la struttura senza build si può impacchettare con Capacitor).
 - **Dati**: solo nel `localStorage` del telefono, nessun backend. Protezione: export/import JSON nelle impostazioni.
   Le sigarette registrate nella vecchia versione artefatto non sono state migrate.

@@ -20,6 +20,7 @@ function route() {
   if (current === 'pacchetti' && v !== 'pacchetti') packs.leave();
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
+  if (v === 'album') album.render(); // its grid is not kept up to date while hidden
   for (const a of document.querySelectorAll('.tabs a')) {
     if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -69,6 +70,9 @@ async function boot() {
   onChange(renderAll);
   tracker.init();
   settings.init({ toast: tracker.toast, onFirstSave: () => { location.hash = '#pacchetti'; } });
+  // The tracker needs no cards: draw it now instead of after the catalogue (125 kB) has arrived.
+  // The other tabs are hidden until route(); their first drawing without cards is redone below.
+  if (!HASH[location.hash]) { $('title').textContent = t(VIEWS.tracker); update(); }
   let catalog = [];
   try { catalog = await loadCatalog(lang); }
   catch (e) { tracker.toast(t('error.catalog')); }

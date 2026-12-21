@@ -75,4 +75,11 @@ export function translate(root = document) {
 }
 
 /** Date in the current language, e.g. fmtDate(d, { weekday: 'long', day: 'numeric' }). */
-export const fmtDate = (d, opts) => d.toLocaleDateString(lang, opts);
+// One formatter per set of options: toLocaleDateString builds a new one on every call (the tracker formats
+// dozens of dates on each redraw). Keyed by language too.
+const dateFmts = new Map();
+export function fmtDate(d, opts = {}) {
+  const k = lang + JSON.stringify(opts);
+  if (!dateFmts.has(k)) dateFmts.set(k, new Intl.DateTimeFormat(lang, opts));
+  return dateFmts.get(k).format(d);
+}

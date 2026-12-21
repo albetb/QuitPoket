@@ -57,15 +57,21 @@ Leggendarie (`game.dry`, `pityDue`/`countDry`).
 ## Trappole
 
 - **Si ridisegna tutto ogni 30 s** (`setInterval(update)`) e a ogni salvataggio. Lo stato temporaneo dell'interfaccia
-  va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura, poi si ridisegna solo la carta la cui firma è cambiata, conservando il lato girato e lo scroll) e la sequenza
+  va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura, con le carte disegnate solo vicino a quella corrente, `NEAR`; poi si ridisegna solo la carta la cui firma è cambiata, conservando il lato girato e lo scroll) e la sequenza
   di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
   `openPack`). Una nuova vista con stato temporaneo deve fare lo stesso.
+- **Il costo delle carte è nello stile e nell'impaginazione, non nel JS**: 111 carte impaginate insieme rallentano
+  ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
+  ridisegna quando la apri), si riscrive solo se l'HTML è cambiato, e le carte fuori
+  dallo schermo saltano il lavoro (`content-visibility:auto`, per questo l'ombra sta sulla `.tcard` stessa).
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
   tab torna visibile.
 - **La tab Pacchetti non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si
   adatta (`flex:1; min-height:0`). Su telefono `100vh` è più alto dello schermo visibile: usa `dvh`.
 - **Service worker (`sw.js`)**: a ogni modifica di file dell'app cambia il nome di `CACHE` (`quitpoket-vN`),
   e aggiungi i file nuovi alla lista `APP`, altrimenti i telefoni restano sulla versione vecchia o perdono l'offline.
+  Un modulo JS nuovo va anche nei `<link rel="modulepreload">` di `index.html`, che caricano tutti i moduli insieme
+  invece che un livello di import alla volta.
 - **Niente testi nel codice**: ogni testo visibile (anche aria-label, title, placeholder) va in `locales/it.js` e si
   usa con `t('chiave', { valori })` da `js/i18n.js`, o con `data-i18n*` in `index.html`. Plurali come
   `{ one, other }`, numeri e date con `lang`/`fmtDate`, non con `'it-IT'`. Non chiamare `t` una variabile locale in

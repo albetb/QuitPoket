@@ -19,6 +19,29 @@
 <link rel="stylesheet" href="css/tracker.css">
 <link rel="stylesheet" href="css/cards.css">
 <script type="module" src="js/main.js"></script>
+<!-- Every module and the catalogue are requested at once, not one import level at a time (each level was a
+     round trip on a phone). A new module goes here too. -->
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="locales/it.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/stats.js">
+<link rel="modulepreload" href="js/packs.js">
+<link rel="modulepreload" href="js/cards.js">
+<link rel="modulepreload" href="js/weekly.js">
+<link rel="modulepreload" href="js/holidays.js">
+<link rel="modulepreload" href="js/actions.js">
+<link rel="modulepreload" href="js/ui/tracker.js">
+<link rel="modulepreload" href="js/ui/packs.js">
+<link rel="modulepreload" href="js/ui/album.js">
+<link rel="modulepreload" href="js/ui/card.js">
+<link rel="modulepreload" href="js/ui/molecule.js">
+<link rel="modulepreload" href="js/ui/cardinfo.js">
+<link rel="modulepreload" href="js/ui/reveal.js">
+<link rel="modulepreload" href="js/ui/settings.js">
+<link rel="modulepreload" href="js/ui/weekly.js">
+<link rel="modulepreload" href="js/ui/holiday.js">
+<link rel="preload" href="data/sostanze.json" as="fetch" crossorigin>
 </head>
 <body>
 

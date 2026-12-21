@@ -11,7 +11,7 @@ import { chargeUp, charges, shine, revealBuzz } from './reveal.js';
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
 // "Possedute" sits in the rarity row and keeps only the cards you have.
-let fOwned = false, open = null;
+let fOwned = false, open = null, gridHTML = '';
 const fRar = new Set(), fStat = new Set();
 const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
 
@@ -39,19 +39,28 @@ export function render() {
   $('alOwned').innerHTML = `${own}<small> / ${catalog.length}</small>`;
   $('alBar').style.width = own / catalog.length * 100 + '%';
   $('alDust').lastChild.textContent = ' ' + g.dust;
+  // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
+  // 111 cards in the hidden tab made every pack you open slow.
+  if ($('view-album').hidden) return;
   chips();
   const list = visible();
-  $('agrid').innerHTML = list.length ? list.map(c => {
+  const html = list.length ? list.map(c => {
     const n = g.coll[c.id] || 0;
     const inner = n ? cardHTML(c, catalog.length) : missingHTML(c);
     const isNew = g.seen && c.id in g.seen;
     return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${n > 1 ? `<span class="cnt">×${n}</span>` : ''}${inner}</button>`;
   }).join('') : `<p class="empty">${t('album.empty')}</p>`;
+  // Rebuilding 111 cards costs a full style and layout pass: skip it when nothing in the grid changed
+  // (the 30 s re-render, saves that don't touch the collection).
+  if (html !== gridHTML) $('agrid').innerHTML = gridHTML = html;
   if (open) renderCard();
 }
 
 // Card detail: a carousel over the cards the filters show (frozen while it is open). The track is built once
-// on opening; the 30 s re-render only redraws a slide whose content changed, keeping its flip and the scroll.
+// on opening with empty slides; only the slides near the current one get their card (NEAR on each side), so
+// opening doesn't lay out the whole collection. The 30 s re-render only redraws a drawn slide whose content
+// changed, keeping its flip and the scroll. sigs[k] is null for a slide not drawn yet.
+const NEAR = 3;
 let deck = [], cur = -1, sigs = [], seenT = 0;
 
 const slideSig = c => String(state.game.coll[c.id] || 0);
@@ -64,8 +73,8 @@ function slideHTML(c) {
 
 function buildTrack(i) {
   const track = $('cvBody');
-  sigs = deck.map(slideSig);
-  track.innerHTML = deck.map((c, k) => `<div class="cv-slide" data-i="${k}">${slideHTML(c)}</div>`).join('');
+  sigs = deck.map(() => null);
+  track.innerHTML = deck.map((c, k) => `<div class="cv-slide" data-i="${k}"></div>`).join('');
   cur = -1;
   setCur(i);
 }
@@ -79,6 +88,9 @@ function setCur(i) {
   s[cur]?.classList.remove('cur');
   cur = i; open = deck[i];
   s[i].classList.add('cur');
+  for (let k = Math.max(0, i - NEAR); k <= Math.min(deck.length - 1, i + NEAR); k++) {
+    if (sigs[k] === null) { sigs[k] = slideSig(deck[k]); s[k].innerHTML = slideHTML(deck[k]); }
+  }
   renderCard();
   // Mark as seen once the carousel settles on it (markSeen saves and re-renders everything).
   clearTimeout(seenT);
@@ -89,7 +101,7 @@ function renderCard() {
   const g = state.game, s = $('cvBody').children;
   deck.forEach((c, k) => {
     const sig = slideSig(c);
-    if (sig === sigs[k]) return;
+    if (sigs[k] === null || sig === sigs[k]) return;
     sigs[k] = sig;
     const flipped = s[k].querySelector('.tcard.flipped');
     s[k].innerHTML = slideHTML(c);
