@@ -25,6 +25,13 @@ export const nextKey = k => {
   return key(d);
 };
 
+/** Timestamp of the midnight that starts the day of ms. */
+export const startOfDay = ms => {
+  const d = new Date(ms);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+
 /** Timestamp of the first midnight strictly after ms. */
 export const nextMidnight = ms => {
   const d = new Date(ms);

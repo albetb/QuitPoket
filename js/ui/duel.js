@@ -1,7 +1,7 @@
 // Sfida tab: the decks, the list of battles with their packs, the deck editor and the sheet before a battle.
 // The battle itself is in fight.js. Rules in docs/modalita-sfida.md.
 import { state } from '../store.js';
-import { $, key, esc, nextMidnight, HOUR } from '../util.js';
+import { $, key, esc, nextMidnight, startOfDay, HOUR } from '../util.js';
 import { RARITIES, STATS } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
 import { ownedIds, validDeck, rewardState, cleanName, battleDeck, pvpHidden } from '../duel.js';
@@ -71,8 +71,9 @@ function markHTML(r) {
   if (r === 'first' || r === 'daily') return `<span class="bt-mark pk" title="${t('duel.reward', { n: BATTLE_PACKS })}">${packHTML()}</span>`;
   if (r === 'none') return `<span class="bt-mark ok" title="${t('duel.won')}">${ICONS.owned}</span>`;
   // 'done': grey pack, a ring filling up until midnight and the hours left (rounded up).
+  // The day's real length: 23 or 25 hours on the days the clocks change.
   const now = Date.now(), end = nextMidnight(now), h = Math.ceil((end - now) / HOUR);
-  const elapsed = 1 - (end - now) / (24 * HOUR);
+  const elapsed = 1 - (end - now) / (end - startOfDay(now));
   // The ring is an SVG stroke, so its ends are rounded (pathLength 100: the dash is the percentage).
   const ring = `<svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle class="on" cx="23" cy="23" r="21" pathLength="100" stroke-dasharray="${(elapsed * 100).toFixed(1)} 100"/></svg>`;
   return `<span class="bt-mark wait" title="${t('duel.nextPack', { n: h })}">${ring}${packHTML()}<b>${t('duel.hours', { h })}</b></span>`;
@@ -229,19 +230,20 @@ function openPre(i) {
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
-${i === BOSS ? `<p class="pre-boss">${t('pre.boss', { name: enemyName(en) })}</p>` : ''}
-<div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : ''}${prizeCard(r)}</div>
+<div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : ''}${prizeCard(r, i === BOSS)}</div>
 ${ready ? '' : `<p class="pre-boss">${t('pre.noDeck')}</p>`}
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>`}</div>`;
   $('preDlg').showModal();
 }
 
 /** The card beside the deck, the same size: the packs this battle gives, or that its reward is already taken. */
-function prizeCard(r) {
+function prizeCard(r, boss) {
   const prize = r === 'first' || r === 'daily';
+  // The boss's first win is also its pack of the day: it reads as daily, like every day after.
+  const tag = boss && r === 'first' ? 'daily' : r;
   const icon = prize ? packHTML() : `<span class="pp-ic">${r === 'done' ? CLOCK : ICONS.owned}</span>`;
   const main = prize ? t('pre.prize.packs', { n: BATTLE_PACKS }) : t('pre.prize.' + r);
-  return `<div class="dk pre-prize ${prize ? 'on' : 'off'}"><div class="dk-pick"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b>${main}</b></span><span class="dk-use">${r === 'none' ? '&nbsp;' : t('pre.prize.tag.' + r)}</span></div></div>`;
+  return `<div class="dk pre-prize ${prize ? 'on' : 'off'}"><div class="dk-pick"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b>${main}</b></span><span class="dk-use">${r === 'none' ? '&nbsp;' : t('pre.prize.tag.' + tag)}</span></div></div>`;
 }
 
 function go() {
