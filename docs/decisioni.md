@@ -85,6 +85,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo (una volta per ogni domenica).
 - I premi vanno nei **pacchetti extra**.
 - I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
+- Se cambiano il prezzo o le sigarette per pacchetto, il nuovo prezzo vale **da quel giorno in poi**: i giorni
+  prima restano al prezzo di allora (`cfg.prices`), sia nei risparmi sia nel dettaglio del giorno. Più cambi nello
+  stesso giorno contano come uno. I dati salvati prima di questa regola non hanno storico: lì vale il prezzo attuale.
 - Le partite già in corso il 21/12/2026 tengono la media che avevano; il primo premio è la domenica dopo.
 
 ## Feste

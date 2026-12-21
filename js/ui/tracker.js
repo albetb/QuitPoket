@@ -94,7 +94,7 @@ export function render() {
 }
 
 function renderDay() {
-  const k = sel, tk = key(new Date()), v = dayVal(k), pc = perCig();
+  const k = sel, tk = key(new Date()), v = dayVal(k), pc = perCig(k);
   const list = state.smokes.filter(s => key(s.t) === k);
   $('detTitle').textContent = k === tk ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
   $('detMeta').textContent = t('day.count', { n: list.length, money: eur(list.length * pc) });

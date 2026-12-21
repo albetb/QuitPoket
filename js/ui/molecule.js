@@ -75,7 +75,7 @@ export function moleculeSVG(m, color) {
 
 /** A pure element (metal, isotope): one big sphere with its symbol and, for isotopes, the mass number. */
 function single(e, iso, color) {
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32" style="fill:${color}" opacity=".16"/>`
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32" style="fill:${color}" opacity=".26"/>`
     + `<circle cx="50" cy="50" r="32" fill="none" style="stroke:${color}" stroke-width="3"/>`
     + (iso ? '' : `<circle cx="38" cy="36" r="7" fill="#fff" opacity=".3"/>`)
     + (iso ? `<text x="${e.length > 1 ? 40 : 45}" y="40" font-size="10" font-weight="900" fill="currentColor" text-anchor="end" dominant-baseline="central" font-family="Nunito,system-ui,sans-serif">${iso}</text>` : '')

@@ -1,6 +1,6 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
 import { state, commit, newId } from './store.js';
-import { recount, dayCharge, countOn, startKey } from './stats.js';
+import { recount, dayCharge, countOn, startKey, priceHistory } from './stats.js';
 import { tick, newGame, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
 import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose } from './weekly.js';
@@ -93,7 +93,9 @@ export function delSmoke(id) {
 export function saveCfg(cfg) {
   const first = !state.setup.done;
   change(() => {
-    state.cfg = first ? { ...cfg, base0: cfg.base } : { ...cfg, base: state.cfg.base, base0: state.cfg.base0 };
+    // The old price keeps applying to the days before the change (see stats.perCig).
+    state.cfg = first ? { ...cfg, base0: cfg.base, prices: [] }
+      : { ...cfg, base: state.cfg.base, base0: state.cfg.base0, prices: priceHistory(state.cfg, cfg, key(Date.now())) };
     state.setup.done = true;
   });
   return first;

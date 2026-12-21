@@ -14,7 +14,27 @@ export function recount() {
 }
 
 export const countOn = k => counts[k] || 0;
-export const perCig = () => state.cfg.perPack > 0 ? state.cfg.price / state.cfg.perPack : 0;
+
+/**
+ * Price of one cigarette on day k: the price in force that day (cfg.prices holds the old ones, each with `to`,
+ * the first day it no longer applied); without k, or after the last change, today's price.
+ */
+export function perCig(k) {
+  const c = state.cfg;
+  const p = (k && (c.prices || []).find(e => k < e.to)) || c;
+  return p.perPack > 0 ? p.price / p.perPack : 0;
+}
+
+/**
+ * The price history after saving `next` settings on day `today`: the old price, if it changed, ends today.
+ * A second change on the same day keeps the price the days before had.
+ */
+export function priceHistory(cur, next, today) {
+  const prices = cur.prices || [];
+  if (cur.price === next.price && cur.perPack === next.perPack) return prices;
+  if (prices.length && prices[prices.length - 1].to === today) return prices;
+  return [...prices, { to: today, price: cur.price, perPack: cur.perPack }];
+}
 
 export function startKey() {
   if (state.cfg.start) return state.cfg.start;
@@ -48,17 +68,19 @@ export function color(n) {
   return `hsl(${145 - 143 * r} ${62 + 26 * s}% ${44 + 6 * s}%)`;
 }
 
-/** Cigarettes avoided since the start date, compared with the average declared at the start. */
-export function savings() {
-  const tk = key(Date.now());
-  let days = 0, tot = 0;
+/**
+ * Cigarettes avoided since the start date, compared with the average declared at the start (the Sunday choices
+ * do not change it); each day's cigarettes at the price of that day.
+ */
+export function savings(now = Date.now()) {
+  const tk = key(now), base = state.cfg.base0 ?? state.cfg.base;
+  let days = 0, tot = 0, money = 0;
   for (let k = startKey(); k <= tk; k = nextKey(k)) {
-    const v = dayVal(k);
+    const v = dayVal(k, now);
     if (v.kind === 'off') continue;
-    days++; tot += v.n;
+    days++; tot += v.n; money += (base - v.n) * perCig(k);
   }
-  const avoided = Math.max(0, (state.cfg.base0 ?? state.cfg.base) * days - tot);
-  return { days, avoided, money: avoided * perCig() };
+  return { days, avoided: Math.max(0, base * days - tot), money: Math.max(0, money) };
 }
 
 /** Average per counted day in the month of `view`. */
