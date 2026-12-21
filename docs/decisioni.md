@@ -196,7 +196,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   alto a sinistra) con un filetto chiaro all'interno. Comune: grigio ardesia. Non comune: il riquadro della molecola
   prende una leggera tinta. Rara: in più un reticolo di esagoni nel riquadro. Epica: cornice olografica (viola e
   blu). Leggendaria: crema e oro nel tema chiaro, oro scuro nel tema scuro, la molecola su tutta la carta senza
-  riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. La Leggendaria è giallo oro.
+  riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. Il colore della Leggendaria è l'oro arancio di sempre (#e0a92a).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
 - **Carta**: retro con solo descrizione e "dove si trova".
