@@ -1,5 +1,5 @@
 // Card catalog, rarity, pack opening and dust. Pure except loadCatalog(). The numbers are in appsettings.js.
-import { SLOTS, PITY, DUST, CRAFT_DUPES, LEGEND_CRAFT_DUPES, NEW_RESET_HOUR } from './appsettings.js';
+import { SLOTS, PITY, DUST, CRAFT_DUPES, LEGEND_CRAFT_DUPES, NEW_RESET_HOUR, MAX_DUST } from './appsettings.js';
 
 export const CARDS_PER_PACK = SLOTS.length;
 const LEGEND = 4;
@@ -108,7 +108,7 @@ export function addToCollection(g, cards) {
     const had = g.coll[card.id] || 0;
     g.coll[card.id] = had + 1;
     const dust = had ? RARITIES[card.rarity].dust : 0;
-    g.dust += dust;
+    g.dust = Math.min(MAX_DUST, g.dust + dust);
     return { card, isNew: !had, dust };
   });
 }

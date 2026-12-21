@@ -22,7 +22,7 @@ export function maybeShow(canShow) {
   $('weekOpts').innerHTML = [
     o.down && opt('down', 'wk-down', t(`week.${kind('down', o)}`, { n: o.down.to }), t('week.packs', { n: o.down.packs })),
     opt('keep', o.down ? '' : 'pri', t('week.keep', { n: o.base }), t('week.packs', { n: o.keep })),
-    opt('up', 'wk-up', t(`week.${kind('up', o)}`, { n: o.up }), t('week.noPacks')),
+    o.up !== null && opt('up', 'wk-up', t(`week.${kind('up', o)}`, { n: o.up }), t('week.noPacks')),
   ].filter(Boolean).join('');
   dlg.showModal();
 }

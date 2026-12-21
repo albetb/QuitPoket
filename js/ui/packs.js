@@ -2,7 +2,7 @@
 import { state } from '../store.js';
 import { $, fmtDur, buzz } from '../util.js';
 import { pending, toOpen, hoursToNext, progress as share } from '../packs.js';
-import { MAX_PENDING } from '../appsettings.js';
+import { MAX_PENDING, MAX_EXTRA } from '../appsettings.js';
 import { CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
@@ -53,7 +53,7 @@ export function render() {
   $('pkBar').style.width = progress(g) * 100 + '%';
   // Timer packs as 4 squares (a box in games saved before the extra packs, which could hold more);
   // extra packs, when there are some, in a small box on the left of the squares.
-  const xbox = x ? `<b class="xbox" title="${t('packs.extra', { n: x })}">${x}</b>` : '';
+  const xbox = x ? `<b class="xbox${x >= MAX_EXTRA ? ' max' : ''}" title="${t('packs.extra', { n: x })}">${x}</b>` : '';
   $('pkDots').innerHTML = p > MAX_PENDING
     ? `<span class="pk-row">${xbox}<b class="box">${p}</b></span><span>${t('packs.toOpenBox')}</span>`
     : `<span class="pk-row">${xbox}<span class="slots">${Array.from({ length: MAX_PENDING }, (_, i) => `<b class="${i < p ? 'on' : ''}"></b>`).join('')}</span></span><span>${t('packs.toOpen', { n })}</span>`;

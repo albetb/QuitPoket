@@ -3,6 +3,7 @@ import { state } from '../store.js';
 import { $, esc } from '../util.js';
 import { RARITIES, STATS, craftCost, ownedCount } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
+import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
@@ -39,6 +40,7 @@ export function render() {
   $('alOwned').innerHTML = `${own}<small> / ${catalog.length}</small>`;
   $('alBar').style.width = own / catalog.length * 100 + '%';
   $('alDust').lastChild.textContent = ' ' + g.dust;
+  $('alDust').classList.toggle('max', g.dust >= MAX_DUST);
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;

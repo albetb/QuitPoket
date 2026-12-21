@@ -3,7 +3,7 @@
 // packs, once per holiday (g.holiday = the day of the last holiday taken). The gift is given when the pop-up's button
 // is pressed; missed in those days, it is not given later.
 import { pad, prevKey } from './util.js';
-import { HOLIDAY_PACKS, HOLIDAY_LATE } from './appsettings.js';
+import { HOLIDAY_PACKS, HOLIDAY_LATE, MAX_EXTRA } from './appsettings.js';
 
 /** Easter Sunday of year y (Gregorian calendar), as a day key. */
 export function easter(y) {
@@ -36,6 +36,6 @@ export function holidayGift(g, today) {
 export function claimHoliday(g, gift) {
   if (g.holiday === gift.day) return 0;
   g.holiday = gift.day;
-  g.extra += HOLIDAY_PACKS;
+  g.extra = Math.min(MAX_EXTRA, g.extra + HOLIDAY_PACKS);
   return HOLIDAY_PACKS;
 }

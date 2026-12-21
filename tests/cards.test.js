@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry } from '../js/cards.js';
-import { SLOTS, PITY } from '../js/appsettings.js';
+import { SLOTS, PITY, MAX_DUST } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
 
@@ -75,6 +75,12 @@ test('cards: duplicates become dust, crafting', () => {
   g.dust = craftCost(4);
   assert.equal(craft(g, cat[2]), true);
   assert.equal(g.dust, 0);
+});
+
+test('cards: dust stops at MAX_DUST', () => {
+  const g = { coll: { 1: 1 }, dust: MAX_DUST - 1 };
+  addToCollection(g, [{ id: 1, rarity: 0 }, { id: 1, rarity: 0 }]);
+  assert.equal(g.dust, MAX_DUST);
 });
 
 test('pullGroups: the pull rates of every slot, from the config, each adding up to 1', () => {

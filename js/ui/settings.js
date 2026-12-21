@@ -4,6 +4,7 @@ import { state, exportJSON, importJSON, wipe } from '../store.js';
 import { $, key } from '../util.js';
 import { saveCfg, update } from '../actions.js';
 import { t, lang, LANGS, saveLang } from '../i18n.js';
+import { MAX_BASE, MAX_PER_PACK } from '../appsettings.js';
 
 const THEMES = ['light', 'dark', 'auto'];
 
@@ -49,19 +50,24 @@ export function init({ toast, onFirstSave }) {
   const dlg = $('setDlg');
   $('openSet').addEventListener('click', () => open());
   $('cancelSet').addEventListener('click', () => dlg.close());
-  // While typing: whole numbers for cigarettes per pack and average, at most 2 decimals for the price.
-  const limit = (id, dec) => $(id).addEventListener('input', e => {
-    const el = e.target, v = el.valueAsNumber, f = 10 ** dec;
-    if (Number.isFinite(v) && Math.round(v * f) / f !== v) el.value = (Math.trunc(v * f) / f).toFixed(dec);
-  });
-  limit('price', 2); limit('perPack', 0); limit('base', 0);
+  // While typing: whole numbers for cigarettes per pack and average, at most 2 decimals for the price;
+  // cigarettes per pack and average no higher than their maximum.
+  const limit = (id, dec, max = Infinity) => {
+    if (max < Infinity) $(id).max = max;
+    $(id).addEventListener('input', e => {
+      const el = e.target, v = el.valueAsNumber, f = 10 ** dec;
+      if (v > max) el.value = max;
+      else if (Number.isFinite(v) && Math.round(v * f) / f !== v) el.value = (Math.trunc(v * f) / f).toFixed(dec);
+    });
+  };
+  limit('price', 2); limit('perPack', 0, MAX_PER_PACK); limit('base', 0, MAX_BASE);
   dlg.addEventListener('cancel', e => { if (dlg.dataset.locked) e.preventDefault(); }); // Esc during setup
   $('setForm').addEventListener('submit', e => {
     e.preventDefault();
     const first = saveCfg({
       price: Math.max(0, Math.round((+$('price').value || 0) * 100) / 100),
-      perPack: Math.max(1, Math.round(+$('perPack').value || 20)),
-      base: Math.max(0, Math.round(+$('base').value || 0)),
+      perPack: Math.min(MAX_PER_PACK, Math.max(1, Math.round(+$('perPack').value || 20))),
+      base: Math.min(MAX_BASE, Math.max(0, Math.round(+$('base').value || 0))),
       start: $('start').value || '',
     });
     dlg.dataset.locked = '';

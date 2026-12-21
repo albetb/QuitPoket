@@ -306,10 +306,10 @@ function end() {
     if (cfg.tutorial) duelSeen('tutorial');
     unlocked = won && before === 'first' && i < BOSS ? (i + 1 < BOSS ? t('enemy.' + ENEMIES[i + 1].id) : t('duel.bossToday')) : '';
     if (packs) prize = prizeHTML('', t('end.prize'), t('end.reward', { n: packs }));
-    // No pack: the boss gives one a day (come back tomorrow), the other battles only on the first win.
+    // No pack: the boss gives one a day (come back tomorrow); the other battles only on the first win, said nowhere.
     else if (won) prize = before === 'done'
       ? prizeHTML('taken', t('end.takenDay'), t('end.taken'), t('end.takenBoss'))
-      : prizeHTML('taken', t('end.prize'), t('end.taken'), t('end.takenOnce'));
+      : prizeHTML('taken', t('end.prize'), t('end.taken'));
     buttons = won
       ? packs ? `<div class="row"><button class="btn" data-act="back">${t('end.back')}</button><button class="btn pri" data-act="open">${ICONS.hex}${t('end.open')}</button></div>`
         : `<button class="btn pri end-wide" data-act="back">${t('end.back')}</button>`

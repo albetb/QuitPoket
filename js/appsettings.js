@@ -29,6 +29,10 @@ export const CRAFT_DUPES = 10;      // a missing card costs the dust of this man
 export const LEGEND_CRAFT_DUPES = 5; // ...a Legendary one only this many
 export const NEW_RESET_HOUR = 6;    // at this hour every card obtained before it loses the "new" marker
 
+// ---- Limits (not said to the user: the number just turns red when reached) ----
+export const MAX_EXTRA = 999;       // extra packs waiting (Sunday, holidays, battles): beyond it they are lost
+export const MAX_DUST = 99999;      // dust balance: beyond it it is lost
+
 // ---- Sunday bonus (weekly.js) ----
 // Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.
 export const WEEK_BONUS = [[0, 14], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3], [null, 2]];
@@ -49,6 +53,14 @@ export const BATTLE_PACKS = 1;      // extra packs for the first win of each bat
 // [highest average, rarity index whose colour it takes], from the lowest; null = any higher average.
 export const BASE_TIERS = [[0, 4], [5, 3], [10, 2], [20, 1], [null, 0]];
 
-// ---- Settings (store.js) ----
+// ---- Savings with a starting average of 0 (stats.savings) ----
+// Who starts at 0 has no spending to compare with: the savings are a simulation of this many a day
+// (the user can change it from the "?" of the savings card, cfg.sim).
+export const SIM_CIGS = 10;
+export const SIM_MAX = 99;          // highest number accepted for the simulation
+
+// ---- Settings (store.js, ui/settings.js) ----
+export const MAX_BASE = 99;         // highest daily average: in the settings and with the Sunday "up"
+export const MAX_PER_PACK = 999;    // most cigarettes in a pack
 // Defaults of the settings (price of a pack, cigarettes in a pack, daily average, "count from" date).
 export const DEFAULT_CFG = { price: 6, perPack: 20, base: 15, start: '' };

@@ -166,8 +166,8 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
   "+1 pacchetto!", pulsante Pacchetti) e, alla prima vittoria, la pillola della battaglia sbloccata. Niente medaglie
   o altri disegni sopra il titolo.
 - Se il premio non c'è, lo stesso riquadro col pacchetto grigio e una spunta, "Già preso", e la frase dipende dal
-  motivo: **il boss** ("Premio di oggi": un pacchetto al giorno, torna domani), **le altre battaglie** (danno il
-  pacchetto solo la prima volta; il boss ne dà uno ogni giorno). Un solo pulsante, Battaglie. Nella sfida tra due
+  motivo: **il boss** ("Premio di oggi": un pacchetto al giorno, torna domani), **le altre battaglie** (nessuna frase: solo
+  "Già preso"). Un solo pulsante, Battaglie. Nella sfida tra due
   giocatori una riga dice che non ci sono premi.
 - **Schermata di sconfitta** che non fa sentire in colpa: titolo argento, "Questa volta ha vinto <nemico>", lo stesso
   tabellone, e solo **Battaglie** e **Riprova** (niente "Cambia mazzo" né consigli: il mazzo si cambia da Battaglie).

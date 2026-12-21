@@ -1,10 +1,10 @@
 // Tracker view: smoke button, savings, last 7 days, calendar and the day sheet.
 import { state } from '../store.js';
 import { $, pad, key, parse, eur, fmt1, nowHM, buzz } from '../util.js';
-import { countOn, dayVal, color, savings, monthAvg, perCig, startKey } from '../stats.js';
-import { addSmoke, delSmoke } from '../actions.js';
+import { countOn, dayVal, color, savings, weekAvg, perCig, startKey, isSim, simCigs } from '../stats.js';
+import { addSmoke, delSmoke, setSim } from '../actions.js';
 import { RARITIES } from '../cards.js';
-import { BASE_TIERS } from '../appsettings.js';
+import { BASE_TIERS, SIM_MAX } from '../appsettings.js';
 import { bonusRows } from '../weekly.js';
 import { t, fmtDate } from '../i18n.js';
 
@@ -52,6 +52,12 @@ function openBonus() {
   $('bonusDlg').showModal();
 }
 
+/** The savings simulation: what it is, and how many a day it counts. */
+function openSim() {
+  $('simN').value = simCigs();
+  $('simDlg').showModal();
+}
+
 export function render() {
   const cfg = state.cfg, today = new Date(), tk = key(today);
   renderPill();
@@ -66,8 +72,12 @@ export function render() {
   // From 100 € on no cents (€123, not €123,45): the number must fit its card.
   const money = savings().money;
   $('saved').textContent = eur(money, Math.round(money * 100) / 100 >= 100 ? 0 : 2);
+  // Started at 0: the savings are a simulation, explained (and changed) from the "?".
+  const sim = isSim();
+  $('simHelp').hidden = !sim;
+  $('savedLbl').textContent = sim ? t('tracker.savedSim', { n: simCigs() }) : t('tracker.saved');
   // From two digits on no decimals (12, not 12,4): the number must fit its small box.
-  const avg = monthAvg(view);
+  const avg = weekAvg();
   $('sAvg').textContent = fmt1(Math.round(avg * 10) / 10 >= 10 ? Math.round(avg) : avg);
 
   const wk = Array.from({ length: 7 }, (_, i) => {
@@ -107,6 +117,13 @@ function renderDay() {
 export function init() {
   $('basePill').addEventListener('click', openBonus);
   $('bonusOk').addEventListener('click', () => $('bonusDlg').close());
+  $('simHelp').addEventListener('click', openSim);
+  $('simN').addEventListener('change', e => {
+    const n = Math.round(+e.target.value);
+    if (n >= 1 && n <= SIM_MAX) setSim(n);
+    e.target.value = simCigs();
+  });
+  $('simOk').addEventListener('click', () => { $('simN').dispatchEvent(new Event('change')); $('simDlg').close(); });
   $('smoke').addEventListener('click', () => {
     buzz();
     const b = $('smoke'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');

@@ -9,7 +9,7 @@
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
 //   seen,    // { tab, deck, tutorial, pvp }: explanations already shown
 // }
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from './appsettings.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 
 export function duelOf(g) {
@@ -80,7 +80,7 @@ export function winBattle(g, i, dayKey) {
   if (r === 'first') d.won++;
   if (r !== 'first' && r !== 'daily') return 0;
   if (i === BOSS) d.daily = dayKey;
-  g.extra = (g.extra || 0) + BATTLE_PACKS;
+  g.extra = Math.min(MAX_EXTRA, (g.extra || 0) + BATTLE_PACKS);
   return BATTLE_PACKS;
 }
 

@@ -40,6 +40,15 @@ test('savings: never below zero', () => {
   assert.equal(savings(NOW).money, 0);
 });
 
+test('savings: started at 0, a simulation of 10 a day (or the number chosen), minus what is recorded', () => {
+  setup({ base0: 0, base: 0 });
+  smoke(2, 4);
+  recount();
+  close(savings(NOW).money, (100 - 4) * 0.3);
+  state.cfg.sim = 20;
+  close(savings(NOW).money, (200 - 4) * 0.3);
+});
+
 test('price history: the old price ends on the day of the change, once a day', () => {
   const cur = { price: 6, perPack: 20, prices: [] };
   assert.equal(priceHistory(cur, { price: 6, perPack: 20 }, '2026-12-06'), cur.prices);   // nothing changed

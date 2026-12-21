@@ -1,6 +1,7 @@
 // Derived numbers about smoking: counts per day, estimates, savings.
 import { state } from './store.js';
 import { key, nextKey } from './util.js';
+import { SIM_CIGS } from './appsettings.js';
 
 let counts = {};
 
@@ -70,10 +71,11 @@ export function color(n) {
 
 /**
  * Cigarettes avoided since the start date, compared with the average declared at the start (the Sunday choices
- * do not change it); each day's cigarettes at the price of that day.
+ * do not change it); each day's cigarettes at the price of that day. Started at 0: compared with a simulated
+ * smoker of cfg.sim a day (see simCigs).
  */
 export function savings(now = Date.now()) {
-  const tk = key(now), base = state.cfg.base0 ?? state.cfg.base;
+  const tk = key(now), base = isSim() ? simCigs() : state.cfg.base0 ?? state.cfg.base;
   let days = 0, tot = 0, money = 0;
   for (let k = startKey(); k <= tk; k = nextKey(k)) {
     const v = dayVal(k, now);
@@ -83,12 +85,17 @@ export function savings(now = Date.now()) {
   return { days, avoided: Math.max(0, base * days - tot), money: Math.max(0, money) };
 }
 
-/** Average per counted day in the month of `view`. */
-export function monthAvg(view) {
-  const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
+/** The savings are a simulation: the average declared at the start was 0. */
+export const isSim = () => (state.cfg.base0 ?? state.cfg.base) === 0;
+/** Cigarettes a day of the simulated smoker. */
+export const simCigs = () => state.cfg.sim ?? SIM_CIGS;
+
+/** Average per counted day in the last 7 days, today included (the days of the tracker's week chart). */
+export function weekAvg(now = Date.now()) {
   let n = 0, d = 0;
-  for (let i = 1; i <= dim; i++) {
-    const v = dayVal(key(new Date(y, m, i)));
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(now); day.setDate(day.getDate() - i);
+    const v = dayVal(key(day), now);
     if (v.kind !== 'off') { n += v.n; d++; }
   }
   return d ? n / d : 0;

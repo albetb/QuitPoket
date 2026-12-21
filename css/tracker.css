@@ -31,6 +31,10 @@ main.wrap>:last-child{margin-bottom:0}
 .save{position:relative;overflow:hidden}
 .save::before{content:"";position:absolute;right:-30px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(34,178,106,.16),transparent 70%)}
 .save .num{color:var(--good)}
+.save .lbl{padding-right:30px}
+.sim-help{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}
+.sim-help svg{width:22px;height:22px}
+.sim-lbl{display:block;margin:4px 0 8px;font-weight:800;font-size:15px;text-align:left}
 .top2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:14px}
 .top2>div{display:flex;flex-direction:column;justify-content:center;padding:14px 18px}
 .top2 .num{font-size:clamp(36px,11vw,56px);font-weight:900;margin-top:6px}

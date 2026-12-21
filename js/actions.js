@@ -95,11 +95,17 @@ export function saveCfg(cfg) {
   const first = !state.setup.done;
   change(() => {
     // The old price keeps applying to the days before the change (see stats.perCig).
-    state.cfg = first ? { ...cfg, base0: cfg.base, prices: [] }
-      : { ...cfg, base: state.cfg.base, base0: state.cfg.base0, prices: priceHistory(state.cfg, cfg, key(Date.now())) };
+    state.cfg = first ? { ...cfg, base0: cfg.base, prices: [], sim: state.cfg.sim }
+      : { ...cfg, base: state.cfg.base, base0: state.cfg.base0, sim: state.cfg.sim, prices: priceHistory(state.cfg, cfg, key(Date.now())) };
     state.setup.done = true;
   });
   return first;
+}
+
+/** Cigarettes a day of the simulated smoker the savings compare with, when the starting average is 0. */
+export function setSim(n) {
+  state.cfg.sim = n;
+  update();
 }
 
 export function packsIntroSeen() {

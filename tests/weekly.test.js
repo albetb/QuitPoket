@@ -74,3 +74,29 @@ test('sunday bonus: going up from 0 is starting only if the average was never ab
   assert.equal(g.maxBase, 1);
   assert.equal(settleWeeks(g, '2027-01-03', wk).smoked, true);
 });
+
+test('sunday bonus: keeping pays the bonus of the week actually smoked, when that is smaller', () => {
+  assert.equal(offer(SUN, 0, 0, 3).keep, bonus(3));
+  assert.equal(offer(SUN, 0, 0, 0.9).keep, bonus(0));   // rounded down
+  assert.equal(offer(SUN, 5, 5, 2).keep, bonus(5));     // smoking less never gives less than the average's
+  const w = world(0); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);
+  const e = g.extra;
+  settleWeeks(g, '2027-01-04', { base: 0, startK: '2026-12-22', countOn: () => 3 });   // two Sundays missed
+  assert.equal(g.extra, e + 2 * bonus(3));
+});
+
+test('extra packs stop at MAX_EXTRA', async () => {
+  const { MAX_EXTRA } = await import('../js/appsettings.js');
+  const w = world(10); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);
+  g.extra = MAX_EXTRA - 1;
+  choose(g, offer(SUN, 10, 10, 2), 'keep');
+  assert.equal(g.extra, MAX_EXTRA);
+});
+
+test('sunday bonus: no going up past MAX_BASE', async () => {
+  const { MAX_BASE } = await import('../js/appsettings.js');
+  const o = offer(SUN, MAX_BASE, MAX_BASE, 50);
+  assert.equal(o.up, null);
+  const g = { extra: 0, minBase: MAX_BASE };
+  assert.deepEqual(choose(g, o, 'up'), { base: MAX_BASE, packs: bonus(MAX_BASE) });
+});
