@@ -217,7 +217,6 @@ export default {
   'duel.introMake': 'Build a deck',
   'duel.introOk': 'Got it',
   'duel.decks': 'Your decks',
-  'duel.decksHint': 'Tap a deck to take it into battle',
   'duel.deckN': 'Deck {n}',
   'duel.inUse': 'In use',
   'duel.newDeck': 'New deck',

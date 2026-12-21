@@ -217,7 +217,6 @@ export default {
   'duel.introMake': 'Crear un mazo',
   'duel.introOk': 'Entendido',
   'duel.decks': 'Tus mazos',
-  'duel.decksHint': 'Toca un mazo para llevarlo a la batalla',
   'duel.deckN': 'Mazo {n}',
   'duel.inUse': 'En uso',
   'duel.newDeck': 'Nuevo mazo',

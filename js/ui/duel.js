@@ -52,7 +52,7 @@ function decksHTML(d) {
       ? `<button class="dk dk-new" data-edit="new">${PLUS}<span>${t('duel.newDeck')}</span></button>`
       : `<button class="btn pri dk-first" data-edit="new">${t('duel.firstDeck')}</button>`);
   }
-  return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2>${d.decks.length ? `<small>${t('duel.decksHint')}</small>` : ''}<div class="dk-list">${list.join('')}</div></section>`;
+  return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
 }
 
 /** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
