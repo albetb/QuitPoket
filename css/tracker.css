@@ -11,7 +11,7 @@ table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight
 .bonus td:first-child{border-radius:12px 0 0 12px}.bonus td:last-child{border-radius:0 12px 12px 0}
 .bonus tr.mine td{background:color-mix(in srgb,var(--rc) 22%,var(--card));color:color-mix(in srgb,var(--rc) 65%,var(--ink));font-weight:900}
 .ringbox{position:relative;width:min(76vw,290px);aspect-ratio:1;margin:6px auto 0;border-radius:50%}
-.ringbox svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible} /* the ring's glow goes past the square */
 .ringbox circle{fill:none;stroke-width:8;stroke-linecap:round}
 #ringBg{stroke:var(--line)}
 #ring{transition:stroke-dashoffset .5s,stroke .5s;filter:drop-shadow(0 0 4px rgba(31,200,214,.25))}
