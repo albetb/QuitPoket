@@ -51,7 +51,8 @@ la formula del foglio) in `data/molecole.json`; `build-cards` le copia nel campo
 `js/ui/molecule.js` le disegna come formula di struttura.
 
 **Carte e pacchetti (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
-garantita del benvenuto è decisa in `actions.openPack`.
+garantita del benvenuto è decisa in `actions.openPack`, insieme a quella dopo 100 pacchetti senza
+Leggendarie (`game.dry`, `pityDue`/`countDry`).
 
 ## Trappole
 

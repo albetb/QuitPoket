@@ -204,10 +204,17 @@
 <dialog id="weekDlg" class="pop" aria-labelledby="weekT">
  <div class="popin">
   <div class="popicon">🎁</div>
-  <h3 id="weekT" data-i18n="week.title"></h3>
-  <p id="weekTxt"></p>
-  <div class="wk-opts" id="weekOpts"></div>
-  <small class="wk-note" id="weekNote" hidden></small>
+  <h3 id="weekT"></h3>
+  <div id="weekMain">
+   <p id="weekTxt"></p>
+   <div class="wk-opts" id="weekOpts"></div>
+   <small class="wk-note" id="weekNote" hidden></small>
+  </div>
+  <div id="weekAsk" hidden>
+   <p id="weekAskTxt"></p>
+   <button class="btn pri" id="weekYes" data-i18n="week.yes"></button>
+   <button class="btn ghost" id="weekBack" data-i18n="week.back"></button>
+  </div>
  </div>
 </dialog>
 

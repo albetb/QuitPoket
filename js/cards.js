@@ -28,6 +28,15 @@ export const SLOTS = [
   { def: 2, odds: [[4, 0.01], [3, 0.10]] },
 ];
 
+// Pity: the PITY-th pack in a row without a Legendary card has one in its last slot (crafted cards do not count).
+export const PITY = 100;
+/** The next pack must hold a Legendary card. g.dry = packs opened since the last Legendary card. */
+export const pityDue = g => (g.dry || 0) >= PITY - 1;
+/** Count a pack just opened (its cards) towards the pity. */
+export function countDry(g, cards) {
+  g.dry = cards.some(c => c.rarity === LEGEND) ? 0 : (g.dry || 0) + 1;
+}
+
 export const craftCost = r => RARITIES[r].dust * (r === LEGEND ? LEGEND_CRAFT_DUPES : CRAFT_DUPES);
 
 /**

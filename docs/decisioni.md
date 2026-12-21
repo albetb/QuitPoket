@@ -64,6 +64,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - Premio piccolo per media: 0 → 16, 1 → 10, 2 → 8, 3 → 7, 4 → 6, 5 → 5, 6–10 → 4, 11–20 → 3, 21 e oltre → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
+- Abbassare o alzare chiede conferma ("Sei sicuro?" con una frase sulle conseguenze); restare no. Il pulsante per
+  abbassare è tinto di verde con una freccia giù, quello per alzare tinto di rosso con una freccia su.
 - Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo (una volta per ogni domenica).
 - I premi vanno nei **pacchetti extra**.
 - I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
@@ -96,6 +98,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - carta 4: Leggendaria 0,1% · Epica 1% · Rara 5% · resto Non comune;
   - carta 5: Leggendaria 1% · Epica 10% · resto Rara.
   Le carte si rivelano dalla meno rara alla più rara.
+- **Leggendaria garantita dopo 100 pacchetti**: il 100° pacchetto di fila senza Leggendaria ne ha una come 5ª carta.
+  Il conteggio riparte da ogni Leggendaria trovata in un pacchetto (anche quella del benvenuto), non da quelle
+  create con la polvere. Non si mostra all'utente. Le partite già in corso iniziano a contare dal 21/12/2026.
 - Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **29 / 29 / 28 / 20 / 5**,
   assegnate per classifica di pericolosità (somma delle 5 statistiche). Correzioni a mano possibili dalla colonna
   `rarita` del foglio; per ora nessuna.

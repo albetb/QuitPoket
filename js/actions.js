@@ -4,7 +4,7 @@ import { recount, dayCharge, countOn, startKey } from './stats.js';
 import { tick, newGame, takePack, toOpen, packsOpened, BASE_H, WELCOME_PACKS, GAME_VERSION } from './packs.js';
 import { settleWeeks, choose } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
-import { rollPack, addToCollection, craft as craftCard } from './cards.js';
+import { rollPack, addToCollection, craft as craftCard, pityDue, countDry } from './cards.js';
 import { key } from './util.js';
 
 export const ctx = { charge: dayCharge, get media() { return state.cfg.base; } };
@@ -106,13 +106,17 @@ export function openPack(catalog) {
   const g = state.game;
   if (!takePack(g)) return null;
   // The 5th pack opened (the last welcome pack) hides a top-rarity card in its last slot.
-  const guaranteeTop = !g.topGiven && packsOpened(g) >= WELCOME_PACKS;
-  if (guaranteeTop) g.topGiven = true;
+  const welcomeTop = !g.topGiven && packsOpened(g) >= WELCOME_PACKS;
+  if (welcomeTop) g.topGiven = true;
+  // The 100th pack in a row without a Legendary card holds one (see cards.js).
+  const guaranteeTop = welcomeTop || pityDue(g);
   // The 4th pack holds an Epic card if none has come yet (in its last slot, unless drawn).
   const EPIC = 3;
   const ensure = packsOpened(g) === WELCOME_PACKS - 1 && !catalog.some(c => c.rarity === EPIC && g.coll[c.id])
     ? EPIC : null;
-  const res = addToCollection(g, rollPack(catalog, Math.random, { guaranteeTop, ensure }));
+  const cards = rollPack(catalog, Math.random, { guaranteeTop, ensure });
+  countDry(g, cards);
+  const res = addToCollection(g, cards);
   for (const r of res) if (r.isNew) g.seen[r.card.id] = 0; // 0 = new, not yet looked at in the album
   update();
   return res;

@@ -4,7 +4,7 @@ import { newGame, tick, pending, toOpen, packsOpened, hoursToNext, takePack, owe
 import { bonus, weekAvg, offer, settleWeeks, choose, sundayOf, BIG } from '../js/weekly.js';
 import { easter, holidayOn, holidayGift, claimHoliday, HOLIDAY_PACKS } from '../js/holidays.js';
 import fs from 'node:fs';
-import { rollPack, addToCollection, craft, craftCost, SLOTS } from '../js/cards.js';
+import { rollPack, addToCollection, craft, craftCost, SLOTS, PITY, pityDue, countDry } from '../js/cards.js';
 import { key, HOUR } from '../js/util.js';
 
 // A tiny world: smokes per day; a day with nothing recorded counts as zero.
@@ -228,6 +228,17 @@ test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
 
 test('guaranteed top rarity in the last slot', () => {
   for (let i = 0; i < 200; i++) assert.equal(rollPack(CAT, Math.random, { guaranteeTop: true })[4].rarity, 4);
+});
+
+test('pity: the 100th pack in a row without a Legendary card holds one', () => {
+  const g = {}, noLeg = rollPack(CAT, () => 0.99), leg = rollPack(CAT, Math.random, { guaranteeTop: true });
+  for (let i = 1; i < PITY; i++) { assert.equal(pityDue(g), false, `pack ${i}`); countDry(g, noLeg); }
+  assert.equal(pityDue(g), true);                    // the 100th
+  countDry(g, leg);
+  assert.equal(g.dry, 0); assert.equal(pityDue(g), false);
+  for (let i = 0; i < 50; i++) countDry(g, noLeg);
+  countDry(g, leg);                                  // a Legendary card drawn by luck resets it too
+  assert.equal(g.dry, 0);
 });
 
 test('ensure: a pack without the rarity gets it in the last slot', () => {
