@@ -1,6 +1,7 @@
 // Offline support. App files: network first (so updates arrive as soon as you are online),
-// cached copy when offline. Fonts: cache first.
-const CACHE = 'quitpoket-v100';
+// cached copy when offline. Fonts: cache first. The network request always asks the server whether the file
+// changed (cache: 'no-cache'): the browser's own cache could otherwise mix new and old files of the app.
+const CACHE = 'quitpoket-v101';
 
 const APP = [
   './', 'index.html', 'manifest.webmanifest',
@@ -26,7 +27,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true })));

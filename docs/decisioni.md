@@ -131,7 +131,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - 111 carte = le 111 sostanze della lista FDA HPHC (93 del 2012 + 18 di aprile 2026).
 - 5 carte per pacchetto. Pull rate per posizione:
   - carte 1–3: sempre Comune;
-  - carta 4: Leggendaria 0,1% · Epica 1% · Rara 5% · resto Non comune;
+  - carta 4: Leggendaria 0,2% · Epica 1% · Rara 5% · resto Non comune;
   - carta 5: Leggendaria 1% · Epica 10% · resto Rara.
   Le carte si rivelano dalla meno rara alla più rara.
 - **Leggendaria garantita dopo 100 pacchetti**: il 100° pacchetto di fila senza Leggendaria ne ha una come 5ª carta.

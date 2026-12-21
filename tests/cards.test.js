@@ -35,10 +35,10 @@ test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
   }
   const all = cnt[0].map((v, i) => (v + cnt[1][i]) / n);
   const near = (a, b, tol) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
-  near(all[4], 0.011, 0.002);   // R5: 0.1% + 1%
+  near(all[4], 0.012, 0.002);   // R5: 0.2% + 1%
   near(all[3], 0.11, 0.005);    // R4: 1% + 10%
   near(all[2], 0.05 + 0.89, 0.01);
-  near(all[1], 0.939, 0.01);
+  near(all[1], 0.938, 0.01);
   assert.equal(SLOTS.length, 5);
 });
 

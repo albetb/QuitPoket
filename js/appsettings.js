@@ -20,7 +20,7 @@ export const SLOTS = [
   { def: 0, odds: [] },
   { def: 0, odds: [] },
   { def: 0, odds: [] },
-  { def: 1, odds: [[4, 0.001], [3, 0.01], [2, 0.05]] },
+  { def: 1, odds: [[4, 0.002], [3, 0.01], [2, 0.05]] },
   { def: 2, odds: [[4, 0.01], [3, 0.10]] },
 ];
 export const PITY = 100;            // the PITY-th pack in a row without a Legendary card has one
