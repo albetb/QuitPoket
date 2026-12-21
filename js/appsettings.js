@@ -1,0 +1,45 @@
+// The numbers that tune the game, in one place. Change them here; the rules they drive are in docs/decisioni.md
+// (update it too). Technical constants (storage keys, GAME_VERSION, the service worker cache) stay in their modules.
+
+// ---- Pack timer (packs.js) ----
+export const BASE_H = 6;          // hours per pack without smoking (4 a day)
+export const MAX_PENDING = 4;     // timer packs waiting at most: then the clock stops
+export const DAY_PENALTY_H = 12;  // penalty curve: a day at the average costs this (before MAX_CIG_H)
+export const MAX_CIG_H = 3;       // one cigarette never costs more than this
+export const MAX_TIMER_H = 12;    // one pack never takes longer than this, penalty included
+
+// ---- Welcome (packs.js, actions.js) ----
+export const WELCOME_PACKS = 5;   // extra packs given at the first save
+export const WELCOME_EPIC_AT = 4; // this pack opened holds an Epic card if none has come yet
+export const WELCOME_TOP_AT = 5;  // this pack opened holds a Legendary card in its last slot
+
+// ---- Cards and dust (cards.js) ----
+// Pull rates per card slot, one slot per card in a pack: [rarity index, probability], the rest goes to `def`.
+// Rarity index: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary.
+export const SLOTS = [
+  { def: 0, odds: [] },
+  { def: 0, odds: [] },
+  { def: 0, odds: [] },
+  { def: 1, odds: [[4, 0.001], [3, 0.01], [2, 0.05]] },
+  { def: 2, odds: [[4, 0.01], [3, 0.10]] },
+];
+export const PITY = 100;            // the PITY-th pack in a row without a Legendary card has one
+export const DUST = [1, 4, 16, 64, 256]; // dust from one duplicate, per rarity
+export const CRAFT_DUPES = 10;      // a missing card costs the dust of this many duplicates of its rarity
+export const LEGEND_CRAFT_DUPES = 5; // ...a Legendary one only this many
+
+// ---- Sunday bonus (weekly.js) ----
+// Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.
+export const WEEK_BONUS = [[0, 16], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3], [null, 2]];
+export const BIG = 3;               // lowering the average gives BIG times the bonus of the new average
+
+// ---- Holidays (holidays.js) ----
+export const HOLIDAY_PACKS = 10;    // extra packs on Christmas, Easter, Ferragosto and Halloween
+
+// ---- Average pill colour (ui/tracker.js) ----
+// [highest average, rarity index whose colour it takes], from the lowest; null = any higher average.
+export const BASE_TIERS = [[0, 4], [5, 3], [10, 2], [20, 1], [null, 0]];
+
+// ---- Settings (store.js) ----
+// Defaults of the settings (price of a pack, cigarettes in a pack, daily average, "count from" date).
+export const DEFAULT_CFG = { price: 6, perPack: 20, base: 15, start: '' };

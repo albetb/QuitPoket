@@ -1,7 +1,8 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
 import { state, commit, newId } from './store.js';
 import { recount, dayCharge, countOn, startKey } from './stats.js';
-import { tick, newGame, takePack, toOpen, packsOpened, BASE_H, WELCOME_PACKS, GAME_VERSION } from './packs.js';
+import { tick, newGame, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
+import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry } from './cards.js';
@@ -105,14 +106,14 @@ export function openPack(catalog) {
   update();
   const g = state.game;
   if (!takePack(g)) return null;
-  // The 5th pack opened (the last welcome pack) hides a top-rarity card in its last slot.
-  const welcomeTop = !g.topGiven && packsOpened(g) >= WELCOME_PACKS;
+  // The WELCOME_TOP_AT-th pack opened (the last welcome pack) hides a top-rarity card in its last slot.
+  const welcomeTop = !g.topGiven && packsOpened(g) >= WELCOME_TOP_AT;
   if (welcomeTop) g.topGiven = true;
   // The 100th pack in a row without a Legendary card holds one (see cards.js).
   const guaranteeTop = welcomeTop || pityDue(g);
-  // The 4th pack holds an Epic card if none has come yet (in its last slot, unless drawn).
+  // The WELCOME_EPIC_AT-th pack holds an Epic card if none has come yet (in its last slot, unless drawn).
   const EPIC = 3;
-  const ensure = packsOpened(g) === WELCOME_PACKS - 1 && !catalog.some(c => c.rarity === EPIC && g.coll[c.id])
+  const ensure = packsOpened(g) === WELCOME_EPIC_AT && !catalog.some(c => c.rarity === EPIC && g.coll[c.id])
     ? EPIC : null;
   const cards = rollPack(catalog, Math.random, { guaranteeTop, ensure });
   countDry(g, cards);

@@ -1,11 +1,10 @@
 // App state, persisted in localStorage, plus JSON backup.
+import { DEFAULT_CFG } from './appsettings.js';
 
 const LS = 'sig-tracker-v1';
 const FORMAT = 'quitpoket-backup';
 // Preferences kept outside the state (read before the app starts), but saved in the backup too.
 const PREFS = { theme: 'sig-theme', lang: 'qp-lang' };
-
-export const DEFAULT_CFG = { price: 6, perPack: 20, base: 15, start: '' };
 
 export const state = {
   smokes: [],      // [{id, t}] sorted by t

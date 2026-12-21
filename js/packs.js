@@ -2,16 +2,18 @@
 //
 // Rules (see "Tracker collezione di carte.md"):
 //  - without smoking a pack arrives every BASE_H hours (4 a day);
-//  - a day's cigarettes push the timer back by dayPenalty(n): each one costs a little more than the
-//    one before, and a day at the average costs DAY_PENALTY_H (12 h);
+//  - each cigarette pushes the timer back by cigPenalty(i): each one of the day costs a little more
+//    than the one before, but never more than MAX_CIG_H (3 h); a day at the average costs at most
+//    DAY_PENALTY_H (12 h), less with a low average;
 //  - a day with nothing recorded counts as zero cigarettes (no estimate);
 //  - penalties are charged when they are recorded and never rewrite the past;
 //  - the timer of one pack never exceeds MAX_TIMER_H in total (BASE_H + its penalty): time
 //    already passed always counts, the excess moves to the next packs, and what does not fit
 //    in MAX_PENDING packs is dropped;
-//  - a refund (a cigarette deleted) undoes the day's latest charges first
-//    and gives back only what they actually added: a cigarette dropped by the caps gives back
-//    nothing. What comes back is penalty still waiting first, then progress (a late fix is free);
+//  - a refund (a cigarette deleted) undoes the day's latest cigarettes first, and each gives back
+//    exactly what it added when it was recorded (whatever the average now): a cigarette dropped by
+//    the caps gives back nothing. What comes back is penalty still waiting first, then progress
+//    (a late fix is free);
 //  - at most MAX_PENDING packs wait unopened: the clock stops, but penalties still count;
 //  - extra packs (welcome, Sunday bonus) are counted apart, with no limit, and do not stop the clock;
 //    the timer's packs are opened first;
@@ -23,9 +25,9 @@
 //   pen, debt,           // penalty hours on the current pack (<= MAX_EXTRA_H) / waiting for the next ones
 //   earned, opened,      // timer packs earned / opened since the start
 //   extra, xOpened,      // extra packs waiting / extra packs opened
-//   charged,             // {'YYYY-MM-DD': {n, s}} what each day has been charged so far;
-//                        //   s = [[added, dropped], ...] each charge, oldest first: hours actually
-//                        //   added and hours dropped by the caps (or not charged: before the game)
+//   charged,             // {'YYYY-MM-DD': {n, cig}} what each day has been charged so far;
+//                        //   cig = hours each of its n cigarettes actually added, oldest first
+//                        //   (0 when dropped by the caps or not charged: before the game)
 //   dust, coll,          // dust balance, {cardId: copies owned}
 //   seen,                // {cardId: 0} cards obtained and not yet looked at
 //   topGiven,            // the welcome top-rarity card has been given
@@ -36,14 +38,10 @@
 
 import { HOUR, key, nextKey, nextMidnight } from './util.js';
 import { sundayOf, prevKey } from './weekly.js';
+import { BASE_H, MAX_PENDING, DAY_PENALTY_H, MAX_CIG_H, MAX_TIMER_H, WELCOME_PACKS } from './appsettings.js';
 
-export const BASE_H = 6;
-export const MAX_PENDING = 4;
-export const DAY_PENALTY_H = 12;
-export const MAX_TIMER_H = 12;    // one pack never takes longer than this, penalty included
-export const MAX_EXTRA_H = MAX_TIMER_H - BASE_H;
+const MAX_EXTRA_H = MAX_TIMER_H - BASE_H;       // penalty on one pack
 const MAX_QUEUED_H = MAX_PENDING * MAX_EXTRA_H; // penalty spread over at most MAX_PENDING packs
-export const WELCOME_PACKS = 5;   // extra packs: they do not stop the clock
 export const GAME_VERSION = 2;
 
 /** Timer packs waiting (at most MAX_PENDING, except in games saved before the extra packs). */
@@ -53,15 +51,20 @@ export const toOpen = g => pending(g) + (g.extra || 0);
 /** Packs opened since the start, of any kind. */
 export const packsOpened = g => g.opened + (g.xOpened || 0);
 /**
- * Penalty hours for n cigarettes in a day. The i-th costs 12h/m * (1/2 + (i - 1/2)/m): about half the
- * flat 12h/m for the first, about 1.5x at the average, more beyond. n = m costs exactly 12 h.
+ * Penalty hours for the i-th cigarette of a day, before the cap: 12h/m * (1/2 + (i - 1/2)/m), about
+ * half the flat 12h/m for the first, about 1.5x at the average, more beyond. n = m sums to 12 h.
  */
-export function dayPenalty(n, media) {
-  const m = Math.max(1, media);
-  return DAY_PENALTY_H / 2 * (n / m + (n / m) ** 2);
-}
+const curve = (i, m) => DAY_PENALTY_H / m * (1 / 2 + (i - 1 / 2) / m);
 
-const hoursOf = (c, media) => dayPenalty(c.n, media);
+/** Penalty hours for the i-th cigarette of a day (from 1): the curve, at most MAX_CIG_H. */
+export const cigPenalty = (i, media) => Math.min(MAX_CIG_H, curve(i, Math.max(1, media)));
+
+/** Penalty hours for n cigarettes in a day. */
+export function dayPenalty(n, media) {
+  let h = 0;
+  for (let i = 1; i <= n; i++) h += cigPenalty(i, media);
+  return h;
+}
 
 export function newGame(now, ctx) {
   const g = {
@@ -74,7 +77,7 @@ export function newGame(now, ctx) {
   };
   // Cigarettes already smoked today, before the game existed, are not charged.
   const c = { n: 0, ...ctx.charge(key(now), now) };
-  g.charged[key(now)] = { n: c.n, s: [[0, hoursOf(c, ctx.media)]] };
+  g.charged[key(now)] = { n: c.n, cig: Array(c.n).fill(0) };
   return g;
 }
 
@@ -95,6 +98,38 @@ function migrate(g, now, ctx) {
     g.week = sundayOf(prevKey(key(now)));
     g.minBase = ctx.media;
   }
+  // Before the per-cigarette history: split each day's charges among its cigarettes.
+  for (const [k, c] of Object.entries(g.charged)) if (!c.cig) g.charged[k] = perCigarette(c, ctx.media);
+}
+
+/**
+ * A day charged as a list of charges ({n, s: [[added, dropped], ...]}, or {n, h} or {n} before that)
+ * becomes {n, cig}. The charges are a stream of hours (each one's added hours before its dropped ones,
+ * as the caps drop the excess): each cigarette takes its share from the stream in order, its cost by
+ * the curve of the time (uncapped), scaled to the total charged, and keeps the added hours in it.
+ */
+function perCigarette(c, media) {
+  const m = Math.max(1, media), n = c.n || 0;
+  const old = []; let sum = 0;
+  for (let i = 1; i <= n; i++) { old.push(curve(i, m)); sum += old[i - 1]; }
+  const s = c.s || [[c.h ?? sum, sum - (c.h ?? sum)]];
+  const stream = [];
+  for (const [a, d] of s) stream.push([a, true], [d, false]);
+  let total = 0;
+  for (const [h] of stream) total += h;
+  const cig = [];
+  let j = 0, left = stream.length ? stream[0][0] : 0;
+  for (const o of old) {
+    let need = sum ? o * total / sum : 0, added = 0;
+    while (need > 1e-9 && j < stream.length) {
+      const x = Math.min(need, left);
+      if (stream[j][1]) added += x;
+      need -= x; left -= x;
+      if (left <= 1e-9 && ++j < stream.length) left = stream[j][0];
+    }
+    cig.push(added);
+  }
+  return { n, cig };
 }
 
 /** A pack is complete: start the next one, which takes its share of the waiting penalty. */
@@ -112,21 +147,6 @@ function penalize(g, h) {
   const later = Math.min(h - now, MAX_QUEUED_H - g.pen - g.debt);
   g.debt += later;
   return now + later;
-}
-
-/**
- * Undo `h` hours of a day's charges, latest first (dropped hours before added ones, as they
- * were dropped last). Returns the hours that had actually been added.
- */
-function undo(s, h) {
-  let back = 0;
-  while (h > 1e-9 && s.length) {
-    const top = s[s.length - 1];
-    const x = Math.min(h, top[1]); top[1] -= x; h -= x;
-    const a = Math.min(h, top[0]); top[0] -= a; h -= a; back += a;
-    if (top[0] <= 1e-9 && top[1] <= 1e-9) s.pop();
-  }
-  return back;
 }
 
 /** Give back h hours: penalty still waiting first (the next packs' first), the rest as progress. */
@@ -160,15 +180,15 @@ function reconcile(g, now, ctx) {
   for (let k = key(g.start); k <= today; k = nextKey(k)) {
     const want = ctx.charge(k, now);
     if (!want) continue;                 // not counted (before the start date): no charge, no refund
-    const had = g.charged[k] || { n: 0, s: [] };
+    const had = g.charged[k] || { n: 0, cig: [] };
     if (want.n === had.n) continue;
-    const full = hoursOf(had, ctx.media);
-    // Days charged before this history was kept: h = what was added (all of it if unknown).
-    const s = had.s ? had.s.map(x => x.slice()) : [[had.h ?? full, full - (had.h ?? full)]];
-    const delta = hoursOf(want, ctx.media) - full;
-    if (delta > 0) { const a = penalize(g, delta); s.push([a, delta - a]); }
-    else refund(g, undo(s, -delta));
-    g.charged[k] = { n: want.n, s };
+    const cig = had.cig.slice();
+    // New cigarettes are charged one at a time; deleted ones (the latest) give back what they added.
+    while (cig.length < want.n) cig.push(penalize(g, cigPenalty(cig.length + 1, ctx.media)));
+    let back = 0;
+    while (cig.length > want.n) back += cig.pop();
+    if (back > 0) refund(g, back);
+    g.charged[k] = { n: want.n, cig };
   }
   settle(g);
 }

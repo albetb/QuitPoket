@@ -8,14 +8,12 @@
 // reached before: going up and down again gives the small one. A Sunday that passes without a
 // choice gives the keep bonus. A week counts only if the game started before its Sunday.
 import { key, parse, nextKey } from './util.js';
+import { WEEK_BONUS, BIG } from './appsettings.js';
 
-export const BIG = 3;                     // the down bonus is BIG times the keep bonus
-
-/** Extra packs for a week at average m: [highest average, packs], from the lowest. */
-const TABLE = [[0, 16], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3]];
-export const bonus = m => (TABLE.find(([top]) => m <= top) || [0, 2])[1];
+/** Extra packs for a week at average m (see WEEK_BONUS). */
+export const bonus = m => WEEK_BONUS.find(([top]) => top === null || m <= top)[1];
 /** The table as rows to show: { from, to, packs }, to = null for the last one (21 and more). */
-export const bonusRows = () => [...TABLE, [null, 2]].map(([top, packs], i, a) =>
+export const bonusRows = () => WEEK_BONUS.map(([top, packs], i, a) =>
   ({ from: i ? a[i - 1][0] + 1 : 0, to: top, packs }));
 
 const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };

@@ -2,8 +2,7 @@
 // opens the app that day gets a pop-up with the season's greetings and extra packs, once per holiday.
 // The gift is given when the pop-up's button is pressed; missed, it is not given later.
 import { pad } from './util.js';
-
-export const HOLIDAY_PACKS = 10;
+import { HOLIDAY_PACKS } from './appsettings.js';
 
 /** Easter Sunday of year y (Gregorian calendar), as a day key. */
 export function easter(y) {

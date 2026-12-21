@@ -19,8 +19,12 @@ Nessuna build, nessuna dipendenza: HTML, CSS e moduli ES serviti così come sono
 (`sync` → `tick`), applica la modifica, salva con `commit()`, che chiama i listener `onChange` → `renderAll()` in
 `main.js`, che ridisegna tutte le viste. Le viste (`js/ui/*`) leggono `state` e non lo modificano direttamente.
 
+**I numeri del gioco stanno in `js/appsettings.js`** (timer, benvenuto, pull rate, polvere, premi della domenica e
+delle feste, impostazioni predefinite): si cambiano lì, non nei moduli, e la regola va aggiornata anche in
+`docs/decisioni.md`. Le costanti tecniche (chiavi di localStorage, `GAME_VERSION`, `CACHE`) restano nei loro file.
+
 **Il motore del timer (`packs.js`) è puro** e testato in Node: lavora su un oggetto `game` e un `ctx`
-(`charge(dayKey, now)`, `media`). Non ricalcola la storia: tiene in `game.charged` cosa è già stato addebitato a ogni
+(`charge(dayKey, now)`, `media`). Non ricalcola la storia: tiene in `game.charged` cosa è già stato addebitato a ogni sigaretta di ogni
 giorno e a ogni `tick` addebita o rimborsa solo la differenza (`reconcile`). È questo che garantisce che le penalità
 valgano dal momento della registrazione e che i pacchetti ottenuti non si perdano. `tick` avanza giorno per giorno
 (ogni giorno è addebitato com'era alla sua mezzanotte). `stats.js` fornisce `dayCharge`/`dayVal` (un giorno non

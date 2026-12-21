@@ -1,7 +1,8 @@
 // The holiday gift (holidays.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { easter, holidayOn, holidayGift, claimHoliday, HOLIDAY_PACKS } from '../js/holidays.js';
+import { easter, holidayOn, holidayGift, claimHoliday } from '../js/holidays.js';
+import { HOLIDAY_PACKS } from '../js/appsettings.js';
 
 test('holidays: Easter by year, the fixed days, nothing else', () => {
   assert.deepEqual([2024, 2025, 2026, 2027, 2038].map(easter), ['2024-03-31', '2025-04-20', '2026-04-05', '2027-03-28', '2038-04-25']);

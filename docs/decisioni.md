@@ -24,9 +24,14 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 
 ## Timer e pacchetti
 
-- Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
+- Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno (con media 6 o più; con una
+  media più bassa di più, vedi il tetto di 3 h).
 - Ogni sigaretta allunga il timer, e **ogni sigaretta del giorno costa un po' più della precedente**: la i-esima
-  costa 12 h / media × (½ + (i − ½) / media). Una giornata alla media costa sempre 12 h; con media 10 la 1ª costa 40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6.
+  costa 12 h / media × (½ + (i − ½) / media), ma **mai più di 3 h** (dal 21/12/2026). Con media 10 la 1ª costa
+  40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6. Il tetto serve a chi ha una media
+  bassa: con media 1 una sigaretta costava 12 h, ora 3 h. Una giornata alla media costa 12 h con media 6 o più
+  (lì il tetto tocca solo le sigarette oltre la media), meno sotto: media 1 → 3 h, 2 → 6 h, 3 → 8 h 40,
+  4 → 10 h 30, 5 → 11 h 38.
   Così fumare meno rende di più e fumare di più pesa di più. Il costo dipende solo da quante sigarette ha il giorno,
   quindi vale anche per quelle aggiunte dal calendario: registrarle dopo, o tutte insieme, non fa risparmiare niente.
   La curva vale dal 20/12/2026: i giorni già addebitati non sono stati ricalcolati.
@@ -46,8 +51,11 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   i pacchetti già ottenuti non si perdono mai.
 - Un giorno senza registrazioni **vale zero sigarette** (dal 21/12/2026; prima valeva la media e costava 12 h:
   quelle penalità già date restano). Non c'è più il pulsante "giornata senza fumo".
-  Un rimborso (una sigaretta cancellata) annulla prima le ultime registrazioni del giorno e restituisce solo quello che avevano aggiunto
-  davvero: una sigaretta scartata dal tetto, se annullata, non restituisce niente (altrimenti superare il tetto e
+  Un rimborso (una sigaretta cancellata) annulla prima le ultime sigarette del giorno e ognuna restituisce
+  **esattamente quello che aveva aggiunto** quando è stata registrata, anche se nel frattempo è cambiata la media
+  o la regola (per questo `game.charged` tiene il costo di ogni sigaretta; i giorni addebitati prima del 21/12/2026
+  sono stati divisi tra le loro sigarette con la curva di allora). Una sigaretta scartata dal tetto, se annullata,
+  non restituisce niente (altrimenti superare il tetto e
   poi annullare cancellerebbe penalità vere). Torna prima la penalità ancora in attesa, poi come avanzamento del
   timer, così correggere tardi non costa niente.
 - Il gioco parte al **primo salvataggio delle impostazioni**; le sigarette di quel giorno già registrate non contano.

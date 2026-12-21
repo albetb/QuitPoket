@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { rollPack, addToCollection, craft, craftCost, SLOTS, PITY, pityDue, countDry } from '../js/cards.js';
+import { rollPack, addToCollection, craft, craftCost, pityDue, countDry } from '../js/cards.js';
+import { SLOTS, PITY } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
 

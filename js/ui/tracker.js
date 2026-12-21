@@ -4,6 +4,7 @@ import { $, pad, key, parse, eur, fmt1, nowHM, buzz } from '../util.js';
 import { countOn, dayVal, color, savings, monthAvg, perCig, startKey } from '../stats.js';
 import { addSmoke, delSmoke } from '../actions.js';
 import { RARITIES } from '../cards.js';
+import { BASE_TIERS } from '../appsettings.js';
 import { bonusRows } from '../weekly.js';
 import { t, fmtDate } from '../i18n.js';
 
@@ -29,8 +30,7 @@ function renderSub() {
 }
 
 // The average's colour: a rarity, from Legendary (0) down to Common (21 and more).
-const TIERS = [[0, 4], [5, 3], [10, 2], [20, 1]];
-const tierColor = m => RARITIES[(TIERS.find(([top]) => m <= top) || [0, 0])[1]].color;
+const tierColor = m => RARITIES[BASE_TIERS.find(([top]) => top === null || m <= top)[1]].color;
 
 function renderPill() {
   const p = $('basePill'), m = state.cfg.base;

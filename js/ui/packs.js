@@ -1,7 +1,8 @@
 // Packs: the timer row on the tracker, and the Pacchetti tab where packs are opened.
 import { state } from '../store.js';
 import { $, fmtDur, buzz } from '../util.js';
-import { pending, toOpen, hoursToNext, MAX_PENDING, progress as share } from '../packs.js';
+import { pending, toOpen, hoursToNext, progress as share } from '../packs.js';
+import { MAX_PENDING } from '../appsettings.js';
 import { CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';

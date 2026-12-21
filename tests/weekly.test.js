@@ -1,8 +1,9 @@
 // The Sunday bonus (weekly.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, WELCOME_PACKS } from '../js/packs.js';
-import { bonus, bonusRows, weekAvg, offer, settleWeeks, choose, sundayOf, BIG } from '../js/weekly.js';
+import { newGame } from '../js/packs.js';
+import { WELCOME_PACKS, BIG } from '../js/appsettings.js';
+import { bonus, bonusRows, weekAvg, offer, settleWeeks, choose, sundayOf } from '../js/weekly.js';
 import { world, close } from './world.js';
 
 const SUN = '2026-12-27', SAT = '2026-12-26';

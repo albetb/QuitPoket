@@ -1,7 +1,8 @@
 // The pack timer (packs.js): penalties, refunds, caps, welcome packs, and how its time is shown.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, tick, pending, toOpen, packsOpened, hoursToNext, takePack, owed, progress, dayPenalty, BASE_H, MAX_PENDING, MAX_TIMER_H, WELCOME_PACKS } from '../js/packs.js';
+import { newGame, tick, pending, toOpen, packsOpened, hoursToNext, takePack, owed, progress, dayPenalty, cigPenalty } from '../js/packs.js';
+import { BASE_H, MAX_PENDING, MAX_TIMER_H, MAX_CIG_H, WELCOME_PACKS } from '../js/appsettings.js';
 import { HOUR, fmtDur } from '../js/util.js';
 import { world, T0, at, fresh, close, cost } from './world.js';
 
@@ -14,12 +15,48 @@ test('one pending pack, then a pack every 6 hours', () => {
   close(hoursToNext(g), 5.5);
 });
 
-test('each cigarette of the day costs more than the one before; the average costs 12h', () => {
+test('each cigarette of the day costs more than the one before, up to 3h; the average costs at most 12h', () => {
   close(dayPenalty(10, 10), 12);
   close(dayPenalty(1, 10) * 60, 39.6);                       // the 1st: 40 min (72 flat)
   close((dayPenalty(10, 10) - dayPenalty(9, 10)) * 60, 104.4); // the 10th: 1h44
-  for (let i = 1; i < 30; i++) assert.ok(cost(i + 1) - cost(i) > cost(i) - cost(i - 1));
+  close(dayPenalty(6, 6), 12);                               // the cap starts after the average
+  for (let i = 1; i < 30; i++) {
+    const a = cost(i + 1) - cost(i), b = cost(i) - cost(i - 1);
+    assert.ok(a > b || a === MAX_CIG_H); assert.ok(a <= MAX_CIG_H);
+  }
+  close(cigPenalty(7, 6), MAX_CIG_H);                        // 3h10 by the curve
+  close(dayPenalty(1, 1), 3); close(dayPenalty(2, 2), 6);    // a low average: 3h a cigarette, not 12h
+  close(dayPenalty(5, 5), 11.64);
   close(dayPenalty(3, 0), dayPenalty(3, 1));                 // no average: like 1
+});
+
+test('a deleted cigarette gives back what it cost when recorded, even after the average changed', () => {
+  const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
+  tick(g, at(1), w.ctx);
+  w.smokes.push(at(1), at(1)); tick(g, at(1), w.ctx);
+  close(owed(g), cost(2));
+  w.ctx.media = 1;                                           // now each would cost 3h
+  w.smokes.push(at(1)); tick(g, at(1), w.ctx);
+  close(owed(g), cost(2) + 3);
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), cost(2));
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), cost(1));   // its own price, not 3h
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 0);
+  close(hoursToNext(g), BASE_H - 1);
+});
+
+test('days charged before the per-cigarette history: each cigarette gives back its share', () => {
+  const w = world(1); const g = fresh(T0, w); g.opened = g.earned;
+  w.smokes.push(at(1), at(1)); tick(g, at(1), w.ctx);
+  // As the old curve charged them at average 1: 12h, then 24h of which only 12h fitted in the caps.
+  g.charged['2026-12-20'] = { n: 2, s: [[12, 0], [12, 12]] };
+  g.pen = 6; g.debt = 18; g.prog = -6 + 1;
+  tick(g, at(1), w.ctx);
+  assert.equal(g.charged['2026-12-20'].cig.length, 2);
+  close(g.charged['2026-12-20'].cig[0], 12); close(g.charged['2026-12-20'].cig[1], 12);
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 12);
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 0);
+  close(hoursToNext(g), BASE_H - 1);
+  w.smokes.push(at(1)); tick(g, at(1), w.ctx); close(owed(g), 3);    // a new one costs 3h
 });
 
 test('a cigarette pushes the timer back and can create debt', () => {
@@ -178,7 +215,7 @@ test('a game saved before the extra packs: estimated days stay served, the bonus
   const mon = new Date(2026, 11, 21, 9).getTime();
   tick(g, mon, w.ctx);
   assert.equal(g.extra, 0); assert.equal(g.week, '2026-12-20'); assert.equal(g.minBase, 6);
-  assert.deepEqual(g.charged['2026-12-19'], { n: 0, s: [] });
+  assert.deepEqual(g.charged['2026-12-19'], { n: 0, cig: [] });
   close(owed(g), 0);                     // no refund for the estimate
 });
 

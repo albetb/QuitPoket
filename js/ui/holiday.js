@@ -2,7 +2,7 @@
 import { $ } from '../util.js';
 import { holidayToday, claimGift } from '../actions.js';
 import { t } from '../i18n.js';
-import { HOLIDAY_PACKS } from '../holidays.js';
+import { HOLIDAY_PACKS } from '../appsettings.js';
 
 const ICON = { christmas: '🎄', easter: '🐣', ferragosto: '☀️', halloween: '🎃' };
 

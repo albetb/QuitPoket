@@ -1,35 +1,24 @@
-// Card catalog, rarity, pack opening and dust. Pure except loadCatalog().
+// Card catalog, rarity, pack opening and dust. Pure except loadCatalog(). The numbers are in appsettings.js.
+import { SLOTS, PITY, DUST, CRAFT_DUPES, LEGEND_CRAFT_DUPES } from './appsettings.js';
 
-export const CARDS_PER_PACK = 5; // = SLOTS.length
-export const CRAFT_DUPES = 10; // a missing card costs as much dust as 10 duplicates of its rarity
-const LEGEND_CRAFT_DUPES = 5;  // the Legendary card is cheaper: 5 duplicates of its rarity
+export const CARDS_PER_PACK = SLOTS.length;
 const LEGEND = 4;
 
-// R1..R5, from most common to rarest. dust: what one duplicate is worth (x4 per level).
+// R1..R5, from most common to rarest. dust: what one duplicate is worth.
 // Names are texts: 'rarity.<id>' (Comune, Non comune, Rara, Epica, Leggendaria).
 export const RARITIES = [
-  { id: 'r1', dust: 1,   color: '#c3ced9' },
-  { id: 'r2', dust: 4,   color: '#22b26a' },
-  { id: 'r3', dust: 16,  color: '#1fc8d6' },
-  { id: 'r4', dust: 64,  color: '#8b5cf6' },
-  { id: 'r5', dust: 256, color: '#e0a92a' },
-];
+  { id: 'r1', color: '#c3ced9' },
+  { id: 'r2', color: '#22b26a' },
+  { id: 'r3', color: '#1fc8d6' },
+  { id: 'r4', color: '#8b5cf6' },
+  { id: 'r5', color: '#e0a92a' },
+].map((r, i) => ({ ...r, dust: DUST[i] }));
 
 // Statistics, each 0-6 (see tools/build-cards.mjs for how they are computed). Names are texts: 'stat.<id>'.
 export const STATS = [{ id: 'cancer' }, { id: 'lungs' }, { id: 'heart' }, { id: 'repro' }, { id: 'addict' }];
 export const STAT_MAX = 6;
 
-// Pull rates per card slot: [rarity index, probability], the rest goes to `def`.
-export const SLOTS = [
-  { def: 0, odds: [] },
-  { def: 0, odds: [] },
-  { def: 0, odds: [] },
-  { def: 1, odds: [[4, 0.001], [3, 0.01], [2, 0.05]] },
-  { def: 2, odds: [[4, 0.01], [3, 0.10]] },
-];
-
 // Pity: the PITY-th pack in a row without a Legendary card has one in its last slot (crafted cards do not count).
-export const PITY = 100;
 /** The next pack must hold a Legendary card. g.dry = packs opened since the last Legendary card. */
 export const pityDue = g => (g.dry || 0) >= PITY - 1;
 /** Count a pack just opened (its cards) towards the pity. */
