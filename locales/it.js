@@ -241,7 +241,6 @@ export default {
   'pre.reward.daily': { one: 'Premio di oggi: {n} pacchetto', other: 'Premio di oggi: {n} pacchetti' },
   'pre.reward.done': 'Il premio di oggi l’hai già preso: torna domani per un altro pacchetto.',
   'pre.reward.none': 'Premio già ottenuto',
-  'pre.deck': 'Mazzo',
   'pre.go': 'Combatti',
   'pre.noDeck': 'Prima crea un mazzo di 10 carte.',
 
@@ -256,7 +255,7 @@ export default {
   'fight.win': 'Turno vinto!',
   'fight.lose': 'Turno perso',
   'fight.tie': 'Pareggio: le carte vanno nel piatto',
-  'fight.next': 'Avanti',
+  'fight.tap': 'Tocca per continuare',
   'fight.quit': 'Abbandona la battaglia',
   'fight.quitTitle': 'Abbandonare la battaglia?',
   'fight.quitText': 'La partita finisce qui e conta come persa. Puoi riprovare quando vuoi.',

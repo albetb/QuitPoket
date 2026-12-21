@@ -241,7 +241,6 @@ export default {
   'pre.reward.daily': { one: 'Today’s reward: {n} pack', other: 'Today’s reward: {n} packs' },
   'pre.reward.done': 'You already took today’s reward: come back tomorrow for another pack.',
   'pre.reward.none': 'Reward already won',
-  'pre.deck': 'Deck',
   'pre.go': 'Fight',
   'pre.noDeck': 'First build a deck of 10 cards.',
 
@@ -256,7 +255,7 @@ export default {
   'fight.win': 'Turn won!',
   'fight.lose': 'Turn lost',
   'fight.tie': 'Tie: the cards go to the pot',
-  'fight.next': 'Next',
+  'fight.tap': 'Tap to continue',
   'fight.quit': 'Leave the battle',
   'fight.quitTitle': 'Leave the battle?',
   'fight.quitText': 'The game ends here and counts as lost. You can try again whenever you like.',

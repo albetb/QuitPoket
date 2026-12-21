@@ -77,4 +77,6 @@
 .flash{position:fixed;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff 0,color-mix(in srgb,var(--c) 70%,#fff) 30%,transparent 75%);animation:flash .7s ease-out both}
 @keyframes flash{0%{opacity:.95}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fx,.aura,.flash{display:none}}
-.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--glow,transparent),transparent 55%);opacity:.45;transition:background .4s}
+/* --glow registered as a colour, so it fades: a gradient background cannot be transitioned (it would snap). */
+@property --glow{syntax:'<color>';inherits:true;initial-value:transparent}
+.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--glow),transparent 55%);opacity:.45;transition:--glow .4s}

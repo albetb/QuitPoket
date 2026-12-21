@@ -43,7 +43,8 @@
 .bt-mark.lock svg{width:24px;height:24px}
 .bt-mark.ok svg{width:28px;height:28px;padding:5px;border-radius:50%;color:#fff;background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.3)}
 /* today's boss pack taken: grey pack, a ring filling until midnight, the hours left on top */
-.bt-mark.wait::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p) * 360deg),var(--line) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+.bt-mark .ring{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;fill:none;stroke:var(--line);stroke-width:4}
+.bt-mark .ring .on{stroke:var(--teal);stroke-linecap:round}
 .bt-mark.wait .pack{--pw:22px;filter:grayscale(1);opacity:.4;box-shadow:none}
 .bt-mark.wait b{position:absolute;inset:0;display:grid;place-items:center;font:900 13px Nunito,sans-serif;color:var(--ink)}
 .btn.pvp{width:100%;margin-bottom:18px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
@@ -81,13 +82,13 @@
 .pre-reward{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh);font-weight:800;text-align:left}
 .pre-reward .pack{--pw:30px;flex:none}
 .pre-reward.none,.pre-reward.done{color:var(--mute);font-weight:700;font-size:15px}
-.dk-show{margin-top:2px}
+.dk-show{margin:14px auto 0;width:calc((min(100vw,560px) - 78px)/2)}
 .dk-show .dk-pick{padding-right:14px}
 
 /* ---- battle ---- */
 .ft{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .ft-top{display:flex;align-items:center;justify-content:space-between;flex:none}
-.ft-quit{width:42px;height:42px;background:var(--card);box-shadow:0 4px 12px var(--sh)}
+.ft-quit{position:relative;z-index:5;width:42px;height:42px;background:var(--card);box-shadow:0 4px 12px var(--sh)}
 .ft-quit svg{width:18px;height:18px}
 .ft-turn{font:900 14px Nunito,sans-serif;color:var(--mute);letter-spacing:.3px}
 .ft-sp{width:42px}
@@ -126,7 +127,7 @@
 .ft-act{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:12px;transition:opacity .2s}
 .ft.coaching .ft-act{pointer-events:none;opacity:.35}
 /* cards going to the winner's deck (top left: you, top right: the enemy), or up to the pot */
-.ft-cards[class*=take-] .ft-slot{animation:take .42s ease-in forwards}
+.ft-cards[class*=take-] .ft-slot{animation:take .36s ease-in forwards}
 .ft-cards.take-p .me{--dx:-25%}.ft-cards.take-p .foe{--dx:-135%}
 .ft-cards.take-e .me{--dx:135%}.ft-cards.take-e .foe{--dx:25%}
 .ft-cards.take-pot .me{--dx:55%}.ft-cards.take-pot .foe{--dx:-55%}
@@ -157,7 +158,10 @@
 .sb.foe .sb-in{padding:0 26px 0 16px}
 .sb.foe.pick{background:linear-gradient(90deg,#ff8a80,var(--bad));transform:skewX(var(--sk)) translateX(10px) scale(1.05);box-shadow:0 10px 26px rgba(229,83,75,.4)}
 @keyframes sbinl{from{transform:translateX(-115%) skewX(var(--sk));opacity:0}}
-.ft-next{align-self:center;min-width:210px;margin-top:10px;animation:popin .25s ease-out}
+.ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:16px;color:var(--mute);animation:popin .25s ease-out,breathe 1.6s .25s ease-in-out infinite}
+.ft-tap{position:absolute;inset:0;z-index:4;-webkit-tap-highlight-color:transparent}
+.ft-tap:focus-visible{outline:none}
+.ft-act:has(.ft-tap:focus-visible) .ft-hint{color:var(--teal2)}
 
 /* tutorial bubble */
 .coach{position:absolute;left:0;right:0;bottom:8px;z-index:5;max-width:440px;margin:0 auto;padding:16px 18px;border-radius:22px;background:var(--card);box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--teal) 45%,transparent);display:flex;flex-direction:column;gap:12px;animation:popin .25s ease-out}

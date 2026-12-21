@@ -58,7 +58,9 @@ function markHTML(r) {
   // 'done': grey pack, a ring filling up until midnight and the hours left (rounded up).
   const now = Date.now(), end = nextMidnight(now), h = Math.ceil((end - now) / HOUR);
   const elapsed = 1 - (end - now) / (24 * HOUR);
-  return `<span class="bt-mark wait" style="--p:${elapsed.toFixed(3)}" title="${t('duel.nextPack', { n: h })}">${packHTML()}<b>${t('duel.hours', { h })}</b></span>`;
+  // The ring is an SVG stroke, so its ends are rounded (pathLength 100: the dash is the percentage).
+  const ring = `<svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle class="on" cx="23" cy="23" r="21" pathLength="100" stroke-dasharray="${(elapsed * 100).toFixed(1)} 100"/></svg>`;
+  return `<span class="bt-mark wait" title="${t('duel.nextPack', { n: h })}">${ring}${packHTML()}<b>${t('duel.hours', { h })}</b></span>`;
 }
 
 function battlesHTML(d) {
@@ -182,7 +184,8 @@ function toggleCard(b) {
 
 function askDelete() {
   if (editing === null) return;
-  $('dkDelTxt').textContent = t('deck.delText', { name: deckName(duel(), editing) });
+  renameEnd(); // a name still being typed counts too
+  $('dkDelTxt').textContent = t('deck.delText', { name: wname || deckName(duel(), editing) });
   $('dkDelDlg').showModal();
 }
 
@@ -202,7 +205,7 @@ function openPre(i) {
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
 ${i === BOSS ? `<p class="pre-boss">${t('pre.boss', { name: enemyName(en) })}</p>` : ''}
 <div class="pre-reward ${r}">${prize ? packHTML() : ''}<span>${reward}</span></div>
-${ready ? `<label>${t('pre.deck')}</label>${deckCard(d, d.sel, { pick: false })}` : `<p class="pre-boss">${t(canPlay(state.game) ? 'pre.noDeck' : 'duel.needCards', { need: DECK_SIZE, n: ownedIds(state.game).length })}</p>`}
+${ready ? `${deckCard(d, d.sel, { pick: false })}` : `<p class="pre-boss">${t(canPlay(state.game) ? 'pre.noDeck' : 'duel.needCards', { need: DECK_SIZE, n: ownedIds(state.game).length })}</p>`}
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : canPlay(state.game) ? `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>` : ''}</div>`;
   $('preDlg').showModal();
 }

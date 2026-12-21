@@ -137,7 +137,7 @@ Simulazione di 2000 partite per nemico, con le regole di questo documento e le s
 ### Il turno contro il computer
 
 - Quando attacca il giocatore: come in attacco nella sfida (barre delle statistiche maggiori di 0).
-- Quando attacca il computer: la sua scelta compare da sola (la barra scelta entra con la stessa animazione), poi il confronto. Il giocatore non deve toccare niente, solo "Avanti".
+- Quando attacca il computer: la sua scelta compare da sola (la barra scelta entra con la stessa animazione), poi il confronto. Il giocatore non deve scegliere niente. Per andare avanti si tocca lo schermo: non c'è un pulsante "Avanti", tutto lo schermo lo è (tranne la X per uscire), con la scritta "Tocca per continuare".
 - Niente "Cambia statistica" né codice di controllo: non servono, c'è un solo telefono.
 
 ## Primo ingresso e spiegazioni

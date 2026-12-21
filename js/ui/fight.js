@@ -66,7 +66,7 @@ function nextTurn() {
   $('ftMsg').textContent = '';
   $('ftMsg').className = 'ft-msg';
   $('ftAct').innerHTML = '';
-  later(350, () => b.att === 'p' ? coach(tipsFor('p'), showBars) : coach(tipsFor('e'), cpuTurn));
+  later(250, () => b.att === 'p' ? coach(tipsFor('p'), showBars) : coach(tipsFor('e'), cpuTurn));
 }
 
 /* ---- the statistic bars ---- */
@@ -86,20 +86,20 @@ function pickStat(k) {
   phase = 'reveal';
   buzz(20);
   for (const el of $('ftAct').querySelectorAll('.sb')) el.classList.add(el.dataset.stat === k ? 'pick' : 'out');
-  later(420, () => reveal(k));
+  later(300, () => reveal(k));
 }
 
 function cpuTurn() {
   phase = 'cpu';
   $('ftMsg').textContent = t('fight.thinking', { name: t('enemy.' + cfg.enemy.id) });
   $('ftMsg').classList.add('wait');
-  later(900, () => {
+  later(650, () => {
     const k = cpuPick(byId(b.e[0]), cfg.enemy.ai, rnd, odds);
     $('ftMsg').classList.remove('wait');
     $('ftMsg').textContent = t('fight.chose', { name: t('enemy.' + cfg.enemy.id) });
     $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, null, 0, 'foe pick')}</div>`;
     buzz(20);
-    later(800, () => { phase = 'reveal'; reveal(k); });
+    later(700, () => { phase = 'reveal'; reveal(k); });
   });
 }
 
@@ -109,7 +109,7 @@ const valHTML = (v, k) => `<span class="ft-val">${ICONS[k]}<b>${v}</b></span>`;
 function reveal(k) {
   const res = last = playTurn(b, k, byId);
   $('ftFoe').querySelector('.tcard').classList.add('flipped');
-  later(560, () => {
+  later(480, () => {
     $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k));
     $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k));
     const w = res.win;
@@ -120,14 +120,15 @@ function reveal(k) {
     glow(w === 'p' ? '#22b26a' : w === 'e' ? '#e5534b' : '');
     buzz(w === 'p' ? [30, 50, 60] : w === 'e' ? 60 : 30);
     counts(w || 'pot');
-    later(300, () => coach(tipsAfter(res), showNext));
+    later(200, () => coach(tipsAfter(res), showNext));
   });
 }
 
 function showNext() {
   phase = 'next';
-  $('ftAct').innerHTML = `<button class="btn pri ft-next" data-act="next">${t('fight.next')}</button>`;
-  $('ftAct').querySelector('.ft-next').focus({ preventScroll: true });
+  // No button: the whole screen (except the quit button) is one transparent button, with a hint where the bars were.
+  $('ftAct').innerHTML = `<p class="ft-hint" aria-hidden="true">${t('fight.tap')}</p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
+  $('ftAct').querySelector('.ft-tap').focus({ preventScroll: true });
 }
 
 function next() {
@@ -135,7 +136,7 @@ function next() {
   phase = 'take';
   $('ftAct').innerHTML = '';
   $('ftCards').classList.add('take-' + (last.win || 'pot'));
-  later(420, nextTurn);
+  later(360, nextTurn);
 }
 
 /* ---- tutorial: bubbles shown once, during the first battle ---- */
