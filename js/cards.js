@@ -6,13 +6,9 @@ const LEGEND = 4;
 
 // R1..R5, from most common to rarest. dust: what one duplicate is worth.
 // Names are texts: 'rarity.<id>' (Comune, Non comune, Rara, Epica, Leggendaria).
-export const RARITIES = [
-  { id: 'r1', color: '#c3ced9' },
-  { id: 'r2', color: '#22b26a' },
-  { id: 'r3', color: '#1fc8d6' },
-  { id: 'r4', color: '#8b5cf6' },
-  { id: 'r5', color: '#e0a92a' },
-].map((r, i) => ({ ...r, dust: DUST[i] }));
+// color: the CSS variable of the rarity, whose value is set once in css/base.css (--r1 … --r5).
+export const RARITIES = ['r1', 'r2', 'r3', 'r4', 'r5']
+  .map((id, i) => ({ id, color: `var(--${id})`, dust: DUST[i] }));
 
 // Statistics, each 0-6 (see tools/build-cards.mjs for how they are computed). Names are texts: 'stat.<id>'.
 export const STATS = [{ id: 'cancer' }, { id: 'lungs' }, { id: 'heart' }, { id: 'repro' }, { id: 'addict' }];

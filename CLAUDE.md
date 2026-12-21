@@ -71,6 +71,9 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   di composizione a ogni carta. Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono un
   elemento mascherato (`.si`), non un SVG. Le animazioni che girano sempre sulle carte (il riflesso) muovono solo
   `transform`/`opacity`: animare uno sfondo ricalcola stile e disegno di ogni carta a ogni frame.
+  Niente `isolation`/`z-index` negativi dentro la carta per mettere un livello sotto un altro (con il giro in 3D
+  della collezione raddoppiavano il tempo di costruzione della griglia): si usa l'ordine di disegno (gli esagoni
+  del riquadro sono un `::before` posizionato, la molecola è posizionata dopo). Fa eccezione solo la Leggendaria.
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
   tab torna visibile.
 - **La tab Pacchetti non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si
@@ -91,6 +94,9 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   SVG `viewBox="0 0 64 64"` con sfumature dei colori dell'app, ombra morbida e riflessi bianchi; sfumature, ombra
   e stellina sono definite una volta in `index.html` (`.art-defs`, id `art-*`): riusale e aggiungi lì le nuove.
   I colori che cambiano col tema vanno in variabili CSS con `light-dark()` (es. `--hand-*` in `base.css`).
+- **Colori delle rarità solo in `base.css`** (`--r1` … `--r5`): `RARITIES[r].color` in `cards.js` è `var(--rN)`, e
+  nel CSS le carte usano `--rc`. Mai un esadecimale di rarità altrove; le tinte derivate con `color-mix()`. Non sono
+  i colori dell'interfaccia: `--r3` vale come `--teal` e `--r2` come `--good`, ma si cambiano separatamente.
 
 ## Verifica dell'interfaccia
 

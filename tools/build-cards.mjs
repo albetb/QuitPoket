@@ -10,6 +10,7 @@
 //   column "valori" overrides a level: "heart=~4" is an estimate (striped bar), "addict=6" a fixed value.
 // Rarity: cards ranked by total score; top 5 R5, next 20 R4, then 28 R3, 29 R2, 29 R1.
 // Column "rarita" (1-5) forces a card's rarity; quotas still hold.
+// Column "famiglia": the chemical family's id (e.g. aldehydes); its name is a text of the interface ('family.<id>').
 //
 // Translations: for every data/sostanze.<lang>.tsv (columns n, nome, nome_completo, descrizione, dove, note) it also
 // writes data/sostanze.<lang>.json with only those texts; the app lays them over the Italian catalogue.
@@ -35,6 +36,7 @@ function readTSV(file) {
   return lines.map(l => Object.fromEntries(l.split('\t').map((v, i) => [head[i], v.trim()])));
 }
 const rows = readTSV(SRC);
+for (const r of rows) if (!/^[a-z_]+$/.test(r.famiglia || '')) throw new Error(`Famiglia mancante o non valida: ${r.n} ${r.nome}`);
 
 const clamp = v => Math.max(0, Math.min(6, v));
 
@@ -82,7 +84,7 @@ const cards = rows.map(r => {
   const total = STATS.reduce((n, k) => n + stats[k], 0);
   const max = Math.max(...STATS.map(k => stats[k]));
   return {
-    id: +r.n, name: r.nome, full: r.nome_completo, fda: r.nome_fda, formula: pretty(r.formula),
+    id: +r.n, name: r.nome, full: r.nome_completo, fda: r.nome_fda, formula: pretty(r.formula), family: r.famiglia,
     stats, est, why, iarc: r.iarc === '-' ? null : r.iarc,
     cas: r.cas, desc: r.descrizione, where: r.dove, note: r.note || undefined,
     sources: [

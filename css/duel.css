@@ -70,8 +70,8 @@
 @keyframes dkBump{0%,50%,100%{transform:scale(1)}25%,75%{transform:scale(1.18);background:linear-gradient(180deg,#ff8a80,var(--bad));color:#fff}}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:8px 4px 12px;margin:0 -4px}
 .dkgrid::-webkit-scrollbar{display:none}
-.dkgrid .tile>.tcard{content-visibility:auto;border-radius:7%/5%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}
-.dkgrid .tile .front{box-shadow:inset 0 0 0 3.2cqw var(--rc)}
+.dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}
+.dkgrid .tile .front{box-shadow:var(--fin)}
 .dkgrid .tile[aria-pressed=true]>.tcard{outline:3px solid var(--teal);outline-offset:3px;transform:scale(.95)}
 .dkgrid.full .tile[aria-pressed=false]>.tcard{opacity:.35}
 .dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:linear-gradient(180deg,#5ee6f0,var(--teal2));box-shadow:0 3px 8px rgba(18,169,196,.4)}
@@ -141,14 +141,14 @@
 .ft-slot .tcard{--w:100%;animation:deal .35s cubic-bezier(.3,.7,.3,1.2) backwards}
 .ft-slot.foe .tcard{animation-delay:.1s}
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
-.ft-slot.win .front{box-shadow:inset 0 0 0 3.2cqw var(--rc),0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
+.ft-slot.win .front{box-shadow:var(--fin),0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
 .ft-slot.lose{opacity:.55;filter:grayscale(.6);transform:scale(.95)}
 .ft-val{position:absolute;left:50%;bottom:-16px;z-index:3;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;background:var(--card);box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both}
 .ft-val svg{width:20px;height:20px}
 .ft-slot.win .ft-val{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .ft-slot.tie .ft-val{background:var(--inset)}
 /* the enemy's winning card in its own colour, red */
-.ft-slot.foe.win .front{box-shadow:inset 0 0 0 3.2cqw var(--rc),0 0 0 4px var(--bad),0 12px 30px rgba(229,83,75,.45)}
+.ft-slot.foe.win .front{box-shadow:var(--fin),0 0 0 4px var(--bad),0 12px 30px rgba(229,83,75,.45)}
 .ft-slot.foe.win .ft-val{background:linear-gradient(180deg,#ff8a80,var(--bad))}
 @keyframes pop{from{scale:.3;opacity:0}}
 .ft-msg{text-align:center;font:900 19px Nunito,sans-serif;min-height:28px;margin-top:12px;flex:none}

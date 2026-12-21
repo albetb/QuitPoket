@@ -188,7 +188,18 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   altri atomi come lettere colorate (O rosso, N blu, Cl verde), cariche formali. Idrogeni nascosti, tranne nelle
   molecole con al massimo 2 atomi pesanti (NH₃, CH₂O, HCN). Metalli e isotopi: una sfera con il simbolo.
   Miscele: cresoli → o-cresolo; diossine → TCDD (il CAS del foglio).
-- **Carta**: nome che si rimpicciolisce invece di essere tagliato; retro con solo descrizione e "dove si trova".
+- **Carta, fronte**: in alto il numero (es. 007 / 111) e il simbolo della rarità; il riquadro con la molecola e la
+  formula chimica piccola nel suo angolo in basso a destra; il nome (fino a 15 lettere si rimpicciolisce su una
+  riga, più lungo va su due righe); sotto il nome la **famiglia chimica** (colonna `famiglia` del foglio: 16
+  famiglie, es. Aldeidi, IPA, Metalli), nel colore della rarità; in fondo le statistiche.
+- **Rarità come materiali**: ogni rarità aggiunge qualcosa alla precedente. Tutte: cornice sfumata (più chiara in
+  alto a sinistra) con un filetto chiaro all'interno. Comune: grigio ardesia. Non comune: il riquadro della molecola
+  prende una leggera tinta. Rara: in più un reticolo di esagoni nel riquadro. Epica: cornice olografica (viola e
+  blu). Leggendaria: crema e oro nel tema chiaro, oro scuro nel tema scuro, la molecola su tutta la carta senza
+  riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. La Leggendaria è giallo oro.
+- **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
+- **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
+- **Carta**: retro con solo descrizione e "dove si trova".
   Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
   (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).

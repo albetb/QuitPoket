@@ -25,6 +25,7 @@ const pad3 = n => String(n).padStart(3, '0');
 
 export const rarityName = r => t('rarity.' + RARITIES[r].id);
 export const statName = id => t('stat.' + id);
+export const familyName = id => t('family.' + id);
 
 const bar = (v, est) => `<b class="sbar${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>`;
 
@@ -43,11 +44,17 @@ function statsRow(c) {
   }).join('');
 }
 
+// Names longer than this go on two lines (sized on their longest word) instead of shrinking on one.
+const ONE_LINE = 15;
+// The longest piece of a name that cannot break: words, and the parts after a hyphen.
+const longestWord = name => Math.max(...name.split(/\s+|(?<=-)/).map(w => [...w].length));
+
+/** Front: number and rarity; molecule with the formula in its corner; name, family; statistics. */
 export function front(c, total) {
-  const R = RARITIES[c.rarity];
+  const len = [...c.name].length, two = len > ONE_LINE;
   return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${rarityName(c.rarity)}">${rarMark(c.rarity)}</span></div>
-<div class="c-art">${moleculeSVG(c.mol, c.rarity ? R.color : `color-mix(in srgb, ${R.color} 55%, var(--ink))`)}</div>
-<div class="c-name" style="--len:${[...c.name].length}">${esc(c.name)}</div><div class="c-formula">${esc(c.formula)}</div>
+<div class="c-art">${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span></div>
+<div class="c-name${two ? ' two' : ''}" style="--len:${two ? longestWord(c.name) : len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
 <div class="c-stats">${statsRow(c)}</div></div>`;
 }
 

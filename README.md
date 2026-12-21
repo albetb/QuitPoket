@@ -101,6 +101,7 @@ formula di PubChem coincida con quella del foglio.
 | Colonna | Cosa contiene |
 | --- | --- |
 | `cas` | Numero CAS, usato per incrociare il foglio con gli elenchi ufficiali |
+| `famiglia` | Famiglia chimica, come identificativo (es. `aldehydes`, `pah`, `metals`); il nome mostrato è il testo `family.<id>` in `locales/` |
 | `fda` | Categorie FDA: CA cancro, RT vie respiratorie, CT cuore e vasi, RDT riproduzione, AD dipendenza |
 | `iarc` | Gruppo IARC: 1, 2A, 2B, 3 oppure `-` |
 | `carc`, `repr` | Classificazione CLP (UE) armonizzata come cancerogeno / tossico per la riproduzione: 1A, 1B, 2 oppure `-` |

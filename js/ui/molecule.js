@@ -12,11 +12,12 @@ export function moleculeSVG(m, color) {
   if (m.a.length === 1) return single(m.a[0][0], m.iso, color);
   const xs = m.a.map(a => a[1]), ys = m.a.map(a => a[2]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  // PubChem bond length is ~1: fit in the box, but cap the scale so tiny molecules don't get huge bonds.
-  const sc = Math.min(80 / Math.max(maxX - minX, maxY - minY, 0.01), 34);
+  // PubChem bond length is ~1: fit in the box, but cap the scale so tiny molecules don't get huge bonds
+  // (the cap still lets a 3-atom molecule fill the panel instead of floating in it).
+  const sc = Math.min(80 / Math.max(maxX - minX, maxY - minY, 0.01), 46);
   const P = a => [50 + (a[1] - (minX + maxX) / 2) * sc, 50 + (a[2] - (minY + maxY) / 2) * sc];
   const pts = m.a.map(P);
-  const w = Math.max(1.6, Math.min(3.4, sc * 0.12)); // bond stroke
+  const w = Math.max(1.6, Math.min(3.4, sc * 0.1)); // bond stroke
   const fs = Math.max(8, Math.min(16, sc * 0.42)); // letter size, readable even on big molecules
   const nb = m.a.map(() => []);
   for (const [i, j] of m.b) { nb[i].push(j); nb[j].push(i); }

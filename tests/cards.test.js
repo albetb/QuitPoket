@@ -15,6 +15,16 @@ test('catalog: 111 cards, quotas 29/29/28/20/5, levels 0-6', () => {
   for (let r = 1; r < 5; r++) assert.ok(avg(r) > avg(r - 1), 'higher rarity, higher average stats');
 });
 
+test('catalog: every card has a chemical family named in every language, and no family is empty', async () => {
+  const langs = await Promise.all(['it', 'en', 'es'].map(l => import(`../locales/${l}.js`).then(m => m.default)));
+  const names = Object.keys(langs[0]).filter(k => k.startsWith('family.')).map(k => k.slice(7));
+  for (const c of CAT) assert.ok(names.includes(c.family), `${c.id} ${c.name}: ${c.family}`);
+  for (const f of names) {
+    assert.ok(CAT.some(c => c.family === f), `family.${f} has no card`);
+    for (const l of langs) assert.ok(l['family.' + f], `family.${f} missing in a language`);
+  }
+});
+
 test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
   const n = 200000, cnt = [Array(5).fill(0), Array(5).fill(0)];
   for (let i = 0; i < n; i++) {
