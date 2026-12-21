@@ -81,13 +81,19 @@ function markHTML(r) {
 
 function battlesHTML(d) {
   const day = today();
-  const rows = Array.from({ length: BATTLES }, (_, i) => {
+  const row = i => {
     const en = enemyOf(i, day), r = rewardState(d, i, day), boss = i === BOSS;
     const sub = boss ? t('duel.bossToday') : t('enemy.' + en.id + '.family');
     return `<button class="bt${boss ? ' boss' : ''}${r === 'locked' ? ' locked' : ''}" data-b="${i}"${r === 'locked' ? ' aria-disabled="true"' : ''}>
 <span class="bt-n"><span>${i + 1}</span></span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
-  });
-  return `<h2 class="duel-h">${t('duel.battles')}</h2><div class="bt-list">${rows.join('')}</div>`;
+  };
+  // The hardest unlocked battle on top (in the end the boss, without scrolling), then under a line the locked
+  // ones, from the next to unlock to the last.
+  const all = Array.from({ length: BATTLES }, (_, i) => i);
+  const open = all.filter(i => rewardState(d, i, day) !== 'locked').reverse();
+  const locked = all.filter(i => rewardState(d, i, day) === 'locked');
+  const sep = open.length && locked.length ? '<hr class="bt-sep">' : '';
+  return `<h2 class="duel-h">${t('duel.battles')}</h2><div class="bt-list">${open.map(row).join('')}${sep}${locked.map(row).join('')}</div>`;
 }
 
 export function render() {

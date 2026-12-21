@@ -23,6 +23,7 @@
 .dk-first{grid-column:1/-1;width:100%}
 .duel-h{font-size:19px;margin:0 4px 10px}
 .bt-list{display:flex;flex-direction:column;gap:10px}
+.bt-sep{width:100%;margin:6px 0;border:0;border-top:2px solid var(--line)}
 /* every row is as tall as one with a two-line description, so the list is even */
 .bt{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 12px 10px 10px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
 .bt:active{transform:scale(.98)}

@@ -72,6 +72,7 @@ Stesse regole della sfida tra due giocatori (mazzo di 10, 40 turni, piatto), ma 
 
 ### Nella lista delle battaglie
 
+- **Ordine**: in alto le battaglie sbloccate, dalla più difficile alla più facile (così la più difficile, alla fine il boss, è sempre in cima senza scorrere); sotto una linea quelle ancora bloccate, dalla prossima da sbloccare all'ultima. La linea c'è solo se ci sono tutti e due i gruppi.
 - Accanto al pulsante di ogni battaglia che **deve ancora dare il premio** c'è il simbolo di un **pacchetto** (lo stesso disegno dei pacchetti dell'app, in piccolo).
 - Le battaglie già vinte non hanno il simbolo; quelle ancora bloccate hanno un lucchetto.
 - **Ultima battaglia, premio del giorno già preso**: al posto del pacchetto colorato c'è un **pacchetto grigio** con un **timer circolare** (tipo spinner, come quello dei pacchetti in arrivo) e sopra le **ore che mancano a mezzanotte**, arrotondate per eccesso (es. "5h"; nell'ultima ora "1h"). A mezzanotte torna il pacchetto colorato.
