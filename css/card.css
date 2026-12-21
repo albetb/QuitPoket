@@ -40,10 +40,8 @@
 :is(.r-2,.r-3) .c-art::before{content:"";position:absolute;inset:0;background:var(--rc);opacity:.15;-webkit-mask:var(--hex) center/7cqw 12.12cqw;mask:var(--hex) center/7cqw 12.12cqw}
 .r-3 .c-art::before{opacity:.2}
 .c-form{position:absolute;right:3.2cqw;bottom:2.6cqw;font:800 5.8cqw/1 Nunito,sans-serif;color:var(--ink);opacity:.62}
-/* Names up to 15 letters shrink to fit one line (84cqw of text space); longer ones go on two lines, sized on
-   their longest word (--len, set by card.js). */
+/* Every name stays on one line and shrinks to fit it (84cqw of text space; --len, set by card.js). */
 .c-name{font:900 min(9.5cqw,calc(84cqw / (var(--len,10) * .6)))/1.1 Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-height:10.5cqw;display:flex;align-items:flex-end}
-.c-name.two{white-space:normal;font-size:min(8cqw,calc(84cqw / (var(--len,10) * .6)));line-height:1.05;min-height:0}
 .c-fam{font:900 5.6cqw/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5cqw;white-space:nowrap;color:color-mix(in srgb,var(--rc) 60%,var(--ink));min-height:5.6cqw;margin-top:-1cqw}
 .r-0 .c-fam{color:var(--mute)}
 .c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2cqw;padding-top:2cqw;border-top:.6cqw solid var(--line)}

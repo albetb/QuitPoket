@@ -192,8 +192,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   molecole con al massimo 2 atomi pesanti (NH₃, CH₂O, HCN). Metalli e isotopi: una sfera con il simbolo.
   Miscele: cresoli → o-cresolo; diossine → TCDD (il CAS del foglio).
 - **Carta, fronte**: in alto il numero (es. 007 / 111) e il simbolo della rarità; il riquadro con la molecola e la
-  formula chimica piccola nel suo angolo in basso a destra; il nome (fino a 15 lettere si rimpicciolisce su una
-  riga, più lungo va su due righe); sotto il nome la **famiglia chimica** (colonna `famiglia` del foglio: 16
+  formula chimica piccola nel suo angolo in basso a destra; il nome (sempre su una riga: si rimpicciolisce
+  quanto serve); sotto il nome la **famiglia chimica** (colonna `famiglia` del foglio: 16
   famiglie, es. Aldeidi, IPA, Metalli), nel colore della rarità; in fondo le statistiche.
 - **Rarità come materiali**: ogni rarità aggiunge qualcosa alla precedente. Tutte: cornice sfumata (più chiara in
   alto a sinistra) con un filetto chiaro all'interno. Comune: grigio ardesia. Non comune: il riquadro della molecola

@@ -44,17 +44,12 @@ function statsRow(c) {
   }).join('');
 }
 
-// Names longer than this go on two lines (sized on their longest word) instead of shrinking on one.
-const ONE_LINE = 15;
-// The longest piece of a name that cannot break: words, and the parts after a hyphen.
-const longestWord = name => Math.max(...name.split(/\s+|(?<=-)/).map(w => [...w].length));
-
 /** Front: number and rarity; molecule with the formula in its corner; name, family; statistics. */
 export function front(c, total) {
-  const len = [...c.name].length, two = len > ONE_LINE;
+  const len = [...c.name].length;
   return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${rarityName(c.rarity)}">${rarMark(c.rarity)}</span></div>
 <div class="c-art">${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span></div>
-<div class="c-name${two ? ' two' : ''}" style="--len:${two ? longestWord(c.name) : len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
+<div class="c-name" style="--len:${len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
 <div class="c-stats">${statsRow(c)}</div></div>`;
 }
 
