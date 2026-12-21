@@ -146,7 +146,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md). In breve:
 
 - Battaglie a carte contro il computer (regole del Top Quartetto): mazzo di 10 carte diverse della collezione, fino a
-  4 mazzi salvati, mazzi mescolati, massimo 50 turni (poi vince il mazzo più grande; a mazzi uguali lo spareggio: vince la mano dopo, e a ogni pareggio sceglie l'altro).
+  4 mazzi salvati, mazzi mescolati, massimo 40 turni (poi vince il mazzo più grande; a mazzi uguali lo spareggio: vince la mano dopo, e a ogni pareggio sceglie l'altro).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
 - 10 battaglie in ordine, ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
   l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
@@ -158,6 +158,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
   nessun premio, sbloccata dalla prima vittoria contro il computer.
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
+- **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
+  con il motivo (boss: torna domani; le altre: il pacchetto solo la prima volta). Sconfitta: solo Battaglie e Riprova.
+  Dettagli in [modalita-sfida.md](modalita-sfida.md#fine-partita).
 
 ## Interfaccia
 
@@ -212,8 +215,3 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 
 - Far rileggere le descrizioni delle sostanze.
 - Forse in futuro: sincronizzazione tra dispositivi, APK.
-
-
-fix da fare:
-
-da verificare la schermata di costruzione mazzo se è possibile renderla più leggera e fluida ottimizzando il codice.

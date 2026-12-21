@@ -247,20 +247,66 @@
 .coach p{margin:0;font-weight:700;font-size:16px;line-height:1.4}
 .coach .btn{align-self:flex-end;min-width:110px}
 
-/* end of the battle */
-.ft-end{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
-.end-t{font:900 italic 46px/1.1 Nunito,sans-serif;transform:rotate(-4deg);padding:0 8px;color:var(--ink)}
-.ft-end.win .end-t{background:linear-gradient(180deg,#ffe680,#e0a92a 60%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 10px rgba(224,169,42,.35));animation:popin .4s cubic-bezier(.3,.7,.3,1.4)}
-.end-p{margin:0;max-width:330px;color:var(--mute);font-weight:700}
-.end-score{padding:6px 16px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);font-weight:900}
-.ft-end .bigpack{margin-top:6px}
-.ft-end .bigpack .pack{--pw:min(32vw,140px,18dvh)}
-.end-reward{font:900 22px Nunito,sans-serif;color:var(--good)}
+/* end of the battle: the title, the scoreboard, the prize; a warm halo with slow rays for a win */
+.ft-end{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.end-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.win .end-bg{background:radial-gradient(60% 42% at 50% 38%,rgba(224,169,42,.22),transparent 70%),radial-gradient(80% 50% at 50% 100%,rgba(31,200,214,.1),transparent 70%)}
+.win .end-bg::before{content:"";position:absolute;left:50%;top:38%;width:760px;height:760px;margin:-380px 0 0 -380px;background:repeating-conic-gradient(rgba(255,214,102,.1) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 72%);mask:radial-gradient(closest-side,#000 15%,transparent 72%);animation:spin 40s linear infinite}
+.lose .end-bg{background:radial-gradient(70% 40% at 50% 30%,color-mix(in srgb,var(--bad) 10%,transparent),transparent 70%),linear-gradient(180deg,transparent 60%,light-dark(rgba(90,120,150,.08),rgba(0,0,0,.25)))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.end-t{font:900 italic 50px/1.05 Nunito,sans-serif;transform:rotate(-4deg);padding:0 10px;-webkit-background-clip:text;background-clip:text;color:transparent}
+.win .end-t{background-image:linear-gradient(180deg,#fff2b0,#ffd34d 35%,#e0a92a 65%,#c98a12);filter:drop-shadow(0 4px 14px rgba(224,169,42,.4));animation:popin .4s cubic-bezier(.3,.7,.3,1.4)}
+.lose .end-t{background-image:linear-gradient(180deg,light-dark(#5a6878,#f2f6fa),light-dark(#3a4656,#9aa8b8));filter:drop-shadow(0 4px 10px var(--sh))}
+.end-p{margin:-2px 0 0;max-width:330px;color:var(--mute);font-weight:700;line-height:1.35}
+.end-p b{color:var(--ink);font-weight:900}
 .end-note{margin:0;color:var(--mute);font-weight:700}
-.end-unl{margin:0;font-weight:800;color:var(--teal2)}
-.end-btns{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;margin-top:10px}
+/* scoreboard: you and the foe, a bar split by the cards each holds, the turns */
+.es,.ep{width:100%;max-width:360px;border-radius:22px;background:var(--card);box-shadow:0 10px 26px var(--sh),inset 0 1px 0 var(--hi)}
+.es{padding:14px 18px 12px}
+.es-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.es-side{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.es-side.foe{align-items:flex-end}
+.es-side b{font:900 40px/1 Nunito,sans-serif;letter-spacing:-1px}
+.es-side span{max-width:100%;font-size:12.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win .es-side:not(.foe) b{color:var(--teal)}
+.lose .es-side.foe b{color:var(--bad)}
+.win .es-side.foe b,.lose .es-side:not(.foe) b{color:var(--mute);opacity:.6}
+.es-vs{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--inset);font:900 italic 13px Nunito,sans-serif;color:var(--mute)}
+.es-bar{display:flex;gap:3px;height:8px;margin-top:12px;border-radius:99px;overflow:hidden;background:var(--inset)}
+.es-bar i{border-radius:99px}
+.es-bar .p{background:linear-gradient(90deg,var(--teal2),#5ee6f0)}
+.es-bar .e{background:linear-gradient(90deg,#ff8a80,var(--bad))}
+.es-turns{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.es-turns svg{width:15px;height:15px}
+/* the prize: the pack and three lines; taken = no pack this time (grey, with a check) */
+.ep{position:relative;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;text-align:left;overflow:hidden}
+.ep:not(.taken){box-shadow:0 10px 26px var(--sh),inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,#e0a92a 35%,transparent)}
+.ep:not(.taken)::before{content:"";position:absolute;left:-40px;top:50%;width:200px;height:200px;margin-top:-100px;background:radial-gradient(closest-side,rgba(126,232,160,.28),transparent)}
+.ep-pack{position:relative}
+.ep-pack .pack{--pw:78px;transform:rotate(-6deg)}
+.taken .ep-pack .pack{filter:grayscale(1);opacity:.4;box-shadow:none}
+.ep-ok{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff;box-shadow:0 3px 8px rgba(34,178,106,.35),0 0 0 3px var(--card)}
+.ep-ok svg{width:17px;height:17px;stroke-width:3}
+.ep-k{font-size:12px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#e0a92a}
+.ep-v{font:900 26px/1.1 Nunito,sans-serif;color:var(--good);margin-top:2px}
+.ep-s{font-size:13.5px;font-weight:700;color:var(--mute);margin-top:3px;line-height:1.3}
+.taken .ep-k{color:var(--mute)}
+.taken .ep-v{color:var(--ink);font-size:22px}
+/* a new battle unlocked */
+.eu{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:99px;background:color-mix(in srgb,var(--teal) 12%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--teal) 40%,transparent)}
+.eu-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#5ee6f0,var(--teal2));color:#fff;box-shadow:0 3px 8px rgba(31,200,214,.35)}
+.eu-ic svg{width:18px;height:18px}
+.eu-t{font-size:14px;font-weight:700;color:var(--mute);text-align:left;line-height:1.2}
+.eu-t b{display:block;color:var(--ink);font-weight:900;font-size:15px}
+.end-btns{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .end-btns .row{margin-top:0}
-.end-again{width:100%}
+.end-btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.end-btns .btn svg{width:20px;height:20px;flex:none}
+.end-wide{width:100%}
+/* short screens: tighter */
+@media (max-height:640px){
+  .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:32px}.es{padding:10px 16px}.ep{padding:10px 14px}.ep-pack .pack{--pw:56px}
+}
 .confetti{position:absolute;inset:-40px -18px 0;overflow:hidden;pointer-events:none}
 .confetti i{position:absolute;top:-20px;left:var(--x);width:9px;height:14px;border-radius:2px;background:var(--c);transform:rotate(var(--r));animation:fall var(--d) var(--t) ease-in forwards}
 @keyframes fall{to{transform:translateY(105dvh) rotate(calc(var(--r) + 600deg));opacity:.2}}

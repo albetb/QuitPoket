@@ -44,13 +44,13 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario;
-  - altrimenti la partita dura al massimo **50 turni**, e vince chi ha il mazzo più grande, anche se il 50° turno
+  - altrimenti la partita dura al massimo **40 turni**, e vince chi ha il mazzo più grande, anche se il 40° turno
     finisce pari;
-  - se dopo 50 turni i mazzi sono uguali c'è lo **spareggio**: vince **chi vince la mano successiva**, e a ogni
+  - se dopo 40 turni i mazzi sono uguali c'è lo **spareggio**: vince **chi vince la mano successiva**, e a ogni
     pareggio la scelta della statistica passa all'altro, così giocano tutti e due.
 - **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Pacchetti e Collezione (la barra in basso passa a 4 colonne).
 - Per giocare servono **almeno 10 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola compare un avviso con quante carte diverse si hanno, e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto i pacchetti di benvenuto.
-- Alla fine dei 50 turni le carte nel **piatto non contano** per nessuno: si confrontano solo i mazzi.
+- Alla fine dei 40 turni le carte nel **piatto non contano** per nessuno: si confrontano solo i mazzi.
 - **Lingue diverse**: due telefoni in lingue diverse possono sfidarsi. Il QR contiene solo numeri e ognuno vede le carte nella propria lingua.
 - **Statistiche giocabili: le 5 della carta** (cancro, polmoni, cuore, riproduzione, dipendenza), senza il totale. Scegliere una statistica che ha quasi sempre zero è una scommessa: i pareggi finiscono nel piatto.
 - **Mazzo libero**: 10 carte diverse della propria collezione, senza limiti di rarità.
@@ -60,7 +60,7 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
 
 ## Battaglie contro il computer
 
-Stesse regole della sfida tra due giocatori (mazzo di 10, 50 turni, piatto), ma l'avversario è l'app, sullo stesso telefono. Non serve il QR.
+Stesse regole della sfida tra due giocatori (mazzo di 10, 40 turni, piatto), ma l'avversario è l'app, sullo stesso telefono. Non serve il QR.
 
 ### Le 10 battaglie
 
@@ -155,15 +155,22 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
    - scegli una statistica: vince il valore più alto;
    - chi vince prende tutte e due le carte e sceglie al turno dopo;
    - pareggio: le carte vanno nel piatto, le prende chi vince il turno successivo;
-   - vince chi prende tutte le carte, o chi ne ha di più dopo 50 turni.
+   - vince chi prende tutte le carte, o chi ne ha di più dopo 40 turni.
 4. **Sfida tra due giocatori**: nella prima versione il pulsante si vede ma è disattivato, con la scritta **"Prossimamente"**. Quando arriverà, il pulsante **"Sfida un amico" resterà disattivato finché non si vince la prima battaglia contro il computer**, con un lucchetto e, **dentro il pulsante, sotto il titolo** (dove oggi c'è "Prossimamente"), la riga piccola che spiega perché: "Vinci la prima battaglia per sbloccarla" (o simile). La prima volta che la si apre, un **pop-up** (una volta sola) spiega come funziona: inquadrate a vicenda i QR, chi attacca dice la statistica ad alta voce, tutti e due la toccano, controllate che i simboli siano uguali.
 
 ## Fine partita
 
-- **Schermata di vittoria** curata, nello stile dell'apertura dei pacchetti: titolo, mazzo finale, numero di turni, e il **premio** (il pacchetto, con un pulsante che porta alla tab Pacchetti per aprirlo).
-- Se il premio non c'è (battaglia già vinta, premio del giorno già preso, sfida tra due giocatori), la schermata lo dice senza enfasi.
-- **Schermata di sconfitta** che non fa sentire in colpa: incoraggia a riprovare, con "Rigioca" e "Cambia mazzo".
-- Pareggio impossibile: dopo 50 turni con i mazzi uguali si va allo spareggio, fino alla prossima mano vinta.
+- **Schermata di vittoria**: titolo dorato con raggi lenti e coriandoli, "Hai battuto <nemico>", il **tabellone**
+  (carte tue e del nemico, una barra divisa tra i due colori, i turni), il **premio** in un riquadro (il pacchetto,
+  "+1 pacchetto!", pulsante Pacchetti) e, alla prima vittoria, la pillola della battaglia sbloccata. Niente medaglie
+  o altri disegni sopra il titolo.
+- Se il premio non c'è, lo stesso riquadro col pacchetto grigio e una spunta, "Già preso", e la frase dipende dal
+  motivo: **il boss** ("Premio di oggi": un pacchetto al giorno, torna domani), **le altre battaglie** (danno il
+  pacchetto solo la prima volta; il boss ne dà uno ogni giorno). Un solo pulsante, Battaglie. Nella sfida tra due
+  giocatori una riga dice che non ci sono premi.
+- **Schermata di sconfitta** che non fa sentire in colpa: titolo argento, "Questa volta ha vinto <nemico>", lo stesso
+  tabellone, e solo **Battaglie** e **Riprova** (niente "Cambia mazzo" né consigli: il mazzo si cambia da Battaglie).
+- Pareggio impossibile: dopo 40 turni con i mazzi uguali si va allo spareggio, fino alla prossima mano vinta.
 
 ## Vincoli
 
@@ -188,7 +195,7 @@ Prese prima di costruire la seconda versione; dove il resto del documento dice a
 | Fotocamera assente o permesso negato | **Solo un messaggio** che spiega come dare il permesso: servono tutti e due i QR, quindi senza fotocamera non si gioca. |
 | Lettura del QR | Con il lettore integrato del browser (`BarcodeDetector`) dove c'è, altrimenti con una libreria copiata nel repository (su iPhone serve sempre). |
 | Sblocco | Il pulsante "Sfida un amico" è **disattivato finché non si vince la prima battaglia** contro il computer; dentro il pulsante, sotto il titolo, una riga piccola dice perché ("Vinci la prima battaglia per sbloccarla"). |
-| Premi, regole | Come sopra: nessun premio, mazzo di 10 e 50 turni. La partita in corso si salva nel telefono e sopravvive a una ricarica. |
+| Premi, regole | Come sopra: nessun premio, mazzo di 10 e 40 turni. La partita in corso si salva nel telefono e sopravvive a una ricarica. |
 
 ## Architettura scelta: QR iniziale + lockstep deterministico
 
@@ -233,7 +240,7 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 ## Ruoli
 
 - Giocatore **A** = chi ha il nonce più basso, giocatore **B** = l'altro. In caso di nonce uguali si rigenera.
-- Chi sceglie la statistica: A al primo turno, poi chi ha vinto il turno precedente; in caso di pareggio sceglie di nuovo lo stesso giocatore (nello spareggio, dopo il 50° turno, sceglie l'altro).
+- Chi sceglie la statistica: A al primo turno, poi chi ha vinto il turno precedente; in caso di pareggio sceglie di nuovo lo stesso giocatore (nello spareggio, dopo il 40° turno, sceglie l'altro).
 
 ## Il turno, sullo schermo
 

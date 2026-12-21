@@ -25,6 +25,9 @@ let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = 
 const svg = (d, w = 2.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const X = svg('<path d="M6 6l12 12M18 6 6 18"/>');
 const UNDO = svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 2.4);
+const RETRY = svg('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>');
+const CLOCK = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 2.2);
+const UNLOCK = svg('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>', 2.4);
 const foeText = () => cfg.pvp ? cfg.foe : t('enemy.' + cfg.enemy.id);
 const foeName = () => esc(foeText());
 const glow = c => $('fightDlg').style.setProperty('--glow', c || 'transparent');
@@ -33,7 +36,7 @@ const glow = c => $('fightDlg').style.setProperty('--glow', c || 'transparent');
 const later = (ms, fn) => { const mine = b; setTimeout(() => { if (b && b === mine) fn(); }, ms); };
 
 /**
- * Start a battle. Against the computer: c = { index, enemy, deck, tutorial, onAgain, onDeck }. Between two phones:
+ * Start a battle. Against the computer: c = { index, enemy, deck, tutorial, onAgain }. Between two phones:
  * c = { pvp: match (pvp.js, saved after every move), foe: the other's name, onClose }.
  */
 export function start(c) {
@@ -291,34 +294,47 @@ function end() {
   phase = 'end';
   $('fightDlg').classList.remove('sudden');
   const won = b.over === 'p', name = foeName();
-  let reward = '', unlocked = '', buttons, loseText = 'end.loseText';
+  let prize = '', unlocked = '', buttons, loseText = 'end.loseText';
   if (cfg.pvp) {
     // No prize between two phones; the rematch needs no new QR: both tap it, and the other player starts.
     loseText = 'pvp.loseText';
-    reward = `<p class="end-note">${t('pvp.noReward')}</p>`;
-    buttons = `<button class="btn pri end-again" data-act="again">${t('pvp.again')}</button><p class="end-note small">${t('pvp.againHint')}</p><button class="btn" data-act="back">${t('pvp.exit')}</button>`;
+    prize = `<p class="end-note">${t('pvp.noReward')}</p>`;
+    buttons = `<button class="btn pri end-wide" data-act="again">${t('pvp.again')}</button><p class="end-note small">${t('pvp.againHint')}</p><button class="btn" data-act="back">${t('pvp.exit')}</button>`;
   } else {
     const i = cfg.index, before = rewardState(duel(), i, key(Date.now()));
     const packs = won ? winBattle(i) : 0;
     if (cfg.tutorial) duelSeen('tutorial');
     unlocked = won && before === 'first' && i < BOSS ? (i + 1 < BOSS ? t('enemy.' + ENEMIES[i + 1].id) : t('duel.bossToday')) : '';
-    if (packs) reward = `<div class="bigpack">${packHTML()}</div><div class="end-reward">${t('end.reward', { n: packs })}</div>`;
-    else if (won) reward = `<p class="end-note">${t(before === 'done' ? 'end.rewardDone' : 'end.rewardNone')}</p>`;
+    if (packs) prize = prizeHTML('', t('end.prize'), t('end.reward', { n: packs }), t('end.prizeHint'));
+    // No pack: the boss gives one a day (come back tomorrow), the other battles only on the first win.
+    else if (won) prize = before === 'done'
+      ? prizeHTML('taken', t('end.takenDay'), t('end.taken'), t('end.takenBoss'))
+      : prizeHTML('taken', t('end.prize'), t('end.taken'), t('end.takenOnce'));
     buttons = won
-      ? `<div class="row">${packs ? `<button class="btn" data-act="back">${t('end.back')}</button><button class="btn pri" data-act="open">${t('end.open')}</button>` : `<button class="btn pri" data-act="back">${t('end.back')}</button>`}</div>`
-      : `<button class="btn pri end-again" data-act="again">${t('end.again')}</button><div class="row"><button class="btn" data-act="back">${t('end.back')}</button><button class="btn" data-act="deck">${t('end.deck')}</button></div>`;
+      ? packs ? `<div class="row"><button class="btn" data-act="back">${t('end.back')}</button><button class="btn pri" data-act="open">${ICONS.hex}${t('end.open')}</button></div>`
+        : `<button class="btn pri end-wide" data-act="back">${t('end.back')}</button>`
+      : `<div class="row"><button class="btn" data-act="back">${t('end.back')}</button><button class="btn pri" data-act="again">${RETRY}${t('end.again')}</button></div>`;
   }
-  glow(won ? '#e0a92a' : '');
-  const title = t(b.over === 'p' ? 'end.win' : b.over === 'e' ? 'end.lose' : 'end.draw');
-  const text = t(won ? 'end.winText' : b.over === 'e' ? loseText : 'end.drawText', { name, turns: b.turn });
-  $('fight').innerHTML = `<div class="ft-end ${won ? 'win' : 'lose'}">${won && !still() ? confetti() : ''}
+  glow();
+  const title = t(won ? 'end.win' : b.over === 'e' ? 'end.lose' : 'end.draw');
+  const text = t(won ? 'end.winText' : b.over === 'e' ? loseText : 'end.drawText', { name: `<b>${name}</b>` });
+  const p = b.p.length, e = b.e.length;
+  $('fight').innerHTML = `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
 <h2 class="end-t">${title}</h2>
 <p class="end-p">${text}</p>
-<div class="end-score">${t('end.score', { p: b.p.length, e: b.e.length })}</div>
-${reward}
-${unlocked ? `<p class="end-unl">${t('end.unlocked', { name: esc(unlocked) })}</p>` : ''}
+<div class="es"><div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${e}</b><span>${name}</span></div></div>
+<div class="es-bar" aria-hidden="true">${p ? `<i class="p" style="flex:${p}"></i>` : ''}${e ? `<i class="e" style="flex:${e}"></i>` : ''}</div>
+<div class="es-turns">${CLOCK}${t('end.turns', { n: b.turn })}</div></div>
+${prize}
+${unlocked ? `<div class="eu"><span class="eu-ic">${UNLOCK}</span><span class="eu-t">${t('end.unlocked')}<b>${esc(unlocked)}</b></span></div>` : ''}
 <div class="end-btns">${buttons}</div></div>`;
   buzz(won ? [40, 60, 80, 60, 120] : 40);
+}
+
+/** The prize box: the pack and three lines; 'taken' when the win gave none (the pack grey, with a check). */
+function prizeHTML(cls, kicker, value, hint) {
+  return `<div class="ep ${cls}"><div class="ep-pack">${packHTML()}${cls ? `<span class="ep-ok">${ICONS.owned}</span>` : ''}</div>
+<div><div class="ep-k">${kicker}</div><div class="ep-v">${value}</div><div class="ep-s">${hint}</div></div></div>`;
 }
 
 function again() {
@@ -355,7 +371,6 @@ export function init(cat, opts) {
     if (act === 'back') return close();
     if (act === 'open') return close(goPacks);
     if (act === 'again') return again();
-    if (act === 'deck') return close(cfg.onDeck);
   });
   // Esc or the back gesture: during a battle, ask first; on the end screen it is like "Esci".
   $('fightDlg').addEventListener('cancel', e => { e.preventDefault(); if (phase === 'end') close(); else askQuit(); });

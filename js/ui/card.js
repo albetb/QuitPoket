@@ -18,7 +18,7 @@ export const ICONS = {
 };
 
 /** Rarity symbol: one diamond per level; the Legendary (top level) is a single rounded star with a light facet. */
-const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/><path d="M9.6 8.2 12 5.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></svg>';
+const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/></svg>';
 export const rarMark = r => r === RARITIES.length - 1 ? STAR : '<i></i>'.repeat(r + 1);
 
 const pad3 = n => String(n).padStart(3, '0');

@@ -242,7 +242,7 @@ function go() {
   if (!ids || !validDeck(g, ids)) return;
   $('preDlg').close();
   const i = chosen, en = enemyOf(i, today());
-  fight.start({ index: i, enemy: en, deck: ids, tutorial: !d.seen.tutorial, onAgain: () => openPre(i), onDeck: () => openDeck(d.sel) });
+  fight.start({ index: i, enemy: en, deck: ids, tutorial: !d.seen.tutorial, onAgain: () => openPre(i) });
 }
 
 export function init(cat, { goPacks }) {
