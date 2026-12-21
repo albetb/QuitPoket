@@ -1,8 +1,9 @@
 // Holiday gift. Pure, like packs.js. On Christmas, Easter, Ferragosto (15 August) and Halloween, whoever
-// opens the app that day gets a pop-up with the season's greetings and extra packs, once per holiday.
-// The gift is given when the pop-up's button is pressed; missed, it is not given later.
-import { pad } from './util.js';
-import { HOLIDAY_PACKS } from './appsettings.js';
+// opens the app that day or in the HOLIDAY_LATE days after it gets a pop-up with the season's greetings and extra
+// packs, once per holiday (g.holiday = the day of the last holiday taken). The gift is given when the pop-up's button
+// is pressed; missed in those days, it is not given later.
+import { pad, prevKey } from './util.js';
+import { HOLIDAY_PACKS, HOLIDAY_LATE } from './appsettings.js';
 
 /** Easter Sunday of year y (Gregorian calendar), as a day key. */
 export function easter(y) {
@@ -22,10 +23,13 @@ export function holidayOn(k) {
   return FIXED[k.slice(5)] || null;
 }
 
-/** Today's gift still to take ({id, day}), or null. */
+/** The gift still to take today ({id, day: the holiday's day}): a holiday today or in the last HOLIDAY_LATE days. */
 export function holidayGift(g, today) {
-  const id = holidayOn(today);
-  return id && g.holiday !== today ? { id, day: today } : null;
+  for (let k = today, i = 0; i <= HOLIDAY_LATE; i++, k = prevKey(k)) {
+    const id = holidayOn(k);
+    if (id) return g.holiday !== k ? { id, day: k } : null;
+  }
+  return null;
 }
 
 /** Take the gift: once per holiday. Returns the extra packs given. */

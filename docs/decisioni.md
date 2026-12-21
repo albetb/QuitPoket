@@ -92,9 +92,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 
 ## Feste
 
-- A **Natale, Pasqua, Ferragosto e Halloween**, chi apre l'app quel giorno riceve un popup di auguri (testo diverso
-  per ogni festa) con **10 pacchetti extra**, una volta per festa. Se il giorno passa senza aprire l'app, il regalo
-  non arriva più.
+- A **Natale, Pasqua, Ferragosto e Halloween**, chi apre l'app quel giorno o nei **2 giorni dopo** riceve un popup
+  di auguri (testo diverso per ogni festa) con **10 pacchetti extra**, una volta per festa (l'anno dopo di nuovo).
+  Se passano anche i 2 giorni dopo senza aprire l'app, il regalo non arriva più.
 - Il popup resta finché non si preme "Grazie!", che dà i pacchetti. Se è anche domenica, prima la festa, poi la
   scelta della domenica (Pasqua lo è sempre).
 

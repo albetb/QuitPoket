@@ -25,6 +25,13 @@ export const nextKey = k => {
   return key(d);
 };
 
+/** Day before a 'YYYY-MM-DD' key. */
+export const prevKey = k => {
+  const d = parse(k);
+  d.setDate(d.getDate() - 1);
+  return key(d);
+};
+
 /** Timestamp of the midnight that starts the day of ms. */
 export const startOfDay = ms => {
   const d = new Date(ms);

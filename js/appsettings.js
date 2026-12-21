@@ -36,6 +36,7 @@ export const BIG = 3;               // lowering the average gives BIG times the 
 
 // ---- Holidays (holidays.js) ----
 export const HOLIDAY_PACKS = 10;    // extra packs on Christmas, Easter, Ferragosto and Halloween
+export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift can still be taken
 
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
 export const DECK_SIZE = 10;        // cards in a deck, the player's and every enemy's

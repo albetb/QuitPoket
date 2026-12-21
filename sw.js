@@ -1,6 +1,6 @@
 // Offline support. App files: network first (so updates arrive as soon as you are online),
 // cached copy when offline. Fonts: cache first.
-const CACHE = 'quitpoket-v89';
+const CACHE = 'quitpoket-v90';
 
 const APP = [
   './', 'index.html', 'manifest.webmanifest',
