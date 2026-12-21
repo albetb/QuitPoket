@@ -141,9 +141,23 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   (`fonti/clp-annex-vi-atp23.xlsx`). Quando una fonte classifica i composti e non l'elemento (arsenico, cromo,
   nichel, piombo) si usa la forma presente nel fumo; il motivo è nella colonna `note` del foglio.
 
+## Sfida
+
+Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md). In breve:
+
+- Battaglie a carte contro il computer (regole del Top Quartetto): mazzo di 10 carte diverse della collezione, fino a
+  4 mazzi salvati, mazzi mescolati, massimo 50 turni (poi vince il mazzo più grande; a mazzi uguali il punto dopo).
+- L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
+- 10 battaglie in ordine, ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
+  l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
+  dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
+- Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia.
+- La sfida tra due giocatori c'è come pulsante disattivato ("Prossimamente").
+- Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
+
 ## Interfaccia
 
-- **Tre tab**: Tracker, Pacchetti (badge rosso con i pacchetti da aprire), Collezione (punto per le carte nuove).
+- **Quattro tab**: Tracker, Pacchetti (badge rosso con i pacchetti da aprire), Collezione (punto per le carte nuove), Sfida.
 - L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
   che la tab è stata vista (non a ogni apertura: registrare una sigaretta deve restare immediato).
 - Ingranaggio delle impostazioni **solo nella tab Tracker**.

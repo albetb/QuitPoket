@@ -46,7 +46,11 @@ garantita del benvenuto è decisa in `actions.openPack`, insieme a quella dopo 1
 Leggendarie (`game.dry`, `pityDue`/`countDry`).
 La carta da girare (in un pacchetto e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
 (carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
-Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`. I test sono divisi per modulo
+Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`.
+**Sfida (battaglie a carte)**: regole pure in `battle.js` (stesso seme e scelte = stessa partita), nemici e boss del
+giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e
+`ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s). Dettagli in
+[docs/modalita-sfida.md](docs/modalita-sfida.md). I test sono divisi per modulo
 (`tests/<modulo>.test.js`, con il mondo finto condiviso in `tests/world.js`).
 
 ## Trappole

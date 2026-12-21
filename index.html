@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/card.css">
 <link rel="stylesheet" href="css/packs.css">
 <link rel="stylesheet" href="css/album.css">
+<link rel="stylesheet" href="css/duel.css">
 <script type="module" src="js/main.js"></script>
 <!-- Every module and the catalogue are requested at once, not one import level at a time (each level was a
      round trip on a phone). A new module goes here too. -->
@@ -34,6 +35,9 @@
 <link rel="modulepreload" href="js/weekly.js">
 <link rel="modulepreload" href="js/holidays.js">
 <link rel="modulepreload" href="js/actions.js">
+<link rel="modulepreload" href="js/battle.js">
+<link rel="modulepreload" href="js/duel.js">
+<link rel="modulepreload" href="js/enemies.js">
 <link rel="modulepreload" href="js/ui/tracker.js">
 <link rel="modulepreload" href="js/ui/packs.js">
 <link rel="modulepreload" href="js/ui/album.js">
@@ -44,6 +48,8 @@
 <link rel="modulepreload" href="js/ui/settings.js">
 <link rel="modulepreload" href="js/ui/weekly.js">
 <link rel="modulepreload" href="js/ui/holiday.js">
+<link rel="modulepreload" href="js/ui/duel.js">
+<link rel="modulepreload" href="js/ui/fight.js">
 <link rel="preload" href="data/sostanze.json" as="fetch" crossorigin>
 </head>
 <body>
@@ -123,10 +129,16 @@
  </main>
 </div>
 
+<!-- ============ Sfida ============ -->
+<div id="view-sfida" hidden>
+ <main class="wrap" id="duelMain"></main>
+</div>
+
 <div class="tabs"><nav data-i18n-attr="aria-label:app.sections">
  <a href="#" data-v="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="4"/></svg><span data-i18n="tab.tracker"></span></a>
  <a href="#pacchetti" data-v="pacchetti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 6.5h14M5 17.5h14"/><path d="M12 9.2l2.4 1.4v2.8L12 14.8l-2.4-1.4v-2.8z"/></svg><span data-i18n="tab.packs"></span><span class="badge" id="pkBadge" hidden></span></a>
  <a href="#collezione" data-v="album"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="13" height="13" rx="2.5"/><path d="M4.5 15.5A2 2 0 0 1 2.5 13.5v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg><span data-i18n="tab.album"></span><span class="badge dot" id="alBadge" hidden></span></a>
+ <a href="#sfida" data-v="sfida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg><span data-i18n="tab.duel"></span></a>
 </nav></div>
 
 <!-- ============ Sheets ============ -->
@@ -262,6 +274,52 @@
   <h3 id="holT"></h3>
   <p id="holTxt"></p>
   <button class="btn pri" id="holOk" data-i18n="holiday.ok"></button>
+ </div>
+</dialog>
+
+<dialog id="deckDlg" class="full" data-locked="1" data-i18n-attr="aria-label:duel.decks">
+ <div class="dk-ed">
+  <div class="dk-top"><h3 id="dkTitle"></h3><span class="dk-count" id="dkCount" aria-live="polite"></span></div>
+  <div class="dk-hint" id="dkHint" data-i18n="deck.hint"></div>
+  <div class="dkgrid" id="dkGrid"></div>
+  <div class="row dk-foot"><button class="btn danger" id="dkDel" data-i18n="deck.delete"></button><button class="btn" id="dkCancel" data-i18n="common.cancel"></button><button class="btn pri" id="dkSave" data-i18n="deck.save"></button></div>
+ </div>
+</dialog>
+
+<dialog id="preDlg">
+ <div class="sheet" id="preBody"></div>
+</dialog>
+
+<dialog id="fightDlg" class="full" data-locked="1" data-i18n-attr="aria-label:fight.dialog">
+ <div class="glow"></div>
+ <div class="ft" id="fight"></div>
+</dialog>
+
+<dialog id="quitDlg" class="pop" aria-labelledby="quitT">
+ <div class="popin">
+  <h3 id="quitT" data-i18n="fight.quitTitle"></h3>
+  <p data-i18n="fight.quitText"></p>
+  <div class="row"><button class="btn danger" id="quitYes" data-i18n="fight.quitYes"></button><button class="btn pri" id="quitNo" autofocus data-i18n="fight.quitNo"></button></div>
+ </div>
+</dialog>
+
+<dialog id="duelIntroDlg" class="pop" aria-labelledby="duelIntroT">
+ <div class="popin">
+  <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#art-sh)"><g transform="rotate(-14 32 34)"><rect x="9" y="14" width="24" height="34" rx="4" fill="url(#art-teal)"/><rect x="31" y="14" width="24" height="34" rx="4" fill="url(#art-red)"/></g><circle cx="32" cy="33" r="10" fill="url(#art-gold)"/></g><path d="M28.5 29l7 8M35.5 29l-7 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><use href="#art-spark" x="48" y="4" width="10" height="10"/><use href="#art-spark" x="4" y="46" width="8" height="8"/></svg></div>
+  <h3 id="duelIntroT" data-i18n="duel.introTitle"></h3>
+  <p data-i18n="duel.introP1"></p>
+  <p data-i18n="duel.introP2"></p>
+  <button class="btn pri" id="duelIntroOk" autofocus></button>
+ </div>
+</dialog>
+
+<dialog id="deckIntroDlg" class="pop" aria-labelledby="deckIntroT">
+ <div class="popin">
+  <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#art-sh)"><rect x="14" y="16" width="26" height="36" rx="4" fill="url(#art-teall)" transform="rotate(-12 27 34)"/><rect x="20" y="13" width="26" height="36" rx="4" fill="url(#art-teal)"/><rect x="26" y="10" width="26" height="36" rx="4" fill="url(#art-green)" transform="rotate(10 39 28)"/></g><use href="#art-spark" x="50" y="40" width="10" height="10"/></svg></div>
+  <h3 id="deckIntroT" data-i18n="deck.introTitle"></h3>
+  <p data-i18n="deck.introP1"></p>
+  <p data-i18n="deck.introP2"></p>
+  <button class="btn pri" id="deckIntroOk" autofocus data-i18n="deck.introOk"></button>
  </div>
 </dialog>
 

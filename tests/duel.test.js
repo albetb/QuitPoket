@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { duelOf, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
+import { BATTLES, BOSS } from '../js/enemies.js';
+import { MAX_DECKS, BATTLE_PACKS } from '../js/appsettings.js';
+
+// A game owning cards 1..n (card 1 twice: a duplicate still counts once).
+const game = (n = 20) => {
+  const coll = {};
+  for (let i = 1; i <= n; i++) coll[i] = 1;
+  coll[1] = 2;
+  return { coll, extra: 0 };
+};
+const ten = (from = 1) => Array.from({ length: 10 }, (_, i) => from + i);
+
+test('duel: created on first use, in older games too', () => {
+  const g = game();
+  assert.equal(g.duel, undefined);
+  assert.deepEqual(duelOf(g), { decks: [], sel: 0, won: 0, daily: '', seen: {} });
+  assert.equal(duelOf(g), g.duel);
+  assert.deepEqual(ownedIds(game(3)), [1, 2, 3]);
+});
+
+test('duel: a deck is 10 different cards you own; at most 4 are saved', () => {
+  const g = game();
+  assert.ok(validDeck(g, ten()));
+  assert.ok(!validDeck(g, ten().slice(1)));                // 9 cards
+  assert.ok(!validDeck(g, [...ten().slice(1), 2]));        // a card twice
+  assert.ok(!validDeck(g, ten(12)));                       // card 21 not owned
+  assert.equal(saveDeck(g, null, ten(12)), -1);
+  for (let i = 0; i < MAX_DECKS; i++) assert.equal(saveDeck(g, null, ten(1 + i)), i);
+  assert.equal(saveDeck(g, null, ten(5)), -1);             // no room
+  assert.equal(g.duel.sel, MAX_DECKS - 1);                 // the last saved is the one used
+  assert.equal(saveDeck(g, 0, ten(11)), 0);                // edit
+  assert.deepEqual(g.duel.decks[0], ten(11));
+  assert.deepEqual(battleDeck(g), ten(11));
+  deleteDeck(g, 0);
+  assert.equal(g.duel.decks.length, MAX_DECKS - 1);
+  deleteDeck(g, 0); deleteDeck(g, 0); deleteDeck(g, 0);
+  assert.equal(battleDeck(g), null);
+});
+
+test('duel: battles open in order, each pays a pack the first time', () => {
+  const g = game(), d = duelOf(g), day = '2026-12-21';
+  assert.ok(isOpen(d, 0) && !isOpen(d, 1));
+  assert.equal(rewardState(d, 1, day), 'locked');
+  assert.equal(winBattle(g, 1, day), 0);                   // locked: nothing
+  assert.equal(winBattle(g, 0, day), BATTLE_PACKS);
+  assert.equal(d.won, 1);
+  assert.equal(rewardState(d, 0, day), 'none');            // won again: no pack
+  assert.equal(winBattle(g, 0, day), 0);
+  assert.ok(isOpen(d, 1));
+  assert.equal(g.extra, BATTLE_PACKS);
+});
+
+test('duel: the boss pays once a day after its first win', () => {
+  const g = game(), d = duelOf(g);
+  d.won = BOSS;
+  assert.equal(rewardState(d, BOSS, '2026-12-21'), 'first');
+  assert.equal(winBattle(g, BOSS, '2026-12-21'), BATTLE_PACKS);
+  assert.ok(allWon(d));
+  assert.equal(d.won, BATTLES);
+  assert.equal(rewardState(d, BOSS, '2026-12-21'), 'done'); // the first win counts as today's
+  assert.equal(winBattle(g, BOSS, '2026-12-21'), 0);
+  assert.equal(rewardState(d, BOSS, '2026-12-22'), 'daily');
+  assert.equal(winBattle(g, BOSS, '2026-12-22'), BATTLE_PACKS);
+  assert.equal(winBattle(g, BOSS, '2026-12-22'), 0);
+  assert.equal(rewardState(d, 3, '2026-12-22'), 'none');
+  assert.equal(g.extra, 2 * BATTLE_PACKS);
+});

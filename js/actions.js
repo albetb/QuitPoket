@@ -6,6 +6,7 @@ import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry } from './cards.js';
+import { duelOf, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
 import { key } from './util.js';
 
 export const ctx = { charge: dayCharge, get media() { return state.cfg.base; } };
@@ -143,4 +144,34 @@ export const newPackArrived = () => {
 
 export function markSeen(id) {
   if (state.game?.seen && id in state.game.seen) { delete state.game.seen[id]; commit(); }
+}
+
+/* ---- Sfida (duel.js) ---- */
+
+/** The Sfida tab's data (decks, battles won), created on first use; null before the game exists. */
+export const duel = () => state.game ? duelOf(state.game) : null;
+
+/** Save a deck at index i (null = new). Returns its index, or -1. */
+export function saveDeck(i, ids) {
+  const r = storeDeck(state.game, i, ids);
+  if (r >= 0) update();
+  return r;
+}
+
+export function deleteDeck(i) { dropDeck(state.game, i); update(); }
+
+export function selectDeck(i) { duelOf(state.game).sel = i; update(); }
+
+/** An explanation of the Sfida tab ('tab' | 'deck' | 'tutorial') has been shown. */
+export function duelSeen(k) {
+  const d = duelOf(state.game);
+  if (!d.seen[k]) { d.seen[k] = true; commit(); }
+}
+
+/** Battle i won today. Returns the extra packs given. */
+export function winBattle(i) {
+  sync();
+  const n = recordWin(state.game, i, key(Date.now()));
+  update();
+  return n;
 }

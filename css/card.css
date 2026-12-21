@@ -19,6 +19,7 @@
 .c-top{display:flex;justify-content:space-between;align-items:center;font:800 6.5cqw/1 Nunito,sans-serif;color:var(--mute)}
 .c-rar{display:flex;gap:1.2cqw}
 .c-rar i{width:4cqw;height:4cqw;transform:rotate(45deg);border-radius:.8cqw;background:var(--rc)}
+.c-rar .star{width:8cqw;height:8cqw;margin:-2cqw -1cqw;filter:drop-shadow(0 .6cqw .8cqw color-mix(in srgb,var(--rc) 55%,transparent))}
 .c-art{flex:1;border-radius:4cqw;background:radial-gradient(circle at 35% 30%,var(--card),var(--inset) 80%);box-shadow:inset 0 1px 4px var(--sh);display:grid;place-items:center;overflow:hidden}
 .c-art svg{width:82%;height:82%}
 /* Long names shrink to fit the card width (85cqw of text space) instead of being cut. */

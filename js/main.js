@@ -10,9 +10,10 @@ import * as album from './ui/album.js';
 import * as settings from './ui/settings.js';
 import * as weekly from './ui/weekly.js';
 import * as holiday from './ui/holiday.js';
+import * as duel from './ui/duel.js';
 
-const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album' }; // view -> title text
-const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album' };
+const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album', sfida: 'tab.duel' }; // view -> title text
+const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfida' };
 let current = null;
 
 function route() {
@@ -21,6 +22,7 @@ function route() {
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
   if (v === 'album') album.render(); // its grid is not kept up to date while hidden
+  if (v === 'sfida') { duel.render(); if (state.setup.done) duel.enter(); }
   for (const a of document.querySelectorAll('.tabs a')) {
     if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -59,6 +61,7 @@ function renderAll() {
   tracker.render();
   packs.render();
   album.render();
+  duel.render();
   const n = album.newCount();
   $('alBadge').hidden = !n;
   $('alBadge').textContent = n;
@@ -87,6 +90,7 @@ async function boot() {
   catch (e) { tracker.toast(t('error.catalog')); }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
+  duel.init(catalog, { goPacks: () => { location.hash = '#pacchetti'; } });
   weekly.init({ onPacks: gotPacks });
   holiday.init({ onPacks: gotPacks });
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });

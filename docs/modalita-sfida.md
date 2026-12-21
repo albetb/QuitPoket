@@ -4,7 +4,7 @@ Documento di progetto per Claude Code. Descrive la tab **Sfida**: battaglie a ca
 
 **Prima versione: solo battaglie contro il computer.** Il pulsante della sfida tra due giocatori c'è già, ma è disattivato con la scritta **"Prossimamente"**. Tutto quello che riguarda il QR e i due telefoni (da "Architettura scelta" in poi) è per una versione successiva.
 
-Stato: **definita**, nessun codice scritto. Le regole sono in "Decisioni prese".
+Stato: **prima versione costruita** (battaglie contro il computer). Codice: `js/battle.js` (regole, puro), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia); test in `tests/battle.test.js` e `tests/duel.test.js`. Numeri da tarare in `js/appsettings.js`.
 
 ## Contesto
 
@@ -76,7 +76,9 @@ Stesse regole della sfida tra due giocatori (mazzo di 10, 50 turni, piatto), ma 
 
 - **Mazzi fissi, scritti a mano da noi** (in un file di dati, non generati), uno per battaglia, di difficoltà crescente. La prima ha solo carte deboli, così si vince con le carte dei pacchetti di benvenuto.
 - **Battaglia finale: tre mazzi** di potenza più o meno uguale. Ognuno ha **3 Leggendarie, 5 Epiche e 2 Rare**: deve essere difficile da battere.
-- Ogni giorno la battaglia finale usa **uno dei tre mazzi, scelto a caso ma fisso per tutta la giornata**: la scelta dipende dalla data (per esempio un hash del giorno), così ricaricare l'app o perdere e rigiocare non cambia il mazzo.
+- Ogni giorno la battaglia finale usa **uno dei tre boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
+  - Il boss dipende **solo dalla data del calendario**: tutti quelli che giocano nello stesso giorno trovano lo stesso boss, e ricaricare l'app o perdere e rigiocare non lo cambia.
+  - Calcolo: numero di giorni tra una data fissa di partenza e la data di oggi (giorno locale, come il resto dell'app), modulo 3. Si contano i giorni di calendario, non le ore, così l'ora legale non sposta il conto.
 - Le Leggendarie sono 5 in tutto: i tre mazzi finali ne condividono alcune, ed è normale (il computer non le "possiede").
 - Un test controlla che ogni mazzo abbia 10 carte diverse ed esistenti, e che i tre mazzi finali rispettino 3/5/2.
 
@@ -87,7 +89,50 @@ Proposta, da tarare provando. Oltre al mazzo, cresce la **strategia del computer
   - livelli medi: sceglie la statistica più alta della sua carta;
   - livelli alti: sceglie la statistica più forte rispetto alle altre carte (per esempio Cuore 3 è forte, perché quasi tutte le carte hanno Cuore 0).
 - Il computer non bara: non guarda la carta del giocatore.
-- Ogni battaglia ha un nome e un avversario riconoscibile (da definire), per dare il senso di un percorso.
+### I 10 nemici (proposta)
+
+Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa classe chimica o stessa origine): giocando si impara anche da dove vengono. I nomi vanno nei testi (`locales/it.js`, `en.js`, `es.js`), i mazzi in un file di dati.
+
+| # | Nemico | Famiglia | Carte | Rarità C/NC/R/E/L |
+|---|---|---|---|---|
+| 1 | **La Griglia** | ammine che si formano anche cuocendo la carne alla brace | IQ, PhIP, Glu-P-1, Glu-P-2, Trp-P-1, Trp-P-2, A-α-C, MeA-α-C, Acetammide, Acido caffeico | 9/1/0/0/0 |
+| 2 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di etile, di isoamile, di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 1/9/0/0/0 |
+| 3 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Ciclopenta[cd]pirene, Dibenzo[a,h]pirene, Dibenzo[a,i]pirene, Naftalene | 0/3/7/0/0 |
+| 4 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NMEA, NPIP, NPYR, NSAR, NNK, NNN | 4/4/2/0/0 |
+| 5 | **La Fabbrica** | solventi e materie plastiche | Toluene, Stirene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene, Cresoli | 0/2/6/2/0 |
+| 6 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Crotonaldeide, Furfurale, Diacetile, 2,3-Pentandione, Furano, Ammoniaca | 0/3/5/2/0 |
+| 7 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Cromo, Piombo, Nichel, Cobalto, Mercurio, Selenio, Arsenico, Berillio, Polonio-210, Uranio-238 | 0/2/1/7/0 |
+| 8 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, o-Toluidina, Benzo[a]pirene, Aflatossina B1, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/5/4/1 |
+| 9 | **La Nube** | i gas e i vapori del fumo | Monossido di carbonio, Acido cianidrico, Ossido di etilene, 1,3-Butadiene, Acroleina, Isoprene, Idrazina, Uranio-235, 2-Nitropropano, Anabasina | 0/2/1/5/2 |
+| 10 | **Il boss del giorno** | il meglio di tutto: tre boss, uno al giorno | vedi sotto | 0/0/2/5/3 |
+
+**Il boss del giorno**: tre boss diversi, ognuno con il suo nome e il suo mazzo (3 Leggendarie, 5 Epiche, 2 Rare). Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono tre versioni dello stesso scontro finale.
+
+| Boss | Perché il nome | EN / ES | Leggendarie | Epiche | Rare |
+|---|---|---|---|---|---|
+| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Acroleina, Benzene, Cadmio | Ossido di etilene, Monossido di carbonio, Cobalto, Benzo[a]pirene, Idrazina | 4-Amminobifenile, Fenolo |
+| **Baronessa Nicotina** | l'unico dei tre con la Nicotina, più l'Acetaldeide che ne rafforza l'effetto | Baroness Nicotine / Baronesa Nicotina | 1,3-Butadiene, Nicotina, Acroleina | Acetaldeide, Acrilonitrile, Arsenico, Nichel, Acido cianidrico | 2-Naftilammina, Ammoniaca |
+| **Lord Posacenere** | il più "pesante": Cadmio, Cromo, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Benzene, 1,3-Butadiene, Cadmio | Formaldeide, Cromo, Piombo, Nitrobenzene, Monossido di carbonio | o-Toluidina, Glicole etilenico |
+
+Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app sul tabacco).
+
+### Verifica con una simulazione
+
+Nota: nella prima versione l'Uranio-235 di Lord Posacenere è stato sostituito dal Monossido di carbonio: con il giocatore che attacca sempre per primo, il mazzo era più facile degli altri due (90% di vittorie con le carte migliori, ora 74%, come gli altri boss). Le strategie del computer seguono la posizione: battaglie 1–3 a caso, 4–6 la più alta, 7–10 la più rara.
+
+Simulazione di 2000 partite per nemico, con le regole di questo documento e le strategie del computer descritte sopra (livelli 1–3 a caso, 4–6 la più alta, 7–10 la più rara). Percentuale di vittorie del giocatore, che sceglie la statistica più rara della sua carta:
+
+| Mazzo del giocatore | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 (Don / Baronessa / Lord) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Solo pacchetti di benvenuto | 100% | 94% | 97% | 91% | 68% | 54% | 36% | 28% | 20% | 14/14/15% |
+| Dopo circa 40 pacchetti | 100% | 100% | 99% | 99% | 95% | 92% | 71% | 52% | 46% | 34/30/40% |
+| Le 10 carte migliori del gioco | 100% | 100% | 100% | 100% | 99% | 97% | 90% | 87% | 74% | 60/65/75% |
+
+- Se il giocatore sceglie semplicemente il valore più alto (senza pensare a quanto è raro), vince molto meno dalla 5 in poi: con le 10 carte migliori, circa 30% contro i boss del giorno.
+- Le prime 4 sono quasi regalate: servono a imparare e a ricevere i primi pacchetti.
+- I boss del giorno sono difficili anche con le carte migliori, come voluto; i tre mazzi hanno più o meno la stessa forza.
+- Il mazzo 8 (Il Gruppo 1) è forte sul Cancro: si batte scegliendo le altre statistiche, una buona lezione prima della 9.
+- Da ritoccare provando dal vivo.
 
 ### Il turno contro il computer
 

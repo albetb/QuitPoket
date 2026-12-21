@@ -36,6 +36,12 @@ export const BIG = 3;               // lowering the average gives BIG times the 
 // ---- Holidays (holidays.js) ----
 export const HOLIDAY_PACKS = 10;    // extra packs on Christmas, Easter, Ferragosto and Halloween
 
+// ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
+export const DECK_SIZE = 10;        // cards in a deck, the player's and every enemy's
+export const MAX_DECKS = 4;         // decks the player can save
+export const MAX_TURNS = 50;        // after this many turns the bigger deck wins (the next point, if they are equal)
+export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
+
 // ---- Average pill colour (ui/tracker.js) ----
 // [highest average, rarity index whose colour it takes], from the lowest; null = any higher average.
 export const BASE_TIERS = [[0, 4], [5, 3], [10, 2], [20, 1], [null, 0]];

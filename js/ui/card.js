@@ -17,6 +17,10 @@ export const ICONS = {
   hex: svg('<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8v6.6M20 16.6l-5.7-3.3M4 16.6l5.7-3.3"/>'),
 };
 
+/** Rarity symbol: one diamond per level; the Legendary (top level) is a single rounded star with a light facet. */
+const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/><path d="M9.6 8.2 12 5.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></svg>';
+const rarMark = r => r === RARITIES.length - 1 ? STAR : '<i></i>'.repeat(r + 1);
+
 const pad3 = n => String(n).padStart(3, '0');
 
 export const rarityName = r => t('rarity.' + RARITIES[r].id);
@@ -33,7 +37,7 @@ function statsRow(c) {
 
 export function front(c, total) {
   const R = RARITIES[c.rarity];
-  return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${rarityName(c.rarity)}">${'<i></i>'.repeat(c.rarity + 1)}</span></div>
+  return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${rarityName(c.rarity)}">${rarMark(c.rarity)}</span></div>
 <div class="c-art">${moleculeSVG(c.mol, c.rarity ? R.color : `color-mix(in srgb, ${R.color} 55%, var(--ink))`)}</div>
 <div class="c-name" style="--len:${[...c.name].length}">${esc(c.name)}</div><div class="c-formula">${esc(c.formula)}</div>
 <div class="c-stats">${statsRow(c)}</div></div>`;
@@ -59,7 +63,7 @@ export function cardHTML(c, total, { mode = 'album', tag = 'div', attrs = '' } =
 
 /** Missing card. With `rarity` (detail carousel) it also shows the rarity's border and symbol, faded. */
 export const missingHTML = (c, rarity = false) => rarity
-  ? `<div class="miss rar" style="--rc:${RARITIES[c.rarity].color}">${ICONS.hex}<b>${pad3(c.id)}</b><span class="c-rar">${'<i></i>'.repeat(c.rarity + 1)}</span></div>`
+  ? `<div class="miss rar" style="--rc:${RARITIES[c.rarity].color}">${ICONS.hex}<b>${pad3(c.id)}</b><span class="c-rar">${rarMark(c.rarity)}</span></div>`
   : `<div class="miss">${ICONS.hex}<b>${pad3(c.id)}</b></div>`;
 
 export const packHTML = (label = '') =>
