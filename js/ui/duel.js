@@ -2,13 +2,13 @@
 // The battle itself is in fight.js. Rules in docs/modalita-sfida.md.
 import { state } from '../store.js';
 import { $, key, esc, nextMidnight, HOUR } from '../util.js';
-import { RARITIES } from '../cards.js';
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState } from '../duel.js';
+import { RARITIES, STATS } from '../cards.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
+import { ownedIds, validDeck, rewardState, cleanName } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, ICONS } from './card.js';
+import { cardHTML, packHTML, ICONS, rarityName, statName } from './card.js';
 import * as fight from './fight.js';
 
 let catalog = [], byId = () => null, html = '';
@@ -21,16 +21,25 @@ const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 const enemyName = en => t('enemy.' + en.id);
 const today = () => key(Date.now());
 const canPlay = g => ownedIds(g).length >= DECK_SIZE;
+/** A deck's name: the one given, else "Mazzo N". */
+const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
-/** Ten diamonds in the colours of the deck's rarities, rarest first. */
+/** Ten diamonds in the colours of the deck's rarities, rarest first (five a row). */
 const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
   .map(c => `<i style="background:${RARITIES[c.rarity].color}"></i>`).join('');
 
+/** The small card of deck i: its name, its rarities and "in use". In the tab it selects the deck (and has the edit
+ *  button); in the sheet before a battle it is only shown. */
+function deckCard(d, i, { pick = true } = {}) {
+  const name = esc(deckName(d, i)), on = i === d.sel;
+  const inner = `<span class="dk-name">${name}</span><span class="dk-gems">${gems(d.decks[i])}</span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
+  return pick
+    ? `<div class="dk${on ? ' on' : ''}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button><button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button></div>`
+    : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;
+}
+
 function decksHTML(d) {
-  const list = d.decks.map((ids, i) => {
-    const name = t('duel.deckN', { n: i + 1 }), on = i === d.sel;
-    return `<div class="dk${on ? ' on' : ''}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}"><span class="dk-name">${name}</span><span class="dk-gems">${gems(ids)}</span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span></button><button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button></div>`;
-  });
+  const list = d.decks.map((_, i) => deckCard(d, i));
   if (d.decks.length < MAX_DECKS) {
     list.push(d.decks.length
       ? `<button class="dk dk-new" data-edit="new">${PLUS}<span>${t('duel.newDeck')}</span></button>`
@@ -38,6 +47,8 @@ function decksHTML(d) {
   }
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2>${d.decks.length ? `<small>${t('duel.decksHint')}</small>` : ''}<div class="dk-list">${list.join('')}</div></section>`;
 }
+
+const pvpHTML = () => `<button class="btn pvp" disabled><span>${t('duel.pvp')}</span><small>${t('duel.soon')}</small></button>`;
 
 /** The mark on the right of a battle: pack still to win, done, locked, or today's boss pack already taken. */
 function markHTML(r) {
@@ -56,10 +67,9 @@ function battlesHTML(d) {
     const en = enemyOf(i, day), r = rewardState(d, i, day), boss = i === BOSS;
     const sub = boss ? t('duel.bossToday') : t('enemy.' + en.id + '.family');
     return `<button class="bt${boss ? ' boss' : ''}${r === 'locked' ? ' locked' : ''}" data-b="${i}"${r === 'locked' ? ' aria-disabled="true"' : ''}>
-<span class="bt-n">${i + 1}</span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
+<span class="bt-n"><span>${i + 1}</span></span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
   });
-  return `<h2 class="duel-h">${t('duel.battles')}</h2><div class="bt-list">${rows.join('')}</div>
-<button class="btn pvp" disabled><span>${t('duel.pvp')}</span><small>${t('duel.soon')}</small></button>`;
+  return `<h2 class="duel-h">${t('duel.battles')}</h2><div class="bt-list">${rows.join('')}</div>`;
 }
 
 export function render() {
@@ -71,9 +81,10 @@ export function render() {
     return;
   }
   const d = duel();
-  const out = canPlay(g)
-    ? decksHTML(d) + battlesHTML(d)
-    : `<section class="soft duel-need"><p>${t('duel.needCards', { need: DECK_SIZE, n: ownedIds(g).length })}</p></section>` + battlesHTML(d);
+  const top = canPlay(g)
+    ? decksHTML(d)
+    : `<section class="soft duel-need"><p>${t('duel.needCards', { need: DECK_SIZE, n: ownedIds(g).length })}</p></section>`;
+  const out = top + pvpHTML() + battlesHTML(d);
   // Redrawn every 30 s (the boss timer): only touch the page when something changed.
   if (out !== html) $('duelMain').innerHTML = html = out;
 }
@@ -87,21 +98,68 @@ export function enter() {
 }
 
 /* ---- deck editor ---- */
-let editing = null, pick = new Set();
+// The deck being edited: its index (null = new), the cards picked, its name ('' = the default) and the filters
+// (as in the collection: within a row the buttons add up, the rows combine; "Nel mazzo" keeps the picked cards).
+let editing = null, pick = new Set(), wname = '', fIn = false;
+const fRar = new Set(), fStat = new Set();
+const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
 
 function openDeck(i) {
   const g = state.game, d = duel();
   editing = i;
   pick = new Set(i === null ? [] : d.decks[i]);
-  $('dkTitle').textContent = t('deck.title', { n: (i === null ? d.decks.length : i) + 1 });
+  wname = i === null ? '' : d.names[i] || '';
+  fIn = false; fRar.clear(); fStat.clear();
+  showName();
   $('dkDel').hidden = i === null;
   // Owned cards, rarest and strongest first.
   const cards = ownedIds(g).map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || a.id - b.id);
   $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-pressed="${pick.has(c.id)}" aria-label="${esc(c.name)}">${cardHTML(c, catalog.length)}<span class="dk-check">${ICONS.owned}</span></button>`).join('');
+  chips();
   deckState();
   $('deckDlg').showModal();
   $('dkGrid').scrollTop = 0;
   if (!d.seen.deck) $('deckIntroDlg').showModal();
+}
+
+/** The deck's title: the name given, else "Mazzo N" (the number it has or will have). */
+function showName() {
+  const n = (editing === null ? duel().decks.length : editing) + 1;
+  $('dkTitle').textContent = wname || t('deck.title', { n });
+  $('dkName').placeholder = t('deck.title', { n });
+}
+
+function renameStart() {
+  const inp = $('dkName');
+  inp.maxLength = DECK_NAME_MAX;
+  inp.value = wname;
+  $('dkTitle').hidden = true;
+  inp.hidden = false;
+  inp.focus();
+  inp.select();
+}
+
+function renameEnd() {
+  if ($('dkName').hidden) return;
+  wname = cleanName($('dkName').value);
+  $('dkName').hidden = true;
+  $('dkTitle').hidden = false;
+  showName();
+}
+
+function chips() {
+  $('dkRar').innerHTML = `<button data-r="in" aria-pressed="${fIn}">${ICONS.owned}${t('deck.inDeck')}</button>` +
+    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}"><i style="background:${R.color}"></i>${rarityName(i)}</button>`).join('');
+  $('dkStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}">${ICONS[s.id]}${statName(s.id)}</button>`).join('');
+}
+
+/** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */
+function filter() {
+  for (const b of $('dkGrid').children) {
+    const c = byId(+b.dataset.id);
+    b.hidden = !((!fIn || pick.has(c.id)) && (!fRar.size || fRar.has(c.rarity)) &&
+      (!fStat.size || [...fStat].some(s => (c.stats[s] || 0) > 0)));
+  }
 }
 
 function deckState() {
@@ -122,6 +180,12 @@ function toggleCard(b) {
   deckState();
 }
 
+function askDelete() {
+  if (editing === null) return;
+  $('dkDelTxt').textContent = t('deck.delText', { name: deckName(duel(), editing) });
+  $('dkDelDlg').showModal();
+}
+
 /* ---- the sheet before a battle ---- */
 let chosen = -1;
 
@@ -129,18 +193,16 @@ function openPre(i) {
   const d = duel(), day = today(), en = enemyOf(i, day), r = rewardState(d, i, day);
   if (r === 'locked') return;
   chosen = i;
-  const reward = r === 'first' || r === 'daily' ? t('pre.reward.' + r, { n: BATTLE_PACKS }) : t('pre.reward.' + r);
-  const decks = d.decks.length > 1
-    ? `<label>${t('pre.deck')}</label><div class="seg pre-decks" style="grid-template-columns:repeat(${d.decks.length},minmax(0,1fr))">${d.decks.map((_, k) => `<button type="button" data-deck="${k}" aria-pressed="${k === d.sel}">${k + 1}</button>`).join('')}</div>`
-    : '';
-  const ready = canPlay(state.game) && d.decks.length;
+  const prize = r === 'first' || r === 'daily';
+  const reward = prize ? t('pre.reward.' + r, { n: BATTLE_PACKS }) : t('pre.reward.' + r);
+  const ready = canPlay(state.game) && d.decks[d.sel];
   $('preBody').innerHTML = `<div class="grab"></div>
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
 ${i === BOSS ? `<p class="pre-boss">${t('pre.boss', { name: enemyName(en) })}</p>` : ''}
-<div class="pre-reward ${r}">${r === 'first' || r === 'daily' ? packHTML() : ''}<span>${reward}</span></div>
-${ready ? decks : `<p class="pre-boss">${t(canPlay(state.game) ? 'pre.noDeck' : 'duel.needCards', { need: DECK_SIZE, n: ownedIds(state.game).length })}</p>`}
+<div class="pre-reward ${r}">${prize ? packHTML() : ''}<span>${reward}</span></div>
+${ready ? `<label>${t('pre.deck')}</label>${deckCard(d, d.sel, { pick: false })}` : `<p class="pre-boss">${t(canPlay(state.game) ? 'pre.noDeck' : 'duel.needCards', { need: DECK_SIZE, n: ownedIds(state.game).length })}</p>`}
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : canPlay(state.game) ? `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>` : ''}</div>`;
   $('preDlg').showModal();
 }
@@ -173,22 +235,37 @@ export function init(cat, { goPacks }) {
   });
   $('deckIntroOk').addEventListener('click', () => $('deckIntroDlg').close());
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
+  // deck editor
   $('dkGrid').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) toggleCard(b); });
+  $('dkRar').addEventListener('click', e => {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    if (b.dataset.r === 'in') fIn = !fIn; else toggle(fRar, +b.dataset.r);
+    chips(); filter();
+  });
+  $('dkStat').addEventListener('click', e => {
+    const b = e.target.closest('[data-s]'); if (!b) return;
+    toggle(fStat, b.dataset.s); chips(); filter();
+  });
+  // The pencil opens the name field; tapping it again (or Enter, or leaving the field) closes it.
+  $('dkRen').addEventListener('pointerdown', e => { if (!$('dkName').hidden) e.preventDefault(); });
+  $('dkRen').addEventListener('click', () => $('dkName').hidden ? renameStart() : renameEnd());
+  $('dkName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); renameEnd(); } });
+  $('dkName').addEventListener('blur', renameEnd);
   $('dkCancel').addEventListener('click', () => $('deckDlg').close());
-  $('dkSave').addEventListener('click', () => { if (saveDeck(editing, [...pick]) >= 0) $('deckDlg').close(); });
-  $('dkDel').addEventListener('click', () => { if (editing !== null) deleteDeck(editing); $('deckDlg').close(); });
-  $('deckDlg').addEventListener('close', () => { editing = null; $('dkGrid').innerHTML = ''; });
+  $('dkSave').addEventListener('click', () => { renameEnd(); if (saveDeck(editing, [...pick], wname) >= 0) $('deckDlg').close(); });
+  $('dkDel').addEventListener('click', askDelete);
+  $('dkDelNo').addEventListener('click', () => $('dkDelDlg').close());
+  $('dkDelYes').addEventListener('click', () => {
+    $('dkDelDlg').close();
+    if (editing !== null) deleteDeck(editing);
+    $('deckDlg').close();
+  });
+  $('deckDlg').addEventListener('close', () => { editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; $('dkGrid').innerHTML = ''; });
+  // before a battle
   $('preBody').addEventListener('click', e => {
-    const k = e.target.closest('[data-deck]');
-    if (k) {
-      selectDeck(+k.dataset.deck);
-      for (const b of $('preBody').querySelectorAll('[data-deck]')) b.setAttribute('aria-pressed', b === k);
-      return;
-    }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'close') $('preDlg').close();
     if (act === 'go') go();
     if (act === 'deck') { $('preDlg').close(); openDeck(null); }
   });
 }
-

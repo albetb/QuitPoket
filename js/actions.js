@@ -151,9 +151,9 @@ export function markSeen(id) {
 /** The Sfida tab's data (decks, battles won), created on first use; null before the game exists. */
 export const duel = () => state.game ? duelOf(state.game) : null;
 
-/** Save a deck at index i (null = new). Returns its index, or -1. */
-export function saveDeck(i, ids) {
-  const r = storeDeck(state.game, i, ids);
+/** Save a deck, named `name`, at index i (null = new). Returns its index, or -1. */
+export function saveDeck(i, ids, name) {
+  const r = storeDeck(state.game, i, ids, name);
   if (r >= 0) update();
   return r;
 }

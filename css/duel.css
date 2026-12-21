@@ -11,8 +11,8 @@
 .dk{position:relative;border-radius:18px;background:var(--inset);box-shadow:inset 0 1px 3px var(--sh);transition:box-shadow .2s}
 .dk.on{background:color-mix(in srgb,var(--teal) 10%,var(--card));box-shadow:inset 0 0 0 2.5px var(--teal),0 6px 14px rgba(31,200,214,.2)}
 .dk-pick{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px 44px 10px 14px;text-align:left}
-.dk-name{font-weight:900;font-size:16px}
-.dk-gems{display:flex;flex-wrap:wrap;gap:4px;padding-left:2px}
+.dk-name{display:block;max-width:100%;font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-gems{display:grid;grid-template-columns:repeat(5,10px);gap:5px 6px;padding:2px 0 0 2px}
 .dk-gems i{width:10px;height:10px;border-radius:2.5px;transform:rotate(45deg)}
 .dk-use{font-size:12px;font-weight:900;color:var(--teal2);text-transform:uppercase;letter-spacing:.4px}
 .dk-edit{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
@@ -22,9 +22,11 @@
 .dk-first{grid-column:1/-1;width:100%}
 .duel-h{font-size:19px;margin:0 4px 10px}
 .bt-list{display:flex;flex-direction:column;gap:10px}
-.bt{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 12px 10px 10px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
+/* every row is as tall as one with a two-line description, so the list is even */
+.bt{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 12px 10px 10px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
 .bt:active{transform:scale(.98)}
-.bt-n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 italic 18px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,#5ee6f0,var(--teal) 45%,var(--teal2));box-shadow:0 4px 10px rgba(31,200,214,.3);transform:skewX(-8deg)}
+.bt-n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 18px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,#5ee6f0,var(--teal) 45%,var(--teal2));box-shadow:0 4px 10px rgba(31,200,214,.3);transform:skewX(-8deg)}
+.bt-n>span{display:inline-block;transform:skewX(8deg)}
 .bt-t{flex:1;display:flex;flex-direction:column;gap:1px}
 .bt-t b{font-weight:900;font-size:16px;line-height:1.2}
 .bt-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
@@ -36,22 +38,27 @@
 .bt.boss.locked{box-shadow:0 3px 8px var(--sh)}
 .bt-mark{flex:none;position:relative;width:46px;height:46px;display:grid;place-items:center;color:var(--mute)}
 .bt-mark .pack{--pw:27px;box-shadow:0 4px 10px rgba(18,169,196,.3)}
-.bt-mark.pk .pack{animation:float 2.6s ease-in-out infinite}
+.bt-mark.pk .pack{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(4px)}50%{transform:translateY(-3px) rotate(1.5deg)}}
 .bt-mark.lock svg{width:24px;height:24px}
 .bt-mark.ok svg{width:28px;height:28px;padding:5px;border-radius:50%;color:#fff;background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.3)}
 /* today's boss pack taken: grey pack, a ring filling until midnight, the hours left on top */
 .bt-mark.wait::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p) * 360deg),var(--line) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
 .bt-mark.wait .pack{--pw:22px;filter:grayscale(1);opacity:.4;box-shadow:none}
 .bt-mark.wait b{position:absolute;inset:0;display:grid;place-items:center;font:900 13px Nunito,sans-serif;color:var(--ink)}
-.btn.pvp{width:100%;margin-top:16px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.btn.pvp{width:100%;margin-bottom:18px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .btn.pvp small{font-size:11px;font-weight:900;color:var(--teal2);text-transform:uppercase;letter-spacing:.6px}
 .btn.pvp:disabled{opacity:.6}
 
 /* ---- deck editor ---- */
 .dk-ed{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-.dk-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.dk-top h3{font-size:24px}
-.dk-count{font:900 18px Nunito,sans-serif;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
+.dk-top{display:flex;align-items:center;gap:10px}
+.dk-top h3{flex:1;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-ren{flex:none;width:42px;height:42px;background:var(--card);box-shadow:0 4px 12px var(--sh);color:var(--teal2)}
+.dk-ren svg{width:19px;height:19px}
+#dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 19px Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
+.dk-ed .chips{flex:none;padding-bottom:4px}
+.dk-count{flex:none;font:900 18px Nunito,sans-serif;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
 .dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .dk-hint{color:var(--mute);font-weight:700;font-size:14px;min-height:21px}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:8px 4px 12px;margin:0 -4px}
@@ -71,10 +78,11 @@
 #preBody h3{text-transform:none;margin-top:4px;font-size:26px}
 .pre-fam{text-align:center;color:var(--mute);font-weight:700;margin:4px 0 14px}
 .pre-boss{text-align:center;font-weight:700;margin:0 0 14px}
-.pre-reward{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh);font-weight:800;text-align:left}
+.pre-reward{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh);font-weight:800;text-align:left}
 .pre-reward .pack{--pw:30px;flex:none}
 .pre-reward.none,.pre-reward.done{color:var(--mute);font-weight:700;font-size:15px}
-.pre-decks{margin-top:4px}
+.dk-show{margin-top:2px}
+.dk-show .dk-pick{padding-right:14px}
 
 /* ---- battle ---- */
 .ft{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
@@ -86,7 +94,9 @@
 .ft-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;flex:none}
 .ft-side{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--mute)}
 .ft-side.foe{flex-direction:row-reverse}
-.ft-side span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-side>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-side b>span{display:inline-block;transform:skewX(8deg)}
+.ft-side.foe b>span{transform:skewX(-8deg)}
 .ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff;transform:skewX(-8deg)}
 .ft-side.me b{background:linear-gradient(160deg,#5ee6f0,var(--teal) 45%,var(--teal2));box-shadow:0 4px 12px rgba(31,200,214,.35)}
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
@@ -94,8 +104,8 @@
 .ft-pot b{font:900 20px Nunito,sans-serif;color:var(--ink)}
 .bump{animation:bump .45s cubic-bezier(.3,.7,.3,1.6)}
 @keyframes bump{40%{scale:1.25}}
-.ft-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-items:center;flex:none}
-.ft-slot{position:relative;width:min(100%,calc((100dvh - 480px) * 5 / 7));transition:transform .3s,opacity .3s,filter .3s}
+.ft-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-items:center;flex:none;margin-top:14px}
+.ft-slot{position:relative;width:min(100%,calc((100dvh - 500px) * 5 / 7));transition:transform .3s,opacity .3s,filter .3s}
 .ft-slot .tcard{--w:100%;animation:deal .35s cubic-bezier(.3,.7,.3,1.2) backwards}
 .ft-slot.foe .tcard{animation-delay:.1s}
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
@@ -113,7 +123,7 @@
 .ft-msg.good{color:var(--good)}.ft-msg.bad{color:var(--bad)}.ft-msg.even{color:var(--mute)}
 .ft-msg.wait{color:var(--mute);animation:breathe 1s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.45}}
-.ft-act{flex:1;min-height:0;display:flex;flex-direction:column;transition:opacity .2s}
+.ft-act{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:12px;transition:opacity .2s}
 .ft.coaching .ft-act{pointer-events:none;opacity:.35}
 /* cards going to the winner's deck (top left: you, top right: the enemy), or up to the pot */
 .ft-cards[class*=take-] .ft-slot{animation:take .42s ease-in forwards}
@@ -175,7 +185,8 @@
 /* Short screens: smaller bars, so the cards keep some room. */
 @media (max-height:700px){
   .sb,.sb-in{min-height:40px}.sb-in{font-size:15px}.ft-bars{gap:6px}
-  .ft-slot{width:min(100%,calc((100dvh - 420px) * 5 / 7))}
+  .ft-slot{width:min(100%,calc((100dvh - 430px) * 5 / 7))}
+  .ft-cards{margin-top:10px}
   .ft{gap:6px}.ft-msg{margin-top:10px}
 }
 @media (prefers-reduced-motion:reduce){.confetti{display:none}}

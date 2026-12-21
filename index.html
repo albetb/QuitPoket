@@ -279,10 +279,25 @@
 
 <dialog id="deckDlg" class="full" data-locked="1" data-i18n-attr="aria-label:duel.decks">
  <div class="dk-ed">
-  <div class="dk-top"><h3 id="dkTitle"></h3><span class="dk-count" id="dkCount" aria-live="polite"></span></div>
+  <div class="dk-top">
+   <button class="icon dk-ren" id="dkRen" data-i18n-attr="aria-label:deck.rename"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+   <h3 id="dkTitle"></h3>
+   <input id="dkName" type="text" autocomplete="off" enterkeyhint="done" hidden data-i18n-attr="aria-label:deck.name">
+   <span class="dk-count" id="dkCount" aria-live="polite"></span>
+  </div>
+  <div class="chips" id="dkRar" role="group" data-i18n-attr="aria-label:album.filterRarity"></div>
+  <div class="chips" id="dkStat" role="group" data-i18n-attr="aria-label:album.filterStat"></div>
   <div class="dk-hint" id="dkHint" data-i18n="deck.hint"></div>
   <div class="dkgrid" id="dkGrid"></div>
   <div class="row dk-foot"><button class="btn danger" id="dkDel" data-i18n="deck.delete"></button><button class="btn" id="dkCancel" data-i18n="common.cancel"></button><button class="btn pri" id="dkSave" data-i18n="deck.save"></button></div>
+ </div>
+</dialog>
+
+<dialog id="dkDelDlg" class="pop" aria-labelledby="dkDelT">
+ <div class="popin">
+  <h3 id="dkDelT" data-i18n="deck.delTitle"></h3>
+  <p id="dkDelTxt"></p>
+  <div class="row"><button class="btn" id="dkDelNo" autofocus data-i18n="common.cancel"></button><button class="btn danger" id="dkDelYes" data-i18n="common.delete"></button></div>
  </div>
 </dialog>
 

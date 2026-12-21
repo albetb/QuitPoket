@@ -30,7 +30,7 @@ export function start(c) {
   tips = {};
   last = null;
   $('fight').innerHTML = `<div class="ft-top"><button class="icon ft-quit" data-act="quit" aria-label="${t('fight.quit')}">${X}</button><div class="ft-turn" id="ftTurn"></div><span class="ft-sp"></span></div>
-<div class="ft-score"><div class="ft-side me"><b id="ftP"></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b id="ftE"></b><span>${foeName()}</span></div></div>
+<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b><span>${foeName()}</span></div></div>
 <div class="ft-cards" id="ftCards"><div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
 <div class="ft-msg" id="ftMsg" aria-live="polite"></div>
 <div class="ft-act" id="ftAct"></div>
@@ -47,7 +47,7 @@ function counts(bump) {
   $('ftP').setAttribute('aria-label', t('fight.cards', { n: b.p.length }));
   $('ftE').setAttribute('aria-label', t('fight.cards', { n: b.e.length }));
   if (!bump) return;
-  const el = bump === 'pot' ? $('ftPot') : $(bump === 'p' ? 'ftP' : 'ftE');
+  const el = bump === 'pot' ? $('ftPot') : $(bump === 'p' ? 'ftP' : 'ftE').parentElement;
   el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
 }
 

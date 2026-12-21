@@ -39,6 +39,7 @@ export const HOLIDAY_PACKS = 10;    // extra packs on Christmas, Easter, Ferrago
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
 export const DECK_SIZE = 10;        // cards in a deck, the player's and every enemy's
 export const MAX_DECKS = 4;         // decks the player can save
+export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
 export const MAX_TURNS = 50;        // after this many turns the bigger deck wins (the next point, if they are equal)
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
 

@@ -3,16 +3,18 @@
 //
 // game.duel = {
 //   decks,   // [[cardId x DECK_SIZE], ...] saved decks, at most MAX_DECKS
+//   names,   // ['name' | '', ...] the decks' names, same order ('' = the default "Mazzo N")
 //   sel,     // index of the deck used in battle
 //   won,     // battles won so far (they are won in order: battle i is open when i <= won)
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
 //   seen,    // { tab, deck, tutorial }: explanations already shown
 // }
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS } from './appsettings.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 
 export function duelOf(g) {
-  g.duel ??= { decks: [], sel: 0, won: 0, daily: '', seen: {} };
+  g.duel ??= { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {} };
+  g.duel.names ??= [];
   return g.duel;
 }
 
@@ -23,14 +25,21 @@ export const ownedIds = g => Object.keys(g.coll).filter(id => g.coll[id] > 0).ma
 export const validDeck = (g, ids) =>
   ids.length === DECK_SIZE && new Set(ids).size === DECK_SIZE && ids.every(id => (g.coll[id] || 0) > 0);
 
-/** Save deck ids at index i (null = a new one). Returns its index, or -1 if it is not valid or there is no room. */
-export function saveDeck(g, i, ids) {
+/** A deck name as saved: trimmed, spaces collapsed, at most DECK_NAME_MAX characters ('' = the default name). */
+export const cleanName = s => [...String(s ?? '').replace(/\s+/g, ' ').trim()].slice(0, DECK_NAME_MAX).join('').trim();
+
+/**
+ * Save deck ids, named `name`, at index i (null = a new one). Returns its index, or -1 if it is not valid or there is
+ * no room.
+ */
+export function saveDeck(g, i, ids, name = '') {
   const d = duelOf(g);
   if (!validDeck(g, ids)) return -1;
   if (i === null || i === undefined) {
     if (d.decks.length >= MAX_DECKS) return -1;
     i = d.decks.push([...ids]) - 1;
   } else d.decks[i] = [...ids];
+  d.names[i] = cleanName(name);
   d.sel = i;
   return i;
 }
@@ -38,6 +47,7 @@ export function saveDeck(g, i, ids) {
 export function deleteDeck(g, i) {
   const d = duelOf(g);
   d.decks.splice(i, 1);
+  d.names.splice(i, 1);
   if (d.sel >= d.decks.length) d.sel = Math.max(0, d.decks.length - 1);
 }
 

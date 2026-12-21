@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { duelOf, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
+import { duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS } from '../js/appsettings.js';
 
@@ -16,7 +16,7 @@ const ten = (from = 1) => Array.from({ length: 10 }, (_, i) => from + i);
 test('duel: created on first use, in older games too', () => {
   const g = game();
   assert.equal(g.duel, undefined);
-  assert.deepEqual(duelOf(g), { decks: [], sel: 0, won: 0, daily: '', seen: {} });
+  assert.deepEqual(duelOf(g), { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {} });
   assert.equal(duelOf(g), g.duel);
   assert.deepEqual(ownedIds(game(3)), [1, 2, 3]);
 });
@@ -36,6 +36,7 @@ test('duel: a deck is 10 different cards you own; at most 4 are saved', () => {
   assert.deepEqual(battleDeck(g), ten(11));
   deleteDeck(g, 0);
   assert.equal(g.duel.decks.length, MAX_DECKS - 1);
+  assert.equal(g.duel.names.length, MAX_DECKS - 1);
   deleteDeck(g, 0); deleteDeck(g, 0); deleteDeck(g, 0);
   assert.equal(battleDeck(g), null);
 });
@@ -67,4 +68,21 @@ test('duel: the boss pays once a day after its first win', () => {
   assert.equal(winBattle(g, BOSS, '2026-12-22'), 0);
   assert.equal(rewardState(d, 3, '2026-12-22'), 'none');
   assert.equal(g.extra, 2 * BATTLE_PACKS);
+});
+
+test('duel: deck names are trimmed and cut to the limit; deleting a deck deletes its name', () => {
+  const g = game();
+  assert.equal(cleanName('  I   miei  '), 'I miei');
+  assert.equal(cleanName('Un nome lunghissimo davvero'), 'Un nome lunghi');
+  assert.equal(cleanName(null), '');
+  saveDeck(g, null, ten(1), 'Rari');
+  saveDeck(g, null, ten(2));
+  assert.deepEqual(g.duel.names, ['Rari', '']);
+  saveDeck(g, 1, ten(3), '  Cuore ');
+  assert.deepEqual(g.duel.names, ['Rari', 'Cuore']);
+  deleteDeck(g, 0);
+  assert.deepEqual(g.duel.names, ['Cuore']);
+  // a game saved before names existed
+  const old = { coll: g.coll, duel: { decks: [ten()], sel: 0, won: 0, daily: '', seen: {} } };
+  assert.deepEqual(duelOf(old).names, []);
 });
