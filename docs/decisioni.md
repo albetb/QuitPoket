@@ -151,8 +151,11 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - 10 battaglie in ordine, ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
   l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
+- **La tab Sfida è disattivata (grigia) finché non si hanno 10 carte diverse**: chi la tocca prima vede un avviso con
+  quante ne ha, così non ci si entra prima di aver aperto i pacchetti di benvenuto.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia.
-- La sfida tra due giocatori c'è come pulsante disattivato ("Prossimamente").
+- **Sfida tra due giocatori** (in costruzione): stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
+  nessun premio, sbloccata dalla prima vittoria contro il computer.
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
 
 ## Interfaccia

@@ -92,6 +92,7 @@ html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:10
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-weight:800;font-size:13px;position:relative}
 .tabs a[aria-current=page]{color:var(--teal2)}
 .tabs a svg{width:26px;height:26px}
+.tabs a[aria-disabled=true]{opacity:.4}
 @media (max-width:360px){.tabs{padding:0 6px env(safe-area-inset-bottom)}.tabs a{font-size:12px}}
 .tabs .badge.dot{min-width:12px;width:12px;height:12px;padding:0;font-size:0;top:10px;left:calc(50% + 10px);background:var(--teal)}
 .tabs .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;text-align:center}

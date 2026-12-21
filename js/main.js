@@ -17,7 +17,9 @@ const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfi
 let current = null;
 
 function route() {
-  const v = HASH[location.hash] || 'tracker';
+  let v = HASH[location.hash] || 'tracker';
+  // A link or an old bookmark to a disabled Sfida tab: back to the tracker.
+  if (v === 'sfida' && duel.locked()) { history.replaceState(null, '', location.pathname); v = 'tracker'; }
   if (current === 'pacchetti' && v !== 'pacchetti') packs.leave();
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
@@ -62,6 +64,7 @@ function renderAll() {
   packs.render();
   album.render();
   duel.render();
+  $('duelTab').setAttribute('aria-disabled', duel.locked());
   const n = album.newCount();
   $('alBadge').hidden = !n;
   $('alBadge').textContent = n;
@@ -97,6 +100,7 @@ async function boot() {
   $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
   $('packsIntroDlg').addEventListener('close', () => { packsIntroSeen(); showWeek(); });
+  $('duelTab').addEventListener('click', e => { if (duel.locked()) { e.preventDefault(); tracker.toast(duel.lockedText()); } });
   window.addEventListener('hashchange', route);
   update();
   if (!state.setup.done) {

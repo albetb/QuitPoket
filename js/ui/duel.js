@@ -21,12 +21,18 @@ const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 const enemyName = en => t('enemy.' + en.id);
 const today = () => key(Date.now());
 const canPlay = g => ownedIds(g).length >= DECK_SIZE;
+
+/** The Sfida tab stays disabled until the collection has DECK_SIZE different cards. */
+export const locked = () => !state.game || !canPlay(state.game);
+export const lockedText = () => t('duel.needCards', { need: DECK_SIZE, n: state.game ? ownedIds(state.game).length : 0 });
 /** A deck's name: the one given, else "Mazzo N". */
 const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
-/** Ten diamonds in the colours of the deck's rarities, rarest first (five a row). */
+/** Ten diamonds (a star for the Legendary) in the colours of the deck's rarities, rarest first (five a row). */
 const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
-  .map(c => `<i style="background:${RARITIES[c.rarity].color}"></i>`).join('');
+  .map(c => c.rarity === RARITIES.length - 1
+    ? `<svg class="gem-star" viewBox="0 0 24 24" aria-hidden="true" style="color:${RARITIES[c.rarity].color}"><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`
+    : `<i style="background:${RARITIES[c.rarity].color}"></i>`).join('');
 
 /** The small card of deck i: its name, its rarities and "in use". In the tab it selects the deck (and has the edit
  *  button); in the sheet before a battle it is only shown. */

@@ -2,9 +2,9 @@
 
 Documento di progetto per Claude Code. Descrive la tab **Sfida**: battaglie a carte contro il computer e, più avanti, una sfida tra due giocatori nella stessa stanza, senza server.
 
-**Prima versione: solo battaglie contro il computer.** Il pulsante della sfida tra due giocatori c'è già, ma è disattivato con la scritta **"Prossimamente"**. Tutto quello che riguarda il QR e i due telefoni (da "Architettura scelta" in poi) è per una versione successiva.
+**Prima versione: solo battaglie contro il computer.** Il pulsante della sfida tra due giocatori c'è già, ma è disattivato con la scritta **"Prossimamente"**. Tutto quello che riguarda il QR e i due telefoni (da "Sfida tra due giocatori: decisioni" in poi) è la seconda versione.
 
-Stato: **prima versione costruita** (battaglie contro il computer). Codice: `js/battle.js` (regole, puro), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia); test in `tests/battle.test.js` e `tests/duel.test.js`. Numeri da tarare in `js/appsettings.js`.
+Stato: **prima versione costruita** (battaglie contro il computer); **seconda versione (sfida tra due giocatori) decisa, in costruzione**. Codice: `js/battle.js` (regole, puro), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia); test in `tests/battle.test.js` e `tests/duel.test.js`. Numeri da tarare in `js/appsettings.js`.
 
 ## Contesto
 
@@ -45,7 +45,7 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
   - altrimenti la partita dura al massimo **50 turni**, e vince chi ha il mazzo più grande;
   - se dopo 50 turni i mazzi sono uguali, si continua e vince **chi fa il punto successivo**.
 - **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Pacchetti e Collezione (la barra in basso passa a 4 colonne).
-- Per giocare servono **almeno 10 carte diverse**: prima la tab Sfida mostra solo un messaggio che lo spiega.
+- Per giocare servono **almeno 10 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola compare un avviso con quante carte diverse si hanno, e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto i pacchetti di benvenuto.
 - Alla fine dei 50 turni le carte nel **piatto non contano** per nessuno: si confrontano solo i mazzi.
 - **Lingue diverse**: due telefoni in lingue diverse possono sfidarsi. Il QR contiene solo numeri e ognuno vede le carte nella propria lingua.
 - **Statistiche giocabili: le 5 della carta** (cancro, polmoni, cuore, riproduzione, dipendenza), senza il totale. Scegliere una statistica che ha quasi sempre zero è una scommessa: i pareggi finiscono nel piatto.
@@ -144,7 +144,7 @@ Simulazione di 2000 partite per nemico, con le regole di questo documento e le s
 
 Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna nello stato che è stata vista).
 
-1. **Prima apertura della tab Sfida**: un pop-up spiega che per giocare serve un mazzo di 10 carte della propria collezione, e porta a crearne uno. (Se non si hanno ancora 10 carte diverse, la tab mostra solo il messaggio su quante ne mancano.)
+1. **Prima apertura della tab Sfida**: un pop-up spiega che per giocare serve un mazzo di 10 carte della propria collezione, e porta a crearne uno. (La tab si apre solo con 10 carte diverse: prima è disattivata.)
 2. **Prima apertura dell'editor del mazzo**: una breve spiegazione: stai scegliendo 10 carte, che porti in battaglia; le carte che vinci valgono solo durante la partita e restano sempre tue; puoi salvare fino a 4 mazzi.
 3. **Prima battaglia contro il computer**: un **tutorial** guidato, passo per passo, sul primo turno o i primi turni:
    - questa è la tua carta, quella dell'avversario è coperta;
@@ -152,7 +152,7 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
    - chi vince prende tutte e due le carte e sceglie al turno dopo;
    - pareggio: le carte vanno nel piatto, le prende chi vince il turno successivo;
    - vince chi prende tutte le carte, o chi ne ha di più dopo 50 turni.
-4. **Sfida tra due giocatori**: nella prima versione il pulsante si vede ma è disattivato, con la scritta **"Prossimamente"**. Quando arriverà, resterà bloccata finché non si vince la prima battaglia, con un lucchetto e la scritta "Vinci la prima battaglia per sbloccarla" (o simile).
+4. **Sfida tra due giocatori**: nella prima versione il pulsante si vede ma è disattivato, con la scritta **"Prossimamente"**. Quando arriverà, il pulsante **"Sfida un amico" resterà disattivato finché non si vince la prima battaglia contro il computer**, con un lucchetto e, **dentro il pulsante, sotto il titolo** (dove oggi c'è "Prossimamente"), la riga piccola che spiega perché: "Vinci la prima battaglia per sbloccarla" (o simile). La prima volta che la si apre, un **pop-up** (una volta sola) spiega come funziona: inquadrate a vicenda i QR, chi attacca dice la statistica ad alta voce, tutti e due la toccano, controllate che i simboli siano uguali.
 
 ## Fine partita
 
@@ -166,6 +166,25 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
 - **Nessun server** e nessun backend.
 - **Niente da installare**: deve funzionare nel browser del telefono, come pagina statica (per esempio su GitHub Pages).
 - Deve funzionare anche senza internet durante la partita.
+
+## Sfida tra due giocatori: decisioni
+
+Prese prima di costruire la seconda versione; dove il resto del documento dice altro, vale questa sezione.
+
+| Tema | Decisione |
+|---|---|
+| Collegamento | **Solo QR**, nella stessa stanza: ognuno inquadra il QR dell'altro, poi a ogni turno tutti e due toccano la statistica detta a voce. Niente link da mandare né codice da digitare. |
+| Mazzo | Quello selezionato nella tab, mostrato in un foglio prima della partita (come per le battaglie), da cui si può cambiare. |
+| Nome dell'avversario | Il **nome del suo mazzo**, che viaggia nel QR. Se il mazzo ha il nome predefinito ("Mazzo N"), si vede **"Avversario"**: "Mazzo 1" detto dell'altro confonderebbe. |
+| Codice di controllo | **3 simboli SVG colorati** (forma e colore diversi), uguali sui due telefoni se sono allineati. Niente emoji (vietate nell'app). |
+| Andare avanti | Come contro il computer: **si tocca lo schermo**, niente pulsante "Avanti". Gli unici pulsanti sotto il risultato sono **"Cambia statistica"** e il codice di controllo; resta la X per uscire. |
+| Correzioni | **Solo "Annulla ultimo turno"** (si torna indietro un turno alla volta), senza la storia delle mosse. |
+| Rivincita | **Senza rifare i QR**: a fine partita tutti e due toccano "Rivincita"; stessi mazzi, nuovo mescolamento ricavato dai dati già scambiati (per esempio il seme comune più il numero della partita), e comincia l'altro giocatore. Per cambiare mazzo si rifanno i QR. |
+| Spiegazione | Un pop-up la prima volta (vedi "Primo ingresso e spiegazioni", punto 4). |
+| Fotocamera assente o permesso negato | **Solo un messaggio** che spiega come dare il permesso: servono tutti e due i QR, quindi senza fotocamera non si gioca. |
+| Lettura del QR | Con il lettore integrato del browser (`BarcodeDetector`) dove c'è, altrimenti con una libreria copiata nel repository (su iPhone serve sempre). |
+| Sblocco | Il pulsante "Sfida un amico" è **disattivato finché non si vince la prima battaglia** contro il computer; dentro il pulsante, sotto il titolo, una riga piccola dice perché ("Vinci la prima battaglia per sbloccarla"). |
+| Premi, regole | Come sopra: nessun premio, mazzo di 10 e 50 turni. La partita in corso si salva nel telefono e sopravvive a una ricarica. |
 
 ## Architettura scelta: QR iniziale + lockstep deterministico
 
@@ -189,6 +208,7 @@ Proposta (da rifinire), codificata in modo compatto, per esempio in binario e po
 | Versione protocollo | per rifiutare partite tra versioni incompatibili dell'app |
 | Mazzo | 10 ID di carte (1 byte ciascuno, 1-111) |
 | Statistiche delle 10 carte | 5 valori da 0 a 6 per carta (3 bit ciascuno, circa 19 byte in tutto) |
+| Nome del mazzo | il nome scelto dal giocatore (vuoto = nome predefinito: l'altro vede "Avversario") |
 | Nonce | numero casuale del giocatore, usato per decidere i ruoli A e B |
 | Seme | seme casuale, se il gioco usa casualità (vedi sotto) |
 
@@ -225,14 +245,14 @@ Ogni telefono è in uno di due ruoli: **attacco** (sceglie la statistica) o **di
 
 1. Al tocco, la barra scelta si illumina e si allunga, le altre escono, e parte una breve animazione di confronto: le due carte affiancate, la statistica scelta in evidenza, il vincitore che "prende" la carta dell'altro (o le due carte che vanno nel piatto).
 2. **In attacco l'animazione dura di più** (per esempio circa 2 s contro circa 0,8 s in difesa), perché la difesa tocca dopo aver sentito la statistica: così il risultato arriva sui due telefoni più o meno insieme.
-3. Sotto il risultato: il codice di controllo (3 simboli), il pulsante **"Cambia statistica"** e il pulsante **"Avanti"**.
+3. Sotto il risultato: il codice di controllo (3 simboli SVG colorati) e il pulsante **"Cambia statistica"**. Per andare avanti si tocca lo schermo, come contro il computer.
 
 ### Correggere un errore
 
-- Finché non si preme "Avanti", **tutti e due** possono premere "Cambia statistica": il turno si ricalcola con la nuova scelta.
+- Finché non si tocca lo schermo per andare avanti, **tutti e due** possono premere "Cambia statistica": il turno si ricalcola con la nuova scelta.
   - Serve soprattutto alla difesa (tocco sbagliato), ma anche l'attacco può sbagliare.
 - Se ci si accorge tardi che i codici non coincidono, resta "Annulla ultimo turno" (vedi sotto).
-- Ognuno preme "Avanti" quando vuole: i due telefoni non devono essere allo stesso passo, basta che le mosse siano uguali.
+- Ognuno va avanti quando vuole: i due telefoni non devono essere allo stesso passo, basta che le mosse siano uguali.
 
 ### Grafica
 
@@ -249,14 +269,15 @@ Tutti e due i telefoni devono eseguire **la stessa logica sugli stessi dati**. Q
 
 ## Codice di controllo e annullamento
 
-- A ogni turno si calcola un hash corto dello stato (mazzi, piatto, turno, chi sceglie) e lo si mostra come **3 simboli o emoji**, uguali sui due telefoni se sono sincronizzati.
+- A ogni turno si calcola un hash corto dello stato (mazzi, piatto, turno, chi sceglie) e lo si mostra come **3 simboli SVG colorati** (niente emoji), uguali sui due telefoni se sono sincronizzati.
 - Se i simboli non coincidono, qualcuno ha toccato la statistica sbagliata: un pulsante **"Annulla ultimo turno"** ripristina lo stato precedente. Basta conservare la lista delle mosse e ricalcolare da capo.
-- Suggerimento: mostrare la storia delle mosse (turno, statistica, vincitore), così è facile capire dove ci si è separati.
+- Niente storia delle mosse nella seconda versione: si annulla un turno alla volta finché i simboli tornano uguali.
 
 ## Note tecniche
 
 - **Generare il QR:** una libreria leggera in JavaScript, per esempio `qrcode-generator`.
-- **Leggere il QR:** fotocamera con `getUserMedia` più una libreria come `jsQR`. L'API `BarcodeDetector` non è supportata su iOS Safari, quindi non basta da sola.
+- **Leggere il QR:** fotocamera con `getUserMedia`; `BarcodeDetector` dove c'è, altrimenti una libreria come `jsQR`. L'API `BarcodeDetector` non è supportata su iOS Safari, quindi non basta da sola.
+- Prima di copiare le librerie si controlla che la licenza permetta di distribuirle (MIT o simile).
 - Oggi l'app non ha **nessuna dipendenza**. Deciso: le due librerie si copiano nel repository (per esempio in `js/vendor/`), aggiunte alla lista `APP` di `sw.js` per l'offline, e caricate solo quando si apre la sfida.
 - La fotocamera richiede **HTTPS** (GitHub Pages lo fornisce).
 - I dati di un mazzo occupano circa 35 byte: il QR resta piccolo e si legge in fretta.
@@ -279,5 +300,7 @@ Tutti e due i telefoni devono eseguire **la stessa logica sugli stessi dati**. Q
 
 **Prima versione: fino al punto 3.** Dopo:
 
-4. Sfida tra due giocatori: schermata di attacco e difesa, "Cambia statistica", codice di controllo e annullamento.
-5. Generazione e lettura del QR, con controllo della versione del protocollo.
+4. Logica pura della sfida tra due giocatori, con test: ruoli A e B, seme comune, codifica e lettura dei dati del QR (con la versione del protocollo), codice di controllo, annullamento, rivincita.
+5. Schermata della partita: attacco e difesa, "Cambia statistica", i 3 simboli, "Annulla ultimo turno", salvataggio della partita in corso, fine partita con "Rivincita".
+6. Generazione e lettura del QR con la fotocamera, e i messaggi di errore (permesso negato, QR non valido o di un'altra versione).
+7. Sblocco dopo la prima vittoria, pop-up della prima volta, testi in it/en/es, `sw.js` e `index.html`, prova nel browser.
