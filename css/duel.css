@@ -1,7 +1,6 @@
 /* Sfida: the tab (decks, battles), the deck editor, the sheet before a battle, the battle screen and its end. */
 
 /* ---- tab ---- */
-#view-sfida main{padding-bottom:18px}
 .duel-need{padding:16px 18px;margin-bottom:16px}
 .duel-need p{margin:0;font-weight:700;color:var(--mute);text-align:center}
 .duel-decks{padding:16px 18px;margin-bottom:18px}
