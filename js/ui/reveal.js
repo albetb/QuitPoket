@@ -33,25 +33,27 @@ export const charges = card => card.rarity === LEGEND && !still();
 /**
  * Legendary charge-up on the card element `el`: it shakes and glows while sparks gather (1.1 s), then a flash
  * and a burst, then `then()` (the caller flips the card). Nothing happens after the wait if `el` left the page.
- * The flash goes into the open dialog if there is one (the top layer would hide it in the body).
+ * The glow, the sparks and the flash are not inside the card: the stage scrolls, so it would cut them at its edges.
+ * They go in a fixed layer over the card, in the open dialog if there is one (the top layer would hide the body).
  */
 export function chargeUp(el, then) {
-  const c = RARITIES[LEGEND].color;
-  el.style.setProperty('--c', c);
-  el.insertAdjacentHTML('afterbegin', '<span class="aura" aria-hidden="true"></span>');
-  el.insertAdjacentHTML('beforeend', sparks('gather', c, 18, 190, .8));
+  const c = RARITIES[LEGEND].color, host = el.closest('dialog') || document.body;
+  const r = el.getBoundingClientRect(), fxl = document.createElement('div');
+  fxl.className = 'fxlayer charge';
+  fxl.style.cssText = `--c:${c};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  fxl.innerHTML = '<span class="aura" aria-hidden="true"></span>' + sparks('gather', c, 18, 190, .8);
+  host.append(fxl);
   el.classList.add('charge');
   buzz([30, 90, 30, 90, 30, 90, 60]);
   setTimeout(() => {
-    if (!el.isConnected) return then(false);
     el.classList.remove('charge');
-    el.querySelector('.gather')?.remove();
+    if (!el.isConnected) { fxl.remove(); return then(false); }
+    fxl.innerHTML = sparks('burst', c, 26, 230, 1);
     const f = document.createElement('div');
     f.className = 'flash'; f.style.setProperty('--c', c);
-    (el.closest('dialog') || document.body).append(f);
+    host.append(f);
     setTimeout(() => f.remove(), 800);
-    el.insertAdjacentHTML('beforeend', sparks('burst', c, 26, 230, 1));
-    setTimeout(() => el.querySelector('.burst')?.remove(), 1600);
+    setTimeout(() => fxl.remove(), 1600);
     then(true);
   }, 1100);
 }
