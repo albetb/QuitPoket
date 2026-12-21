@@ -18,6 +18,7 @@ const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
 const EDIT = svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>');
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
+const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
 
 const enemyName = en => t('enemy.' + en.id);
 const today = () => key(Date.now());
@@ -218,18 +219,24 @@ function openPre(i) {
   const d = duel(), day = today(), en = enemyOf(i, day), r = rewardState(d, i, day);
   if (r === 'locked') return;
   chosen = i;
-  const prize = r === 'first' || r === 'daily';
-  const reward = prize ? t('pre.reward.' + r, { n: BATTLE_PACKS }) : t('pre.reward.' + r);
   const ready = canPlay(state.game) && d.decks[d.sel];
   $('preBody').innerHTML = `<div class="grab"></div>
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
 ${i === BOSS ? `<p class="pre-boss">${t('pre.boss', { name: enemyName(en) })}</p>` : ''}
-<div class="pre-reward ${r}">${prize ? packHTML() : ''}<span>${reward}</span></div>
-${ready ? `${deckCard(d, d.sel, { pick: false })}` : `<p class="pre-boss">${t(canPlay(state.game) ? 'pre.noDeck' : 'duel.needCards', { need: DECK_SIZE, n: ownedIds(state.game).length })}</p>`}
+<div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : ''}${prizeCard(r)}</div>
+${ready ? '' : `<p class="pre-boss">${t(canPlay(state.game) ? 'pre.noDeck' : 'duel.needCards', { need: DECK_SIZE, n: ownedIds(state.game).length })}</p>`}
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : canPlay(state.game) ? `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>` : ''}</div>`;
   $('preDlg').showModal();
+}
+
+/** The card beside the deck, the same size: the packs this battle gives, or that its reward is already taken. */
+function prizeCard(r) {
+  const prize = r === 'first' || r === 'daily';
+  const icon = prize ? packHTML() : `<span class="pp-ic">${r === 'done' ? CLOCK : ICONS.owned}</span>`;
+  const main = prize ? t('pre.prize.packs', { n: BATTLE_PACKS }) : t('pre.prize.' + r);
+  return `<div class="dk pre-prize ${prize ? 'on' : 'off'}"><div class="dk-pick"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b>${main}</b></span><span class="dk-use">${r === 'none' ? '&nbsp;' : t('pre.prize.tag.' + r)}</span></div></div>`;
 }
 
 function go() {

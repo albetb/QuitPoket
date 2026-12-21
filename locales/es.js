@@ -242,10 +242,13 @@ export default {
 
   'pre.step': 'Batalla {n} de {max}',
   'pre.boss': 'Hoy toca {name}: mañana llega otro jefe.',
-  'pre.reward.first': { one: 'Premio: {n} sobre', other: 'Premio: {n} sobres' },
-  'pre.reward.daily': { one: 'Premio de hoy: {n} sobre', other: 'Premio de hoy: {n} sobres' },
-  'pre.reward.done': 'Ya has recogido el premio de hoy: vuelve mañana por otro sobre.',
-  'pre.reward.none': 'Premio ya conseguido',
+  'pre.prize': 'Premio',
+  'pre.prize.packs': { one: '{n} sobre', other: '{n} sobres' },
+  'pre.prize.none': 'Ya conseguido',
+  'pre.prize.done': 'Recogido hoy',
+  'pre.prize.tag.first': 'Primera victoria',
+  'pre.prize.tag.daily': 'De hoy',
+  'pre.prize.tag.done': 'Vuelve mañana',
   'pre.go': 'Luchar',
   'pre.noDeck': 'Primero crea un mazo de 10 cartas.',
 

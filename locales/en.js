@@ -242,10 +242,13 @@ export default {
 
   'pre.step': 'Battle {n} of {max}',
   'pre.boss': 'Today it’s {name}: tomorrow another boss arrives.',
-  'pre.reward.first': { one: 'Reward: {n} pack', other: 'Reward: {n} packs' },
-  'pre.reward.daily': { one: 'Today’s reward: {n} pack', other: 'Today’s reward: {n} packs' },
-  'pre.reward.done': 'You already took today’s reward: come back tomorrow for another pack.',
-  'pre.reward.none': 'Reward already won',
+  'pre.prize': 'Reward',
+  'pre.prize.packs': { one: '{n} pack', other: '{n} packs' },
+  'pre.prize.none': 'Already won',
+  'pre.prize.done': 'Taken today',
+  'pre.prize.tag.first': 'First win',
+  'pre.prize.tag.daily': 'Today',
+  'pre.prize.tag.done': 'Come back tomorrow',
   'pre.go': 'Fight',
   'pre.noDeck': 'First build a deck of 10 cards.',
 

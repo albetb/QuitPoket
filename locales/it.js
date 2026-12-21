@@ -242,10 +242,13 @@ export default {
 
   'pre.step': 'Battaglia {n} di {max}',
   'pre.boss': 'Oggi c’è {name}: domani arriva un altro boss.',
-  'pre.reward.first': { one: 'Premio: {n} pacchetto', other: 'Premio: {n} pacchetti' },
-  'pre.reward.daily': { one: 'Premio di oggi: {n} pacchetto', other: 'Premio di oggi: {n} pacchetti' },
-  'pre.reward.done': 'Il premio di oggi l’hai già preso: torna domani per un altro pacchetto.',
-  'pre.reward.none': 'Premio già ottenuto',
+  'pre.prize': 'Premio',
+  'pre.prize.packs': { one: '{n} pacchetto', other: '{n} pacchetti' },
+  'pre.prize.none': 'Già ottenuto',
+  'pre.prize.done': 'Già preso oggi',
+  'pre.prize.tag.first': 'Prima vittoria',
+  'pre.prize.tag.daily': 'Di oggi',
+  'pre.prize.tag.done': 'Torna domani',
   'pre.go': 'Combatti',
   'pre.noDeck': 'Prima crea un mazzo di 10 carte.',
 
