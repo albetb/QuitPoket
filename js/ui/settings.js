@@ -5,6 +5,8 @@ import { $, key } from '../util.js';
 import { saveCfg, update } from '../actions.js';
 import { t, lang, LANGS, saveLang } from '../i18n.js';
 
+const THEMES = ['light', 'dark', 'auto'];
+
 function applyTheme(m) {
   if (m === 'light' || m === 'dark') document.documentElement.dataset.mode = m;
   else { m = 'auto'; delete document.documentElement.dataset.mode; }
@@ -88,8 +90,11 @@ export function init({ toast, onFirstSave }) {
     if (!f) return;
     if (!confirm(t('settings.importAsk'))) return;
     try {
-      importJSON(await f.text());
+      const prefs = importJSON(await f.text());
       update();
+      if (THEMES.includes(prefs.theme)) applyTheme(prefs.theme);
+      // The backup's language: the texts are loaded at start, so the app reloads in it (the data is already saved).
+      if (LANGS[prefs.lang] && prefs.lang !== lang) { saveLang(prefs.lang); location.reload(); return; }
       $('bkMsg').textContent = t('settings.imported');
       if (dlg.dataset.locked && state.setup.done) { dlg.dataset.locked = ''; dlg.close(); }
     } catch (err) {

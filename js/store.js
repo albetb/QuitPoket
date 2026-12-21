@@ -2,6 +2,8 @@
 
 const LS = 'sig-tracker-v1';
 const FORMAT = 'quitpoket-backup';
+// Preferences kept outside the state (read before the app starts), but saved in the backup too.
+const PREFS = { theme: 'sig-theme', lang: 'qp-lang' };
 
 export const DEFAULT_CFG = { price: 6, perPack: 20, base: 15, start: '' };
 
@@ -53,17 +55,30 @@ export function commit() {
 
 /** Delete every piece of the user's data from this device. */
 export function wipe() {
-  try { for (const k of [LS, 'sig-theme', 'qp-lang']) localStorage.removeItem(k); } catch (e) { /* ignore */ }
+  try { for (const k of [LS, ...Object.values(PREFS)]) localStorage.removeItem(k); } catch (e) { /* ignore */ }
   assign({});
 }
 
-export function exportJSON() {
-  return JSON.stringify({ format: FORMAT, version: 1, exported: new Date().toISOString(), ...snapshot() }, null, 1);
+/** Theme and language as saved on this device: { theme, lang }, a missing one left out. */
+function readPrefs() {
+  const p = {};
+  try { for (const [k, ls] of Object.entries(PREFS)) { const v = localStorage.getItem(ls); if (v) p[k] = v; } }
+  catch (e) { /* unavailable */ }
+  return p;
 }
 
-/** Replace all data with a backup. Throws on a file that is not a backup. */
+export function exportJSON() {
+  return JSON.stringify({ format: FORMAT, version: 1, exported: new Date().toISOString(), ...snapshot(), prefs: readPrefs() }, null, 1);
+}
+
+/**
+ * Replace all data with a backup. Throws on a file that is not a backup.
+ * Returns the backup's preferences ({ theme, lang }, empty in backups made before them): the caller checks and applies them.
+ */
 export function importJSON(text) {
   const o = JSON.parse(text);
   if (!o || (o.format !== FORMAT && !Array.isArray(o.smokes))) throw new Error('File non valido');
   assign(o);
+  const p = o.prefs && typeof o.prefs === 'object' ? o.prefs : {};
+  return { theme: typeof p.theme === 'string' ? p.theme : undefined, lang: typeof p.lang === 'string' ? p.lang : undefined };
 }

@@ -64,12 +64,21 @@ function renderAll() {
   $('alBadge').textContent = n;
 }
 
+/**
+ * Ask the browser not to delete the data when space runs low (it lives only on this phone). Silent where the
+ * browser decides alone (Chrome, Safari); Firefox asks once. Only once the user has data worth keeping.
+ */
+function keepData() {
+  if (!state.setup.done || !navigator.storage?.persist) return;
+  navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => { /* not available */ });
+}
+
 async function boot() {
   await setupI18n();
   load();
   onChange(renderAll);
   tracker.init();
-  settings.init({ toast: tracker.toast, onFirstSave: () => { location.hash = '#pacchetti'; } });
+  settings.init({ toast: tracker.toast, onFirstSave: () => { location.hash = '#pacchetti'; keepData(); } });
   // The tracker needs no cards: draw it now instead of after the catalogue (125 kB) has arrived.
   // The other tabs are hidden until route(); their first drawing without cards is redone below.
   if (!HASH[location.hash]) { $('title').textContent = t(VIEWS.tracker); update(); }
@@ -95,6 +104,7 @@ async function boot() {
   } else {
     route();
     maybeShowPacks();
+    keepData();
   }
   setInterval(() => { update(); if (current === 'pacchetti') packsSeen(); showWeek(); }, 30000);
   document.addEventListener('visibilitychange', () => {

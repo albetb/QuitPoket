@@ -11,7 +11,9 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Il service worker chiede prima la rete e usa la copia salvata solo offline: così la nuova versione arriva alla
   prima apertura. Partire dalla copia salvata sarebbe più veloce, ma ogni aggiornamento richiederebbe due aperture.
   Un'APK forse in futuro (la struttura senza build si può impacchettare con Capacitor).
-- **Dati**: solo nel `localStorage` del telefono, nessun backend. Protezione: export/import JSON nelle impostazioni.
+- **Dati**: solo nel `localStorage` del telefono, nessun backend. Protezione: export/import JSON nelle impostazioni
+  (con dentro anche tema e lingua; importando un backup in un'altra lingua l'app si ricarica in quella), e dopo il
+  primo salvataggio l'app chiede al browser di non cancellare i dati quando manca spazio (`navigator.storage.persist`).
   Le sigarette registrate nella vecchia versione artefatto non sono state migrate.
 - **Tono**: l'app non deve far sentire in colpa. Il debito del timer non si mostra mai (né testo né rosso).
   Il "+x min" rosso quando si registra una sigaretta resta: è una penalità e va vista.
