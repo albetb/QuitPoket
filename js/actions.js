@@ -172,7 +172,7 @@ export function deleteDeck(i) { dropDeck(state.game, i); update(); }
 
 export function selectDeck(i) { duelOf(state.game).sel = i; update(); }
 
-/** An explanation of the Sfida tab ('tab' | 'deck' | 'tutorial') has been shown. */
+/** An explanation of the Sfida tab ('tab' | 'deck' | 'tutorial' | 'pvp' | 'tie') has been shown. */
 export function duelSeen(k) {
   const d = duelOf(state.game);
   if (!d.seen[k]) { d.seen[k] = true; commit(); }

@@ -290,8 +290,8 @@ export default {
   'fight.sudden': 'Spareggio',
   'fight.suddenT': 'Spareggio!',
   'fight.suddenText': 'Chi vince questa mano vince la partita',
-  'fight.suddenTie': 'Pareggio! Ora sceglie {name}',
-  'fight.suddenTieYou': 'Pareggio! Ora scegli tu',
+  'fight.tieThem': 'Pareggio! Ora sceglie {name}',
+  'fight.tieYou': 'Pareggio! Ora scegli tu',
   'fight.tap': 'Tocca per continuare',
   'fight.quit': 'Abbandona la battaglia',
   'fight.quitTitle': 'Abbandonare la battaglia?',
@@ -322,7 +322,7 @@ export default {
   'tut.cards': 'Questa a sinistra è la tua carta. Quella dell’avversario, a destra, è coperta.',
   'tut.pick': 'Scegli una statistica della tua carta: vince la carta con il valore più alto.',
   'tut.won': 'Chi vince il turno prende tutte e due le carte, e sceglie anche la prossima statistica.',
-  'tut.tie': 'Pareggio! Le due carte vanno nel piatto: le prende chi vince il turno dopo.',
+  'tut.tie': 'Pareggio! Le due carte vanno nel piatto, le prende chi vince il turno dopo. E la prossima statistica la sceglie l’altro.',
   'tut.cpu': 'Ora sceglie l’avversario: tu guarda come va.',
   'tut.rare': 'Consiglio: una statistica che quasi tutte le carte hanno a zero, come Cuore, vale più di quanto sembra.',
   'tut.goal': 'Vince chi prende tutte le carte, o chi ne ha di più dopo 40 turni.',
@@ -430,6 +430,7 @@ export default {
   'settings.data': 'Dati',
   'settings.dataHelp': 'Cancella da questo telefono sigarette, impostazioni, carte e pacchetti.',
   'settings.wipe': 'Elimina tutti i dati',
+  'settings.version': 'Versione {v}',
   'settings.saved': 'Impostazioni salvate',
 
   // ---- Finestre ----

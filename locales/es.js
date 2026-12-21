@@ -290,8 +290,8 @@ export default {
   'fight.sudden': 'Desempate',
   'fight.suddenT': '¡Desempate!',
   'fight.suddenText': 'Quien gane esta mano gana la partida',
-  'fight.suddenTie': '¡Empate! Ahora elige {name}',
-  'fight.suddenTieYou': '¡Empate! Ahora eliges tú',
+  'fight.tieThem': '¡Empate! Ahora elige {name}',
+  'fight.tieYou': '¡Empate! Ahora eliges tú',
   'fight.tap': 'Toca para continuar',
   'fight.quit': 'Abandonar la batalla',
   'fight.quitTitle': '¿Abandonar la batalla?',
@@ -322,7 +322,7 @@ export default {
   'tut.cards': 'La carta de la izquierda es la tuya. La de tu rival, a la derecha, está boca abajo.',
   'tut.pick': 'Elige una estadística de tu carta: gana la carta con el valor más alto.',
   'tut.won': 'Quien gana el turno se lleva las dos cartas, y también elige la siguiente estadística.',
-  'tut.tie': '¡Empate! Las dos cartas van al bote: se las lleva quien gane el turno siguiente.',
+  'tut.tie': '¡Empate! Las dos cartas van al bote y se las lleva quien gane el turno siguiente. La próxima estadística la elige el otro.',
   'tut.cpu': 'Ahora elige tu rival: tú mira.',
   'tut.rare': 'Consejo: una estadística que casi todas las cartas tienen a cero, como Corazón, vale más de lo que parece.',
   'tut.goal': 'Gana quien se lleva todas las cartas, o quien tiene más después de 40 turnos.',
@@ -430,6 +430,7 @@ export default {
   'settings.data': 'Datos',
   'settings.dataHelp': 'Borra de este teléfono los cigarrillos, los ajustes, las cartas y los sobres.',
   'settings.wipe': 'Eliminar todos los datos',
+  'settings.version': 'Versión {v}',
   'settings.saved': 'Ajustes guardados',
 
   // ---- Ventanas ----

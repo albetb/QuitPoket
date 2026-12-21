@@ -166,7 +166,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md). In breve:
 
 - Battaglie a carte contro il computer (regole del Top Quartetto): mazzo di 10 carte diverse della collezione, fino a
-  4 mazzi salvati, mazzi mescolati, massimo 40 turni (poi vince il mazzo più grande; a mazzi uguali lo spareggio: vince la mano dopo, e a ogni pareggio sceglie l'altro).
+  4 mazzi salvati, mazzi mescolati, massimo 40 turni (poi vince il mazzo più grande; a mazzi uguali lo spareggio: vince la mano dopo). A ogni pareggio la scelta della statistica passa all'altro.
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
 - 10 battaglie in ordine, ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
   l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
@@ -241,7 +241,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Leggendarie), poi un tocco chiude. Nella griglia non c'è più il segno ✦ sulle carte che si possono creare.
 - **Barre delle statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
-  pulsante funzioni; cancella tutto e riporta al primo avvio.
+  pulsante funzioni; cancella tutto e riporta al primo avvio. Nella riga del titolo "Dati", a destra, piccolo e grigio, il numero di versione
+  (quello della cache del service worker, `CACHE` in `sw.js`): serve per le segnalazioni di bug.
 
 ## Da fare
 

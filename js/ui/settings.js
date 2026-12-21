@@ -43,7 +43,17 @@ export function open({ setup = false } = {}) {
   $('cancelSet').hidden = setup;
   $('dataGroup').hidden = setup;
   dlg.dataset.locked = setup ? '1' : '';
+  appVersion().then(v => { $('appVer').hidden = !v; $('appVer').textContent = v ? t('settings.version', { v }) : ''; });
   if (!dlg.open) dlg.showModal();
+}
+
+/** The app's version, to tell when reporting a bug: the number of the service worker's cache (sw.js, CACHE),
+ *  the files actually in use. '' without a service worker (served locally, or unsupported). */
+async function appVersion() {
+  try {
+    const n = (await caches.keys()).map(k => +(/^quitpoket-v(\d+)$/.exec(k)?.[1] || 0));
+    return Math.max(0, ...n) || '';
+  } catch (e) { return ''; }
 }
 
 export function init({ toast, onFirstSave }) {

@@ -181,10 +181,9 @@ function reveal(k) {
     const w = res.win;
     $('ftMe').classList.add(w === 'p' ? 'win' : w ? 'lose' : 'tie');
     $('ftFoe').classList.add(w === 'e' ? 'win' : w ? 'lose' : 'tie');
-    // A tie in the tie-break passes the choice to the other side (battle.js): say who picks now.
-    const sdTie = !w && !b.over && b.turn > MAX_TURNS;
-    $('ftMsg').textContent = sdTie ? t(b.att === 'p' ? 'fight.suddenTieYou' : 'fight.suddenTie', { name: foeText() })
-      : t(w === 'p' ? 'fight.win' : w === 'e' ? 'fight.lose' : 'fight.tie');
+    // A tie passes the choice to the other side (battle.js): say who picks now.
+    $('ftMsg').textContent = w ? t(w === 'p' ? 'fight.win' : 'fight.lose')
+      : b.over ? t('fight.tie') : t(b.att === 'p' ? 'fight.tieYou' : 'fight.tieThem', { name: foeText() });
     $('ftMsg').className = 'ft-msg ' + (w === 'p' ? 'good' : w === 'e' ? 'bad' : 'even');
     glow(w === 'p' ? '#22b26a' : w === 'e' ? '#e5534b' : '');
     buzz(w === 'p' ? [30, 50, 60] : w === 'e' ? 60 : 30);
@@ -251,7 +250,7 @@ function askQuit() {
   $('quitDlg').showModal();
 }
 
-/* ---- tutorial: bubbles shown once, during the first battle ---- */
+/* ---- tutorial: bubbles shown once, during the first battle (the tie: the first time it happens) ---- */
 function tipsFor(side) {
   if (!cfg.tutorial) return [];
   if (side === 'e') return tips.cpu ? [] : ['cpu'];
@@ -262,8 +261,10 @@ function tipsFor(side) {
 }
 
 function tipsAfter(res) {
+  // The tie (the pot, and the choice passing to the other side): the first time it happens against the computer,
+  // in the tutorial or later, so that whoever finished the tutorial without a tie learns it too.
+  if (!res.win) return cfg.pvp || b.over || duel().seen.tie ? [] : ['tie'];
   if (!cfg.tutorial) return [];
-  if (!res.win) return tips.tie ? [] : ['tie'];
   if (!tips.won) return ['won'];
   return tips.goal ? [] : ['goal'];
 }
@@ -278,6 +279,7 @@ function showTip() {
   const k = tipQueue.shift();
   if (!k) { $('ftCoach').hidden = true; $('fight').classList.remove('coaching'); const f = tipThen; tipThen = null; return f?.(); }
   tips[k] = true;
+  if (k === 'tie') duelSeen('tie');
   $('ftCoachT').textContent = t('tut.' + k);
   $('ftCoach').hidden = false;
   $('fight').classList.add('coaching');

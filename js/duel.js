@@ -7,7 +7,7 @@
 //   sel,     // index of the deck used in battle
 //   won,     // battles won so far (they are won in order: battle i is open when i <= won)
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
-//   seen,    // { tab, deck, tutorial, pvp }: explanations already shown
+//   seen,    // { tab, deck, tutorial, pvp, tie }: explanations already shown
 // }
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';

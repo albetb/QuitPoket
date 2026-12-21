@@ -290,8 +290,8 @@ export default {
   'fight.sudden': 'Tiebreaker',
   'fight.suddenT': 'Tiebreaker!',
   'fight.suddenText': 'Whoever wins this hand wins the game',
-  'fight.suddenTie': 'Tie! Now {name} picks',
-  'fight.suddenTieYou': 'Tie! Now you pick',
+  'fight.tieThem': 'Tie! Now {name} picks',
+  'fight.tieYou': 'Tie! Now you pick',
   'fight.tap': 'Tap to continue',
   'fight.quit': 'Leave the battle',
   'fight.quitTitle': 'Leave the battle?',
@@ -322,7 +322,7 @@ export default {
   'tut.cards': 'The card on the left is yours. Your opponent’s, on the right, is face down.',
   'tut.pick': 'Pick a statistic of your card: the card with the higher value wins.',
   'tut.won': 'Whoever wins the turn takes both cards, and picks the next statistic too.',
-  'tut.tie': 'Tie! Both cards go to the pot: whoever wins the next turn takes them.',
+  'tut.tie': 'Tie! Both cards go to the pot, and whoever wins the next turn takes them. The other side picks the next statistic.',
   'tut.cpu': 'Now your opponent picks: just watch.',
   'tut.rare': 'Tip: a statistic that almost every card has at zero, like Heart, is worth more than it looks.',
   'tut.goal': 'You win by taking every card, or by having more after 40 turns.',
@@ -430,6 +430,7 @@ export default {
   'settings.data': 'Data',
   'settings.dataHelp': 'Erase cigarettes, settings, cards and packs from this phone.',
   'settings.wipe': 'Delete all data',
+  'settings.version': 'Version {v}',
   'settings.saved': 'Settings saved',
 
   // ---- Dialogs ----

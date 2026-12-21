@@ -51,12 +51,13 @@ test('battle: the winner takes both cards, its own first, and attacks next', () 
   assert.deepEqual(b.e, [4, 3]);
 });
 
-test('battle: a tie goes to the pot, the same side attacks, the next winner takes it all', () => {
+test('battle: a tie goes to the pot, the other side attacks, the next winner takes it all', () => {
   const by = fake([card(1, 3), card(2, 3), card(3, 0, 2), card(4, 0, 5), card(5, 1), card(6, 1)]);
   const b = fixed([1, 3, 5], [2, 4, 6]);
-  b.att = 'e';
+  b.att = 'p';
   const r = playTurn(b, 'cancer', by);
   assert.equal(r.win, null);
+  assert.equal(r.att, 'p');                 // who picked this turn
   assert.deepEqual(b.pot, [[1, 2]]);
   assert.equal(b.att, 'e');
   const r2 = playTurn(b, 'lungs', by);
@@ -105,7 +106,7 @@ test(`battle: equal decks at turn ${MAX_TURNS}: the next point wins`, () => {
   assert.equal(b.over, 'e');
 });
 
-test('battle: in the tie-break a tie does not end the game and passes the choice to the other side', () => {
+test('battle: in the tie-break a tie does not end the game and passes the choice, as always', () => {
   const by = fake([card(1, 5), card(2, 5), card(3, 4), card(4, 1), card(5, 1), card(6, 0)]);
   const b = fixed([1, 3, 5], [2, 4, 6]);
   b.turn = MAX_TURNS;
@@ -124,13 +125,25 @@ test(`battle: a tie at turn ${MAX_TURNS} with different decks ends the game, the
   assert.equal(b.over, 'p');
 });
 
-test(`battle: a tie at turn ${MAX_TURNS} with equal decks keeps the same attacker`, () => {
+test(`battle: a tie at turn ${MAX_TURNS} with equal decks starts the tie-break with the other side`, () => {
   const by = fake([card(1, 5), card(2, 5), card(3), card(4)]);
   const b = fixed([1, 3], [2, 4]);
   b.turn = MAX_TURNS - 1;
   playTurn(b, 'cancer', by);
   assert.equal(b.over, null);
+  assert.equal(b.att, 'e');
+});
+
+test('battle: ties pass the choice back and forth', () => {
+  const by = fake([card(1, 2), card(2, 2), card(3, 1), card(4, 1), card(5, 4), card(6)]);
+  const b = fixed([1, 3, 5], [2, 4, 6]);
+  playTurn(b, 'cancer', by);
+  assert.equal(b.att, 'e');
+  playTurn(b, 'cancer', by);
   assert.equal(b.att, 'p');
+  assert.equal(b.pot.length, 2);
+  playTurn(b, 'cancer', by);                // the player takes its card, the enemy's and the pot: everything
+  assert.equal(b.over, 'p');
 });
 
 test('battle: the attacker picks among statistics above 0; a card with none only has cancer', () => {

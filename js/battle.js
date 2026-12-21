@@ -9,10 +9,10 @@
 //   over,          // null while playing, then the winner: 'p' | 'e' | 'draw'
 // }
 // A turn: the top cards are compared on the attacker's statistic; the higher value takes both cards (its own first,
-// then the other, then the pot) to the bottom of its deck and attacks next. A tie puts both cards in the pot and the
-// same side attacks again. The game ends when a side has no cards, or after MAX_TURNS turns with the bigger deck (the
-// pot does not count). With equal decks comes the tie-break: the next won turn wins, and every tie passes the choice
-// to the other side, so that both get to play it.
+// then the other, then the pot) to the bottom of its deck and attacks next. A tie puts both cards in the pot and
+// passes the choice to the other side, so that a game is never one side's choices alone. The game ends when a side
+// has no cards, or after MAX_TURNS turns with the bigger deck (the pot does not count). With equal decks comes the
+// tie-break: the next won turn wins.
 import { STATS } from './cards.js';
 import { MAX_TURNS } from './appsettings.js';
 
@@ -64,7 +64,7 @@ export function playTurn(b, stat, byId) {
   b.turn++;
   if (!res.win) {
     b.pot.push([pid, eid]);
-    if (b.turn > MAX_TURNS) b.att = b.att === 'p' ? 'e' : 'p';
+    b.att = b.att === 'p' ? 'e' : 'p';
     // Both decks ran out on a tie: each side takes its own cards back.
     if (!b.p.length && !b.e.length) { for (const [x, y] of b.pot) { b.p.push(x); b.e.push(y); } b.pot = []; }
   } else {

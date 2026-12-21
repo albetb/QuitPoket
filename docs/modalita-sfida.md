@@ -35,7 +35,7 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
 - Ogni giocatore tiene il mazzo coperto e guarda solo la carta in cima.
 - Chi è di turno sceglie una statistica della propria carta e la dice ad alta voce; si confrontano le due carte in cima.
 - Vince la carta con il valore più alto: chi vince prende **tutte e due le carte** e le mette in fondo al proprio mazzo, e sceglie anche al turno successivo.
-- **Pareggio**: le due carte vanno in un piatto al centro, sceglie di nuovo lo stesso giocatore, e chi vince il turno successivo prende anche il piatto.
+- **Pareggio**: le due carte vanno in un piatto al centro, chi vince il turno successivo prende anche il piatto, e **la scelta passa all'altro giocatore**. Così una partita non è mai fatta solo delle scelte di uno (le scie di turni vinti da chi sceglie sempre statistiche che l'altro non ha), e vale nei due sensi.
 - Vince chi prende tutte le carte dell'avversario.
 
 ### Decisioni prese
@@ -46,8 +46,8 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
   - vince subito chi prende tutte le carte dell'avversario;
   - altrimenti la partita dura al massimo **40 turni**, e vince chi ha il mazzo più grande, anche se il 40° turno
     finisce pari;
-  - se dopo 40 turni i mazzi sono uguali c'è lo **spareggio**: vince **chi vince la mano successiva**, e a ogni
-    pareggio la scelta della statistica passa all'altro, così giocano tutti e due.
+  - se dopo 40 turni i mazzi sono uguali c'è lo **spareggio**: vince **chi vince la mano successiva** (a ogni
+    pareggio, come sempre, la scelta passa all'altro).
 - **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Pacchetti e Collezione (la barra in basso passa a 4 colonne).
 - Per giocare servono **almeno 10 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola non succede niente (nessun avviso), e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto i pacchetti di benvenuto.
 - Alla fine dei 40 turni le carte nel **piatto non contano** per nessuno: si confrontano solo i mazzi.
@@ -125,15 +125,16 @@ Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app
 
 Nota: nella prima versione l'Uranio-235 di Lord Posacenere è stato sostituito dal Monossido di carbonio: con il giocatore che attacca sempre per primo, il mazzo era più facile degli altri due (90% di vittorie con le carte migliori, ora 74%, come gli altri boss). Le strategie del computer seguono la posizione: battaglie 1–3 a caso, 4–6 la più alta, 7–10 la più rara.
 
-Simulazione di 2000 partite per nemico, con le regole di questo documento e le strategie del computer descritte sopra (livelli 1–3 a caso, 4–6 la più alta, 7–10 la più rara). Percentuale di vittorie del giocatore, che sceglie la statistica più rara della sua carta:
+Simulazione di 2000 partite per nemico, con le regole di questo documento (anche il pareggio che passa la scelta) e le strategie del computer descritte sopra (livelli 1–3 a caso, 4–6 la più alta, 7–10 la più rara). Percentuale di vittorie del giocatore, che sceglie la statistica più rara della sua carta:
 
 | Mazzo del giocatore | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 (Don / Baronessa / Lord) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Solo pacchetti di benvenuto | 100% | 94% | 97% | 91% | 68% | 54% | 36% | 28% | 20% | 14/14/15% |
-| Dopo circa 40 pacchetti | 100% | 100% | 99% | 99% | 95% | 92% | 71% | 52% | 46% | 34/30/40% |
-| Le 10 carte migliori del gioco | 100% | 100% | 100% | 100% | 99% | 97% | 90% | 87% | 74% | 60/65/75% |
+| Le 10 migliori tra Comuni e Non comuni | 100% | 84% | 86% | 84% | 42% | 31% | 9% | 19% | 7% | 8/7/6% |
+| Le 10 migliori fino alle Rare | 100% | 100% | 92% | 100% | 94% | 90% | 54% | 34% | 35% | 25/28/20% |
+| Le 10 carte migliori del gioco | 100% | 100% | 100% | 100% | 100% | 96% | 93% | 84% | 74% | 69/63/64% |
 
-- Se il giocatore sceglie semplicemente il valore più alto (senza pensare a quanto è raro), vince molto meno dalla 5 in poi: con le 10 carte migliori, circa 30% contro i boss del giorno.
+- Con il pareggio che passa la scelta (prima la ripeteva chi aveva scelto) le partite contro i nemici forti durano qualche turno in più (contro i boss da 15–20 a 21–25 turni), circa una su quattro arriva al 40° turno (prima una su dieci), e contro i boss il giocatore vince circa 10 punti in meno. Le scie si accorciano ma non spariscono: vengono soprattutto da "chi vince sceglie ancora".
+- Se il giocatore sceglie semplicemente il valore più alto (senza pensare a quanto è raro), vince molto meno dalla 5 in poi: con le 10 carte migliori, circa 25–30% contro i boss del giorno.
 - Le prime 4 sono quasi regalate: servono a imparare e a ricevere i primi pacchetti.
 - I boss del giorno sono difficili anche con le carte migliori, come voluto; i tre mazzi hanno più o meno la stessa forza.
 - Il mazzo 8 (Il Gruppo 1) è forte sul Cancro: si batte scegliendo le altre statistiche, una buona lezione prima della 9.
@@ -155,8 +156,9 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
    - questa è la tua carta, quella dell'avversario è coperta;
    - scegli una statistica: vince il valore più alto;
    - chi vince prende tutte e due le carte e sceglie al turno dopo;
-   - pareggio: le carte vanno nel piatto, le prende chi vince il turno successivo;
+   - pareggio: le carte vanno nel piatto, le prende chi vince il turno successivo, e la prossima statistica la sceglie l'altro;
    - vince chi prende tutte le carte, o chi ne ha di più dopo 40 turni.
+   La spiegazione del pareggio (piatto e scelta all'altro) non aspetta il tutorial: compare **la prima volta che capita un pareggio contro il computer**, anche in una battaglia successiva (si segna in `seen.tie`), così la vede anche chi ha finito il tutorial senza pareggi o con la regola di prima.
 4. **Sfida tra due giocatori**: nella prima versione il pulsante si vede ma è disattivato, con la scritta **"Prossimamente"**. Quando arriverà, il pulsante **"Sfida un amico" resterà disattivato finché non si vince la prima battaglia contro il computer**, con un lucchetto e, **dentro il pulsante, sotto il titolo** (dove oggi c'è "Prossimamente"), la riga piccola che spiega perché: "Vinci la prima battaglia per sbloccarla" (o simile). La prima volta che la si apre, un **pop-up** (una volta sola) spiega come funziona: inquadrate a vicenda i QR, chi attacca dice la statistica ad alta voce, tutti e due la toccano, controllate che i simboli siano uguali.
 
 ## Fine partita
@@ -241,7 +243,7 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 ## Ruoli
 
 - Giocatore **A** = chi ha il nonce più basso, giocatore **B** = l'altro. In caso di nonce uguali si rigenera.
-- Chi sceglie la statistica: A al primo turno, poi chi ha vinto il turno precedente; in caso di pareggio sceglie di nuovo lo stesso giocatore (nello spareggio, dopo il 40° turno, sceglie l'altro).
+- Chi sceglie la statistica: A al primo turno, poi chi ha vinto il turno precedente; in caso di pareggio sceglie l'altro giocatore.
 
 ## Il turno, sullo schermo
 
