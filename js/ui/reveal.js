@@ -1,6 +1,9 @@
-// Reveal effects shared by pack opening and crafting: Legendary charge-up, Epic/Legendary shine.
+// Turning a card, shared by pack opening and crafting: the stage with the face-down card, the Legendary
+// charge-up, the Epic/Legendary shine, the rarity name, the tag and the vibration.
 import { RARITIES } from '../cards.js';
 import { buzz } from '../util.js';
+import { t } from '../i18n.js';
+import { cardHTML, rarityName } from './card.js';
 
 export const EPIC = 3, LEGEND = 4;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,3 +68,54 @@ export function shine(el, card) {
 
 /** Vibration on reveal, stronger for rarer cards. */
 export const revealBuzz = card => buzz(card.rarity >= 3 ? [40, 60, 80] : card.rarity >= 2 ? 50 : 20);
+
+/**
+ * Deal `card` face down on `stage` (above it the `step` text, below it the rarity name, the tag and the hint)
+ * and return its controller. glow(color) colours the backdrop; glow() clears it.
+ * tap(o) is the tap on the card: it turns it (after the charge-up for a Legendary) and returns true, or returns
+ * false when the card is already turned, so the caller moves on. o = { tag: [class, text], hint, label },
+ * the texts shown once it is turned (label: the card's new aria-label).
+ * cancel() stops a charge-up from turning the card (the stage was closed meanwhile).
+ */
+export function deal(stage, card, total, { step, glow }) {
+  stage.innerHTML = `<div class="step">${step}</div>
+${cardHTML(card, total, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` })}
+<div class="rname">&nbsp;</div>
+<div class="tag"></div>
+<div class="hint">${t('reveal.tapFlip')}</div>`;
+  const el = stage.querySelector('[data-deal]'), $s = sel => stage.querySelector(sel);
+  const R = RARITIES[card.rarity];
+  let st = 'down';   // down | charging | up | gone
+  glow();
+
+  function flip(o) {
+    st = 'up';
+    el.classList.add('flipped');
+    shine(el, card);
+    el.setAttribute('aria-label', o.label);
+    const name = $s('.rname');
+    name.textContent = rarityName(card.rarity);
+    name.style.color = R.color;
+    glow(card.rarity >= 2 ? R.color : '');
+    const tag = $s('.tag');
+    tag.className = 'tag ' + o.tag[0];
+    tag.textContent = o.tag[1];
+    requestAnimationFrame(() => tag.classList.add('show'));
+    $s('.hint').textContent = o.hint;
+    revealBuzz(card);
+  }
+
+  return {
+    tap(o) {
+      if (st === 'up' || st === 'gone') return false;
+      if (st === 'charging') return true;
+      if (!charges(card)) { flip(o); return true; }
+      st = 'charging';
+      $s('.hint').innerHTML = '&nbsp;';
+      glow(R.color);
+      chargeUp(el, alive => { if (alive && st === 'charging') flip(o); });
+      return true;
+    },
+    cancel() { st = 'gone'; },
+  };
+}

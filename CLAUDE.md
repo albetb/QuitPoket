@@ -8,17 +8,9 @@ leggile prima di cambiare regole, testi o interfaccia. Le regole del foglio dell
 
 ## Comandi
 
-```sh
-npm run serve                                  # http://localhost:8080 (i moduli ES non funzionano da file://)
-npm test                                       # node --test: motore timer, carte, catalogo, pull rate
-node --test --test-name-pattern="welcome"      # un solo test (per nome)
-npm run cards                                  # rigenera data/sostanze.json da data/sostanze.tsv
-npm run molecole                               # riscarica data/molecole.json da PubChem (rete)
-npm run i18n                                   # conta il testo da tradurre e controlla le traduzioni
-```
-
+Gli script sono in `package.json`. Da sapere: l'app va servita (`npm run serve`, porta 8080), perché i moduli ES
+non funzionano da `file://`; un solo test con `node --test --test-name-pattern="welcome"`.
 Nessuna build, nessuna dipendenza: HTML, CSS e moduli ES serviti così come sono (GitHub Pages da `main`, cartella `/`).
-`package.json` esiste solo per `"type": "module"` e gli script.
 
 ## Architettura
 
@@ -42,23 +34,23 @@ solo con la scelta della domenica; i premi vanno in `game.extra`, pacchetti extr
 `null` e le viste devono gestirlo. Se cambi la struttura di `game` in modo incompatibile, alza `GAME_VERSION`:
 un gioco di versione diversa viene ricreato da zero.
 
-**Catalogo delle carte.** `data/sostanze.tsv` è la fonte (modificabile in Excel/Sheets); `tools/build-cards.mjs`
-calcola i livelli 0–6, le stime e le rarità per classifica con quote fisse e scrive `data/sostanze.json`, che l'app
-carica a runtime. Non modificare il JSON a mano. I test verificano quote e coerenza del catalogo.
-`fonti/` contiene gli elenchi ufficiali IARC e CLP usati per verificare il foglio (incrocio per numero CAS).
-Le molecole: `tools/fetch-molecules.mjs` scarica da PubChem le coordinate 2D (per CAS, accettando solo il composto con
-la formula del foglio) in `data/molecole.json`; `build-cards` le copia nel campo `mol` di ogni carta e
-`js/ui/molecule.js` le disegna come formula di struttura.
+**Catalogo delle carte**: `data/sostanze.tsv` → `npm run cards` → `data/sostanze.json`, caricato a runtime
+(dettagli in `.claude/rules/catalogo.md`).
 
 **Carte e pacchetti (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
 garantita del benvenuto è decisa in `actions.openPack`, insieme a quella dopo 100 pacchetti senza
 Leggendarie (`game.dry`, `pityDue`/`countDry`).
+La carta da girare (in un pacchetto e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
+(carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
+Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`. I test sono divisi per modulo
+(`tests/<modulo>.test.js`, con il mondo finto condiviso in `tests/world.js`).
 
 ## Trappole
 
 - **Si ridisegna tutto ogni 30 s** (`setInterval(update)`) e a ogni salvataggio. Lo stato temporaneo dell'interfaccia
-  va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura, con le carte disegnate solo vicino a quella corrente, `NEAR`; poi si ridisegna solo la carta la cui firma è cambiata, conservando il lato girato e lo scroll) e la sequenza
-  di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
+  va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura,
+  con le carte disegnate solo vicino a quella corrente, `NEAR`; poi si ridisegna solo la carta la cui firma è
+  cambiata, conservando il lato girato e lo scroll) e la sequenza di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
   `openPack`). Una nuova vista con stato temporaneo deve fare lo stesso.
 - **Il costo delle carte è nello stile e nell'impaginazione, non nel JS**: 111 carte impaginate insieme rallentano
   ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
@@ -72,11 +64,12 @@ Leggendarie (`game.dry`, `pityDue`/`countDry`).
   e aggiungi i file nuovi alla lista `APP`, altrimenti i telefoni restano sulla versione vecchia o perdono l'offline.
   Un modulo JS nuovo va anche nei `<link rel="modulepreload">` di `index.html`, che caricano tutti i moduli insieme
   invece che un livello di import alla volta.
-- **Niente testi nel codice**: ogni testo visibile (anche aria-label, title, placeholder) va in `locales/it.js` e si
-  usa con `t('chiave', { valori })` da `js/i18n.js`, o con `data-i18n*` in `index.html`. Plurali come
+- **Niente testi nel codice**: ogni testo visibile (anche aria-label, title, placeholder) va in `locales/it.js`,
+  `en.js` ed `es.js` con le stesse chiavi (`npm run i18n` le controlla) e si usa con `t('chiave', { valori })` da `js/i18n.js`, o con `data-i18n*` in `index.html`. Plurali come
   `{ one, other }`, numeri e date con `lang`/`fmtDate`, non con `'it-IT'`. Non chiamare `t` una variabile locale in
   un modulo che importa `t`. `npm test` fallisce se il codice usa una chiave che non esiste.
-- I testi dell'app sono in italiano; il debito del timer non va mai mostrato all'utente (vedi decisioni).
+- L'italiano è la lingua di partenza: si scrive `it.js`, poi si traduce. In spagnolo i pacchetti sono "sobres".
+- Il debito del timer non va mai mostrato all'utente (vedi decisioni).
 
 ## Verifica dell'interfaccia
 

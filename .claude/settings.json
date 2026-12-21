@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/data/sostanze*.json)",
+      "Write(/data/sostanze*.json)",
+      "Edit(/data/molecole.json)",
+      "Write(/data/molecole.json)"
+    ]
+  }
+}

@@ -1,28 +1,9 @@
+// The pack timer (packs.js): penalties, refunds, caps, welcome packs, and how its time is shown.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, tick, pending, toOpen, packsOpened, hoursToNext, takePack, owed, progress, dayPenalty, BASE_H, MAX_PENDING, MAX_TIMER_H, WELCOME_PACKS } from '../js/packs.js';
-import { bonus, bonusRows, weekAvg, offer, settleWeeks, choose, sundayOf, BIG } from '../js/weekly.js';
-import { easter, holidayOn, holidayGift, claimHoliday, HOLIDAY_PACKS } from '../js/holidays.js';
-import fs from 'node:fs';
-import { rollPack, addToCollection, craft, craftCost, SLOTS, PITY, pityDue, countDry } from '../js/cards.js';
-import { key, HOUR, fmtDur } from '../js/util.js';
-
-// A tiny world: smokes per day; a day with nothing recorded counts as zero.
-function world(media = 6) {
-  const w = { media, smokes: [] };
-  w.count = k => w.smokes.filter(t => key(t) === k).length;
-  w.ctx = {
-    media,
-    charge: k => (w.start && k < w.start ? null : { n: w.count(k) }),
-  };
-  return w;
-}
-const T0 = new Date(2026, 11, 20, 8, 0).getTime(); // Sunday 08:00
-const at = h => T0 + h * HOUR;
-// Timer tests start with a single timer pack waiting and no extra packs.
-const fresh = (t, w) => { const g = newGame(t, w.ctx); g.extra = 0; g.earned = 1; return g; };
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
-const cost = n => dayPenalty(n, 6);      // a day's penalty for n cigarettes, average 6
+import { HOUR, fmtDur } from '../js/util.js';
+import { world, T0, at, fresh, close, cost } from './world.js';
 
 test('one pending pack, then a pack every 6 hours', () => {
   const w = world(); const g = fresh(T0, w);
@@ -222,54 +203,6 @@ test('packs already earned are never taken back', () => {
   assert.ok(g.prog < 0);
 });
 
-const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
-
-test('catalog: 111 cards, quotas 29/29/28/20/5, levels 0-6', () => {
-  assert.equal(CAT.length, 111);
-  assert.deepEqual([0, 1, 2, 3, 4].map(r => CAT.filter(c => c.rarity === r).length), [29, 29, 28, 20, 5]);
-  for (const c of CAT) for (const v of Object.values(c.stats)) assert.ok(v >= 0 && v <= 6, c.name);
-  const avg = r => { const l = CAT.filter(c => c.rarity === r); return l.reduce((s, c) => s + c.score, 0) / l.length; };
-  for (let r = 1; r < 5; r++) assert.ok(avg(r) > avg(r - 1), 'higher rarity, higher average stats');
-});
-
-test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
-  const n = 200000, cnt = [Array(5).fill(0), Array(5).fill(0)];
-  for (let i = 0; i < n; i++) {
-    const p = rollPack(CAT);
-    assert.ok(p.slice(0, 3).every(c => c.rarity === 0));
-    // order is sorted, so count rarities of the two last-slot cards as a multiset
-    cnt[0][p[3].rarity]++; cnt[1][p[4].rarity]++;
-  }
-  const all = cnt[0].map((v, i) => (v + cnt[1][i]) / n);
-  const near = (a, b, tol) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
-  near(all[4], 0.011, 0.002);   // R5: 0.1% + 1%
-  near(all[3], 0.11, 0.005);    // R4: 1% + 10%
-  near(all[2], 0.05 + 0.89, 0.01);
-  near(all[1], 0.939, 0.01);
-  assert.equal(SLOTS.length, 5);
-});
-
-test('guaranteed top rarity in the last slot', () => {
-  for (let i = 0; i < 200; i++) assert.equal(rollPack(CAT, Math.random, { guaranteeTop: true })[4].rarity, 4);
-});
-
-test('pity: the 100th pack in a row without a Legendary card holds one', () => {
-  const g = {}, noLeg = rollPack(CAT, () => 0.99), leg = rollPack(CAT, Math.random, { guaranteeTop: true });
-  for (let i = 1; i < PITY; i++) { assert.equal(pityDue(g), false, `pack ${i}`); countDry(g, noLeg); }
-  assert.equal(pityDue(g), true);                    // the 100th
-  countDry(g, leg);
-  assert.equal(g.dry, 0); assert.equal(pityDue(g), false);
-  for (let i = 0; i < 50; i++) countDry(g, noLeg);
-  countDry(g, leg);                                  // a Legendary card drawn by luck resets it too
-  assert.equal(g.dry, 0);
-});
-
-test('ensure: a pack without the rarity gets it in the last slot', () => {
-  const p = rollPack(CAT, () => 0.99, { ensure: 3 });          // 0.99 never draws an Epic by itself
-  assert.deepEqual(p.map(c => c.rarity), [0, 0, 0, 1, 3]);
-  for (let i = 0; i < 200; i++) assert.ok(rollPack(CAT, Math.random, { ensure: 3 }).some(c => c.rarity === 3));
-});
-
 test('welcome: 5 extra packs, the clock runs; timer packs are opened first', () => {
   const w = world(); const g = newGame(T0, w.ctx);
   assert.equal(pending(g), 0); assert.equal(g.extra, WELCOME_PACKS); assert.equal(toOpen(g), WELCOME_PACKS);
@@ -279,102 +212,6 @@ test('welcome: 5 extra packs, the clock runs; timer packs are opened first', () 
   takePack(g); assert.equal(g.extra, 4); assert.equal(packsOpened(g), 2);
   for (let i = 0; i < 4; i++) assert.ok(takePack(g));
   assert.equal(takePack(g), false);
-});
-
-// ---- Sunday bonus ----
-const SUN = '2026-12-27', SAT = '2026-12-26';
-
-test('sunday bonus: amounts, lower averages get more', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 10, 11, 20, 21, 40].map(bonus), [16, 10, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2]);
-  assert.equal(sundayOf('2026-12-21'), '2026-12-20');
-  assert.equal(sundayOf('2026-12-20'), '2026-12-20');
-});
-
-test('sunday bonus table: rows cover every average without gaps and agree with bonus()', () => {
-  const rows = bonusRows();
-  assert.deepEqual(rows.map(r => [r.from, r.to, r.packs]),
-    [[0, 0, 16], [1, 1, 10], [2, 2, 8], [3, 3, 7], [4, 4, 6], [5, 5, 5], [6, 10, 4], [11, 20, 3], [21, null, 2]]);
-  for (const r of rows) assert.equal(bonus(r.from), r.packs);
-});
-
-test('sunday bonus: the week runs from Monday (or the start) to Saturday, unrecorded days are zero', () => {
-  const n = { '2026-12-21': 7, '2026-12-26': 5 };
-  close(weekAvg(SUN, '2026-01-01', k => n[k] || 0), 2);   // 12 in 6 days
-  close(weekAvg(SUN, SAT, k => n[k] || 0), 5);            // started on Saturday: one day
-  assert.equal(weekAvg(SUN, SUN, () => 0), null);         // started on Sunday: no week yet
-});
-
-test('sunday bonus: down only below the average + 1, big bonus only for a new lowest average', () => {
-  assert.equal(offer(SUN, 10, 10, 11).down, null);
-  assert.deepEqual(offer(SUN, 10, 10, 10.9).down, { to: 9, packs: BIG * bonus(9) });
-  assert.deepEqual(offer(SUN, 10, 8, 3).down, { to: 9, packs: bonus(9) });   // 8 already reached
-  assert.equal(offer(SUN, 0, 0, 0).down, null);
-  const o = offer(SUN, 10, 10, 2);
-  assert.equal(o.keep, bonus(10)); assert.equal(o.up, 11);
-});
-
-test('sunday bonus: choosing, and a Sunday left without a choice', () => {
-  const w = world(10); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);  // Tuesday
-  assert.equal(g.week, '2026-12-20');
-  const wk = { base: 10, startK: '2026-12-22', countOn: () => 0 };
-  assert.equal(settleWeeks(g, SAT, wk), null);
-  const o = settleWeeks(g, SUN, wk);
-  assert.equal(o.day, SUN); assert.equal(o.avg, 0);
-  const r = choose(g, o, 'down');
-  assert.deepEqual(r, { base: 9, packs: BIG * bonus(9) });
-  assert.equal(g.minBase, 9); assert.equal(g.extra, WELCOME_PACKS + r.packs);
-  assert.equal(settleWeeks(g, SUN, { ...wk, base: 9 }), null);     // chosen: no offer again
-  const e = g.extra;
-  assert.equal(settleWeeks(g, '2027-01-11', { ...wk, base: 9 }), null);  // two Sundays missed
-  assert.equal(g.extra, e + 2 * bonus(9)); assert.equal(g.week, '2027-01-10');
-  const up = choose(g, offer('2027-01-17', 9, 9, 3), 'up');
-  assert.deepEqual(up, { base: 10, packs: 0 });
-});
-
-test('sunday bonus: a game started on Sunday waits for the next one', () => {
-  const w = world(10); const g = newGame(new Date(2026, 11, 20, 9).getTime(), w.ctx);
-  assert.equal(settleWeeks(g, '2026-12-20', { base: 10, startK: '2026-12-20', countOn: () => 0 }), null);
-  assert.equal(g.extra, WELCOME_PACKS);
-  assert.ok(settleWeeks(g, SUN, { base: 10, startK: '2026-12-20', countOn: () => 0 }));
-});
-
-test('cards: duplicates become dust, crafting', () => {
-  const cat = [{ id: 1, rarity: 0 }, { id: 2, rarity: 1 }, { id: 3, rarity: 4 }];
-  const g = { coll: {}, dust: 0 };
-  const pack = rollPack(cat, () => 0.99);          // slots 1-3 common, 4 -> R2, 5 -> R3 (empty) falls to R2
-  assert.equal(pack.length, 5);
-  const res = addToCollection(g, pack);
-  assert.equal(res.filter(r => r.isNew).length, 2);
-  assert.equal(g.dust, 2 * 1 + 1 * 4);
-  assert.equal(craft(g, cat[2]), false);           // costs 2560
-  g.dust = craftCost(4);
-  assert.equal(craft(g, cat[2]), true);
-  assert.equal(g.dust, 0);
-});
-
-// ---- Holiday gift ----
-
-test('holidays: Easter by year, the fixed days, nothing else', () => {
-  assert.deepEqual([2024, 2025, 2026, 2027, 2038].map(easter), ['2024-03-31', '2025-04-20', '2026-04-05', '2027-03-28', '2038-04-25']);
-  assert.equal(holidayOn('2026-12-25'), 'christmas');
-  assert.equal(holidayOn('2027-03-28'), 'easter');
-  assert.equal(holidayOn('2027-08-15'), 'ferragosto');
-  assert.equal(holidayOn('2027-10-31'), 'halloween');
-  assert.equal(holidayOn('2026-04-05'), 'easter');
-  assert.equal(holidayOn('2027-04-05'), null);
-  assert.equal(holidayOn('2026-12-24'), null);
-});
-
-test('holidays: the gift is taken once per holiday, every year', () => {
-  const g = { extra: 0 };
-  assert.equal(holidayGift(g, '2026-12-24'), null);
-  const h = holidayGift(g, '2026-12-25');
-  assert.deepEqual(h, { id: 'christmas', day: '2026-12-25' });
-  assert.equal(claimHoliday(g, h), HOLIDAY_PACKS);
-  assert.equal(claimHoliday(g, h), 0);
-  assert.equal(g.extra, HOLIDAY_PACKS);
-  assert.equal(holidayGift(g, '2026-12-25'), null);
-  assert.deepEqual(holidayGift(g, '2027-12-25'), { id: 'christmas', day: '2027-12-25' });
 });
 
 test('a cigarette shows the same minutes when added and when deleted', () => {

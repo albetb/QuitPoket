@@ -99,7 +99,7 @@ export default {
   'week.back': 'Indietro',
   'tracker.basePillLabel': 'La tua media: {n} sigarette al giorno. Vedi i pacchetti della domenica',
   'bonus.title': 'Pacchetti della domenica',
-  'bonus.text': 'Ogni domenica, se mantieni la media, ricevi questi pacchetti extra: più è bassa, più pacchetti.',
+  'bonus.text': 'Ogni domenica ricevi dei pacchetti extra in base alla tua media: più è bassa, più spacchetti!',
   'bonus.avg': 'Media al giorno',
   'bonus.packs': 'Pacchetti',
   'holiday.ok': 'Grazie!',

@@ -1,10 +1,10 @@
 // Offline support. App files: network first (so updates arrive as soon as you are online),
 // cached copy when offline. Fonts: cache first.
-const CACHE = 'quitpoket-v51';
+const CACHE = 'quitpoket-v53';
 
 const APP = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/base.css', 'css/tracker.css', 'css/cards.css',
+  'css/base.css', 'css/tracker.css', 'css/card.css', 'css/packs.css', 'css/album.css',
   'js/main.js', 'js/i18n.js', 'locales/it.js', 'locales/en.js', 'locales/es.js', 'js/util.js', 'js/store.js', 'js/stats.js', 'js/packs.js', 'js/cards.js', 'js/weekly.js', 'js/holidays.js', 'js/actions.js',
   'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/cardinfo.js', 'js/ui/reveal.js', 'js/ui/tracker.js', 'js/ui/packs.js', 'js/ui/album.js', 'js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js',
   'data/sostanze.json', 'data/sostanze.en.json', 'data/sostanze.es.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',

@@ -1,0 +1,64 @@
+/* Collezione: progress, filters, the card grid, the card detail carousel and the statistics sheet. */
+
+/* ---- album ---- */
+.album-head{padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.album-head .num{font-size:30px;font-weight:900}
+.album-head .num small{font-size:16px;color:var(--mute);font-weight:800}
+.album-head .pk-bar{grid-column:1/-1}
+.dust{display:flex;align-items:center;gap:6px;font:900 20px Nunito,sans-serif;color:#8b5cf6}
+.dust svg{width:22px;height:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:0 3px 8px var(--sh);font-weight:800;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.chips button i{width:10px;height:10px;border-radius:3px;transform:rotate(45deg)}
+.chips button svg{width:18px;height:18px}
+.chips button[aria-pressed=true]{background:linear-gradient(180deg,#5ee6f0,var(--teal) 45%,var(--teal2));color:#fff}
+.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.agrid .empty{grid-column:1/-1;text-align:center;color:var(--mute);font-weight:700;padding:30px 0}
+.miss{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);display:grid;place-items:center;color:var(--mute);container-type:inline-size}
+.miss b{font:900 16cqw/1 Nunito,sans-serif;opacity:.55}
+.miss svg{position:absolute;width:56%;opacity:.12}
+.cnt{position:absolute;right:-4px;top:-6px;z-index:2;min-width:28px;height:24px;padding:0 7px;border-radius:99px;background:var(--ink);color:var(--card);font:900 13px/24px Nunito,sans-serif;text-align:center;box-shadow:0 3px 8px var(--sh)}
+.tile{position:relative;padding:0;display:block;width:100%}
+/* Off-screen grid cards skip style, layout and paint (111 cards made every opening of a sheet slow).
+   That clips what a card draws outside itself, so in the grid its drop shadow sits on the card's own box
+   (never clipped); the badges are outside the card, in the tile. */
+.agrid .tile>.tcard,.agrid .tile>.miss{content-visibility:auto}
+.agrid .tcard{border-radius:7%/5%;box-shadow:0 8px 20px var(--sh)}
+.agrid .tile .front{box-shadow:inset 0 0 0 3.2cqw var(--rc)}
+.new-dot{position:absolute;left:-4px;top:-6px;z-index:2;padding:0 7px;height:22px;border-radius:99px;background:var(--bad);color:#fff;font:900 11px/22px Nunito,sans-serif}
+
+/* card detail sheet */
+/* carousel: the track bleeds to the sheet edges so the neighbours' borders show on both sides */
+.cv-track{--w:min(66vw,280px);--gap:14px;--bleed:18px;display:flex;gap:var(--gap);margin:0 calc(-1 * var(--bleed));padding:20px calc(50% + var(--bleed) - var(--w)/2);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.cv-track::-webkit-scrollbar{display:none}
+.cv-slide{flex:none;width:var(--w);scroll-snap-align:center;scroll-snap-stop:always;transition:transform .25s,opacity .25s;transform:scale(.9);opacity:.55}
+.cv-slide.cur{transform:none;opacity:1}
+.cv-slide .tcard{--w:100%}
+/* missing card in the carousel: the rarity's border and symbol, faded */
+.miss.rar{border-radius:7cqw;box-shadow:inset 0 0 0 3.2cqw color-mix(in srgb,var(--rc) 30%,transparent),inset 0 2px 6px var(--sh)}
+.miss.rar .c-rar{position:absolute;top:9cqw;right:8cqw;opacity:.4}
+/* always takes its place (hidden on owned cards), so the carousel doesn't move while you scroll */
+.cv-craft{width:100%;margin-bottom:0}
+.cv-craft.off{visibility:hidden}
+.cv-hint{color:var(--mute);font-size:14px;font-weight:700;text-align:center;min-height:20px}
+@media(prefers-reduced-motion:reduce){.cv-slide{transition:none}}
+
+/* Card detail: "i" button and the statistics & sources sheet */
+.cvrow{width:100%;margin-top:10px}
+.cvrow .ibtn{flex:none;width:48px;padding:0;font:italic 900 22px/1 Georgia,serif;color:var(--teal2)}
+#infoDlg h3.if-t{text-transform:none}
+.stinfo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.stinfo>li{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px var(--sh)}
+.st-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.st-h svg{width:22px;height:22px;flex:none}
+.st-h b{flex:1;font-weight:800}
+.st-h span{font-weight:900;color:var(--mute);font-size:14px}
+.stinfo .sbar{height:8px}
+.stinfo ul{margin:8px 0 0;padding-left:18px;font-size:14px;font-weight:600;color:var(--mute)}
+.stinfo ul b{color:var(--ink)}
+.if-legend{color:var(--mute);font-size:13px;font-weight:600;margin:10px 0 0}
+#infoDlg h5{margin:16px 0 6px;font:800 13px/1 Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
+.if-p{margin:0;font-size:14px;font-weight:600}
+.if-src{margin:0;padding-left:18px;font-size:15px;font-weight:700}
+.if-src a{color:var(--teal2)}

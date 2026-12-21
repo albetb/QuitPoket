@@ -99,7 +99,7 @@ export default {
   'week.back': 'Back',
   'tracker.basePillLabel': 'Your average: {n} cigarettes a day. See the Sunday packs',
   'bonus.title': 'Sunday packs',
-  'bonus.text': 'Every Sunday, if you keep your average, you get these extra packs: the lower it is, the more packs.',
+  'bonus.text': 'Every Sunday you get extra packs based on your average: the lower it is, the more packs you rip open!',
   'bonus.avg': 'Daily average',
   'bonus.packs': 'Packs',
   'holiday.ok': 'Thank you!',

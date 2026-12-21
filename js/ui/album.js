@@ -6,7 +6,7 @@ import { craft, markSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
-import { chargeUp, charges, shine, revealBuzz } from './reveal.js';
+import { deal } from './reveal.js';
 
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
@@ -123,8 +123,8 @@ function renderCard() {
 }
 
 /* ---- crafting with dust: a full screen like opening a pack ---- */
-// Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn.
-let forging = null, fFlipped = false, fCharging = false;
+// Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn (reveal.js).
+let forging = null, dealt = null;
 const forgeGlow = c => $('forgeDlg').style.setProperty('--glow', c || 'transparent');
 
 function forgeAsk(c) {
@@ -144,40 +144,12 @@ function forgeDo() {
   const c = forging;
   if (!c || !craft(c)) return $('forgeDlg').close();
   markSeen(c.id);
-  fFlipped = false; fCharging = false;
-  $('forgeStage').innerHTML = `<div class="step">${t('craft.card', { num: pad3(c.id) })}</div>
-${cardHTML(c, catalog.length, { mode: 'deal', tag: 'button', attrs: `id="fCard" aria-label="${t('reveal.flip')}"` })}
-<div class="rname" id="fName">&nbsp;</div>
-<div class="tag" id="fTag"></div>
-<div class="hint" id="fHint">${t('reveal.tapFlip')}</div>`;
+  dealt = deal($('forgeStage'), c, catalog.length, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow });
 }
 
 function forgeTap() {
-  if (fCharging) return;
-  if (fFlipped) return $('forgeDlg').close();
-  const el = $('fCard');
-  if (!charges(forging)) return forgeFlip();
-  fCharging = true;
-  $('fHint').innerHTML = '&nbsp;';
-  forgeGlow(RARITIES[forging.rarity].color);
-  chargeUp(el, alive => { fCharging = false; if (alive && forging) forgeFlip(); });
-}
-
-function forgeFlip() {
-  const c = forging, R = RARITIES[c.rarity], el = $('fCard');
-  fFlipped = true;
-  el.classList.add('flipped');
-  el.setAttribute('aria-label', t('common.close'));
-  shine(el, c);
-  $('fName').textContent = rarityName(c.rarity);
-  $('fName').style.color = R.color;
-  forgeGlow(c.rarity >= 2 ? R.color : '');
-  const tag = $('fTag');
-  tag.className = 'tag new';
-  tag.textContent = t('reveal.new');
-  requestAnimationFrame(() => tag.classList.add('show'));
-  $('fHint').textContent = t('reveal.tapClose');
-  revealBuzz(c);
+  const turned = dealt?.tap({ tag: ['new', t('reveal.new')], hint: t('reveal.tapClose'), label: t('common.close') });
+  if (!turned) $('forgeDlg').close();
 }
 
 export function init(cat) {
@@ -223,9 +195,9 @@ export function init(cat) {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'cancel') return $('forgeDlg').close();
     if (act === 'craft') return forgeDo();
-    if (e.target.closest('#fCard')) forgeTap();
+    if (e.target.closest('[data-deal]')) forgeTap();
   });
-  $('forgeDlg').addEventListener('close', () => { forging = null; forgeGlow(); });
+  $('forgeDlg').addEventListener('close', () => { forging = null; dealt?.cancel(); dealt = null; forgeGlow(); });
   $('cvClose').addEventListener('click', () => dlg.close());
   // Statistics and sources: built once when opened (static per card, so the 30 s re-render doesn't touch it).
   const info = $('infoDlg');

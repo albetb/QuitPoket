@@ -2,16 +2,16 @@
 import { state } from '../store.js';
 import { $, fmtDur, buzz } from '../util.js';
 import { pending, toOpen, hoursToNext, MAX_PENDING, progress as share } from '../packs.js';
-import { RARITIES, CARDS_PER_PACK } from '../cards.js';
+import { CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, rarityName } from './card.js';
-import { chargeUp, charges, shine, revealBuzz } from './reveal.js';
+import { cardHTML, packHTML } from './card.js';
+import { deal } from './reveal.js';
 
 let catalog = null;
 
-// Opening state: null when idle, else the drawn cards and where we are.
-let res = null, idx = 0, flipped = false, done = false, charging = false;
+// Opening state: null when idle, else the drawn cards, where we are and the card being turned (reveal.js).
+let res = null, idx = 0, done = false, dealt = null;
 
 const timerText = g => {
   const h = hoursToNext(g);
@@ -101,42 +101,19 @@ function tear() {
 }
 
 function showCard() {
-  flipped = false;
-  glow();
-  stage().innerHTML = `<div class="step">${t('packs.step', { i: idx + 1, n: res.length })}</div>
-${cardHTML(res[idx].card, catalog.length, { mode: 'deal', tag: 'button', attrs: `id="dealt" aria-label="${t('reveal.flip')}"` })}
-<div class="rname" id="rname">&nbsp;</div>
-<div class="tag" id="tag"></div>
-<div class="hint" id="hint">${t('reveal.tapFlip')}</div>`;
+  dealt = deal(stage(), res[idx].card, catalog.length, { step: t('packs.step', { i: idx + 1, n: res.length }), glow });
 }
 
-// A Legendary is not shown at once: the card shakes and glows while sparks gather, then a flash.
-function charge() {
-  const el = $('dealt');
-  charging = true;
-  $('hint').innerHTML = '&nbsp;';
-  glow(RARITIES[4].color);
-  chargeUp(el, alive => {
-    charging = false;
-    if (alive && res && $('dealt') === el) flip();   // else the stage was redrawn meanwhile
+function tapCard() {
+  const r = res[idx];
+  const turned = dealt.tap({
+    tag: r.isNew ? ['new', t('reveal.new')] : ['dup', t('reveal.dup', { dust: r.dust })],
+    hint: t(idx < res.length - 1 ? 'packs.tapNext' : 'packs.tapSummary'),
+    label: t('packs.nextCard'),
   });
-}
-
-function flip() {
-  const r = res[idx], R = RARITIES[r.card.rarity];
-  flipped = true;
-  $('dealt').classList.add('flipped');
-  shine($('dealt'), r.card);
-  $('dealt').setAttribute('aria-label', t('packs.nextCard'));
-  $('rname').textContent = rarityName(r.card.rarity);
-  $('rname').style.color = R.color;
-  glow(r.card.rarity >= 2 ? R.color : '');
-  const tag = $('tag');
-  tag.className = 'tag ' + (r.isNew ? 'new' : 'dup');
-  tag.textContent = r.isNew ? t('reveal.new') : t('reveal.dup', { dust: r.dust });
-  requestAnimationFrame(() => tag.classList.add('show'));
-  $('hint').textContent = t(idx < res.length - 1 ? 'packs.tapNext' : 'packs.tapSummary');
-  revealBuzz(r.card);
+  if (turned) return;
+  idx++;
+  if (idx < res.length) showCard(); else summary();
 }
 
 function summary() {
@@ -148,7 +125,7 @@ function summary() {
 <div class="row"><button class="btn" data-act="album">${t('tab.album')}</button>${n ? `<button class="btn pri" data-act="again">${t('packs.again', { n })}</button>` : `<button class="btn pri" data-act="close">${t('packs.done')}</button>`}</div>`;
 }
 
-function finish() { res = null; render(); }
+function finish() { res = null; dealt?.cancel(); dealt = null; render(); }
 
 export function init(cat, { goAlbum }) {
   catalog = cat;
@@ -158,12 +135,7 @@ export function init(cat, { goAlbum }) {
     if (act === 'close' || act === 'again') return finish();
     if (act === 'album') { finish(); return goAlbum(); }
     if (e.target.closest('#bigPack')) return tear();
-    if (e.target.closest('#dealt')) {
-      if (charging) return;
-      if (!flipped) return charges(res[idx].card) ? charge() : flip();
-      idx++;
-      return idx < res.length ? showCard() : summary();
-    }
+    if (e.target.closest('[data-deal]')) tapCard();
   });
 }
 
