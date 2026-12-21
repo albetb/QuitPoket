@@ -19,7 +19,7 @@ export const perCig = () => state.cfg.perPack > 0 ? state.cfg.price / state.cfg.
 export function startKey() {
   if (state.cfg.start) return state.cfg.start;
   if (state.smokes.length) return key(state.smokes[0].t);
-  return key(Date.now());
+  return key(state.game ? state.game.start : Date.now());
 }
 
 /**

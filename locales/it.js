@@ -92,6 +92,15 @@ export default {
   'week.packs': { one: '+{n} pacchetto extra', other: '+{n} pacchetti extra' },
   'week.noPacks': 'nessun pacchetto',
   'week.got': { one: '+{n} pacchetto extra!', other: '+{n} pacchetti extra!' },
+  'holiday.ok': 'Grazie!',
+  'holiday.christmas.title': 'Buon Natale!',
+  'holiday.christmas.text': 'Il regalo più bello quest\'anno te lo stai facendo da solo. Intanto sotto l\'albero trovi {n} pacchetti extra.',
+  'holiday.easter.title': 'Buona Pasqua!',
+  'holiday.easter.text': 'Nell\'uovo di quest\'anno la sorpresa è doppia: {n} pacchetti extra da scartare. Goditi la giornata!',
+  'holiday.ferragosto.title': 'Buon Ferragosto!',
+  'holiday.ferragosto.text': 'Sole, mare e aria pulita: oggi i polmoni ringraziano. Eccoti {n} pacchetti extra da aprire sotto l\'ombrellone.',
+  'holiday.halloween.title': 'Felice Halloween!',
+  'holiday.halloween.text': 'Dolcetto o scherzetto? Dolcetto: {n} pacchetti extra. Le sostanze più spaventose restano nelle carte, non nei polmoni.',
 
   // ---- Rivelazione di una carta (pacchetti e creazione) ----
   'reveal.flip': 'Gira la carta',

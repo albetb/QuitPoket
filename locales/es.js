@@ -92,6 +92,15 @@ export default {
   'week.packs': { one: '+{n} sobre extra', other: '+{n} sobres extra' },
   'week.noPacks': 'ningún sobre',
   'week.got': { one: '¡+{n} sobre extra!', other: '¡+{n} sobres extra!' },
+  'holiday.ok': '¡Gracias!',
+  'holiday.christmas.title': '¡Feliz Navidad!',
+  'holiday.christmas.text': 'El mejor regalo de este año te lo estás haciendo tú. Mientras tanto, bajo el árbol encontrarás {n} sobres extra.',
+  'holiday.easter.title': '¡Feliz Pascua!',
+  'holiday.easter.text': 'El huevo de este año trae doble sorpresa: {n} sobres extra para abrir. ¡Disfruta del día!',
+  'holiday.ferragosto.title': '¡Feliz Ferragosto!',
+  'holiday.ferragosto.text': 'Sol, mar y aire limpio: hoy tus pulmones te lo agradecen. Aquí tienes {n} sobres extra para abrir bajo la sombrilla.',
+  'holiday.halloween.title': '¡Feliz Halloween!',
+  'holiday.halloween.text': '¿Truco o trato? Trato: {n} sobres extra. Las sustancias más terroríficas se quedan en las cartas, no en tus pulmones.',
 
   // ---- Revelación de una carta (sobres y creación) ----
   'reveal.flip': 'Girar la carta',

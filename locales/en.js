@@ -92,6 +92,15 @@ export default {
   'week.packs': { one: '+{n} extra pack', other: '+{n} extra packs' },
   'week.noPacks': 'no packs',
   'week.got': { one: '+{n} extra pack!', other: '+{n} extra packs!' },
+  'holiday.ok': 'Thank you!',
+  'holiday.christmas.title': 'Merry Christmas!',
+  'holiday.christmas.text': 'The best gift this year is the one you are giving yourself. Meanwhile, under the tree you\'ll find {n} extra packs.',
+  'holiday.easter.title': 'Happy Easter!',
+  'holiday.easter.text': 'This year\'s egg holds a double surprise: {n} extra packs to unwrap. Enjoy your day!',
+  'holiday.ferragosto.title': 'Happy Ferragosto!',
+  'holiday.ferragosto.text': 'Sun, sea and fresh air: your lungs say thanks today. Here are {n} extra packs to open under the beach umbrella.',
+  'holiday.halloween.title': 'Happy Halloween!',
+  'holiday.halloween.text': 'Trick or treat? Treat: {n} extra packs. The scariest substances stay on the cards, not in your lungs.',
 
   // ---- Card reveal (packs and crafting) ----
   'reveal.flip': 'Flip the card',

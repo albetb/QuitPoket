@@ -69,6 +69,14 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
 - Le partite già in corso il 21/12/2026 tengono la media che avevano; il primo premio è la domenica dopo.
 
+## Feste
+
+- A **Natale, Pasqua, Ferragosto e Halloween**, chi apre l'app quel giorno riceve un popup di auguri (testo diverso
+  per ogni festa) con **10 pacchetti extra**, una volta per festa. Se il giorno passa senza aprire l'app, il regalo
+  non arriva più.
+- Il popup resta finché non si preme "Grazie!", che dà i pacchetti. Se è anche domenica, prima la festa, poi la
+  scelta della domenica (Pasqua lo è sempre).
+
 ## Benvenuto e primo avvio
 
 1. Al primo avvio si aprono le impostazioni (prezzo e media vuoti e obbligatori) con sopra un pop-up di benvenuto.

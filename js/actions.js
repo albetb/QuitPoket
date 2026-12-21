@@ -3,6 +3,7 @@ import { state, commit, newId } from './store.js';
 import { recount, dayCharge, countOn, startKey } from './stats.js';
 import { tick, newGame, takePack, toOpen, packsOpened, BASE_H, WELCOME_PACKS, GAME_VERSION } from './packs.js';
 import { settleWeeks, choose } from './weekly.js';
+import { holidayGift, claimHoliday } from './holidays.js';
 import { rollPack, addToCollection, craft as craftCard } from './cards.js';
 import { key } from './util.js';
 
@@ -16,6 +17,7 @@ export const onTimerJump = fn => listeners.push(fn);
 const total = g => g.earned * BASE_H + g.prog - g.debt;
 
 let offer = null;   // this Sunday's choice, while it is still to make
+let gift = null;    // today's holiday gift, while it is still to take
 
 /** Recount, bring the timer and the Sunday bonus up to now, no save. The game exists only once settings were saved. */
 function sync() {
@@ -27,6 +29,20 @@ function sync() {
   state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
   tick(state.game, now, ctx);
   offer = settleWeeks(state.game, key(now), { base: state.cfg.base, startK: startKey(), countOn });
+  gift = holidayGift(state.game, key(now));
+}
+
+/** Today's holiday gift ({id, day}, see holidays.js), or null. */
+export const holidayToday = () => gift;
+
+/** Take today's holiday gift. Returns the extra packs given, or null. */
+export function claimGift() {
+  sync();
+  if (!gift) return null;
+  const h = gift;
+  let packs = 0;
+  change(() => { packs = claimHoliday(state.game, h); });
+  return packs;
 }
 
 /** This Sunday's offer ({day, avg, base, keep, down, up}, see weekly.js), or null. */

@@ -9,6 +9,7 @@ import * as packs from './ui/packs.js';
 import * as album from './ui/album.js';
 import * as settings from './ui/settings.js';
 import * as weekly from './ui/weekly.js';
+import * as holiday from './ui/holiday.js';
 
 const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album' };
@@ -34,9 +35,18 @@ function route() {
   showWeek();
 }
 
-/** The Sunday choice, when there is one: never over another pop-up or a pack being opened. */
+/** The holiday gift, then the Sunday choice, when there are: never over another pop-up or a pack being opened. */
 function showWeek() {
-  weekly.maybeShow(() => !document.querySelector('dialog[open]') && !(current === 'pacchetti' && packs.opening()));
+  const canShow = () => !document.querySelector('dialog[open]') && !(current === 'pacchetti' && packs.opening());
+  holiday.maybeShow(canShow);
+  weekly.maybeShow(canShow);
+}
+
+/** Extra packs given by a pop-up: go open them, then show the next pop-up, if any. */
+function gotPacks(n) {
+  location.hash = '#pacchetti';
+  tracker.toast(t('week.got', { n }));
+  showWeek();
 }
 
 /** On opening the app: jump to the packs tab only if a pack arrived since it was last seen. */
@@ -64,7 +74,8 @@ async function boot() {
   catch (e) { tracker.toast(t('error.catalog')); }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
-  weekly.init({ onPacks: n => { location.hash = '#pacchetti'; tracker.toast(t('week.got', { n })); } });
+  weekly.init({ onPacks: gotPacks });
+  holiday.init({ onPacks: gotPacks });
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });
   $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
