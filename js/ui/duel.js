@@ -18,6 +18,7 @@ const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
 const EDIT = svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>');
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
+const CARDS = svg('<rect x="3.6" y="5.5" width="10" height="14" rx="2.2" transform="rotate(-12 8.6 12.5)"/><rect x="10.4" y="5" width="10" height="14" rx="2.2" transform="rotate(8 15.4 12)"/>');
 const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
 
 const enemyName = en => t('enemy.' + en.id);
@@ -54,10 +55,10 @@ function deckCard(d, i, { pick = true, edit = true } = {}) {
 function decksHTML(d) {
   const list = d.decks.map((_, i) => deckCard(d, i));
   if (d.decks.length < MAX_DECKS) {
-    list.push(d.decks.length
-      // With two decks the row is full: a low button as wide as both instead of a whole empty tile.
-      ? `<button class="dk dk-new${d.decks.length === 2 ? ' wide' : ''}" data-edit="new">${PLUS}<span>${t('duel.newDeck')}</span></button>`
-      : `<button class="btn pri dk-first" data-edit="new">${t('duel.firstDeck')}</button>`);
+    // The empty tile where the new deck will go. No deck yet: as wide as the row, as tall as a deck; with two decks
+    // the row is full: a low button as wide as both instead of a whole empty tile.
+    const n = d.decks.length, cls = n === 0 ? ' first' : n === 2 ? ' wide' : '';
+    list.push(`<button class="dk dk-new${cls}" data-edit="new">${PLUS}<span>${t('duel.newDeck')}</span></button>`);
   }
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
 }
@@ -199,7 +200,8 @@ function filter() {
 
 function deckState() {
   const full = pick.size >= DECK_SIZE;
-  $('dkCount').textContent = t('deck.count', { n: pick.size, max: DECK_SIZE });
+  // As wide as the full count (an invisible copy in the same cell), the text on the right: the "/10" never moves.
+  $('dkCount').innerHTML = `<span aria-hidden="true">${t('deck.count', { n: DECK_SIZE, max: DECK_SIZE })}</span><span>${t('deck.count', { n: pick.size, max: DECK_SIZE })}</span>`;
   $('dkCount').classList.toggle('full', full);
   $('dkPower').innerHTML = powerHTML(deckPower([...pick], byId), { big: true });
   $('dkGrid').classList.toggle('full', full);
@@ -255,9 +257,8 @@ function openPre(i) {
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
-<div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : ''}${prizeCard(r, i === BOSS)}</div>
-${ready ? '' : `<p class="pre-boss">${t('pre.noDeck')}</p>`}
-<div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>`}</div>`;
+<div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : noDeckCard()}${prizeCard(r, i === BOSS)}</div>
+<div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
   fitTitle();
   // The time left counts down while the sheet is open; at midnight the pack is there again: the sheet is redrawn.
@@ -268,6 +269,9 @@ ${ready ? '' : `<p class="pre-boss">${t('pre.noDeck')}</p>`}
     if (el) el.textContent = leftText();
   }, 1000);
 }
+
+/** No deck yet: in the deck's place a grey card of the same size that says so (the button beside makes one). */
+const noDeckCard = () => `<div class="dk pre-prize off"><div class="dk-pick"><span class="dk-name">${t('pre.deck')}</span><span class="pp-body"><span class="pp-ic">${CARDS}</span><b>${t('pre.noDeckCard')}</b></span><span class="dk-use">&nbsp;</span></div></div>`;
 
 /** The card beside the deck, the same size: the packs this battle gives, or that its reward is already taken. */
 function prizeCard(r, boss) {

@@ -40,7 +40,8 @@
 .dk-new svg{width:24px;height:24px}
 .dk-new.wide{grid-column:1/-1;flex-direction:row;gap:8px;min-height:48px}
 .dk-new.wide svg{width:20px;height:20px}
-.dk-first{grid-column:1/-1;width:100%}
+/* no deck yet: as tall as a deck tile (name, power row, "in use") */
+.dk-new.first{grid-column:1/-1;min-height:108px}
 .duel-h{font-size:19px;margin:0 4px 10px}
 .bt-list{display:flex;flex-direction:column;gap:10px}
 /* the line starts where the battles' corners start to curve (their border-radius, 20px) */
@@ -85,7 +86,10 @@
 .dk-ren svg{width:19px;height:19px}
 #dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 19px Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
 .dk-ed .chips{flex:none;padding-bottom:4px}
-.dk-count{flex:none;font:900 18px Nunito,sans-serif;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
+/* always as wide as "10/10" (an invisible copy in the same cell), the text on the right: the "/10" never moves */
+.dk-count{flex:none;display:grid;justify-items:end;font:900 18px Nunito,sans-serif;font-variant-numeric:tabular-nums;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
+.dk-count>span{grid-area:1/1}
+.dk-count>span:first-child{visibility:hidden}
 .dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .dk-count.bump{animation:dkBump .55s ease-in-out}
 /* A card tapped with the deck full: the count flashes twice in its own colour (lit up, white halo), no red. */
@@ -106,7 +110,6 @@
 .pre-step{text-align:center;color:var(--mute);font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 #preBody h3{text-transform:none;margin-top:4px;font-size:26px}
 .pre-fam{text-align:center;color:var(--mute);font-weight:700;margin:4px 0 14px}
-.pre-boss{text-align:center;font-weight:700;margin:0 0 14px}
 .pre-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .pre-pair>:only-child{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
 .pre-pair .dk-pick{height:100%;padding-right:14px}

@@ -244,7 +244,6 @@ export default {
   'duel.deckN': 'Deck {n}',
   'duel.inUse': 'In use',
   'duel.newDeck': 'New deck',
-  'duel.firstDeck': 'Build your first deck',
   'duel.edit': 'Edit {name}',
   'duel.battles': 'Battles',
   'duel.locked': 'Locked: win the previous battle',
@@ -285,7 +284,9 @@ export default {
   'pre.prize.tag.daily': 'Daily',
   'pre.prize.tag.done': 'Come back tomorrow',
   'pre.go': 'Fight',
-  'pre.noDeck': 'First build a deck.',
+  'pre.deck': 'Deck',
+  'pre.noDeckCard': 'No deck',
+  'pre.makeDeck': 'Build deck',
 
   'fight.dialog': 'Battle',
   'fight.turn': 'Turn {n}/{max}',

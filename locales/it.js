@@ -244,7 +244,6 @@ export default {
   'duel.deckN': 'Mazzo {n}',
   'duel.inUse': 'In uso',
   'duel.newDeck': 'Nuovo mazzo',
-  'duel.firstDeck': 'Crea il tuo primo mazzo',
   'duel.edit': 'Modifica {name}',
   'duel.battles': 'Battaglie',
   'duel.locked': 'Bloccata: vinci la battaglia precedente',
@@ -285,7 +284,9 @@ export default {
   'pre.prize.tag.daily': 'Giornaliero',
   'pre.prize.tag.done': 'Torna domani',
   'pre.go': 'Combatti',
-  'pre.noDeck': 'Prima crea un mazzo.',
+  'pre.deck': 'Mazzo',
+  'pre.noDeckCard': 'Nessun mazzo',
+  'pre.makeDeck': 'Crea mazzo',
 
   'fight.dialog': 'Battaglia',
   'fight.turn': 'Turno {n}/{max}',

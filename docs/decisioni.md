@@ -193,7 +193,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 29, verde da 30, teal da 50, viola da 75, arancione da 100.
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
-- 10 battaglie in ordine, ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
+- 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
   l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
 - **La tab Sfida è disattivata (grigia) finché non si hanno 10 carte diverse**, così non ci si entra prima di aver

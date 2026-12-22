@@ -42,7 +42,7 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
 
 - **Mazzo di 10 carte**, uguale per tutti e due. I mazzi si preparano **prima della partita**, con le carte della propria collezione, e se ne possono **salvare fino a 4**.
   - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 10 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Va da circa 20 a 128 (le 10 carte più forti); i nemici da 21 a 87, i boss del giorno da 103 a 107. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`, all'incirca la potenza di un mazzo tutto di quella rarità): grigio fino a 29, verde da 30, teal da 50, viola da 75, arancione da 100 (i boss). Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
-  - Nella lista dei mazzi, con **esattamente 2 mazzi** "Nuovo mazzo" è un pulsante basso largo quanto la riga; con 0, 1 o 3 mazzi è un riquadro come gli altri.
+  - Nella lista dei mazzi, con **esattamente 2 mazzi** "Nuovo mazzo" è un pulsante basso largo quanto la riga; con 1 o 3 mazzi è un riquadro tratteggiato come gli altri; senza mazzi è lo stesso riquadro, alto come un mazzo e largo quanto la riga.
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario;
@@ -79,6 +79,7 @@ Stesse regole della sfida tra due giocatori (mazzo di 10, 40 turni, piatto), ma 
 - Le battaglie già vinte non hanno il simbolo; quelle ancora bloccate hanno un lucchetto.
 - **Ultima battaglia, premio del giorno già preso**: al posto del pacchetto colorato c'è un **pacchetto grigio** con un **timer circolare** (tipo spinner, come quello dei pacchetti in arrivo) che si riempie fino a mezzanotte, senza numeri sopra (le ore che mancano sono solo nel title). A mezzanotte torna il pacchetto colorato.
 - **Prima di combattere il boss, con il premio di oggi già preso**: nel riquadro del premio c'è il tempo che manca a mezzanotte, solo nell'unità più grande e arrotondato per difetto: "5H" da un'ora in su, "59M" sotto l'ora, "59S" sotto il minuto (`leftUnit` in `util.js`). Conta alla rovescia ogni secondo finché il riquadro è aperto; a mezzanotte torna il pacchetto.
+- **Senza mazzi**, nello stesso riquadro a sinistra c'è comunque il riquadro del mazzo, grigio, con "Nessun mazzo"; il pulsante a destra è "Crea mazzo" (corto, per stare su una riga anche a 320px).
 - Il **nome del nemico** in quel riquadro sta sempre su una riga: se non ci sta, il carattere si rimpicciolisce (fino a 15px).
 
 ### Mazzi dei nemici
@@ -100,18 +101,20 @@ Proposta, da tarare provando. Oltre al mazzo, cresce la **strategia del computer
 - Il computer non bara: non guarda la carta del giocatore.
 ### I 10 nemici (proposta)
 
+In ordine di **difficoltà vera**, dalla simulazione qui sotto: la percentuale di vittorie, in media sui tre mazzi del giocatore, scende da una battaglia all'altra (al più due sono quasi pari: un test lo controlla). Non in ordine di potenza (21, 46, 30, 31, 59, 74, 61, 81, 87; i boss 103–107): la potenza è una somma e non sa quali statistiche sono rare. La strategia del computer segue la posizione, non il nemico. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
+
 Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa classe chimica o stessa origine): giocando si impara anche da dove vengono. I nomi vanno nei testi (`locales/it.js`, `en.js`, `es.js`), i mazzi in un file di dati.
 
 | # | Nemico | Famiglia | Carte | Rarità C/NC/R/E/L |
 |---|---|---|---|---|
 | 1 | **La Griglia** | ammine che si formano anche cuocendo la carne alla brace | IQ, PhIP, Glu-P-1, Glu-P-2, Trp-P-1, Trp-P-2, A-α-C, MeA-α-C, Acetammide, Acido caffeico | 9/1/0/0/0 |
-| 2 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di etile, di isoamile, di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 1/9/0/0/0 |
-| 3 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Ciclopenta[cd]pirene, Dibenzo[a,h]pirene, Dibenzo[a,i]pirene, Naftalene | 0/3/7/0/0 |
+| 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Ciclopenta[cd]pirene, Dibenzo[a,h]pirene, Dibenzo[a,i]pirene, Naftalene | 0/3/7/0/0 |
+| 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di etile, di isoamile, di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 1/9/0/0/0 |
 | 4 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NMEA, NPIP, NPYR, NSAR, NNK, NNN | 4/4/2/0/0 |
-| 5 | **La Fabbrica** | solventi e materie plastiche | Toluene, Stirene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene, Cresoli | 0/2/6/2/0 |
-| 6 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Crotonaldeide, Furfurale, Diacetile, 2,3-Pentandione, Furano, Ammoniaca | 0/3/5/2/0 |
-| 7 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Cromo, Piombo, Nichel, Cobalto, Mercurio, Selenio, Arsenico, Berillio, Polonio-210, Uranio-238 | 0/2/1/7/0 |
-| 8 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, o-Toluidina, Benzo[a]pirene, Aflatossina B1, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/5/4/1 |
+| 5 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Crotonaldeide, Furfurale, Diacetile, 2,3-Pentandione, Furano, Ammoniaca | 0/3/5/2/0 |
+| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, o-Toluidina, Benzo[a]pirene, Aflatossina B1, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/5/4/1 |
+| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Stirene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene, Cresoli | 0/2/6/2/0 |
+| 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Cromo, Piombo, Nichel, Cobalto, Mercurio, Selenio, Arsenico, Berillio, Polonio-210, Uranio-238 | 0/2/1/7/0 |
 | 9 | **La Nube** | i gas e i vapori del fumo | Monossido di carbonio, Acido cianidrico, Ossido di etilene, 1,3-Butadiene, Acroleina, Isoprene, Idrazina, Uranio-235, 2-Nitropropano, Anabasina | 0/2/1/5/2 |
 | 10 | **Il boss del giorno** | il meglio di tutto: tre boss, uno al giorno | vedi sotto | 0/0/2/5/3 |
 
@@ -133,15 +136,16 @@ Simulazione di 2000 partite per nemico, con le regole di questo documento (anche
 
 | Mazzo del giocatore | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 (Don / Baronessa / Lord) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Le 10 migliori tra Comuni e Non comuni | 100% | 84% | 86% | 84% | 42% | 31% | 9% | 19% | 7% | 8/7/6% |
-| Le 10 migliori fino alle Rare | 100% | 100% | 92% | 100% | 94% | 90% | 54% | 34% | 35% | 25/28/20% |
-| Le 10 carte migliori del gioco | 100% | 100% | 100% | 100% | 100% | 96% | 93% | 84% | 74% | 69/63/64% |
+| Le 10 migliori tra Comuni e Non comuni | 100% | 86% | 84% | 84% | 31% | 36% | 21% | 9% | 7% | 8/7/6% |
+| Le 10 migliori fino alle Rare | 100% | 92% | 100% | 100% | 90% | 82% | 70% | 54% | 35% | 25/28/20% |
+| Le 10 carte migliori del gioco | 100% | 100% | 100% | 100% | 96% | 98% | 97% | 93% | 74% | 69/63/64% |
 
 - Con il pareggio che passa la scelta (prima la ripeteva chi aveva scelto) le partite contro i nemici forti durano qualche turno in più (contro i boss da 15–20 a 21–25 turni), circa una su quattro arriva al 40° turno (prima una su dieci), e contro i boss il giocatore vince circa 10 punti in meno. Le scie si accorciano ma non spariscono: vengono soprattutto da "chi vince sceglie ancora".
 - Se il giocatore sceglie semplicemente il valore più alto (senza pensare a quanto è raro), vince molto meno dalla 5 in poi: con le 10 carte migliori, circa 25–30% contro i boss del giorno.
 - Le prime 4 sono quasi regalate: servono a imparare e a ricevere i primi pacchetti.
 - I boss del giorno sono difficili anche con le carte migliori, come voluto; i tre mazzi hanno più o meno la stessa forza.
-- Il mazzo 8 (Il Gruppo 1) è forte sul Cancro: si batte scegliendo le altre statistiche, una buona lezione prima della 9.
+- Il mazzo 6 (Il Gruppo 1) è forte sul Cancro: si batte scegliendo le altre statistiche.
+- L'ordine viene da tutte le possibili disposizioni dei 9 nemici (con la strategia della loro posizione): quella in cui la percentuale di vittorie risale il meno possibile. Restano due coppie quasi pari: Il Catrame e I Profumieri, Le Aldeidi e Il Gruppo 1.
 - Da ritoccare provando dal vivo.
 
 ### Il turno contro il computer

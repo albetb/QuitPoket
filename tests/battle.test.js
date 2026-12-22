@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { rng, shuffle, options, newBattle, playTurn, winOdds, cpuPick } from '../js/battle.js';
 import { ENEMIES, BOSSES, BOSS, bossOf, enemyOf } from '../js/enemies.js';
 import { MAX_TURNS, DECK_SIZE } from '../js/appsettings.js';
+import { deckPower } from '../js/duel.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url), 'utf8'));
 const byId = id => catalog.find(c => c.id === id);
@@ -174,6 +175,27 @@ test('enemies: every deck has 10 different real cards; the bosses 3 Legendary, 5
     const n = r => bo.cards.filter(id => byId(id).rarity === r).length;
     assert.deepEqual([n(4), n(3), n(2)], [3, 5, 2], bo.id);
   }
+});
+
+test('enemies: the battles get harder in order, the strategy goes by the place', () => {
+  assert.deepEqual(ENEMIES.map(en => en.ai), ['rand', 'rand', 'rand', 'high', 'high', 'high', 'smart', 'smart', 'smart']);
+  // The player's winning rate, on average over three decks (the 10 best Commons and Uncommons, up to the Rares,
+  // of the game), never rises from one battle to the next by more than a few points (two can be about as hard).
+  const odds = winOdds(catalog);
+  const best = f => catalog.filter(f).sort((a, b) => b.score - a.score).slice(0, 10).map(c => c.id);
+  const decks = [best(c => c.rarity <= 1), best(c => c.rarity <= 2), best(() => true)];
+  const rate = (p, en, n = 200) => {
+    let w = 0;
+    for (let s = 0; s < n; s++) {
+      const r = rng(s), b = newBattle(p, en.cards, r);
+      while (!b.over) { const mine = b.att === 'p', top = byId(mine ? b.p[0] : b.e[0]); playTurn(b, cpuPick(top, mine ? 'smart' : en.ai, r, odds), byId); }
+      w += b.over === 'p';
+    }
+    return w / n;
+  };
+  const rates = ENEMIES.map(en => decks.reduce((s, p) => s + rate(p, en), 0) / decks.length);
+  for (let i = 1; i < rates.length; i++) assert.ok(rates[i] <= rates[i - 1] + 0.05, ENEMIES[i].id + ' ' + rates.map(r => r.toFixed(2)).join());
+  for (const bo of BOSSES) assert.ok(deckPower(bo.cards, byId) >= Math.max(...ENEMIES.map(en => deckPower(en.cards, byId))), bo.id);
 });
 
 test('enemies: the boss changes every day, in turn, the same for everyone on that date', () => {
