@@ -61,6 +61,10 @@ export const POWER_TIERS = [30, 50, 75, 100];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
 export const MAX_TURNS = 40;        // after this many turns the bigger deck wins (the next point, if they are equal)
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
+// The "Mano di 3" variant (hand.js; on trial, for whoever has a deck named "admin": docs/variante-mano.md).
+export const HAND_DECK = 8;         // cards played of each deck (the first ones of the player's, in its order)
+export const HAND_TURNS = 30;       // after this many turns the side with more cards (deck and hand) wins
+export const HAND_SIZE = 3;         // cards in hand
 
 // ---- Average pill colour (ui/tracker.js) ----
 // [highest average, rarity index whose colour it takes], from the lowest; null = any higher average.

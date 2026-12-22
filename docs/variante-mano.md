@@ -3,7 +3,7 @@
 Documento di progetto per Claude Code. Descrive una variante della battaglia a carte ([modalita-sfida.md](modalita-sfida.md)):
 ogni giocatore ha **3 carte in mano** e sceglie quale giocare, in attacco e in difesa.
 
-Stato: **da costruire, in prova**. Per ora la vede solo chi ha un mazzo chiamato "admin". Se convince,
+Stato: **costruita, in prova** (contro il computer). Per ora la vede solo chi ha un mazzo chiamato "admin". Se convince,
 **sostituisce** la modalità attuale per tutti; se no si toglie. Dove questo documento non dice niente, valgono le
 regole e le decisioni di [modalita-sfida.md](modalita-sfida.md).
 
@@ -24,7 +24,7 @@ in quella statistica. Con la mano di 3:
 | Turni massimi | 40 | **30** |
 | Carte in mano | 1 (quella in cima) | **3** |
 | Attacco | sceglie la statistica della carta in cima | sceglie **una delle 3 carte** e poi una sua statistica (solo quelle maggiori di 0, come ora) |
-| Difesa | nessuna scelta | sceglie **una delle 3 carte**, conoscendo la statistica ma **non** la carta né il valore dell'attaccante |
+| Difesa | nessuna scelta | sceglie **una delle 3 carte**, **vedendo** la carta dell'attaccante (scoperta), quindi la statistica e il valore |
 | Pareggio | le carte vanno nel piatto, la scelta passa all'altro | **vince chi difende**: prende le due carte e attacca al turno dopo |
 | Piatto | sì | **no** (ogni turno ha un vincitore) |
 
@@ -69,8 +69,8 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
   due telefoni (`pvpHidden`, commit `98077ce`, tolto in `b2ecbb6`): una funzione pura in `js/duel.js`, con un test.
 - **Mazzi**: gli stessi mazzi da 10, di cui si giocano **le prime 8 carte** (nell'ordine del mazzo). Anche il mazzo
   "admin" si può usare per giocare. Lo stato del gioco non cambia struttura: niente `GAME_VERSION` da alzare.
-  - Da vedere: la potenza del mazzo (`deckPower`) è calcolata sulle 10 carte; con la variante accesa avrebbe senso
-    calcolarla sulle 8 che si giocano.
+  - Con la variante accesa la potenza dei mazzi nella tab e nel foglio prima della battaglia è calcolata sulle 8 carte
+    che si giocano (nell'editor resta sulle 10: si scelgono ancora 10 carte).
 - **Progressi e premi**: **gli stessi della modalità attuale** (`duel.won`, un pacchetto alla prima vittoria di ogni
   battaglia, il boss una volta al giorno). Le battaglie già sbloccate restano sbloccate; quelle nuove si giocano con la
   variante e danno gli stessi premi. Quando la variante sostituirà la modalità attuale, nessuno perde niente.
@@ -85,16 +85,27 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
   - battaglie 4–6 (`high`): la coppia carta + statistica con il valore più alto;
   - battaglie 7–10 (`smart`): la coppia più difficile da battere (`winOdds`). A parità rischia la carta con il totale
     più basso.
-- **In difesa** (nuovo), proposta:
+- **In difesa** (nuovo):
   - `rand`: una carta a caso della mano;
   - `high`: la carta con il valore più alto nella statistica attaccata;
-  - `smart`: la carta con il valore più alto in quella statistica; se tutte hanno 0 (non può né vincere né
-    pareggiare), sacrifica la carta con il totale più basso. A parità di valore gioca quella con il totale più basso.
-- Il computer non bara: in difesa non guarda la carta dell'attaccante, ma solo la statistica.
-- **Mazzi dei nemici da 8**: li sceglie Claude con il simulatore. Si tolgono 2 carte da ogni famiglia, e i boss
-  restano con **3 Leggendarie** e 5 tra Epiche e Rare. Poi si rifà l'ordine delle battaglie per difficoltà vera, come in
-  [modalita-sfida.md](modalita-sfida.md), con il test che lo controlla. I mazzi da 8 stanno accanto a quelli da 10 in
-  `js/enemies.js` (la modalità normale non cambia).
+  - `smart`: la carta con il totale più basso tra quelle che fermano l'attacco (valore uguale o più alto: il pareggio
+    è di chi difende); se nessuna può, sacrifica la carta con il totale più basso.
+- In difesa il computer vede la tua carta, come tu vedi la sua: chi attacca la gioca scoperta.
+- *Cambiato dopo la prima prova*: all'inizio chi difendeva conosceva solo la statistica. Chi difende deve vedere che
+  cosa sta contrastando, quindi la carta dell'attaccante è scoperta. L'ordine delle battaglie resta lo stesso (il test
+  passa).
+- **Mazzi dei nemici da 8** (`HAND_ENEMIES`, `HAND_BOSSES` in `js/enemies.js`, accanto a quelli da 10): a ogni nemico
+  si tolgono le **2 carte con il totale più basso**; i boss restano con 3 Leggendarie e 5 Epiche (via le 2 Rare). Con il
+  simulatore (`node tools/sim-hand.mjs`; `cuts` prova tutti i modi di togliere 2 carte) l'ordine delle battaglie resta
+  quello della modalità normale, quindi anche la strategia per posto. Il test in `tests/hand.test.js` lo controlla.
+  Vittorie del giocatore (media di tre mazzi da 8: Non comuni, fino alle Rare, i migliori del gioco):
+
+  | Battaglia | 1–3 | 4 Nitro | 5 Aldeidi | 6 Gruppo 1 | 7 Fabbrica | 8 Metalli | 9 Nube | Boss |
+  |---|---|---|---|---|---|---|---|---|
+  | Vittorie | ~100% | 85% | 67% | 56% | 49% | 40% | 23% | 18–23% |
+
+  Con il mazzo di sole Non comuni la salita è ripida: 54% alla 4ª, 7% alla 6ª, quasi 0 dalla 7ª. Da tenere d'occhio
+  provando.
 
 ## La schermata
 
@@ -153,14 +164,16 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     nuovo nella mano**. Le barre escono, la mano risale e la carta ci torna: toccata, al posto da cui era partita;
     trascinata, nel posto in cui la si lascia, con il varco che si apre. Poi se ne può giocare un'altra.
   - Scelta la statistica non si torna indietro (contro il computer non c'è "Cambia statistica", come ora).
-- **In difesa**: il computer ha già giocato la sua carta coperta nello slot di destra, e il messaggio dice la
-  statistica che ha scelto. La tua mano è su e scegli una carta: **appena arriva nello slot parte il confronto**,
+- **In difesa**: il computer ha già giocato la sua carta **scoperta** nello slot di destra, e sotto il messaggio
+  ("Il Gruppo 1 sceglie", poi "Scegli una carta") arriva la sua **barra rossa** con la statistica e il valore, come
+  nella modalità normale, in alto nello spazio dei pulsanti; la mano sta in fondo, sotto la barra. Scegli una carta: **appena arriva nello slot parte il confronto**,
   senza conferma e senza poterci ripensare.
   - **Il valore sopra ogni carta**: con 3 carte affiancate le icone e i numeri delle statistiche sono troppo piccoli,
     quindi sopra ogni carta della mano compare un **numero grande**: il suo valore nella statistica scelta
     dall'attaccante (con l'icona di quella statistica). È un'etichetta che sta sopra la carta, non dentro:
     non cambia l'HTML della carta. Compare quando arriva la statistica, va via quando la carta parte, e si sposta con
-    la carta se la trascini. Un valore 0 si vede comunque, più spento.
+    la carta se la trascini. È una pillola con il bordino bianco, **verde** se la carta vince il turno (valore uguale o più
+    alto di quello dell'attaccante: il pareggio è di chi difende) e **rossa** se lo perde.
   - In attacco non serve: scelta la carta, le barre mostrano già i suoi valori.
 - **Confronto e carte al vincitore**: come ora (`flight.js`). Le due carte volano nel mazzo di chi vince; i conteggi
   contano le carte in volo solo quando atterrano.
@@ -177,6 +190,22 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   statistiche devono restare leggibili (eventualmente con una versione più semplice della carta, come `mode: 'flat'`).
 
 ## Da decidere più avanti
+
+- **Il pareggio, con la carta scoperta**: da ripensare (il piatto serviva proprio per i pareggi). Confronto del
+  simulatore (1500 partite, computer furbo da tutte e due le parti), vittorie del giocatore:
+
+  | Mazzo contro | Pareggio a chi difende | Piatto, chi attacca riattacca | Piatto, attacca l'altro |
+  |---|---|---|---|
+  | Rare contro Fabbrica | 45% | 100% | 27% |
+  | Rare contro Nicotina | 5% | 0% | 1% |
+  | Migliori contro Nicotina | 50% | 84% | 58% |
+  | Solo carte con un 6 contro Nicotina | 52% | 100% | 58% |
+  | Solo carte con un 6 contro Migliori | 48% | 96% | 58% |
+  | Turni vinti da chi difende | 13–40% | 0–20% | 0–19% |
+
+  Con il pareggio a chi difende un 6 si ferma con un altro 6, e un mazzo fatto solo di carte con un 6 (ce ne sono 10,
+  quasi tutte Epiche e Leggendarie) non vince sempre. Con il piatto, e chi attacca che riattacca, quel mazzo vince quasi
+  sempre. Con il piatto e la scelta all'altro (come nella modalità normale) è a metà, ma la difesa non vince quasi mai.
 
 - **Tutorial e spiegazioni**: durante la prova niente tutorial per la variante. Se sostituirà la modalità attuale,
   vanno riscritti i fumetti della prima battaglia (la mano, la difesa, il pareggio a chi difende) e la spiegazione
@@ -197,7 +226,18 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   vecchia, i mazzi passano a 8 carte (l'editor ne chiede 8), si aggiornano [modalita-sfida.md](modalita-sfida.md),
   [decisioni.md](decisioni.md) e [CLAUDE.md](../CLAUDE.md).
 
-## Ordine di lavoro
+## Dove sta nel codice
+
+- Regole: `js/hand.js` (puro: `newHand`, `playHand`, `cpuAttack`, `cpuDefend`, `cardsOf`), numeri in `js/appsettings.js`
+  (`HAND_DECK`, `HAND_TURNS`, `HAND_SIZE`), interruttore `handMode` e `playedCards` in `js/duel.js`.
+- La mano sullo schermo: `js/ui/hand.js` (la geometria pura è testata: `places`, `cardWidth`, `insertAt`). Le carte
+  stanno in un livello sopra tutta la battaglia (`.hd`), e le loro posizioni vengono dallo spazio dei pulsanti
+  (`#ftAct`), misurato a ogni turno.
+- La battaglia: `js/ui/fight.js` con `cfg.hand` (le funzioni `nextHand`, `chooseCard`, `cpuHand`, `onArrive`,
+  `onBack`); confronto, voli nei mazzi, fine partita e "tieni premuto" sono gli stessi della modalità normale.
+- In prova la variante non ha tutorial: con il mazzo "admin" la prima battaglia non mostra i fumetti.
+
+## Ordine di lavoro (fatto)
 
 1. **Motore puro della variante, con i test** (accanto a `js/battle.js`, che resta per la modalità normale): mani,
    pesca, scelta di carta e statistica, pareggio a chi difende, fine partita a 30 turni con le carte in tutto,

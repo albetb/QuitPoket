@@ -1,0 +1,274 @@
+// The hand of the "Mano di 3" variant (docs/variante-mano.md), in a battle (fight.js): the cards side by side at the
+// bottom, to play into your slot with a tap (it flies there, growing) or by dragging it there; dragged along the hand
+// they reorder, the others opening a gap where it will go. In attack the card can be taken back from the slot (tapped
+// or dragged) until a statistic is chosen.
+//
+// From lootislife-rpg's hand (HandLayoutController, HandInsertController, HandDragController): every card has a place
+// to be and closes on it by a share of the way each frame (a lerp, so every move is smooth and can change halfway);
+// the dragged card follows the finger with drag.js's physics (the lever, the turn, the 3D lean, the lift off its
+// shadow). The cards are in a layer over the whole battle screen, so they can fly into the slot; their places come
+// from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
+// and opacity move.
+import { cardHTML, ICONS } from './card.js';
+import { held, leverOf, TUNE } from './drag.js';
+import { path, point } from './flight.js';
+
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GAP = 10;          // px between two cards
+const BOTTOM = 14;       // px under the cards, to the bottom of the room
+const SPEED = 12;        // the hand closing on its places (per second, as in lootislife)
+const DRAG = 18;         // the dragged card closing on the finger
+const FLY_MS = 420;      // a tapped card flying into the slot
+const MOVE = 8;          // px the finger moves before it is a drag and not a tap
+const share = (k, dt) => 1 - Math.exp(-k * dt);
+
+/** Where the n cards of a hand stand in a room { x, y, w, h } (its centre and size), cards w wide: their centres. At
+ *  the bottom of the room, so that above them there is room for the statistic attacked (the red bar). */
+export function places(n, room, w) {
+  const all = n * w + (n - 1) * GAP, x0 = room.x - all / 2 + w / 2;
+  const y = Math.max(room.y, room.y + room.h / 2 - w * 7 / 10 - BOTTOM);
+  return Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + GAP), y }));
+}
+
+/** A card's width in a room for `size` cards: as wide as a share of the room allows, and as tall (5:7). */
+export const cardWidth = (room, size) => Math.max(40, Math.min((room.w - (size - 1) * GAP) / size, room.h * 5 / 7));
+
+/** The place the dragged card would go, among n + 1 (the others and the gap): the nearest to the finger's x. */
+export function insertAt(n, room, w, fx) {
+  const ps = places(n + 1, room, w);
+  let best = 0;
+  ps.forEach((p, i) => { if (Math.abs(p.x - fx) < Math.abs(ps[best].x - fx)) best = i; });
+  return best;
+}
+
+/**
+ * The hand, in `layer` (positioned over the battle screen). size: cards in a full hand. card(id) -> the card.
+ * target(): the slot's rectangle (getBoundingClientRect). on: { play(id): it left the hand toward the slot,
+ * arrive(id): it reached the slot (the battle draws it there, the hand drops it), back(id): a card taken back from
+ * the slot }.
+ */
+export function makeHand(layer, { size, card, target, on }) {
+  let cards = new Map(), order = [], room = null, w = 0, down = true, enabled = false, raf = 0, last = 0, dirty = false;
+  const fromOf = new Map(); // where each card played was in the hand, to take it back there
+  let drag = null; // { c, from (its place before), off, lever, finger, gap }
+  let press = null; // a finger down on a card, not yet a drag: { c | pull, id, x, y }
+  const reduce = still();
+  const tune = reduce ? { ...TUNE, follow: DRAG * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : { ...TUNE, follow: DRAG };
+  const speed = reduce ? SPEED * 2 : SPEED;
+
+  const L = () => layer.getBoundingClientRect();
+  const local = r => { const l = L(); return { x: r.left - l.left + r.width / 2, y: r.top - l.top + r.height / 2, w: r.width, h: r.height }; };
+  // Down off the screen, glow and shadow too (the layer does not clip: the battle's dialog does).
+  const hideBy = () => L().height - room.y + w * 7 / 5 + 40;
+
+  function make(id) {
+    const el = document.createElement('div');
+    el.className = 'hd-c';
+    el.dataset.id = id;
+    el.innerHTML = `<span class="hd-sh"></span><div class="hd-tilt">${cardHTML(card(id), { mode: 'flat' })}</div><span class="hd-val" hidden></span>`;
+    el.style.width = w + 'px';
+    layer.append(el);
+    const c = { id, el, tilt: el.querySelector('.hd-tilt'), sh: el.querySelector('.hd-sh'), val: el.querySelector('.hd-val'),
+      x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0, mode: 'hand' };
+    el.addEventListener('pointerdown', e => grabCard(e, c));
+    cards.set(id, c);
+    return c;
+  }
+
+  /** Where each card should be: the hand's places (with the dragged card's gap), down off the screen when hidden. */
+  function aims() {
+    const out = new Map(), n = order.length + (drag?.gap != null ? 1 : 0), ps = places(n, room, w), dy = down ? hideBy() : 0;
+    let k = 0;
+    for (const id of order) {
+      if (drag?.gap === k) k++;
+      out.set(id, { x: ps[k].x, y: ps[k].y + dy, s: 1 });
+      k++;
+    }
+    return out;
+  }
+
+  function draw(c) {
+    const h = w * 7 / 5;
+    c.el.style.transform = `translate(${(c.x - w / 2).toFixed(2)}px,${(c.y - h / 2).toFixed(2)}px) rotate(${c.r.toFixed(3)}deg) scale(${c.s.toFixed(4)})`;
+    c.tilt.style.transform = c.rx || c.ry ? `perspective(700px) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg)` : '';
+    c.sh.style.translate = `${(6 + 16 * c.lift).toFixed(2)}px ${(14 + 26 * c.lift).toFixed(2)}px`;
+    c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
+  }
+
+  function frame(now) {
+    const dt = Math.min(1 / 20, Math.max(1 / 240, (now - last) / 1000));
+    last = now;
+    dirty = false;
+    const a = share(speed, dt), b = share(TUNE.turn, dt), at = aims(), T = target();
+    let moving = false;
+    for (const c of cards.values()) {
+      if (c.mode === 'drag') {
+        Object.assign(c, held(c, { x: drag.finger.x - drag.off.x, y: drag.finger.y - drag.off.y }, drag.lever, dt, tune));
+        moving = true;
+      } else if (c.mode === 'fly') {
+        const u = Math.min(1, (now - c.t0) / (reduce ? FLY_MS / 2 : FLY_MS)), e = (1 - Math.cos(Math.PI * u)) / 2, p = point(c.path, e);
+        Object.assign(c, { x: p.x, y: p.y, s: 1 + (c.to.s - 1) * e, r: c.r * (1 - b), rx: c.rx * (1 - b), ry: c.ry * (1 - b), lift: Math.sin(Math.PI * e) * .7 });
+        if (u >= 1) { arrive(c); continue; }
+        moving = true;
+      } else {
+        // In the hand, or going into the slot (let go over it): a lerp to its place.
+        const to = c.mode === 'slot' ? slotAim(T) : at.get(c.id);
+        if (!to) continue;
+        c.x += (to.x - c.x) * a; c.y += (to.y - c.y) * a; c.s += (to.s - c.s) * a;
+        c.r *= 1 - b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
+        const near = Math.hypot(to.x - c.x, to.y - c.y) < .4 && Math.abs(to.s - c.s) < .002 && Math.abs(c.r) + Math.abs(c.rx) + Math.abs(c.ry) < .05;
+        if (near) { c.x = to.x; c.y = to.y; c.s = to.s; c.r = c.rx = c.ry = c.lift = 0; if (c.mode === 'slot') { arrive(c); continue; } }
+        else moving = true;
+      }
+      draw(c);
+    }
+    // Something changed during the frame (a card landed and the hand goes down): one more.
+    raf = moving || dirty ? requestAnimationFrame(frame) : 0;
+  }
+  const run = () => { dirty = true; if (!raf && room) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+  const slotAim = T => { const s = local(T); return { x: s.x, y: s.y, s: s.w / w }; };
+
+  function arrive(c) {
+    c.el.remove();
+    cards.delete(c.id);
+    on.arrive(c.id);
+  }
+
+  /** The card leaves the hand toward the slot: flying (a tap) or with a lerp (let go over it). */
+  function play(c, how) {
+    fromOf.set(c.id, order.includes(c.id) ? order.indexOf(c.id) : c.from ?? order.length);
+    order = order.filter(id => id !== c.id);
+    c.val.hidden = true;
+    c.el.classList.add('going');
+    if (how === 'fly') {
+      const to = slotAim(target());
+      c.mode = 'fly';
+      c.t0 = performance.now();
+      c.to = to;
+      // Up out of the hand, into the slot from above.
+      c.path = path({ x: c.x, y: c.y }, { x: (to.x - c.x) * .3, y: -1 }, to, { x: 0, y: 1 }, Math.hypot(to.x - c.x, to.y - c.y) * .35);
+    } else c.mode = 'slot';
+    on.play(c.id);
+    run();
+  }
+
+  /* ---- the finger ---- */
+  function grabCard(e, c) {
+    if (!e.isPrimary || e.button > 0 || press || drag || !enabled || c.mode !== 'hand' || down) return;
+    e.preventDefault();
+    press = { c, x: e.clientX, y: e.clientY, pid: e.pointerId };
+    listen();
+  }
+  const listen = () => { addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); };
+  const unlisten = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+  const fingerAt = e => { const l = L(); return { x: e.clientX - l.left, y: e.clientY - l.top }; };
+  const inRoom = f => Math.abs(f.y - room.y) < room.h / 2 + w * .35 && Math.abs(f.x - room.x) < room.w / 2 + w * .3;
+  const overSlot = (c, f) => {
+    const s = local(target());
+    return (Math.abs(f.x - s.x) < s.w * .6 && Math.abs(f.y - s.y) < s.h * .6) || Math.hypot(c.x - s.x, c.y - s.y) < s.w * .55;
+  };
+
+  function startDrag(c, f, from) {
+    c.mode = 'drag';
+    c.el.classList.add('held');
+    const off = { x: f.x - c.x, y: f.y - c.y };
+    drag = { c, from, off, lever: leverOf(off, w * c.s, w * 7 / 5 * c.s), finger: f, gap: from };
+    order = order.filter(id => id !== c.id);
+    c.val.hidden = c.val.dataset.on !== '1';
+  }
+
+  function move(e) {
+    if (e.pointerId !== press?.pid && e.pointerId !== drag?.pid) return;
+    const f = fingerAt(e);
+    if (press) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < MOVE) return;
+      const p = press;
+      press = null;
+      const c = p.c || pullOut(p);
+      startDrag(c, f, p.c ? order.indexOf(c.id) : p.from);
+      drag.pid = p.pid;
+      run();
+    }
+    if (!drag) return;
+    drag.finger = f;
+    // In the hand the others open a gap where it would go; out of it, the gap stays at the place it came from.
+    drag.gap = inRoom(f) ? insertAt(order.length, room, w, f.x) : drag.from;
+  }
+
+  function up(e) {
+    if (e.pointerId !== press?.pid && e.pointerId !== drag?.pid) return;
+    unlisten();
+    if (press) {
+      // A tap: a card of the hand flies into the slot; the card in the slot goes back to its place.
+      const p = press;
+      press = null;
+      if (p.c) return play(p.c, 'fly');
+      const c = pullOut(p);
+      order.splice(Math.min(p.from, order.length), 0, c.id);
+      return run();
+    }
+    if (!drag) return;
+    const { c, gap } = drag, f = fingerAt(e);
+    drag = null;
+    c.el.classList.remove('held');
+    c.mode = 'hand';
+    if (overSlot(c, f)) { c.from = gap; return play(c, 'slot'); }
+    order.splice(Math.min(gap, order.length), 0, c.id);
+    run();
+  }
+
+  /** The card in the slot taken back: drawn where the slot is, at its size. */
+  function pullOut(p) {
+    const c = make(p.id), s = local(p.rect);
+    Object.assign(c, { x: s.x, y: s.y, s: s.w / w });
+    draw(c);
+    on.back(p.id);
+    return c;
+  }
+
+  return {
+    /** Measure the room (an element of the battle screen) and lay out `ids` (the hand: kept, new ones at the end). */
+    set(roomEl, ids) {
+      room = local(roomEl.getBoundingClientRect());
+      w = cardWidth(room, size);
+      for (const [id, c] of cards) if (!ids.includes(id) && c.mode === 'hand') { c.el.remove(); cards.delete(id); }
+      order = order.filter(id => ids.includes(id));
+      const at = places(size, room, w);
+      for (const id of ids) if (!order.includes(id)) {
+        order.push(id);
+        const c = make(id), p = at[Math.min(order.length - 1, at.length - 1)];
+        // A new card waits under its place, off the screen, and comes up with the hand.
+        Object.assign(c, { x: p.x, y: p.y + hideBy() });
+        draw(c);
+      }
+      for (const c of cards.values()) c.el.style.width = w + 'px';
+      run();
+    },
+    /** Slide the hand up (playable) or down off the screen. */
+    show(up = true) { down = !up; enabled = up; run(); },
+    enable(on) { enabled = on; },
+    /** The big value over each card (defence): of statistic k, against the attacker's value av: green if the card
+     *  would win the turn (a tie is the defender's), red if it would lose. k null: none. */
+    values(k, av = 0) {
+      for (const c of cards.values()) {
+        const v = k ? card(c.id).stats[k] || 0 : 0;
+        c.val.dataset.on = k ? '1' : '';
+        c.val.hidden = !k || c.mode !== 'hand';
+        c.val.classList.toggle('win', v >= av);
+        c.val.classList.toggle('lose', v < av);
+        if (k) c.val.innerHTML = `${ICONS[k]}<b>${v}</b>`;
+      }
+    },
+    /** A finger down on the card in the slot (attack, before the statistic): tap or drag it back into the hand. */
+    pull(e, id, rect) {
+      if (!e.isPrimary || e.button > 0 || press || drag) return;
+      e.preventDefault();
+      press = { id, rect, from: fromOf.get(id) ?? order.length, x: e.clientX, y: e.clientY, pid: e.pointerId };
+      listen();
+    },
+    get order() { return order; },
+    get busy() { return !!drag || !!press || [...cards.values()].some(c => c.mode === 'fly' || c.mode === 'slot'); },
+    clear() { cancelAnimationFrame(raf); raf = 0; unlisten(); for (const c of cards.values()) c.el.remove(); cards = new Map(); order = []; drag = press = null; fromOf.clear(); },
+  };
+}

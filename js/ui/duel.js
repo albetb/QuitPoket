@@ -4,7 +4,7 @@ import { state } from '../store.js';
 import { $, key, esc, nextMidnight, startOfDay, HOUR, leftUnit } from '../util.js';
 import { RARITIES, STATS } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
+import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, handMode, playedCards } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -44,7 +44,7 @@ const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `
  *  button); in the sheet before a battle it is only shown; on the QR screen it selects, without the edit button. */
 function deckCard(d, i, { pick = true, edit = true } = {}) {
   const name = esc(deckName(d, i)), on = i === d.sel;
-  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
+  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(playedCards(d.decks[i], handMode(state.game)), byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
   return pick
     ? `<div class="dk${on ? ' on' : ''}${edit ? '' : ' dk-noedit'}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button>${edit ? `<button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button>` : ''}</div>`
     : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;
@@ -87,7 +87,7 @@ function markHTML(r) {
 function battlesHTML(d) {
   const day = today();
   const row = i => {
-    const en = enemyOf(i, day), r = rewardState(d, i, day), boss = i === BOSS;
+    const en = enemyOf(i, day, handMode(state.game)), r = rewardState(d, i, day), boss = i === BOSS;
     const sub = boss ? t('duel.bossToday') : t('enemy.' + en.id + '.family');
     return `<button class="bt${boss ? ' boss' : ''}${r === 'locked' ? ' locked' : ''}" data-b="${i}"${r === 'locked' ? ' aria-disabled="true"' : ''}>
 <span class="bt-n"><span>${i + 1}</span></span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
@@ -250,7 +250,7 @@ function fitTitle() {
 }
 
 function openPre(i) {
-  const d = duel(), day = today(), en = enemyOf(i, day), r = rewardState(d, i, day);
+  const d = duel(), day = today(), en = enemyOf(i, day, handMode(state.game)), r = rewardState(d, i, day);
   if (r === 'locked') return;
   chosen = i;
   const ready = d.decks[d.sel];
@@ -290,8 +290,9 @@ function go() {
   const g = state.game, d = duel(), ids = d.decks[d.sel];
   if (!ids || !validDeck(g, ids)) return;
   $('preDlg').close();
-  const i = chosen, en = enemyOf(i, today());
-  fight.start({ index: i, enemy: en, deck: ids, tutorial: !d.seen.tutorial, onAgain: () => openPre(i) });
+  // The "Mano di 3" variant (a deck named "admin"): the enemy's 8-card deck, the first 8 of yours, no tutorial.
+  const i = chosen, hand = handMode(g), en = enemyOf(i, today(), hand);
+  fight.start({ index: i, enemy: en, deck: playedCards(ids, hand), hand, tutorial: !hand && !d.seen.tutorial, onAgain: () => openPre(i) });
 }
 
 export function init(cat, { goPacks }) {

@@ -205,6 +205,30 @@
 .fl.mini .fl-shade{inset:6%;filter:blur(3px)}
 .fl-back{position:absolute;inset:0;border-radius:12%/9%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,#7ee8a0,#17c98a 40%,var(--teal2));box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85)}
 
+/* the "Mano di 3" variant (ui/hand.js): the hand in the room of the buttons, in a layer over the whole screen so a card
+   can fly into the slot. The cards stand still over their shadows (no floating, no shine: three more cards on screen) */
+.ft.hand .ft-slot{aspect-ratio:5/7;width:min(100%,calc((100dvh - 560px) * 5 / 7))}
+.ft.hand .ft-slot.me{touch-action:none}
+/* the empty slots, where the cards go: sunk like a missing card of the collection (.miss), without its symbol */
+.ft.hand .ft-slot:empty{border-radius:5.5%/3.93%;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh)}
+.ft.hand .ft-act{padding-bottom:0}
+/* defence: the red bar of the statistic attacked at the top of the room, the hand under it */
+.ft.hand .ft-bars.foe{margin-bottom:auto}
+.hd{position:absolute;inset:0;z-index:4;pointer-events:none}
+.hd-c{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;transform-origin:50% 50%;will-change:transform;-webkit-tap-highlight-color:transparent}
+.hd-c.going{pointer-events:none}
+.hd-c .tcard{--w:100%}
+.hd-c .tcard:not(.r-4) .front{box-shadow:var(--fin)}
+.hd-tilt{position:relative}
+.hd-sh{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
+/* defence: the card's value in the statistic attacked, over the top of the card (not part of it): green if it wins the
+   turn (a tie is the defender's), red if it loses, in the colours of the results (.ft-val), with a white rim */
+.hd-val{position:absolute;left:50%;top:-14px;z-index:2;display:flex;align-items:center;gap:5px;padding:1px 13px 1px 9px;border-radius:99px;color:#fff;border:2.5px solid rgba(255,255,255,.9);font:900 25px/1.15 Nunito,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.2);translate:-50% 0;animation:pop .35s cubic-bezier(.3,.7,.3,1.6) both;pointer-events:none}
+.hd-val svg{width:19px;height:19px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.hd-val.win{background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 6px 14px rgba(34,178,106,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.hd-val.lose{background:linear-gradient(180deg,#ff8a80,var(--bad));box-shadow:0 6px 14px rgba(229,83,75,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+@media (max-height:700px){.ft.hand .ft-slot{width:min(100%,calc((100dvh - 440px) * 5 / 7))}.hd-val{font-size:22px}}
+
 /* statistic bars: slanted, sliding in one after the other from the side, each one a step (--step) further left */
 .ft-bars{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:2px 6px 0 0}
 .sb{--sk:-12deg;--step:12px;position:relative;width:min(92%,380px);min-height:46px;margin-right:calc(var(--i) * var(--step));border-radius:12px;overflow:hidden;transform:skewX(var(--sk));background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);animation:sbin .38s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.3,1.15) both;transition:transform .25s,background .25s,box-shadow .25s}

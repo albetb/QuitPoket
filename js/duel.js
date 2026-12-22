@@ -9,7 +9,7 @@
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
 //   seen,    // { tab, deck, tutorial, pvp, tie }: explanations already shown
 // }
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS } from './appsettings.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, HAND_DECK } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 
 export function duelOf(g) {
@@ -62,6 +62,15 @@ export function battleDeck(g) {
   const d = duelOf(g), ids = d.decks[d.sel];
   return ids && validDeck(g, ids) ? ids : null;
 }
+
+/**
+ * The "Mano di 3" variant is on (docs/variante-mano.md): on trial, for whoever has a deck named "admin" (any case).
+ * Then every battle against the computer is played with it; renaming or deleting the deck turns it off.
+ */
+export const handMode = g => duelOf(g).names.some(n => n.toLowerCase() === 'admin');
+
+/** The cards of a deck that are played: all, or with the variant the first HAND_DECK, in the deck's order. */
+export const playedCards = (ids, hand) => hand ? ids.slice(0, HAND_DECK) : ids;
 
 /** Battle i can be played. */
 export const isOpen = (d, i) => i <= d.won && i < BATTLES;

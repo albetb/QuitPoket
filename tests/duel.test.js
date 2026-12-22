@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, powerTier, duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
-import { BATTLES, BOSS } from '../js/enemies.js';
-import { MAX_DECKS, BATTLE_PACKS } from '../js/appsettings.js';
+import { deckPower, powerTier, duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, handMode, playedCards } from '../js/duel.js';
+import { BATTLES, BOSS, ENEMIES, BOSSES, HAND_ENEMIES, HAND_BOSSES, enemyOf } from '../js/enemies.js';
+import { MAX_DECKS, BATTLE_PACKS, HAND_DECK } from '../js/appsettings.js';
 
 // A game owning cards 1..n (card 1 twice: a duplicate still counts once).
 const game = (n = 20) => {
@@ -108,4 +108,24 @@ test('duel: the time to the next boss pack shows only its largest unit', () => {
   assert.deepEqual(leftUnit(M), { n: 1, u: 'm' });
   assert.deepEqual(leftUnit(M - 1), { n: 59, u: 's' });
   assert.deepEqual(leftUnit(-5), { n: 0, u: 's' });
+});
+
+test('duel: a deck named "admin" (any case) turns on the "Mano di 3" variant, with the first 8 cards', () => {
+  const g = game();
+  saveDeck(g, null, ten(), 'Forte');
+  assert.equal(handMode(g), false);
+  saveDeck(g, null, ten(2), '  ADMIN ');
+  assert.equal(handMode(g), true);
+  saveDeck(g, 1, ten(2), 'admins');
+  assert.equal(handMode(g), false);
+  saveDeck(g, 1, ten(2), 'Admin');
+  deleteDeck(g, 1);
+  assert.equal(handMode(g), false);
+  assert.deepEqual(playedCards(ten(), true), ten().slice(0, HAND_DECK));
+  assert.deepEqual(playedCards(ten(), false), ten());
+  // The same battles, with the variant's decks.
+  assert.equal(enemyOf(0, '2026-01-01', true), HAND_ENEMIES[0]);
+  assert.equal(enemyOf(0, '2026-01-01'), ENEMIES[0]);
+  assert.equal(enemyOf(BOSS, '2026-01-02', true), HAND_BOSSES[1]);
+  assert.equal(enemyOf(BOSS, '2026-01-02', false), BOSSES[1]);
 });

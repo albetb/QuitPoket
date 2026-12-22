@@ -142,8 +142,9 @@ function draw(m, L, nb, lettered, hs, color) {
     x1 += ux * gi; y1 += uy * gi; x2 -= ux * gj; y2 -= uy * gj;
     // sh shortens the line at both ends, except at a letter: there both lines of a double bond already stop at
     // the same distance from it (an aldehyde's inner line would look like a loose dash beside the O).
-    const line = (ox, oy, sh = 0) => {
-      const si = lettered[i] ? 0 : sh, sj = lettered[j] ? 0 : sh;
+    // ti, tj move the ends along the bond (positive: inwards), on top of sh.
+    const line = (ox, oy, sh = 0, ti = 0, tj = 0) => {
+      const si = (lettered[i] ? 0 : sh) + ti, sj = (lettered[j] ? 0 : sh) + tj;
       return cut(x1 + ox + ux * si, y1 + oy + uy * si, x2 + ox - ux * sj, y2 + oy - uy * sj, keep, w * 1.5);
     };
     const nx = -uy, ny = ux, d = Math.max(w * 1.6, sc * 0.16);
@@ -166,9 +167,26 @@ function draw(m, L, nb, lettered, hs, color) {
       }
       const bend = (a, b) => !lettered[a] && nb[a].length === 2 && nb[b].length === 1;
       const inner = ((nb[i].length > 1 && nb[j].length > 1) || bend(i, j) || bend(j, i)) && side;
+      // The two symmetric lines, at a bare carbon with two other bonds (a ketone's C=O), end where each meets the
+      // bond on its side, as in books: ending both at the carbon left a notch between them and two round bumps.
+      // meet(a, b, s): how far along a→b the line offset by s·d/2 crosses the axis of a's other bond on side s.
+      const meet = (a, b, s) => {
+        if (lettered[a] || nb[a].length !== 3) return 0;
+        const [ax, ay] = pts[a], vx = (pts[b][0] - ax) / l, vy = (pts[b][1] - ay) / l, ox = s * nx * d / 2, oy = s * ny * d / 2;
+        for (const k of nb[a]) {
+          if (k === b) continue;
+          const kx = pts[k][0] - ax, ky = pts[k][1] - ay;
+          if (Math.sign(kx * nx + ky * ny) !== s) continue;
+          const den = vx * ky - vy * kx; // t·v − r·k = −o, solved for t
+          if (Math.abs(den) < 1e-6) return 0;
+          const t = (-ox * ky + oy * kx) / den;
+          return Math.abs(t) < l * 0.4 ? t : 0;
+        }
+        return 0;
+      };
       bonds += inner
         ? line(0, 0) + line(nx * d * 1.3 * Math.sign(side), ny * d * 1.3 * Math.sign(side), l * 0.14)
-        : line(nx * d / 2, ny * d / 2) + line(-nx * d / 2, -ny * d / 2);
+        : line(nx * d / 2, ny * d / 2, 0, meet(i, j, 1), meet(j, i, 1)) + line(-nx * d / 2, -ny * d / 2, 0, meet(i, j, -1), meet(j, i, -1));
     }
   }
   // All the bonds are one path (a subpath for each line): the same drawing as a <line> each (opaque stroke, round

@@ -40,5 +40,26 @@ export function bossOf(dayKey) {
   return ((days % BOSSES.length) + BOSSES.length) % BOSSES.length;
 }
 
-/** The opponent of battle i (0-based) on day 'YYYY-MM-DD'. */
-export const enemyOf = (i, dayKey) => i === BOSS ? BOSSES[bossOf(dayKey)] : ENEMIES[i];
+/** The opponent of battle i (0-based) on day 'YYYY-MM-DD'; hand: with the "Mano di 3" variant (its 8-card decks). */
+export const enemyOf = (i, dayKey, hand = false) =>
+  i === BOSS ? (hand ? HAND_BOSSES : BOSSES)[bossOf(dayKey)] : (hand ? HAND_ENEMIES : ENEMIES)[i];
+
+// The "Mano di 3" variant (hand.js, docs/variante-mano.md): the same enemies with 8 cards, each without its two cards
+// with the lowest total (the bosses keep their 3 Legendary and their 5 Epic). With the simulator (tools/sim-hand.mjs)
+// the battles keep the same order of difficulty, so the same strategy by place; a test checks it.
+export const HAND_ENEMIES = [
+  { id: 'grill', ai: 'rand', cards: [66, 60, 106, 107, 18, 71, 2, 32] },
+  { id: 'tar', ai: 'rand', cards: [19, 22, 23, 37, 44, 48, 47, 77] },
+  { id: 'perfume', ai: 'rand', cards: [68, 73, 27, 3, 4, 5, 61, 99] },
+  { id: 'nitro', ai: 'high', cards: [86, 85, 84, 88, 91, 92, 76, 89] },
+  { id: 'aldehydes', ai: 'high', cards: [56, 1, 98, 30, 58, 43, 57, 14] },
+  { id: 'group1', ai: 'high', cards: [11, 13, 25, 35, 52, 62, 9, 21] },
+  { id: 'factory', ai: 'smart', cards: [105, 94, 54, 100, 110, 111, 8, 81] },
+  { id: 'metals', ai: 'smart', cards: [36, 70, 79, 38, 72, 17, 28, 109] },
+  { id: 'cloud', ai: 'smart', cards: [33, 64, 55, 29, 7, 69, 63, 108] },
+];
+export const HAND_BOSSES = [
+  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 55, 33, 38, 25, 63] },
+  { id: 'nicotine', ai: 'smart', cards: [29, 80, 7, 1, 9, 17, 79, 64] },
+  { id: 'ashtray', ai: 'smart', cards: [21, 29, 31, 56, 36, 70, 81, 33] },
+];
