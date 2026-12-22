@@ -34,6 +34,9 @@ registrato vale zero; prima di "Conta a partire dal" è fuori dal conteggio).
 solo con la scelta della domenica; i premi vanno in `game.extra`, pacchetti extra fuori dal limite di 4.
 **Feste (`holidays.js`, puro)**: a Natale, Pasqua, Ferragosto e Halloween un popup regala pacchetti extra
 (`game.holiday` = l'ultima festa presa); in `main.js` il popup della festa viene prima di quello della domenica.
+**Eventi speciali (`events.js`, puro)**: la lista è `EVENTS` in `appsettings.js` (giorni, premi, condizione `need`
+in `NEEDS`), i presi in `game.events`; i tipi di premio sono in `GIVE` (un tipo nuovo va lì e in `ART` di
+`ui/event.js`). Il popup viene dopo festa e domenica, e solo con `setup.packsIntro`.
 
 **Il gioco esiste solo dopo il primo salvataggio delle impostazioni** (`state.setup.done`); prima `state.game` è
 `null` e le viste devono gestirlo. Se cambi la struttura di `game` in modo incompatibile, alza `GAME_VERSION`:

@@ -44,6 +44,14 @@ export const DOWN2_GAP = 2;         // a week below the average - DOWN2_GAP offe
 export const HOLIDAY_PACKS = 10;    // extra packs on Christmas, Easter, Ferragosto and Halloween
 export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift can still be taken
 
+// ---- Special events (events.js) ----
+// Gifts for whoever opens the app between `from` and `to` (day keys, both included; no `to` = one day), once each.
+// id: never reused (it marks the event as taken). Gifts: packs (extra), dust. need: a condition in events.NEEDS.
+// Texts: 'event.<id>.title' and 'event.<id>.text' ({packs}, {dust}) in every locale.
+export const EVENTS = [
+  { id: 'test-thanks', from: '2026-12-22', to: '2026-12-22', packs: 3, dust: 25 },
+];
+
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
 export const DECK_SIZE = 10;        // cards in a deck, the player's and every enemy's
 export const MAX_DECKS = 4;         // decks the player can save

@@ -122,6 +122,21 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - Il popup resta finché non si preme "Grazie!", che dà i pacchetti. Se è anche domenica, prima la festa, poi la
   scelta della domenica (Pasqua lo è sempre).
 
+## Eventi speciali
+
+- Un evento regala **pacchetti extra e/o polvere** a chi apre l'app tra il giorno `from` e il giorno `to` (compresi,
+  fino alla mezzanotte di `to`), **una volta per evento**. Gli eventi sono una lista in `appsettings.js` (`EVENTS`):
+  per crearne uno si aggiunge una riga con un `id` nuovo (mai riusarlo: segna l'evento come preso, `game.events`) e
+  i due testi `event.<id>.title` e `event.<id>.text` nelle tre lingue.
+- Un evento può chiedere di aver fatto qualcosa nell'app (`need`, una condizione in `NEEDS` di `events.js`): il
+  popup appare appena la condizione è vera, entro i giorni dell'evento. Senza `need` vale per tutti.
+- Il popup ha il titolo e il testo dell'evento e, sopra, un disegno per ogni premio (pacchetti, polvere) con la
+  quantità. Resta finché non si preme "Grazie!", che dà i premi. Con dei pacchetti porta alla tab Pacchetti e
+  mostra "+N pacchetti extra!", come le feste; con solo polvere resta dov'è e mostra "+N polvere!".
+- Ordine: gli eventi non appaiono prima della fine del primo avvio (spiegazione della tab Pacchetti vista) e
+  aspettano la festa e la scelta della domenica. Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
+- Primo evento: **"Grazie per i tuoi test!"**, solo il 22/12/2026, 3 pacchetti e 25 polvere.
+
 ## Benvenuto e primo avvio
 
 1. Al primo avvio si aprono le impostazioni (prezzo e media vuoti e obbligatori) con sopra un pop-up di benvenuto.

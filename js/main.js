@@ -1,7 +1,7 @@
 // Boot: load data and catalog, wire the views, keep the timer ticking.
 import { load, onChange, state } from './store.js';
 import { $ } from './util.js';
-import { update, packsSeen, newPackArrived, packsIntroSeen } from './actions.js';
+import { update, packsSeen, newPackArrived, packsIntroSeen, holidayToday, weekOffer } from './actions.js';
 import { loadCatalog } from './cards.js';
 import { setupI18n, t, lang } from './i18n.js';
 import * as tracker from './ui/tracker.js';
@@ -10,6 +10,7 @@ import * as album from './ui/album.js';
 import * as settings from './ui/settings.js';
 import * as weekly from './ui/weekly.js';
 import * as holiday from './ui/holiday.js';
+import * as event from './ui/event.js';
 import * as duel from './ui/duel.js';
 import * as odds from './ui/odds.js';
 import * as sheet from './ui/sheet.js';
@@ -49,11 +50,15 @@ function route() {
   showWeek();
 }
 
-/** The holiday gift, then the Sunday choice, when there are: never over another pop-up or a pack being opened. */
+/**
+ * The holiday gift, then the Sunday choice, then the special event, when there are: one at a time, never over another
+ * pop-up or a pack being opened. The event waits for the other two (and, in actions.js, for the end of the first run).
+ */
 function showWeek() {
   const canShow = () => !document.querySelector('dialog[open]') && !(current === 'pacchetti' && packs.opening());
   holiday.maybeShow(canShow);
   weekly.maybeShow(canShow);
+  event.maybeShow(() => canShow() && !holidayToday() && !weekOffer());
 }
 
 /** Extra packs given by a pop-up: go open them, then show the next pop-up, if any. */
@@ -107,6 +112,9 @@ async function boot() {
   duel.init(catalog, { goPacks: () => { location.hash = '#pacchetti'; } });
   weekly.init({ onPacks: gotPacks });
   holiday.init({ onPacks: gotPacks });
+  event.init({ onPacks: gotPacks, toast: tracker.toast });
+  // A pop-up closed without packs (raising the average, a gift of dust only): the next one now, not in 30 s.
+  for (const id of ['holDlg', 'weekDlg', 'evDlg']) $(id).addEventListener('close', () => setTimeout(showWeek));
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });
   $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());

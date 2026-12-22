@@ -129,6 +129,12 @@ export default {
   'holiday.ferragosto.text': 'Sole, mare e aria pulita: oggi i polmoni ringraziano. Eccoti {n} pacchetti extra da aprire sotto l\'ombrellone.',
   'holiday.halloween.title': 'Felice Halloween!',
   'holiday.halloween.text': 'Dolcetto o scherzetto? Dolcetto: {n} pacchetti extra. Le sostanze più spaventose restano nelle carte, non nei polmoni.',
+  'event.ok': 'Grazie!',
+  'event.gift.packs': { one: 'pacchetto', other: 'pacchetti' },
+  'event.gift.dust': 'polvere',
+  'event.gotDust': '+{n} polvere!',
+  'event.test-thanks.title': 'Grazie per i tuoi test!',
+  'event.test-thanks.text': 'Stai provando QuitPoket prima di tutti, e ogni tua segnalazione lo rende migliore. Per ringraziarti, ecco un piccolo regalo.',
 
   // ---- Rivelazione di una carta (pacchetti e creazione) ----
   'reveal.flip': 'Gira la carta',

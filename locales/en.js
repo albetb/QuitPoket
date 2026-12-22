@@ -129,6 +129,12 @@ export default {
   'holiday.ferragosto.text': 'Sun, sea and fresh air: your lungs say thanks today. Here are {n} extra packs to open under the beach umbrella.',
   'holiday.halloween.title': 'Happy Halloween!',
   'holiday.halloween.text': 'Trick or treat? Treat: {n} extra packs. The scariest substances stay on the cards, not in your lungs.',
+  'event.ok': 'Thank you!',
+  'event.gift.packs': { one: 'pack', other: 'packs' },
+  'event.gift.dust': 'dust',
+  'event.gotDust': '+{n} dust!',
+  'event.test-thanks.title': 'Thanks for testing!',
+  'event.test-thanks.text': 'You are trying QuitPoket before anyone else, and every report you send makes it better. As a thank you, here is a small gift.',
 
   // ---- Card reveal (packs and crafting) ----
   'reveal.flip': 'Flip the card',

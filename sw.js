@@ -1,13 +1,13 @@
 // Offline support. App files: network first (so updates arrive as soon as you are online),
 // cached copy when offline. Fonts: cache first. The network request always asks the server whether the file
 // changed (cache: 'no-cache'): the browser's own cache could otherwise mix new and old files of the app.
-const CACHE = 'quitpoket-v120';
+const CACHE = 'quitpoket-v121';
 
 const APP = [
   './', 'index.html', 'manifest.webmanifest',
   'css/base.css', 'css/tracker.css', 'css/card.css', 'css/packs.css', 'css/album.css', 'css/duel.css',
-  'js/main.js', 'js/i18n.js', 'locales/it.js', 'locales/en.js', 'locales/es.js', 'js/util.js', 'js/appsettings.js', 'js/store.js', 'js/stats.js', 'js/packs.js', 'js/cards.js', 'js/weekly.js', 'js/holidays.js', 'js/actions.js', 'js/battle.js', 'js/duel.js', 'js/enemies.js', 'js/pvp.js',
-  'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/cardinfo.js', 'js/ui/reveal.js', 'js/ui/tracker.js', 'js/ui/packs.js', 'js/ui/album.js', 'js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/duel.js', 'js/ui/fight.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/rail.js', 'js/ui/pvp.js', 'js/ui/odds.js', 'js/ui/sheet.js',
+  'js/main.js', 'js/i18n.js', 'locales/it.js', 'locales/en.js', 'locales/es.js', 'js/util.js', 'js/appsettings.js', 'js/store.js', 'js/stats.js', 'js/packs.js', 'js/cards.js', 'js/weekly.js', 'js/holidays.js', 'js/events.js', 'js/actions.js', 'js/battle.js', 'js/duel.js', 'js/enemies.js', 'js/pvp.js',
+  'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/cardinfo.js', 'js/ui/reveal.js', 'js/ui/tracker.js', 'js/ui/packs.js', 'js/ui/album.js', 'js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/duel.js', 'js/ui/fight.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/rail.js', 'js/ui/pvp.js', 'js/ui/odds.js', 'js/ui/sheet.js',
   'js/vendor/qrcode.js', 'js/vendor/jsQR.min.js',
   'data/sostanze.json', 'data/sostanze.en.json', 'data/sostanze.es.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];

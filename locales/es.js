@@ -129,6 +129,12 @@ export default {
   'holiday.ferragosto.text': 'Sol, mar y aire limpio: hoy tus pulmones te lo agradecen. Aquí tienes {n} sobres extra para abrir bajo la sombrilla.',
   'holiday.halloween.title': '¡Feliz Halloween!',
   'holiday.halloween.text': '¿Truco o trato? Trato: {n} sobres extra. Las sustancias más terroríficas se quedan en las cartas, no en tus pulmones.',
+  'event.ok': '¡Gracias!',
+  'event.gift.packs': { one: 'sobre', other: 'sobres' },
+  'event.gift.dust': 'polvo',
+  'event.gotDust': '¡+{n} de polvo!',
+  'event.test-thanks.title': '¡Gracias por tus pruebas!',
+  'event.test-thanks.text': 'Estás probando QuitPoket antes que nadie, y cada cosa que nos cuentas lo mejora. Para darte las gracias, aquí tienes un pequeño regalo.',
 
   // ---- Revelación de una carta (sobres y creación) ----
   'reveal.flip': 'Girar la carta',

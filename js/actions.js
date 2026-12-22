@@ -5,6 +5,7 @@ import { tick, newGame, takePack, toOpen, packsOpened, GAME_VERSION } from './pa
 import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
+import { eventToday, claimEvent } from './events.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew } from './cards.js';
 import { duelOf, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
 import { key } from './util.js';
@@ -20,6 +21,7 @@ const total = g => g.earned * BASE_H + g.prog - g.debt;
 
 let offer = null;   // this Sunday's choice, while it is still to make
 let gift = null;    // today's holiday gift, while it is still to take
+let event = null;   // today's special event, while it is still to take
 
 /** Recount, bring the timer and the Sunday bonus up to now, no save. The game exists only once settings were saved. */
 function sync() {
@@ -33,6 +35,8 @@ function sync() {
   tick(state.game, now, ctx);
   offer = settleWeeks(state.game, key(now), { base: state.cfg.base, startK: startKey(), countOn });
   gift = holidayGift(state.game, key(now));
+  // Special events only after the packs tab has been explained (the end of the first run).
+  event = state.setup.packsIntro ? eventToday(state.game, key(now)) : null;
 }
 
 /** Today's holiday gift ({id, day}, see holidays.js), or null. */
@@ -46,6 +50,19 @@ export function claimGift() {
   let packs = 0;
   change(() => { packs = claimHoliday(state.game, h); });
   return packs;
+}
+
+/** Today's special event (an entry of EVENTS, see events.js), or null. */
+export const eventNow = () => event;
+
+/** Take today's special event. Returns what was given ({packs, dust}), or null. */
+export function claimEventGift() {
+  sync();
+  if (!event) return null;
+  const e = event;
+  let got = null;
+  change(() => { got = claimEvent(state.game, e, key(Date.now())); });
+  return got;
 }
 
 /** This Sunday's offer ({day, avg, base, keep, down, down2, up, smoked}, see weekly.js), or null. */
@@ -109,7 +126,7 @@ export function setSim(n) {
 }
 
 export function packsIntroSeen() {
-  if (!state.setup.packsIntro) { state.setup.packsIntro = true; commit(); }
+  if (!state.setup.packsIntro) { state.setup.packsIntro = true; update(); } // update: the events may show now
 }
 
 /** Open one pending pack. Returns [{card, isNew, dust}] or null. */
