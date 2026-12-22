@@ -67,12 +67,12 @@
 .dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .dk-count.bump{animation:dkBump .55s ease-in-out}
 /* A card tapped with the deck full: the count flashes twice in its own colour (lit up, white halo), no red. */
-@keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 0 4px rgba(255,255,255,.75),0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
-.dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:8px 4px 12px;margin:0 -4px}
+@keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
+.dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:8px 10px 16px;margin:0 -10px}
 .dkgrid::-webkit-scrollbar{display:none}
 .dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}
 .dkgrid .tile .front{box-shadow:var(--fin)}
-.dkgrid .tile[aria-pressed=true]>.tcard{outline:3px solid var(--teal);outline-offset:3px;transform:scale(.95)}
+.dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--teal) 80%,transparent);transform:scale(.95)}
 .dkgrid.full .tile[aria-pressed=false]>.tcard{opacity:.35}
 .dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:linear-gradient(180deg,#5ee6f0,var(--teal2));box-shadow:0 3px 8px rgba(18,169,196,.4)}
 .dk-check svg{width:15px;height:15px;stroke-width:3}
