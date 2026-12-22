@@ -14,7 +14,7 @@ import { turnShade, leave } from './flight.js';
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
 // "Possedute" sits in the rarity row and keeps only the cards you have.
-let fOwned = false, open = null, gridHTML = '';
+let fOwned = false, open = null, gridKeys = [];
 const fRar = new Set(), fStat = new Set();
 const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
 
@@ -47,17 +47,29 @@ export function render() {
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;
   chips();
-  const list = visible();
-  const html = list.length ? list.map(c => {
-    const n = g.coll[c.id] || 0;
-    const inner = n ? cardHTML(c, catalog.length) : missingHTML(c);
-    const isNew = g.seen && c.id in g.seen;
-    return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${inner}</button>`;
-  }).join('') : `<p class="empty">${t('album.empty')}</p>`;
-  // Rebuilding 111 cards costs a full style and layout pass: skip it when nothing in the grid changed
-  // (the 30 s re-render, saves that don't touch the collection).
-  if (html !== gridHTML) $('agrid').innerHTML = gridHTML = html;
+  const list = visible(), keys = list.map(c => tileKey(g, c)), grid = $('agrid');
+  // Rebuilding 111 cards costs a full style and layout pass: skip it when nothing in the grid changed (the 30 s
+  // re-render, saves that don't touch the collection), and when the same cards are shown, redo only the tiles that
+  // changed (a card seen in the detail loses its "new" badge: one tile, not the grid behind the carousel).
+  if (keys.length && keys.length === gridKeys.length && keys.every((k, i) => idOf(k) === idOf(gridKeys[i]))) {
+    keys.forEach((k, i) => { if (k !== gridKeys[i]) grid.children[i].outerHTML = tileHTML(g, list[i]); });
+  } else if (keys.length || gridKeys.length || !grid.firstChild) {
+    grid.innerHTML = list.length ? list.map(c => tileHTML(g, c)).join('') : `<p class="empty">${t('album.empty')}</p>`;
+  }
+  gridKeys = keys;
   if (open) renderCard();
+}
+
+// A grid tile depends only on the card, on whether you have it and on whether it is new: its key says so.
+// The card is flat (front only, no 3D turn): a grid card never turns, and its back (the description) and the 3D
+// were laid out and painted for nothing at every opening of the tab.
+const tileKey = (g, c) => `${c.id}:${(g.coll[c.id] || 0) > 0 ? 1 : 0}:${g.seen && c.id in g.seen ? 1 : 0}`;
+const idOf = k => k.slice(0, k.indexOf(':'));
+function tileHTML(g, c) {
+  const n = g.coll[c.id] || 0;
+  const inner = n ? cardHTML(c, catalog.length, { mode: 'flat' }) : missingHTML(c);
+  const isNew = g.seen && c.id in g.seen;
+  return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${inner}</button>`;
 }
 
 // Card detail: a carousel over the cards the filters show (frozen while it is open), moved by hand (rail.js: your
@@ -66,7 +78,8 @@ export function render() {
 // re-render only redraws a drawn slide whose content changed, keeping its flip and the position, and never the card
 // being carried. sigs[k] is null for a slide not drawn yet.
 const NEAR = 3;
-let deck = [], cur = -1, sigs = [], seenT = 0, row = null;
+const OPENING = 380; // ms: the sheet's way in (base.css, 0.34 s), and a little more
+let deck = [], cur = -1, sigs = [], seenT = 0, fillT = 0, row = null;
 
 const slideSig = c => String(state.game.coll[c.id] || 0);
 
@@ -82,18 +95,29 @@ function buildTrack(i) {
   sigs = deck.map(() => null);
   track.innerHTML = deck.map((c, k) => `<div class="cv-slide" data-i="${k}"></div>`).join('');
   cur = -1;
-  setCur(i);
+  // Opening, only the card and its two neighbours (what is seen): the others near it once the sheet is up, so their
+  // layout does not slow the opening; not while the row is moving (they are drawn as it reaches them).
+  setCur(i, 1);
+  clearTimeout(fillT);
+  const later = () => { if (!open) return; if (row.active()) fillT = setTimeout(later, 200); else fill(cur, NEAR); };
+  fillT = setTimeout(later, OPENING);
 }
 
-function setCur(i) {
+/** Draw the slides not drawn yet within r of slide i. */
+function fill(i, r) {
+  const s = $('cvBody').children;
+  for (let k = Math.max(0, i - r); k <= Math.min(deck.length - 1, i + r); k++) {
+    if (sigs[k] === null) { sigs[k] = slideSig(deck[k]); s[k].innerHTML = slideHTML(deck[k]); }
+  }
+}
+
+function setCur(i, near = NEAR) {
   if (i === cur) return;
   const s = $('cvBody').children;
   s[cur]?.classList.remove('cur');
   cur = i; open = deck[i];
   s[i].classList.add('cur');
-  for (let k = Math.max(0, i - NEAR); k <= Math.min(deck.length - 1, i + NEAR); k++) {
-    if (sigs[k] === null) { sigs[k] = slideSig(deck[k]); s[k].innerHTML = slideHTML(deck[k]); }
-  }
+  fill(i, near);
   renderCard();
   // Mark as seen once the carousel settles on it (markSeen saves and re-renders everything).
   clearTimeout(seenT);
@@ -224,6 +248,7 @@ export function init(cat) {
   dlg.addEventListener('close', () => {
     if (dlg.open) return; // already reopened on another card
     clearTimeout(seenT);
+    clearTimeout(fillT);
     if (open) markSeen(open.id);
     open = null; deck = []; cur = -1; $('cvBody').innerHTML = '';
   });

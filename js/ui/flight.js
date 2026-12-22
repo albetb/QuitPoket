@@ -127,8 +127,9 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const anim = el.animate(card, opts);
   shade.animate(sh, opts);
   // An Epic or Legendary card's molecule leans with it (parallax, card.css): a separate animation, so the card's own
-  // stays on the compositor.
-  if (node.matches?.('.r-3,.r-4') || node.querySelector?.('.r-3,.r-4')) node.animate(lean, opts);
+  // stays on the compositor, and on its panel (the angles are not inherited: on the card they redid the
+  // style of all of it at every frame).
+  for (const m of node.querySelectorAll?.(':is(.r-3,.r-4) .c-art') || []) m.animate(lean, opts);
   if (onStart) setTimeout(onStart, delay);
   // It lands when the animation ends, or at the latest a moment after its time (an animation that never ends, in a
   // page that stopped drawing, still counts the card).

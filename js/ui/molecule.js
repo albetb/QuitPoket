@@ -20,8 +20,20 @@ const strokeOf = sc => Math.max(1.6, Math.min(3.4, sc * 0.1));
 // a wider viewBox, so the fit above is unchanged. The atoms' tiles (single) keep the 100 viewBox.
 const SHRINK = 0.97, VIEW = [50 - 50 / SHRINK, 48.5 - 48.5 / SHRINK, 100 / SHRINK, 100 / SHRINK].map(v => +v.toFixed(3)).join(' ');
 
+// The drawing depends only on the molecule and the colour, and a card always gives the same one: kept, so building
+// the collection's grid (111 molecules) does not draw them all again at every opening.
+const drawn = new WeakMap(); // molecule -> Map(colour -> svg)
+
 export function moleculeSVG(m, color) {
   if (!m) return '';
+  let byColor = drawn.get(m);
+  if (!byColor) drawn.set(m, byColor = new Map());
+  let out = byColor.get(color);
+  if (out === undefined) byColor.set(color, out = drawMolecule(m, color));
+  return out;
+}
+
+function drawMolecule(m, color) {
   if (m.a.length === 1) return single(m.a[0][0], m.iso, color);
   const nb = m.a.map(() => []), ord = m.a.map(() => 0);
   for (const [i, j, o] of m.b) { nb[i].push(j); nb[j].push(i); ord[i] += o; ord[j] += o; }

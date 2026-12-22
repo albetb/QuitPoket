@@ -314,8 +314,8 @@ function take(res) {
   return end;
 }
 
-/* Against the computer, holding the screen down on a result goes on by itself, turn after turn, leaving each result
-   on screen a moment; it stops where you have to choose (your bars, a tutorial bubble, the end). The tap that ends
+/* Against the computer, holding the screen down (even while the opponent is still playing) goes on by itself, turn
+   after turn, leaving each result on screen a moment; it stops where you have to choose (your bars, a tutorial bubble, the end). The tap that ends
    the hold is not a tap. Between two phones every result is checked aloud, so there it is a tap each time. */
 const HOLD_MS = 350, HOLD_READ = 700;
 let holdT = null, held = false, nextAt = 0, swallow = 0;
@@ -480,7 +480,10 @@ export function init(cat, opts) {
   $('fight').addEventListener('pointerdown', e => {
     held = false;
     stopHold();
-    if (!e.isPrimary || cfg?.pvp || !e.target.closest('[data-act="next"]')) return;
+    if (!e.isPrimary || cfg?.pvp || !b || phase === 'pick' || phase === 'end' || phase === 'idle') return;
+    // Anywhere on the screen, also while the opponent is playing; only the other buttons keep their own tap.
+    const btn = e.target.closest('[data-act]');
+    if (btn && btn.dataset.act !== 'next') return;
     holdT = setTimeout(() => { held = true; nextAt = Date.now(); holdTick(); }, HOLD_MS);
   });
   // On the document: the button pressed is gone by the time the finger lifts.

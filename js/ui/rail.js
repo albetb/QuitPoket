@@ -29,7 +29,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function rail(track, { carry, onChange, onHold }) {
   let pos = 0, vel = 0, idx = 0, raf = 0, last = 0;
   let down = null, mode = 'idle', base = 0, finger = null, fvx = 0, prev = null;
-  let card = null, shade = null, st = rest(), lever = { x: 0, y: 0 };
+  let card = null, shade = null, mol = null, st = rest(), lever = { x: 0, y: 0 };
   const quiet = still();
   const tune = quiet ? { ...CARRY, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : CARRY;
 
@@ -37,19 +37,28 @@ export function rail(track, { carry, onChange, onHold }) {
   const count = () => slides().length;
   // From the first slide to the last: offsetLeft is a whole number of px, and one step read from two neighbours
   // (271.4 read as 272) put card i off centre by i times the rounding (60 px near the end of the collection).
-  const step = () => { const s = slides(), n = s.length; return n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1; };
+  // Read once (on pressing, on go(), after a resize) and not at every frame: read just after the row's transform was
+  // written, offsetLeft made the browser redo the style in the middle of each frame.
+  let gap = 0;
+  const measure = () => { const s = slides(), n = s.length; return gap = n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1; };
+  const step = () => gap || measure();
+  addEventListener('resize', () => { gap = 0; });
+  // The panel of an Epic or Legendary card, which takes the parallax's angles (card.css: set on the card or
+  // the slide, inherited, they redid the style of the whole card at every frame).
+  const molOf = el => el?.querySelector(':is(.r-3,.r-4) .c-art') || null;
   // Past the first or the last card the row gives way less and less.
   const edge = p => { const max = (count() - 1) * step(); return p < 0 ? p * .3 : p > max ? max + (p - max) * .3 : p; };
   // The row, and for the Epic and Legendary cards near the middle how far off it they are (--view, in slides: their
-  // molecule's parallax, card.css). Only those: a style change on a slide redoes its whole card.
+  // molecule's parallax, card.css), set on its panel only.
   const place = () => {
     track.style.transform = `translateX(${(-pos).toFixed(2)}px)`;
     if (quiet) return;
     const s = slides(), d = step(), at = Math.round(pos / d);
     for (let k = Math.max(0, at - 2); k <= Math.min(s.length - 1, at + 2); k++) {
-      if (!s[k].querySelector('.r-3,.r-4')) continue;
+      const m = molOf(s[k]);
+      if (!m) continue;
       const v = clamp((k * d - pos) / d, -1.5, 1.5).toFixed(3);
-      if (s[k].style.getPropertyValue('--view') !== v) s[k].style.setProperty('--view', v);
+      if (m.style.getPropertyValue('--view') !== v) m.style.setProperty('--view', v);
     }
   };
   const drawCard = () => {
@@ -59,8 +68,7 @@ export function rail(track, { carry, onChange, onHold }) {
     card.style.scale = st.s.toFixed(4);
     card.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
     // The same lean for the molecule's parallax (card.css; only Epic and Legendary use it).
-    card.style.setProperty('--tilt-x', `${st.rx.toFixed(3)}deg`);
-    card.style.setProperty('--tilt-y', `${st.ry.toFixed(3)}deg`);
+    if (mol) { mol.style.setProperty('--tilt-x', `${st.rx.toFixed(3)}deg`); mol.style.setProperty('--tilt-y', `${st.ry.toFixed(3)}deg`); }
     if (shade) {
       shade.style.translate = `${(7 + 16 * st.lift).toFixed(2)}px ${(16 + 26 * st.lift + st.y).toFixed(2)}px`;
       shade.style.rotate = card.style.rotate;
@@ -69,10 +77,11 @@ export function rail(track, { carry, onChange, onHold }) {
     }
   };
   const dropCard = () => {
-    if (card) for (const p of ['translate', 'rotate', 'scale', 'transform', '--tilt-x', '--tilt-y']) card.style.removeProperty(p);
+    if (card) for (const p of ['translate', 'rotate', 'scale', 'transform']) card.style[p] = '';
+    if (mol) for (const p of ['--tilt-x', '--tilt-y']) mol.style.removeProperty(p);
     if (shade) for (const p of ['translate', 'rotate', 'scale', 'opacity']) shade.style[p] = '';
     if (card) { card.closest('.cv-slide')?.classList.remove('held'); onHold?.(false); }
-    card = shade = null;
+    card = shade = mol = null;
     st = rest();
   };
 
@@ -111,6 +120,7 @@ export function rail(track, { carry, onChange, onHold }) {
     else {
       card = c;
       shade = c.parentElement.querySelector('.cv-shade');
+      mol = molOf(c.parentElement);
       card.closest('.cv-slide').classList.add('held');
       onHold?.(true);
       st = rest();
@@ -177,6 +187,7 @@ export function rail(track, { carry, onChange, onHold }) {
     if (!e.isPrimary || e.button > 0 || down) return;
     const sl = e.target.closest('.cv-slide');
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, slide: sl ? +sl.dataset.i : -1, pos };
+    measure();
     finger = { x: e.clientX, y: e.clientY };
     addEventListener('pointermove', move);
     addEventListener('pointerup', end);
@@ -190,6 +201,7 @@ export function rail(track, { carry, onChange, onHold }) {
       if (i !== idx || !smooth) { idx = i; onChange(i); }
       if (!smooth || quiet) {
         cancelAnimationFrame(raf); raf = 0; mode = 'idle'; dropCard();
+        measure(); // the track may be new (the detail opened)
         pos = i * step(); vel = 0; place();
         return;
       }

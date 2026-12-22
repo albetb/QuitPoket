@@ -71,11 +71,13 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   `drag.js`). Una nuova vista con stato temporaneo deve fare lo stesso.
 - **Il costo delle carte è nello stile e nell'impaginazione, non nel JS**: 111 carte impaginate insieme rallentano
   ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
-  ridisegna quando la apri), si riscrive solo se l'HTML è cambiato, e le carte fuori
+  ridisegna quando la apri), con le stesse carte riscrive solo le caselle cambiate (chiave per casella: carta,
+  posseduta, nuova), e le carte fuori
   dallo schermo saltano il lavoro (`content-visibility:auto`, per questo l'ombra sta sulla `.tcard` stessa).
   L'editor del mazzo tiene la griglia tra un'apertura e l'altra (la ricostruisce solo se cambiano le carte
-  possedute) e usa `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il 3D del giro, che dava un layer
-  di composizione a ogni carta. Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono un
+  possedute). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro
+  né il 3D del giro (impaginati e disegnati per niente). Il disegno delle molecole è in cache (`moleculeSVG`).
+  Il carosello del dettaglio all'apertura disegna solo la carta e le due vicine, le altre dopo l'apertura. Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono un
   elemento mascherato (`.si`), non un SVG. Le animazioni che girano sempre sulle carte (il riflesso) muovono solo
   `transform`/`opacity`: animare uno sfondo ricalcola stile e disegno di ogni carta a ogni frame.
   Niente `isolation`/`z-index` negativi dentro la carta per mettere un livello sotto un altro (con il giro in 3D
@@ -84,6 +86,11 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   Le linee della molecola si fermano prima delle lettere con un calcolo in `molecule.js`, non con una `<mask>` SVG
   (un livello in più da disegnare per carta), e il disegno non ha id: la stessa carta dà sempre lo stesso HTML, ed è
   questo che fa saltare la ricostruzione della griglia quando non cambia niente.
+- **Variabili CSS cambiate a ogni fotogramma** (angoli della parallasse, `card.css`): registrale con `@property`
+  `inherits:false` e mettile sull'elemento più piccolo che le usa (il riquadro `.c-art`; chi le legge le prende con
+  `inherit` esplicito). Una variabile ereditata cambiata sulla carta ricalcola lo stile di tutti i suoi ~60 elementi a
+  ogni fotogramma. Anche le variabili intermedie (`--tx`, `--ty`) vanno registrate, se no si ereditano ai figli.
+  Nel JS che muove qualcosa a ogni fotogramma non leggere misure (`offsetLeft`…) dopo aver scritto stili: misura prima.
 - **`dialog.close()` non chiude subito**: `sheet.js` lo avvolge per l'animazione di uscita (0,26 s). Durante
   l'uscita il dialog ha ancora l'attributo `open` ma `.open` è falso e ha `data-closing`: nei selettori usa
   `dialog[open]:not([data-closing])`; l'evento `close` arriva alla fine. Per chiudere senza animazione: `closeNow`.
