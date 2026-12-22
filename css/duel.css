@@ -87,8 +87,8 @@
 .dk-ren svg{width:19px;height:19px}
 #dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 19px Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
 .dk-ed .chips{flex:none;padding-bottom:4px}
-/* always as wide as "10/10" (an invisible copy in the same cell), the text on the right: the "/10" never moves */
-.dk-count{flex:none;display:grid;justify-items:end;font:900 18px Nunito,sans-serif;font-variant-numeric:tabular-nums;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
+/* always as wide as "10/10" (an invisible copy in the same cell), the text in the middle */
+.dk-count{flex:none;display:grid;justify-items:center;font:900 18px Nunito,sans-serif;font-variant-numeric:tabular-nums;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
 .dk-count>span{grid-area:1/1}
 .dk-count>span:first-child{visibility:hidden}
 .dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}

@@ -200,7 +200,7 @@ function filter() {
 
 function deckState() {
   const full = pick.size >= DECK_SIZE;
-  // As wide as the full count (an invisible copy in the same cell), the text on the right: the "/10" never moves.
+  // As wide as the full count (an invisible copy in the same cell): the pill never changes size.
   $('dkCount').innerHTML = `<span aria-hidden="true">${t('deck.count', { n: DECK_SIZE, max: DECK_SIZE })}</span><span>${t('deck.count', { n: pick.size, max: DECK_SIZE })}</span>`;
   $('dkCount').classList.toggle('full', full);
   $('dkPower').innerHTML = powerHTML(deckPower([...pick], byId), { big: true });
