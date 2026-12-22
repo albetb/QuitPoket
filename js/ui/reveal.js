@@ -112,8 +112,8 @@ export function swap(stage, html) {
  * false when the card is already turned, so the caller moves on. o = { tag: [class, text], hint, label },
  * the texts shown once it is turned (label: the card's new aria-label).
  * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
- * from: 'below' (it comes up out of the pack: crafting) or 'left' (it comes in from the left, as in a battle, and the
- * card before it, if still on the stage, leaves to the right: pack opening).
+ * from: 'below' (it comes up from below) or 'left' (it comes in from the left, as in a battle, and the card before it,
+ * if still on the stage, leaves to the right: pack opening and crafting).
  */
 export function deal(stage, card, total, { step, glow, from = 'below' }) {
   // The card floats over its shadow, as in a battle (flight.js), and jumps as it turns.

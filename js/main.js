@@ -74,7 +74,7 @@ function route() {
  * pop-up or a pack being opened. The event waits for the other two (and, in actions.js, for the end of the first run).
  */
 function showWeek() {
-  const canShow = () => !document.querySelector('dialog[open]') && !(current === 'pacchetti' && packs.opening());
+  const canShow = () => !document.querySelector('dialog[open]:not([data-closing])') && !(current === 'pacchetti' && packs.opening());
   holiday.maybeShow(canShow);
   weekly.maybeShow(canShow);
   event.maybeShow(() => canShow() && !holidayToday() && !weekOffer());

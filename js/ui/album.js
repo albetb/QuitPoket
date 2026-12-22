@@ -7,9 +7,9 @@ import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
-import { deal, glowIn } from './reveal.js';
+import { deal, glowIn, still } from './reveal.js';
 import { rail } from './rail.js';
-import { turnShade } from './flight.js';
+import { turnShade, leave } from './flight.js';
 
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
@@ -127,6 +127,8 @@ function renderCard() {
 
 /* ---- crafting with dust: a full screen like opening a pack ---- */
 // Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn (reveal.js).
+// The card of the confirmation floats over its shadow like the one to turn (.rv-lift), so deal() sends it off to the
+// right and the new one comes in from the left under it.
 let forging = null, dealt = null;
 const forgeGlow = c => glowIn($('forgeDlg'))(c);
 
@@ -136,7 +138,7 @@ function forgeAsk(c) {
   forging = c;
   const d = ICONS.dust;
   $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: pad3(c.id) })}</div>
-${cardHTML(c, catalog.length, { mode: 'deal' })}
+<div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(c, catalog.length, { mode: 'deal' })}</div></div>
 <div class="cost"><div><span>${t('craft.have')}</span><b>${d}${g.dust}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${d}${g.dust - cost}</b></div></div>
 <div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn pri" data-act="craft">${t('craft.do')}</button></div>`;
   forgeGlow();
@@ -147,12 +149,18 @@ function forgeDo() {
   const c = forging;
   if (!c || !craft(c)) return $('forgeDlg').close();
   markSeen(c.id);
-  dealt = deal($('forgeStage'), c, catalog.length, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow });
+  dealt = deal($('forgeStage'), c, catalog.length, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow, from: 'left' });
 }
 
 function forgeTap() {
   const turned = dealt?.tap({ tag: ['new', t('reveal.new')], hint: t('reveal.tapClose'), label: t('common.close') });
-  if (!turned) $('forgeDlg').close();
+  if (turned) return;
+  // Taken: it leaves to the right, as in a pack, then the screen closes.
+  const lift = $('forgeStage').querySelector(':scope>.rv-lift:not(.rv-gone)');
+  if (!lift || still()) return $('forgeDlg').close();
+  lift.classList.add('rv-gone');
+  lift.inert = true;
+  leave(lift, 1, () => $('forgeDlg').close());
 }
 
 export function init(cat) {

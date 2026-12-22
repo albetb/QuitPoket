@@ -84,6 +84,9 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   Le linee della molecola si fermano prima delle lettere con un calcolo in `molecule.js`, non con una `<mask>` SVG
   (un livello in più da disegnare per carta), e il disegno non ha id: la stessa carta dà sempre lo stesso HTML, ed è
   questo che fa saltare la ricostruzione della griglia quando non cambia niente.
+- **`dialog.close()` non chiude subito**: `sheet.js` lo avvolge per l'animazione di uscita (0,26 s). Durante
+  l'uscita il dialog ha ancora l'attributo `open` ma `.open` è falso e ha `data-closing`: nei selettori usa
+  `dialog[open]:not([data-closing])`; l'evento `close` arriva alla fine. Per chiudere senza animazione: `closeNow`.
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
   tab torna visibile.
 - **La tab Pacchetti non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si

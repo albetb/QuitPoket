@@ -134,7 +134,8 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
 html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:100dvh}
 
 /* Bottom navigation */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;transition:transform .35s cubic-bezier(.3,.7,.3,1);display:flex;justify-content:center;padding:0 16px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px var(--sh)}
+/* will-change: a layer of its own, so a slow page under it (the collection's grid) never takes it away for a frame. */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;will-change:transform;transition:transform .35s cubic-bezier(.3,.7,.3,1);display:flex;justify-content:center;padding:0 16px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px var(--sh)}
 .tabs nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px;height:var(--navh)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-weight:800;font-size:13px;position:relative}
 .tabs a[aria-current=page]{color:var(--teal2)}

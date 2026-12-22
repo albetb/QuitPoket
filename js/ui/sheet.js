@@ -1,12 +1,59 @@
 // Bottom sheets: dragging the handle (.grab) down moves the sheet with the finger; let go far enough down,
 // or with a quick flick, and it closes, otherwise it slides back. Locked dialogs (data-locked) do not move.
 // Delegated on the document, so it also works for handles drawn later (the sheet before a battle).
+//
+// Closing, every dialog goes away as it came (a sheet slides down off the screen, a pop-up shrinks and fades, a
+// full-screen one fades) instead of vanishing: dialog.close() is wrapped once here, so every close() in the app
+// animates. While it goes, the dialog has data-closing, is inert and does not count as open (.open is false and
+// showModal() on it keeps it); it is really closed, and its "close" event fires, at the end. Esc and the phone's
+// back gesture (the "cancel" event, when nobody else stops it) go the same way.
 
 const CLOSE_AT = 0.3;   // share of the sheet's height past which letting go closes it
 const FLICK = 0.6;      // px/ms downwards that close it whatever the distance
 const BACK = 200;       // ms of the slide back or away
 
 let drag = null;
+
+const OUT = 260;                               // ms of the way out
+const EASE = 'cubic-bezier(.4,0,.85,.4)';      // speeding up evenly: the opening's curve the other way
+const proto = HTMLDialogElement.prototype;
+const nativeClose = proto.close, nativeShow = proto.showModal;
+const openProp = Object.getOwnPropertyDescriptor(proto, 'open');
+const going = new WeakMap();                    // dialog -> { anims, timer }
+
+function stopGoing(d) {
+  const g = going.get(d);
+  if (!g) return;
+  clearTimeout(g.timer);
+  for (const a of g.anims) a.cancel();
+  d.inert = false;
+  delete d.dataset.closing;
+  going.delete(d);
+}
+/** Closed at once, without the way out (the sheet dragged away has already gone). */
+export function closeNow(d, v) { stopGoing(d); nativeClose.call(d, v); }
+
+function away(d) {
+  if (d.classList.contains('full')) return [{ opacity: 1 }, { opacity: 0 }];
+  if (d.classList.contains('pop') || matchMedia('(min-width:640px)').matches) return [{ transform: 'none', opacity: 1 }, { transform: 'scale(.92)', opacity: 0 }];
+  return [{ transform: 'none' }, { transform: 'translateY(100%)' }];
+}
+
+function close(v) {
+  if (!openProp.get.call(this) || going.has(this)) return;
+  if (document.hidden || !this.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return nativeClose.call(this, v);
+  const opt = { duration: OUT, easing: EASE, fill: 'forwards' };
+  const anims = [this.animate(away(this), opt)];
+  try { anims.push(this.animate([{ opacity: 1 }, { opacity: 0 }], { ...opt, pseudoElement: '::backdrop' })); } catch { /* no veil animation here */ }
+  this.dataset.closing = '';
+  this.inert = true;
+  // A timer and not the animation's end: it may never run (hidden tab, headless browser).
+  going.set(this, { anims, timer: setTimeout(() => closeNow(this, v), OUT) });
+}
+function showModal() {
+  if (going.has(this)) return stopGoing(this); // opened again on its way out: it stays
+  return nativeShow.call(this);
+}
 
 function set(d, dy, anim) {
   d.style.transition = anim ? `transform ${BACK}ms ease-out` : 'none';
@@ -42,7 +89,7 @@ function up(e) {
   if (!cancel && dy > 0 && (dy > d.offsetHeight * CLOSE_AT || v > FLICK)) {
     set(d, d.offsetHeight + 24, true);
     // A timer and not transitionend: the transition may never run (hidden tab, headless browser).
-    setTimeout(() => { d.close(); reset(d); }, BACK);
+    setTimeout(() => { closeNow(d); reset(d); }, BACK);
   } else {
     set(d, 0, true);
     setTimeout(() => { if (!drag || drag.d !== d) reset(d); }, BACK);
@@ -50,6 +97,15 @@ function up(e) {
 }
 
 export function init() {
+  proto.close = close;
+  proto.showModal = showModal;
+  Object.defineProperty(proto, 'open', { ...openProp, get() { return openProp.get.call(this) && !going.has(this); } });
+  // Esc, the back gesture: after the dialog's own listeners (added now, on the dialog, they run last).
+  document.addEventListener('cancel', e => {
+    const d = e.target;
+    if (!(d instanceof HTMLDialogElement)) return;
+    d.addEventListener('cancel', ev => { if (!ev.defaultPrevented) { ev.preventDefault(); d.close(); } }, { once: true });
+  }, true);
   document.addEventListener('pointerdown', down);
   document.addEventListener('pointermove', move);
   document.addEventListener('pointerup', up);
