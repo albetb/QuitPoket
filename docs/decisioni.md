@@ -67,7 +67,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 
 - La media si sceglie **una volta sola**, al primo avvio (da 0 a 99, `MAX_BASE`), nella stessa card di prezzo, sigarette per
   pacchetto (al massimo 999, `MAX_PER_PACK`) e "Conta a partire dal". Dopo il primo avvio non compare più nelle impostazioni: si vede nel Tracker,
-  in una pill in alto a sinistra del pulsante (solo il numero, es. "12"), tinta col colore della rarità della sua fascia:
+  in una pill nella casella "Media", sulla riga della scritta, a destra (solo il numero, es. "12"; la scritta "Media" si rimpicciolisce per farle spazio), tinta col colore della rarità della sua fascia:
   0 Leggendaria, 1–5 Epica, 6–10 Rara, 11–20 Non comune, 21+ Comune. Toccandola si apre la tabella dei pacchetti
   della domenica per ogni media, con la riga della media attuale colorata.
 - **Ogni domenica** si apre una finestra che resta finché non si sceglie:
@@ -76,7 +76,12 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
     fuma 3 al giorno prende il premio di 3. Vale anche per la domenica passata senza scelta.
   - **Abbassa di 1**: premio grande. Offerta solo se la media della settimana è **strettamente minore di
     media + 1** e la media non è già 0.
-  - **Alza di 1**: nessun premio. Offerta se la media non è già 99, il massimo (`MAX_BASE`).
+  - **Abbassa di 2**: i premi di entrambi i passi, come se fossero due domeniche (ognuno grande solo per una
+    media mai raggiunta). Offerta solo se la media della settimana è **strettamente minore di media − 2**
+    (`DOWN2_GAP`): con media 10 serve meno di 8, quindi solo da media 3 in su. Sta sopra "Abbassa di 1", che
+    resta, e con due frecce giù. Quando c'è, "Alza di 1" non c'è: con una settimana così non avrebbe senso.
+  - **Alza di 1**: nessun premio. Offerta se la media non è già 99, il massimo (`MAX_BASE`), e se non c'è
+    "Abbassa di 2".
 - La settimana va da **lunedì a sabato** (o dalla data "Conta a partire dal", se è dopo lunedì: basta un giorno);
   i giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
 - Premio piccolo per media: 0 → 14, 1 → 10, 2 → 8, 3 → 7, 4 → 6, 5 → 5, 6–10 → 4, 11–20 → 3, 21 e oltre → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
@@ -90,7 +95,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   stata sopra 0 (`game.maxBase`, la più alta mai avuta, partendo da quella dichiarata), altrimenti "Ricomincia a
   fumare" / "Vuoi ricominciare a fumare?"; sopra c'è l'etichetta "Sconsigliato" e il testo dice in modo oggettivo
   che non porta nessun beneficio. Mai rimprovero né senso di colpa.
-- Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo (una volta per ogni domenica).
+- Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo. Più domeniche **di fila** senza
+  scelta danno **un solo premio, il più grande** fra i loro (cambia con la settimana fumata), anche se l'app è stata
+  aperta in mezzo: per ognuna si aggiunge solo quanto supera quello già dato (`game.skip`). Una scelta chiude la serie.
 - I premi vanno nei **pacchetti extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e
   battaglie: oltre si perdono). La polvere arriva al massimo a 99999 (`MAX_DUST`). Nessun avviso: al massimo il
   numero (riquadro degli extra nella tab Pacchetti, polvere nella Collezione) diventa rosso. Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
@@ -100,7 +107,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - Se la media dichiarata all'inizio è 0 non c'è una spesa da confrontare: il risparmio è una **simulazione** di chi
   fuma 10 sigarette al giorno (`SIM_CIGS`), meno quelle registrate. L'etichetta diventa "Risparmio su 10 al giorno" e
   in alto a destra della casella c'è un "?" che apre un popup con la spiegazione e un campo per cambiare il numero
-  (1–99, `cfg.sim`). 10 è arbitrario, ma rende facile fare il conto per 20.
+  (numeri interi da 0 a 99, `SIM_MIN`/`SIM_MAX`, `cfg.sim`; con 0 il risparmio resta a 0 €). 10 è arbitrario, ma rende facile fare il conto per 20.
 - Il riquadro "Media" del Tracker è la media degli **ultimi 7 giorni** (gli stessi del grafico), non del mese.
 - Se cambiano il prezzo o le sigarette per pacchetto, il nuovo prezzo vale **da quel giorno in poi**: i giorni
   prima restano al prezzo di allora (`cfg.prices`), sia nei risparmi sia nel dettaglio del giorno. Più cambi nello

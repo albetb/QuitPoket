@@ -4,10 +4,10 @@ import { weekOffer, chooseWeek } from '../actions.js';
 import { t } from '../i18n.js';
 
 /**
- * Choice c ('down' | 'up') of offer o, with its own words when it crosses 0: going down to 0 is quitting,
- * going up from 0 is starting (the average was never above 0) or starting again.
+ * Choice c ('down' | 'down2' | 'up') of offer o, with its own words when it crosses 0: going down to 0 is quitting,
+ * going up from 0 is starting (the average was never above 0) or starting again. Down by 2 has the words of down.
  */
-const kind = (c, o) => c === 'down' ? (o.down.to === 0 ? 'quit' : 'down')
+const kind = (c, o) => c !== 'up' ? (o[c].to === 0 ? 'quit' : 'down')
   : o.base > 0 ? 'up' : o.smoked ? 'restart' : 'start';
 
 /** Show this Sunday's offer, if there is one still to choose and canShow() allows it now. */
@@ -20,6 +20,7 @@ export function maybeShow(canShow) {
   $('weekNote').textContent = t('week.noDown', { lim: o.base + 1 });
   const opt = (c, cls, label, sub) => `<button class="btn ${cls} wk-opt" data-c="${c}"><span>${label}</span><small>${sub}</small></button>`;
   $('weekOpts').innerHTML = [
+    o.down2 && opt('down2', 'wk-down wk-down2', t(`week.${kind('down2', o)}`, { n: o.down2.to }), t('week.packs', { n: o.down2.packs })),
     o.down && opt('down', 'wk-down', t(`week.${kind('down', o)}`, { n: o.down.to }), t('week.packs', { n: o.down.packs })),
     opt('keep', o.down ? '' : 'pri', t('week.keep', { n: o.base }), t('week.packs', { n: o.keep })),
     o.up !== null && opt('up', 'wk-up', t(`week.${kind('up', o)}`, { n: o.up }), t('week.noPacks')),
@@ -27,17 +28,17 @@ export function maybeShow(canShow) {
   dlg.showModal();
 }
 
-/** Show the question "are you sure?" for choice c ('down' | 'up'), or the choices again (c = null). */
+/** Show the question "are you sure?" for choice c ('down' | 'down2' | 'up'), or the choices again (c = null). */
 function ask(c) {
   const o = weekOffer();
   const k = c && o ? kind(c, o) : null;
   $('weekDlg').dataset.ask = c || '';
-  $('weekT').textContent = t(!c ? 'week.title' : k === c ? 'week.sure' : `week.ask.${k}`);
+  $('weekT').textContent = t(!c ? 'week.title' : k === 'down' || k === 'up' ? 'week.sure' : `week.ask.${k}`);
   $('weekMain').hidden = !!c;
   $('weekAsk').hidden = !c;
   $('weekTag').hidden = k !== 'start' && k !== 'restart';
   $('weekTag').textContent = t('week.notAdvised');
-  if (k) $('weekAskTxt').textContent = t(`week.sure.${k}`, { n: c === 'down' ? o.down.to : o.up });
+  if (k) $('weekAskTxt').textContent = t(`week.sure.${k}`, { n: c === 'up' ? o.up : o[c].to });
 }
 
 export function init({ onPacks }) {

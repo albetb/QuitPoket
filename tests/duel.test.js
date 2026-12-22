@@ -86,11 +86,3 @@ test('duel: deck names are trimmed and cut to the limit; deleting a deck deletes
   const old = { coll: g.coll, duel: { decks: [ten()], sel: 0, won: 0, daily: '', seen: {} } };
   assert.deepEqual(duelOf(old).names, []);
 });
-
-test('duel: the game between two phones stays hidden unless a deck is named "admin"', async () => {
-  const { pvpHidden } = await import('../js/duel.js');
-  assert.equal(pvpHidden({ names: [] }), true);
-  assert.equal(pvpHidden({ names: ['', 'Metalli'] }), true);
-  assert.equal(pvpHidden({ names: ['Metalli', 'Admin'] }), false);
-  assert.equal(pvpHidden({ names: ['admin'] }), false);
-});

@@ -4,7 +4,7 @@ import { $, pad, key, parse, eur, fmt1, nowHM, buzz } from '../util.js';
 import { countOn, dayVal, color, savings, weekAvg, perCig, startKey, isSim, simCigs } from '../stats.js';
 import { addSmoke, delSmoke, setSim } from '../actions.js';
 import { RARITIES } from '../cards.js';
-import { BASE_TIERS, SIM_MAX } from '../appsettings.js';
+import { BASE_TIERS, SIM_MIN, SIM_MAX } from '../appsettings.js';
 import { bonusRows } from '../weekly.js';
 import { t, fmtDate } from '../i18n.js';
 
@@ -79,6 +79,7 @@ export function render() {
   // From two digits on no decimals (12, not 12,4): the number must fit its small box.
   const avg = weekAvg();
   $('sAvg').textContent = fmt1(Math.round(avg * 10) / 10 >= 10 ? Math.round(avg) : avg);
+  fitTop();
 
   const wk = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(today); d.setDate(d.getDate() - 6 + i);
@@ -114,14 +115,33 @@ function renderDay() {
   $('times').innerHTML = list.map(s => { const d = new Date(s.t); return `<li>${pad(d.getHours())}:${pad(d.getMinutes())}<button data-del="${s.id}" aria-label="${t('common.delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>`; }).join('');
 }
 
+/** A label or number of the two top boxes on one line: from its CSS size down to 9px until it fits (the boxes keep their size). */
+function fitLine(el) {
+  el.style.fontSize = '';
+  const w = el.clientWidth, sw = el.scrollWidth;
+  if (!w || sw <= w) return;
+  el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * w / sw * 10) / 10) + 'px';
+}
+const fitTop = () => document.querySelectorAll('.top2 .lbl, .top2 .num').forEach(fitLine);
+
 export function init() {
+  // Refit when the boxes change size (rotation, the tab shown after being hidden).
+  new ResizeObserver(fitTop).observe(document.querySelector('.top2'));
   $('basePill').addEventListener('click', openBonus);
   $('bonusOk').addEventListener('click', () => $('bonusDlg').close());
   $('simHelp').addEventListener('click', openSim);
-  $('simN').addEventListener('change', e => {
-    const n = Math.round(+e.target.value);
-    if (n >= 1 && n <= SIM_MAX) setSim(n);
-    e.target.value = simCigs();
+  // Whole numbers from SIM_MIN to SIM_MAX only: no sign, decimals or exponent typed or pasted, and never above SIM_MAX.
+  const simN = $('simN');
+  simN.min = SIM_MIN; simN.max = SIM_MAX;
+  simN.addEventListener('beforeinput', e => { if (e.data && /\D/.test(e.data)) e.preventDefault(); });
+  simN.addEventListener('input', () => { if (+simN.value > SIM_MAX) simN.value = SIM_MAX; });
+  simN.addEventListener('change', () => {
+    // Empty (or not a number): back to the current value; else clamped to the range.
+    if (/^\d+$/.test(simN.value)) {
+      const n = Math.min(SIM_MAX, Math.max(SIM_MIN, parseInt(simN.value, 10)));
+      if (n !== simCigs()) setSim(n);
+    }
+    simN.value = simCigs();
   });
   $('simOk').addEventListener('click', () => { $('simN').dispatchEvent(new Event('change')); $('simDlg').close(); });
   $('smoke').addEventListener('click', () => {

@@ -1,7 +1,8 @@
 /* Tracker view: smoke button, savings, last 7 days, calendar, day sheet. */
 .hero{position:relative;padding:10px 16px 6px}
 /* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
-.basepill{position:absolute;left:16px;top:10px;z-index:1;height:30px;min-width:42px;padding:0 12px;text-align:center;border-radius:99px;font:800 13px/30px Nunito,sans-serif;color:color-mix(in srgb,var(--rc) 70%,var(--ink));background:color-mix(in srgb,var(--rc) 16%,var(--card));box-shadow:0 4px 10px var(--sh),inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 45%,transparent)}
+/* In the average box, on the label's line at its right: the label shrinks to leave it room (fitTop in tracker.js). */
+.basepill{flex:none;height:24px;min-width:28px;padding:0 7px;text-align:center;border-radius:99px;font:800 12px/24px Nunito,sans-serif;color:color-mix(in srgb,var(--rc) 70%,var(--ink));background:color-mix(in srgb,var(--rc) 16%,var(--card));box-shadow:0 4px 10px var(--sh),inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 45%,transparent)}
 .basepill:active{transform:scale(.95)}
 table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight:700;font-size:15px;margin-top:4px}
 .bonus th{color:var(--mute);font-size:13px;font-weight:800;padding:0 14px 4px}
@@ -28,18 +29,26 @@ table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight
 main.wrap{padding:12px 16px 22px}
 /* The same space above the tab bar in every tab: the last block's own margin does not add to it. */
 main.wrap>:last-child{margin-bottom:0}
-.save{position:relative;overflow:hidden}
+/* contain:size: its content does not size the row, the average's square does. */
+.save{position:relative;overflow:hidden;contain:size}
 .save::before{content:"";position:absolute;right:-30px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(34,178,106,.16),transparent 70%)}
 .save .num{color:var(--good)}
-.save .lbl{padding-right:30px}
+.save .lbl{margin-right:30px}
 .sim-help{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}
 .sim-help svg{width:22px;height:22px}
-.sim-lbl{display:block;margin:4px 0 8px;font-weight:800;font-size:15px;text-align:left}
-.top2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:14px}
-.top2>div{display:flex;flex-direction:column;justify-content:center;padding:14px 18px}
-.top2 .num{font-size:clamp(36px,11vw,56px);font-weight:900;margin-top:6px}
-.top2 .lbl{font-size:16px;color:var(--mute);font-weight:700}
-.avg{aspect-ratio:1}
+/* The simulation's cigarettes: the label on the left, the number in a small box on the right, in one inset row. */
+.sim-row{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:8px 8px 8px 16px;border-radius:20px;background:var(--inset);box-shadow:inset 0 2px 5px var(--sh)}
+.sim-lbl{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.25;text-align:left}
+#simN{flex:none;width:72px;min-height:48px;padding:0 6px;border:0;border-radius:14px;text-align:center;font:900 22px Nunito,sans-serif;color:var(--ink);background:var(--card);box-shadow:0 3px 8px var(--sh),inset 0 1px 0 var(--hi);appearance:textfield;-moz-appearance:textfield}
+#simN::-webkit-inner-spin-button,#simN::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.top2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:14px}
+.top2>div{display:flex;flex-direction:column;justify-content:center;padding:12px 16px}
+.top2 .num{font-size:clamp(36px,11vw,56px);font-weight:900;margin-top:6px;white-space:nowrap;overflow:hidden}
+.top2 .lbl{font-size:16px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden}
+/* Square from its column alone: what it holds never changes its size (nor the row's, so the savings box's). */
+.avg{aspect-ratio:1;align-self:start;min-width:0;min-height:0;padding-right:12px}
+.avg-head{display:flex;align-items:center;gap:4px}
+.avg-head .lbl{flex:1;min-width:0}
 
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;margin-top:14px;background:var(--inset);border-radius:16px;padding:10px 8px 8px}
 .bar{padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--mute);font-weight:700}

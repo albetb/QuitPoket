@@ -6,7 +6,7 @@ Documento di progetto per Claude Code. Descrive la tab **Sfida**: battaglie a ca
 
 Stato: **prima versione costruita** (battaglie contro il computer); **seconda versione (sfida tra due giocatori) costruita, da provare su due telefoni veri**.
 
-**Temporaneo, in prova:** il pulsante "Sfida un amico" resta "Prossimamente" per tutti, tranne chi ha un mazzo chiamato **"admin"** (maiuscole o minuscole non contano), così la si prova su telefoni veri senza mostrarla agli altri. È `pvpHidden` in `js/duel.js`: da togliere (con il testo `duel.soon`) quando la sfida è pronta. Codice: `js/battle.js` (regole, puro), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/pvp.js` (sfida tra due giocatori: QR, ruoli, partita dalle mosse, codice di controllo; puro), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia, contro il computer e tra due giocatori), `js/ui/pvp.js` (schermata del QR e fotocamera), `js/vendor/` (librerie del QR); test in `tests/battle.test.js`, `tests/duel.test.js` e `tests/pvp.test.js`. Numeri da tarare in `js/appsettings.js`.
+Codice: `js/battle.js` (regole, puro), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/pvp.js` (sfida tra due giocatori: QR, ruoli, partita dalle mosse, codice di controllo; puro), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia, contro il computer e tra due giocatori), `js/ui/pvp.js` (schermata del QR e fotocamera), `js/vendor/` (librerie del QR); test in `tests/battle.test.js`, `tests/duel.test.js` e `tests/pvp.test.js`. Numeri da tarare in `js/appsettings.js`.
 
 ## Contesto
 

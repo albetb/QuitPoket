@@ -37,6 +37,7 @@ export const MAX_DUST = 99999;      // dust balance: beyond it it is lost
 // Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.
 export const WEEK_BONUS = [[0, 14], [1, 10], [2, 8], [3, 7], [4, 6], [5, 5], [10, 4], [20, 3], [null, 2]];
 export const BIG = 3;               // lowering the average gives BIG times the bonus of the new average
+export const DOWN2_GAP = 2;         // a week below the average - DOWN2_GAP offers going down by 2 (and no going up)
 
 // ---- Holidays (holidays.js) ----
 export const HOLIDAY_PACKS = 10;    // extra packs on Christmas, Easter, Ferragosto and Halloween
@@ -57,6 +58,7 @@ export const BASE_TIERS = [[0, 4], [5, 3], [10, 2], [20, 1], [null, 0]];
 // Who starts at 0 has no spending to compare with: the savings are a simulation of this many a day
 // (the user can change it from the "?" of the savings card, cfg.sim).
 export const SIM_CIGS = 10;
+export const SIM_MIN = 0;           // lowest number accepted for the simulation (0: savings stay at 0)
 export const SIM_MAX = 99;          // highest number accepted for the simulation
 
 // ---- Settings (store.js, ui/settings.js) ----

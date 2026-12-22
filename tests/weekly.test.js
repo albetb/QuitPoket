@@ -33,8 +33,24 @@ test('sunday bonus: down only below the average + 1, big bonus only for a new lo
   assert.deepEqual(offer(SUN, 10, 10, 10.9).down, { to: 9, packs: BIG * bonus(9) });
   assert.deepEqual(offer(SUN, 10, 8, 3).down, { to: 9, packs: bonus(9) });   // 8 already reached
   assert.equal(offer(SUN, 0, 0, 0).down, null);
-  const o = offer(SUN, 10, 10, 2);
-  assert.equal(o.keep, bonus(10)); assert.equal(o.up, 11);
+  const o = offer(SUN, 10, 10, 8);
+  assert.equal(o.keep, bonus(10)); assert.equal(o.up, 11); assert.equal(o.down2, null);
+});
+
+test('sunday bonus: down by 2 only below the average - 2, with both bonuses and no up', () => {
+  assert.equal(offer(SUN, 10, 10, 8).down2, null);                 // 8 is not below 10 - 2
+  const o = offer(SUN, 10, 10, 7.9);
+  assert.deepEqual(o.down2, { to: 8, packs: BIG * bonus(9) + BIG * bonus(8) });
+  assert.deepEqual(o.down, { to: 9, packs: BIG * bonus(9) });      // down by 1 still offered
+  assert.equal(o.up, null);
+  assert.deepEqual(offer(SUN, 10, 9, 2).down2, { to: 8, packs: bonus(9) + BIG * bonus(8) });  // 9 already reached
+  assert.deepEqual(offer(SUN, 3, 3, 0.9).down2, { to: 1, packs: BIG * bonus(2) + BIG * bonus(1) });
+  assert.equal(offer(SUN, 2, 2, 0).down2, null);                   // below 0 is not possible
+  assert.equal(offer(SUN, 2, 2, 0).up, 3);
+  const g = { minBase: 10, extra: 0 };
+  assert.deepEqual(choose(g, o, 'down2'), { base: 8, packs: o.down2.packs });
+  assert.equal(g.minBase, 8); assert.equal(g.extra, o.down2.packs);
+  assert.deepEqual(choose({ minBase: 10, extra: 0 }, offer(SUN, 10, 10, 9), 'down2').packs, bonus(10));  // not offered: keep
 });
 
 test('sunday bonus: choosing, and a Sunday left without a choice', () => {
@@ -49,9 +65,9 @@ test('sunday bonus: choosing, and a Sunday left without a choice', () => {
   assert.equal(g.minBase, 9); assert.equal(g.extra, WELCOME_PACKS + r.packs);
   assert.equal(settleWeeks(g, SUN, { ...wk, base: 9 }), null);     // chosen: no offer again
   const e = g.extra;
-  assert.equal(settleWeeks(g, '2027-01-11', { ...wk, base: 9 }), null);  // two Sundays missed
-  assert.equal(g.extra, e + 2 * bonus(9)); assert.equal(g.week, '2027-01-10');
-  const up = choose(g, offer('2027-01-17', 9, 9, 3), 'up');
+  assert.equal(settleWeeks(g, '2027-01-11', { ...wk, base: 9 }), null);  // two Sundays missed: one bonus
+  assert.equal(g.extra, e + bonus(9)); assert.equal(g.week, '2027-01-10');
+  const up = choose(g, offer('2027-01-17', 9, 9, 8), 'up');
   assert.deepEqual(up, { base: 10, packs: 0 });
 });
 
@@ -81,8 +97,8 @@ test('sunday bonus: keeping pays the bonus of the week actually smoked, when tha
   assert.equal(offer(SUN, 5, 5, 2).keep, bonus(5));     // smoking less never gives less than the average's
   const w = world(0); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);
   const e = g.extra;
-  settleWeeks(g, '2027-01-04', { base: 0, startK: '2026-12-22', countOn: () => 3 });   // two Sundays missed
-  assert.equal(g.extra, e + 2 * bonus(3));
+  settleWeeks(g, '2027-01-04', { base: 0, startK: '2026-12-22', countOn: () => 3 });   // two Sundays missed: one bonus
+  assert.equal(g.extra, e + bonus(3));
 });
 
 test('extra packs stop at MAX_EXTRA', async () => {
@@ -99,4 +115,23 @@ test('sunday bonus: no going up past MAX_BASE', async () => {
   assert.equal(o.up, null);
   const g = { extra: 0, minBase: MAX_BASE };
   assert.deepEqual(choose(g, o, 'up'), { base: MAX_BASE, packs: bonus(MAX_BASE) });
+});
+
+test('sunday bonus: Sundays missed in a row give only the biggest of their bonuses', () => {
+  const w = world(3); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);   // Tuesday, average 3
+  // Weeks to 3 Jan: 5 a day (bonus of 5); to 10 Jan: 0 a day (bonus of 3, bigger); to 17 Jan: 10 a day (smaller).
+  const per = k => k < '2027-01-04' ? 5 : k < '2027-01-11' ? 0 : 10;
+  const wk = { base: 3, startK: '2026-12-22', countOn: per };
+  const e = g.extra;
+  settleWeeks(g, '2027-01-04', wk);                                  // 27 Dec and 3 Jan missed
+  assert.equal(g.extra, e + bonus(5));
+  settleWeeks(g, '2027-01-11', wk);                                  // opened in between: 10 Jan, same run
+  assert.equal(g.extra, e + bonus(3));                               // only what the bigger bonus adds
+  settleWeeks(g, '2027-01-18', wk);                                  // 17 Jan: smaller, nothing more
+  assert.equal(g.extra, e + bonus(3));
+  // A choice ends the run: the next missed Sunday is paid in full.
+  choose(g, offer('2027-01-24', 3, 3, 10), 'keep');
+  const f = g.extra;
+  settleWeeks(g, '2027-02-01', { ...wk, countOn: () => 10 });
+  assert.equal(g.extra, f + bonus(10));
 });

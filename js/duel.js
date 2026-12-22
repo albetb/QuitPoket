@@ -83,9 +83,3 @@ export function winBattle(g, i, dayKey) {
   g.extra = Math.min(MAX_EXTRA, (g.extra || 0) + BATTLE_PACKS);
   return BATTLE_PACKS;
 }
-
-/**
- * TEMPORARY, until the game between two phones is ready: it stays "Prossimamente" unless a deck is named "admin"
- * (upper or lower case), so it can be tried on real phones without showing it to everyone. Remove before release.
- */
-export const pvpHidden = d => !d.names.some(n => (n || '').toLowerCase() === 'admin');

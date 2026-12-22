@@ -4,7 +4,7 @@ import { state } from '../store.js';
 import { $, key, esc, nextMidnight, startOfDay, HOUR } from '../util.js';
 import { RARITIES, STATS } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState, cleanName, battleDeck, pvpHidden } from '../duel.js';
+import { ownedIds, validDeck, rewardState, cleanName, battleDeck } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -58,7 +58,6 @@ function decksHTML(d) {
 /** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
 function pvpHTML(d) {
   const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span><small>${small}</small></button>`;
-  if (pvpHidden(d)) return btn(t('duel.soon'));
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game)) return btn(t('duel.pvpNoDeck'));

@@ -69,7 +69,6 @@
 <!-- ============ Tracker ============ -->
 <div id="view-tracker">
  <div class="wrap hero">
-  <button class="basepill" id="basePill" hidden></button>
   <div class="ringbox">
    <svg viewBox="0 0 100 100"><circle id="ringBg" cx="50" cy="50" r="45"/><circle id="ring" cx="50" cy="50" r="45" stroke="#22b26a" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>
    <button class="smoke" id="smoke" data-i18n-attr="aria-label:tracker.smoke"><div class="num" id="todayN">0</div></button>
@@ -86,7 +85,7 @@
 
   <section class="top2">
    <div class="soft save"><div class="lbl" id="savedLbl" data-i18n="tracker.saved"></div><button class="sim-help" id="simHelp" hidden data-i18n-attr="aria-label:sim.help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.6h.01"/></svg></button><div class="num" id="saved">€0,00</div></div>
-   <div class="soft avg"><div class="lbl" data-i18n="tracker.avg"></div><div class="num" id="sAvg">0</div></div>
+   <div class="soft avg"><div class="avg-head"><div class="lbl" data-i18n="tracker.avg"></div><button class="basepill" id="basePill" hidden></button></div><div class="num" id="sAvg">0</div></div>
   </section>
 
   <section class="card soft">
@@ -287,8 +286,7 @@
  <div class="popin">
   <h3 id="simT" data-i18n="sim.title"></h3>
   <p data-i18n="sim.text"></p>
-  <label class="sim-lbl" for="simN" data-i18n="sim.label"></label>
-  <div class="f"><input id="simN" type="number" step="1" min="1" max="99" inputmode="numeric"></div>
+  <div class="sim-row"><label class="sim-lbl" for="simN" data-i18n="sim.label"></label><input id="simN" type="number" step="1" min="0" max="99" inputmode="numeric"></div>
   <button class="btn pri" id="simOk" data-i18n="common.close"></button>
  </div>
 </dialog>

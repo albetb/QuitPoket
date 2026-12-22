@@ -3,7 +3,7 @@
 // no QR reader of its own (iPhone). Rules in docs/modalita-sfida.md, "Sfida tra due giocatori".
 import { state, loadPvp, savePvp } from '../store.js';
 import { $, esc, buzz } from '../util.js';
-import { battleDeck, pvpHidden } from '../duel.js';
+import { battleDeck } from '../duel.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
 import { makeOffer, encode, decode, pairError, newMatch, replay } from '../pvp.js';
 import { t } from '../i18n.js';
@@ -183,7 +183,6 @@ export function saved() {
 
 /** "Sfida un amico" in the tab: resume the game saved, or open the QR screen (the first time, after the explanation). */
 export async function open() {
-  if (pvpHidden(duel())) return;
   const m = saved();
   if (m) return play(m);
   if (!duel().won || !battleDeck(state.game)) return;

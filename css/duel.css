@@ -66,7 +66,8 @@
 .dk-count{flex:none;font:900 18px Nunito,sans-serif;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
 .dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .dk-count.bump{animation:dkBump .55s ease-in-out}
-@keyframes dkBump{0%,50%,100%{transform:scale(1)}25%,75%{transform:scale(1.18);background:linear-gradient(180deg,#ff8a80,var(--bad));color:#fff}}
+/* A card tapped with the deck full: the count flashes twice in its own colour (lit up, white halo), no red. */
+@keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 0 4px rgba(255,255,255,.75),0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:8px 4px 12px;margin:0 -4px}
 .dkgrid::-webkit-scrollbar{display:none}
 .dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}

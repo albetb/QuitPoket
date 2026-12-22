@@ -48,10 +48,10 @@ export function claimGift() {
   return packs;
 }
 
-/** This Sunday's offer ({day, avg, base, keep, down, up, smoked}, see weekly.js), or null. */
+/** This Sunday's offer ({day, avg, base, keep, down, down2, up, smoked}, see weekly.js), or null. */
 export const weekOffer = () => offer;
 
-/** Make this Sunday's choice ('keep' | 'down' | 'up'). Returns the extra packs given, or null. */
+/** Make this Sunday's choice ('keep' | 'down' | 'down2' | 'up'). Returns the extra packs given, or null. */
 export function chooseWeek(c) {
   sync();
   if (!offer) return null;

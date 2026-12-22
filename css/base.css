@@ -135,6 +135,7 @@ body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
 .btn.wk-up small{color:var(--bad);opacity:.9}
 .wk-down::before,.wk-up::before{position:absolute;left:12px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;content:''}
 .wk-down::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.35),inset 0 2px 0 rgba(255,255,255,.4)}
+.wk-down2::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5v14M4.5 15.5 8 19l3.5-3.5M16 5v14M12.5 15.5 16 19l3.5-3.5'/%3E%3C/svg%3E"),linear-gradient(180deg,#5fe0a0,var(--good));background-size:22px,auto}
 .wk-up::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(180deg,#f07a6f,var(--bad));box-shadow:0 3px 8px rgba(229,83,75,.3),inset 0 2px 0 rgba(255,255,255,.35)}
 #weekAsk .btn{width:100%}
 #weekAskTxt{margin-bottom:16px}
