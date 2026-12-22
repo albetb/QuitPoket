@@ -1,9 +1,10 @@
 // The carousel of the collection's card detail, moved by hand (it replaced a scroll-snap row): one card a swipe, as
-// before. The row always follows the finger one to one, with no lag (you must be able to run through your cards
-// fast). Swiping on the card in the middle, when it is yours, also CARRIES it: it turns and leans as held from where
-// it was taken and rises off its shadow, with drag.js's lag (after lootislife-rpg's hand), and goes up and down a
-// little behind the finger; sideways it is the row's. Let go, it goes on to the next card if moved far or fast enough, or back; the carried card
-// settles back into its slide.
+// before. The row always follows the finger one to one, from the first px, with no lag (you must be able to run
+// through your cards fast). Your card in the middle is also CARRIED, taken at the first px in any direction, as a
+// card to fidget with: it turns and leans as held from where it was taken and rises off its shadow, with drag.js's
+// lag (after lootislife-rpg's hand), and goes up and down with the finger, a little behind; sideways it is the row's.
+// Let go, it goes on to the next card if moved far or fast enough sideways, or back; the carried card springs back
+// into its slide with a small bounce. A tap (under 8 px) flips it, as before.
 //
 // The row (`track`) moves with transform only; its parent clips it sideways (overflow-x: clip), so a carried card
 // may rise and turn over what is above and below it; onHold(true) lets the page uncut it above that too (the sheet).
@@ -68,7 +69,7 @@ export function rail(track, { carry, onChange, onHold }) {
       const dx = finger.x - down.x;
       if (mode === 'carry') {
         // The card's x (a little behind the finger) only gives its speed, for the turn: the row itself is the finger's.
-        st = held(st, { x: dx, y: (finger.y - down.y) * .35 }, lever, dt, tune);
+        st = held(st, { x: dx, y: finger.y - down.y }, lever, dt, tune);
         drawCard();
       }
       pos = edge(base - dx);
@@ -89,29 +90,43 @@ export function rail(track, { carry, onChange, onHold }) {
   };
   const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
-  const move = e => {
-    if (e.pointerId !== down?.id) return;
-    finger = { x: e.clientX, y: e.clientY };
-    if (mode === 'plain' || mode === 'carry') return;
-    const dx = finger.x - down.x, dy = finger.y - down.y;
-    if (Math.hypot(dx, dy) < MOVE) return;
-    // Up or down first: not a swipe (the sheet may scroll).
-    if (Math.abs(dy) > Math.abs(dx)) return end(e);
-    // A swipe: from where the row stands now (maybe still settling).
-    if (card && mode === 'settle') dropCard();
-    base = pos; vel = 0; fvx = 0; prev = { ...finger };
-    const k = down.slide;
-    const c = k === idx && carry(k) ? slides()[k]?.querySelector('.tcard') : null;
-    if (c) {
-      mode = 'carry';
+  // Your card in the middle: taken at once, in any direction, from where it stands (maybe still springing back).
+  const take = c => {
+    if (card && card !== c) dropCard();
+    if (card === c) st = { ...st, x: 0, vx: 0 };
+    else {
       card = c;
       shade = c.parentElement.querySelector('.cv-shade');
       card.closest('.cv-slide').classList.add('held');
       onHold?.(true);
-      const r = c.getBoundingClientRect();
-      lever = leverOf({ x: down.x - (r.left + r.width / 2), y: down.y - (r.top + r.height / 2) }, c.offsetWidth, c.offsetHeight);
       st = rest();
-    } else mode = 'plain';
+    }
+    const r = c.getBoundingClientRect();
+    lever = leverOf({ x: down.x - (r.left + r.width / 2), y: down.y - (r.top + r.height / 2) }, c.offsetWidth, c.offsetHeight);
+    mode = 'carry';
+  };
+  const move = e => {
+    if (e.pointerId !== down?.id) return;
+    finger = { x: e.clientX, y: e.clientY };
+    const dx = finger.x - down.x, dy = finger.y - down.y;
+    if (Math.hypot(dx, dy) >= MOVE) down.far = true;
+    if (mode === 'plain' || mode === 'carry') return;
+    const k = down.slide;
+    const c = k === idx && carry(k) ? slides()[k]?.querySelector('.tcard') : null;
+    // From where the row stood when pressed, or, if it was still settling, from where it stands now.
+    const from = mode === 'idle' ? down.pos : pos;
+    if (c) { base = from; vel = 0; fvx = 0; prev = { ...finger }; take(c); run(); return; }
+    if (!down.far) {
+      // Not yet a swipe (it may still be a tap or the sheet's scroll), but the row already follows the finger
+      // sideways: waiting for the 8 px made it start late and then jump.
+      if (mode === 'idle' && Math.abs(dx) >= Math.abs(dy)) { pos = edge(down.pos - dx); place(); }
+      return;
+    }
+    // Up or down first: not a swipe (the sheet may scroll).
+    if (Math.abs(dy) > Math.abs(dx)) return end(e);
+    if (card && mode === 'settle') dropCard();
+    base = from; vel = 0; fvx = 0; prev = { ...finger };
+    mode = 'plain';
     run();
   };
   const end = e => {
@@ -119,8 +134,18 @@ export function rail(track, { carry, onChange, onHold }) {
     removeEventListener('pointermove', move);
     removeEventListener('pointerup', end);
     removeEventListener('pointercancel', end);
+    const far = down.far;
     down = null;
-    if (mode !== 'plain' && mode !== 'carry') return;
+    if (mode === 'carry' && !far) {
+      // A tap on your card: it flips (album.js), back in its slide at once so the flip owns its shadow.
+      dropCard(); mode = 'settle'; vel = 0; run();
+      return;
+    }
+    if (mode !== 'plain' && mode !== 'carry') {
+      // A tap or the sheet's scroll: the row, moved a few px under the finger, goes back.
+      if (mode === 'idle' && pos !== idx * step()) { mode = 'settle'; vel = 0; run(); }
+      return;
+    }
     // On to the next card if moved far or fast enough, else back; one card at a time.
     const moved = pos - idx * step(), s = step();
     const to = moved > s * NEXT || fvx < -FLING ? idx + 1 : moved < -s * NEXT || fvx > FLING ? idx - 1 : idx;
@@ -137,7 +162,7 @@ export function rail(track, { carry, onChange, onHold }) {
   track.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button > 0 || down) return;
     const sl = e.target.closest('.cv-slide');
-    down = { id: e.pointerId, x: e.clientX, y: e.clientY, slide: sl ? +sl.dataset.i : -1 };
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, slide: sl ? +sl.dataset.i : -1, pos };
     finger = { x: e.clientX, y: e.clientY };
     addEventListener('pointermove', move);
     addEventListener('pointerup', end);

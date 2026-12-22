@@ -44,6 +44,8 @@
 .cv-slide{flex:none;width:var(--w);display:grid;transition:transform .25s,opacity .25s;transform:scale(.9);opacity:.55}
 .cv-slide.cur{transform:none;opacity:1}
 .cv-slide.held{position:relative;z-index:2}
+/* Your card in the middle moves with the finger in every direction (rail.js): the sheet scrolls from elsewhere. */
+.cv-slide.cur:has(.cv-shade) .tcard{touch-action:none}
 /* a card carried (rail.js onHold): the sheet does not cut it, it goes over the sheet's edge and the backdrop */
 #cardDlg.loose{overflow:visible}
 .cv-slide.held .tcard{outline:none}

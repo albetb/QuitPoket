@@ -173,9 +173,13 @@ ondeggiamento): si muovono solo quando le trascini.
 Il tocco senza movimento (sotto circa 8 px) deve continuare a girare la carta.
 
 **Com'è fatto**: il carosello non usa più lo scroll-snap: la riga si muove con un transform (`rail.js`), una carta
-per gesto come prima. Il trascinamento comincia dopo 8 px in orizzontale (in verticale il dito è del pannello); la
-riga segue sempre il dito uno a uno; la carta posseduta al centro in più ruota, si inclina e si solleva (lag di
-`drag.js`), e in verticale segue al 35%. Si passa alla carta dopo oltre il 22% del passo o sopra 500 px/s.
+per gesto come prima. La riga segue sempre il dito uno a uno, dal primo pixel. **La carta posseduta al centro si
+prende subito, in ogni direzione** (dal 22/12/2026: da muovere per gioco, come una carta vera): in più ruota, si
+inclina e si solleva (lag di `drag.js`) e segue il dito anche in su e in giù, del tutto; lasciata, torna al suo
+posto a molla con un piccolo rimbalzo. Sotto gli 8 px è un tocco e la gira. Su quella carta il pannello non scorre
+(`touch-action: none`): scorre toccando fuori dalla carta. Sulle altre carte, dopo 8 px si decide: in orizzontale è
+uno scorrimento, in verticale il dito è del pannello e la riga torna a posto (anche dopo un tocco). Si passa alla
+carta dopo (solo col movimento in orizzontale) oltre il 22% del passo o sopra 500 px/s.
 Rispetto a lootislife: in più l'inclinazione 3D (la carta si solleva dal lato dove la tieni), l'ombra e il ritorno a
 molla; le frazioni per fotogramma sono calcolate dalla durata del fotogramma (`1 - e^(-k·dt)`).
 

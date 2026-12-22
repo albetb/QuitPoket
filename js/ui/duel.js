@@ -130,6 +130,9 @@ export function enter() {
 // The deck being edited: its index (null = new), the cards picked, its name ('' = the default) and the filters
 // (as in the collection: within a row the buttons add up, the rows combine; "Nel mazzo" keeps the picked cards).
 let editing = null, pick = new Set(), wname = '', fIn = false, gridKey = '';
+// When the editor opened: the second tap of a quick double tap on "Nuovo mazzo" lands on the card under it.
+let openedAt = 0;
+const SETTLE = 400; // ms after opening in which a tap on a card is not taken
 const fRar = new Set(), fStat = new Set();
 const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
 
@@ -154,6 +157,7 @@ function openDeck(i) {
   chips();
   deckState();
   $('deckDlg').showModal();
+  openedAt = performance.now();
   $('dkGrid').scrollTop = 0;
   if (!d.seen.deck) $('deckIntroDlg').showModal();
 }
@@ -314,7 +318,7 @@ export function init(cat, { goPacks }) {
   $('deckIntroOk').addEventListener('click', () => $('deckIntroDlg').close());
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
   // deck editor
-  $('dkGrid').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) toggleCard(b); });
+  $('dkGrid').addEventListener('click', e => { if (performance.now() - openedAt < SETTLE) return; const b = e.target.closest('[data-id]'); if (b) toggleCard(b); });
   $('dkRar').addEventListener('click', e => {
     const b = e.target.closest('[data-r]'); if (!b) return;
     if (b.dataset.r === 'in') fIn = !fIn; else toggle(fRar, +b.dataset.r);
