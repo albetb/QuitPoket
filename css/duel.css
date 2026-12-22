@@ -17,8 +17,9 @@
 .dk-pw{position:relative;flex:none;width:26px;height:30px;display:grid;place-items:center}
 .dk-pw svg{position:absolute;inset:0;width:100%;height:100%}
 .dk-pw path{fill:color-mix(in srgb,var(--rc) 14%,var(--card));stroke:var(--rc);stroke-width:1.6}
-/* the number: the tier's colour, darkened towards the text so that gold and grey still read */
-.dk-pw b{position:relative;font:900 12px/1 Nunito,sans-serif;letter-spacing:-.3px;color:color-mix(in srgb,var(--rc) 70%,var(--ink))}
+/* the number: the tier's colour, darkened towards the text so that gold and grey still read; text-box keeps only the
+   digits' own height (cap to baseline), so they sit in the middle of the hexagon (without it they were up to 1px high) */
+.dk-pw b{position:relative;font:900 12px/1 Nunito,sans-serif;letter-spacing:-.3px;color:color-mix(in srgb,var(--rc) 70%,var(--ink));text-box:trim-both cap alphabetic}
 .dk-pw.w3 b{font-size:10.5px;letter-spacing:-.4px}
 .dk-row .dk-gems{padding:0 2px}
 #dkPower{flex:none;display:flex}
