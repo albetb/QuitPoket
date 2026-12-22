@@ -5,7 +5,7 @@ import { RARITIES, STATS, craftCost, ownedCount } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
 import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
-import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
+import { cardHTML, missingHTML, ICONS, rarityName, statName, watchShine, rarGem } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { deal, glowIn, still } from './reveal.js';
 import { rail } from './rail.js';
@@ -26,7 +26,7 @@ export const newCount = () => Object.keys(state.game?.seen || {}).length;
 
 function chips() {
   $('fRar').innerHTML = `<button data-r="own" aria-pressed="${fOwned}">${ICONS.owned}${t('album.owned')}</button>` +
-    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}"><i style="background:${R.color}"></i>${rarityName(i)}</button>`).join('');
+    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}">${rarGem(i, { star: false })}${rarityName(i)}</button>`).join('');
   $('fStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}">${ICONS[s.id]}${statName(s.id)}</button>`).join('');
 }
 
@@ -56,6 +56,7 @@ export function render() {
   } else if (keys.length || gridKeys.length || !grid.firstChild) {
     grid.innerHTML = list.length ? list.map(c => tileHTML(g, c)).join('') : `<p class="empty">${t('album.empty')}</p>`;
   }
+  if (keys.join() !== gridKeys.join()) watchShine(grid);
   gridKeys = keys;
   if (open) renderCard();
 }
@@ -67,7 +68,7 @@ const tileKey = (g, c) => `${c.id}:${(g.coll[c.id] || 0) > 0 ? 1 : 0}:${g.seen &
 const idOf = k => k.slice(0, k.indexOf(':'));
 function tileHTML(g, c) {
   const n = g.coll[c.id] || 0;
-  const inner = n ? cardHTML(c, catalog.length, { mode: 'flat' }) : missingHTML(c);
+  const inner = n ? cardHTML(c, { mode: 'flat' }) : missingHTML(c);
   const isNew = g.seen && c.id in g.seen;
   return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${inner}</button>`;
 }
@@ -86,7 +87,7 @@ const slideSig = c => String(state.game.coll[c.id] || 0);
 function slideHTML(c) {
   // Your card stands raised over its shadow; a card not found yet lies flat, as before.
   return (state.game.coll[c.id] || 0)
-    ? `<span class="cv-shade" aria-hidden="true"></span>${cardHTML(c, catalog.length, { tag: 'button', attrs: `aria-label="${t('reveal.flip')}"` })}`
+    ? `<span class="cv-shade" aria-hidden="true"></span>${cardHTML(c, { tag: 'button', attrs: `aria-label="${t('reveal.flip')}"` })}`
     : missingHTML(c, true);
 }
 
@@ -162,7 +163,7 @@ function forgeAsk(c) {
   forging = c;
   const d = ICONS.dust;
   $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: pad3(c.id) })}</div>
-<div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(c, catalog.length, { mode: 'deal' })}</div></div>
+<div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(c, { mode: 'deal' })}</div></div>
 <div class="cost"><div><span>${t('craft.have')}</span><b>${d}${g.dust}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${d}${g.dust - cost}</b></div></div>
 <div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn pri" data-act="craft">${t('craft.do')}</button></div>`;
   forgeGlow();
@@ -173,7 +174,7 @@ function forgeDo() {
   const c = forging;
   if (!c || !craft(c)) return $('forgeDlg').close();
   markSeen(c.id);
-  dealt = deal($('forgeStage'), c, catalog.length, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow, from: 'left' });
+  dealt = deal($('forgeStage'), c, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow, from: 'left' });
 }
 
 function forgeTap() {

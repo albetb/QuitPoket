@@ -10,6 +10,7 @@
 // may rise and turn over what is above and below it; onHold(true) lets the page uncut it above that too (the sheet).
 // The shadow is the card's sibling: it follows the card's rise, turn and size, falling further as it is lifted.
 import { held, back, rest, settled, leverOf, TUNE } from './drag.js';
+import { lean } from './card.js';
 
 const MOVE = 8;          // px before a press is a swipe and not a tap
 const NEXT = .22;        // share of a slide's step that moves on to the next one
@@ -29,7 +30,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function rail(track, { carry, onChange, onHold }) {
   let pos = 0, vel = 0, idx = 0, raf = 0, last = 0;
   let down = null, mode = 'idle', base = 0, finger = null, fvx = 0, prev = null;
-  let card = null, shade = null, mol = null, st = rest(), lever = { x: 0, y: 0 };
+  let card = null, shade = null, art = null, st = rest(), lever = { x: 0, y: 0 };
   const quiet = still();
   const tune = quiet ? { ...CARRY, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : CARRY;
 
@@ -43,22 +44,24 @@ export function rail(track, { carry, onChange, onHold }) {
   const measure = () => { const s = slides(), n = s.length; return gap = n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1; };
   const step = () => gap || measure();
   addEventListener('resize', () => { gap = 0; });
-  // The panel of an Epic or Legendary card, which takes the parallax's angles (card.css: set on the card or
-  // the slide, inherited, they redid the style of the whole card at every frame).
-  const molOf = el => el?.querySelector(':is(.r-3,.r-4) .c-art') || null;
+  // The panel of an Epic or Legendary card, whose molecule leans (parallax, card.js lean()).
+  const artOf = el => el?.querySelector(':is(.r-3,.r-4) .c-art') || null;
+  // A slide off the middle is seen sideways, as by an eye in front of the middle: 14 degrees a slide.
+  const VIEW = 14;
   // Past the first or the last card the row gives way less and less.
   const edge = p => { const max = (count() - 1) * step(); return p < 0 ? p * .3 : p > max ? max + (p - max) * .3 : p; };
-  // The row, and for the Epic and Legendary cards near the middle how far off it they are (--view, in slides: their
-  // molecule's parallax, card.css), set on its panel only.
+  // The row, and the parallax of the Epic and Legendary cards near the middle: how far off it they are, and for the
+  // carried one how it leans (card.css).
   const place = () => {
     track.style.transform = `translateX(${(-pos).toFixed(2)}px)`;
     if (quiet) return;
     const s = slides(), d = step(), at = Math.round(pos / d);
     for (let k = Math.max(0, at - 2); k <= Math.min(s.length - 1, at + 2); k++) {
-      const m = molOf(s[k]);
-      if (!m) continue;
-      const v = clamp((k * d - pos) / d, -1.5, 1.5).toFixed(3);
-      if (m.style.getPropertyValue('--view') !== v) m.style.setProperty('--view', v);
+      const a = artOf(s[k]);
+      if (!a) continue;
+      // The carried card leans too, as it is held (its 3D lean).
+      const mine = a === art, v = clamp((k * d - pos) / d, -1.5, 1.5);
+      lean(a, mine ? st.rx : 0, v * VIEW + (mine ? st.ry : 0));
     }
   };
   const drawCard = () => {
@@ -67,8 +70,6 @@ export function rail(track, { carry, onChange, onHold }) {
     card.style.rotate = `${st.r.toFixed(3)}deg`;
     card.style.scale = st.s.toFixed(4);
     card.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
-    // The same lean for the molecule's parallax (card.css; only Epic and Legendary use it).
-    if (mol) { mol.style.setProperty('--tilt-x', `${st.rx.toFixed(3)}deg`); mol.style.setProperty('--tilt-y', `${st.ry.toFixed(3)}deg`); }
     if (shade) {
       shade.style.translate = `${(7 + 16 * st.lift).toFixed(2)}px ${(16 + 26 * st.lift + st.y).toFixed(2)}px`;
       shade.style.rotate = card.style.rotate;
@@ -78,10 +79,9 @@ export function rail(track, { carry, onChange, onHold }) {
   };
   const dropCard = () => {
     if (card) for (const p of ['translate', 'rotate', 'scale', 'transform']) card.style[p] = '';
-    if (mol) for (const p of ['--tilt-x', '--tilt-y']) mol.style.removeProperty(p);
     if (shade) for (const p of ['translate', 'rotate', 'scale', 'opacity']) shade.style[p] = '';
     if (card) { card.closest('.cv-slide')?.classList.remove('held'); onHold?.(false); }
-    card = shade = mol = null;
+    card = shade = art = null;
     st = rest();
   };
 
@@ -120,7 +120,7 @@ export function rail(track, { carry, onChange, onHold }) {
     else {
       card = c;
       shade = c.parentElement.querySelector('.cv-shade');
-      mol = molOf(c.parentElement);
+      art = artOf(c.parentElement);
       card.closest('.cv-slide').classList.add('held');
       onHold?.(true);
       st = rest();

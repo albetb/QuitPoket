@@ -77,20 +77,34 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   L'editor del mazzo tiene la griglia tra un'apertura e l'altra (la ricostruisce solo se cambiano le carte
   possedute). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro
   né il 3D del giro (impaginati e disegnati per niente). Il disegno delle molecole è in cache (`moleculeSVG`).
-  Il carosello del dettaglio all'apertura disegna solo la carta e le due vicine, le altre dopo l'apertura. Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono un
-  elemento mascherato (`.si`), non un SVG. Le animazioni che girano sempre sulle carte (il riflesso) muovono solo
+  Il carosello del dettaglio all'apertura disegna solo la carta e le due vicine, le altre dopo l'apertura.
+  Misurato (22/12/2026, 111 carte piatte): il costo è stile + impaginazione, e conta più *come* sono scritti gli stili
+  che quanti elementi ci sono. **Una dichiarazione lunga che contiene `var()` si rianalizza per ogni elemento**:
+  le barre delle statistiche con sfondi a più livelli e `var()` erano il ~20% del tempo della griglia. Su elementi
+  ripetuti (5 statistiche × 111 carte) tieni i `var()` in dichiarazioni corte (`background-color`, `color`), i
+  gradienti fissi con `currentColor`, e i valori come classi (`.v1`…`.v6`, generate in `card.js`) invece di
+  `style="--v:…"`. Cambiare impaginazione (flex, altezza fissa, `contain`) non cambia niente. Una statistica è un solo
+  elemento (`.st`: la barra, l'icona nel `::before`, le tacche nel `::after`); i legami della molecola sono un solo
+  `<path>`. Restano il testo SVG delle lettere degli atomi (~16%) e la formula (~7%).
+  Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono maschere, non SVG. Le animazioni che girano sempre sulle carte (il riflesso) muovono solo
   `transform`/`opacity`: animare uno sfondo ricalcola stile e disegno di ogni carta a ogni frame.
   Niente `isolation`/`z-index` negativi dentro la carta per mettere un livello sotto un altro (con il giro in 3D
   della collezione raddoppiavano il tempo di costruzione della griglia): si usa l'ordine di disegno (gli esagoni
-  del riquadro sono un `::before` posizionato, la molecola è posizionata dopo). Fa eccezione solo la Leggendaria.
+  del riquadro sono un `.c-wall` posizionato, la molecola è posizionata dopo). Fa eccezione solo la Leggendaria.
   Le linee della molecola si fermano prima delle lettere con un calcolo in `molecule.js`, non con una `<mask>` SVG
   (un livello in più da disegnare per carta), e il disegno non ha id: la stessa carta dà sempre lo stesso HTML, ed è
   questo che fa saltare la ricostruzione della griglia quando non cambia niente.
-- **Variabili CSS cambiate a ogni fotogramma** (angoli della parallasse, `card.css`): registrale con `@property`
-  `inherits:false` e mettile sull'elemento più piccolo che le usa (il riquadro `.c-art`; chi le legge le prende con
-  `inherit` esplicito). Una variabile ereditata cambiata sulla carta ricalcola lo stile di tutti i suoi ~60 elementi a
-  ogni fotogramma. Anche le variabili intermedie (`--tx`, `--ty`) vanno registrate, se no si ereditano ai figli.
+- **Niente variabili CSS cambiate a ogni fotogramma** (la parallasse, `lean()` in `card.js`): scrivi da JS il valore
+  finale (`translate`, `filter`) sull'elemento che si muove, e lascia in CSS solo le costanti (`--mol-z`). Misurato:
+  una variabile ereditata cambiata sulla carta ricalcola lo stile di tutti i suoi elementi; una non ereditata
+  sull'elemento stesso lo fa ridisegnare se ha un'immagine (sfondo o maschera), anche con un livello suo. Anche
+  un'immagine SVG di sfondo su un livello che si muove e cambia scala si ridisegna a ogni fotogramma: lì serve una
+  bitmap (gli esagoni sono una PNG fatta da un canvas in `card.js`).
   Nel JS che muove qualcosa a ogni fotogramma non leggere misure (`offsetLeft`…) dopo aver scritto stili: misura prima.
+- **Animazioni infinite sulle carte di una griglia** (il riflesso): Chrome non le mette sul compositor sulle carte
+  impaginate fuori dallo schermo, e lì girano sul thread principale ridisegnando la pagina a ogni fotogramma. Nelle
+  griglie il riflesso gira solo sulle carte visibili (`.lit`, `watchShine()` in `card.js`, da chiamare dopo ogni
+  ricostruzione della griglia).
 - **`dialog.close()` non chiude subito**: `sheet.js` lo avvolge per l'animazione di uscita (0,26 s). Durante
   l'uscita il dialog ha ancora l'attributo `open` ma `.open` è falso e ha `data-closing`: nei selettori usa
   `dialog[open]:not([data-closing])`; l'evento `close` arriva alla fine. Per chiudere senza animazione: `closeNow`.
@@ -117,6 +131,10 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
 - **Colori delle rarità solo in `base.css`** (`--r1` … `--r5`): `RARITIES[r].color` in `cards.js` è `var(--rN)`, e
   nel CSS le carte usano `--rc`. Mai un esadecimale di rarità altrove; le tinte derivate con `color-mix()`. Non sono
   i colori dell'interfaccia: `--r3` vale come `--teal` e `--r2` come `--good`, ma si cambiano separatamente.
+- **Simbolo della rarità solo da `rarMark()` (simbolo intero) e `rarGem()` (un rombo, o la stella) in `card.js`**, e
+  il suo stile solo nel blocco `.rmark` di `base.css`: tutte le misure vengono da `--rm` (il lato del rombo), il
+  colore da `--rc`. Un posto nuovo usa quelle funzioni e imposta solo `--rm`; dentro una carta `rarMark(r, { own:
+  false })`, perché il colore lo dà già la carta.
 
 ## Verifica dell'interfaccia
 

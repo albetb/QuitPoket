@@ -31,9 +31,7 @@
 .pre-pw{position:absolute;top:22px;right:18px}
 .pre-step,#preBody h3{padding:0 40px}
 #preBody h3{white-space:nowrap;overflow:hidden}
-.dk-gems{display:grid;grid-template-columns:repeat(5,10px);gap:5px 6px;padding:2px 0 0 2px}
-.dk-gems .gem-star{width:16px;height:16px;margin:-3px;justify-self:center}
-.dk-gems i{width:10px;height:10px;border-radius:2.5px;transform:rotate(45deg)}
+.dk-gems{--rm:10px;display:grid;grid-template-columns:repeat(5,10px);gap:5px 6px;padding:2px 0 0 2px}
 .dk-use{font-size:12px;font-weight:900;color:var(--teal2);text-transform:uppercase;letter-spacing:.4px}
 .dk-edit{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .dk-edit svg{width:19px;height:19px}
@@ -175,11 +173,6 @@
 .ft-slot.foe :is(.ft-float,.ft-shade){animation-delay:-2.2s}
 @keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(1.8deg) rotateY(-2.5deg) rotate(-.35deg)}50%{transform:perspective(900px) translateY(-4px) rotateX(-1.8deg) rotateY(2.5deg) rotate(.35deg)}}
 @keyframes ftshade{50%{transform:translate(2px,3.5px) scale(.965)}}
-/* An Epic or Legendary card floating (here and in a pack, .rv-float): its molecule rocks with it (molfloat, card.css),
-   animated on its panel (.c-art), in step with ftfloat (same length, same start, same delay). On the floating
-   element, the angles were inherited by the whole card, and its style redone at every frame for as long as it floated. */
-@media (prefers-reduced-motion:no-preference){:is(.ft-float,.rv-float) :is(.r-3,.r-4) .c-art{animation:molfloat 4.4s ease-in-out infinite}
-  .ft-slot.foe .ft-float :is(.r-3,.r-4) .c-art{animation-delay:-2.2s}}
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
 .ft-slot.win .ft-shade{translate:10px 22px;opacity:.8}
 .ft-slot.lose .ft-shade{translate:3px 7px}

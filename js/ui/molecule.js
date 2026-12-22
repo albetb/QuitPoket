@@ -155,10 +155,12 @@ function draw(m, L, nb, lettered, hs, color) {
         : line(nx * d / 2, ny * d / 2) + line(-nx * d / 2, -ny * d / 2);
     }
   }
-  return `<svg viewBox="${VIEW}" aria-hidden="true"><g style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round">${bonds}</g>${atoms}</svg>`;
+  // All the bonds are one path (a subpath for each line): the same drawing as a <line> each (opaque stroke, round
+  // caps at every subpath's ends), with one element instead of dozens, on every card of a grid.
+  return `<svg viewBox="${VIEW}" aria-hidden="true">${bonds ? `<path d="${bonds}" style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round"/>` : ''}${atoms}</svg>`;
 }
 
-/** The segment (x1,y1)-(x2,y2) as <line>s, without the parts inside the boxes (each box cuts out an interval);
+/** The segment (x1,y1)-(x2,y2) as subpaths (M…L…), without the parts inside the boxes (each box cuts out an interval);
  *  pieces shorter than min are dropped (a scrap between two letters, like N and its +, would look like a dot). */
 function cut(x1, y1, x2, y2, boxes, min) {
   const dx = x2 - x1, dy = y2 - y1;
@@ -176,7 +178,7 @@ function cut(x1, y1, x2, y2, boxes, min) {
   }
   const len = Math.hypot(dx, dy);
   return parts.filter(([a, b]) => (b - a) * len > min).map(([a, b]) =>
-    `<line x1="${f(x1 + dx * a)}" y1="${f(y1 + dy * a)}" x2="${f(x1 + dx * b)}" y2="${f(y1 + dy * b)}"/>`).join('');
+    `M${f(x1 + dx * a)} ${f(y1 + dy * a)}L${f(x1 + dx * b)} ${f(y1 + dy * b)}`).join('');
 }
 
 // Atomic numbers of the pure elements of the catalogue.

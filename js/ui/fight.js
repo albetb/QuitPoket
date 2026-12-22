@@ -17,7 +17,7 @@ import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still, glowIn } from './reveal.js';
 import { fly, deal, hop, pulse, turnShade } from './flight.js';
 
-let catalog = [], byId = () => null, odds = null, goPacks = () => {};
+let byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (battle.js), the cards by their id in the game, the random numbers,
 // the phase and the last turn.
 // phase: deal | pick (bars shown) | cpu (the computer picks) | reveal | next (waiting for a tap) | take | end
@@ -111,8 +111,8 @@ function nextTurn() {
   const pc = look(b.p[0]), ec = look(b.e[0]);
   // The slots back as they were, without fading back from the last result (win, lose, gone).
   for (const [id, side] of [['ftMe', 'me'], ['ftFoe', 'foe']]) { $(id).style.transition = 'none'; $(id).className = 'ft-slot ' + side; }
-  $('ftMe').innerHTML = slotHTML(cardHTML(pc, catalog.length));
-  $('ftFoe').innerHTML = slotHTML(cardHTML(ec, catalog.length, { mode: 'deal' }));
+  $('ftMe').innerHTML = slotHTML(cardHTML(pc));
+  $('ftFoe').innerHTML = slotHTML(cardHTML(ec, { mode: 'deal' }));
   void $('ftCards').offsetWidth;
   for (const id of ['ftMe', 'ftFoe']) $(id).style.transition = '';
   // Yours slides in from the left, the other's from the right, a moment later.
@@ -458,7 +458,6 @@ function close(then) {
 }
 
 export function init(cat, opts) {
-  catalog = cat;
   const m = new Map(cat.map(c => [c.id, c]));
   byId = id => m.get(id);
   odds = winOdds(cat);

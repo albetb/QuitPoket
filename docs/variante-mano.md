@@ -1,0 +1,210 @@
+# Variante "Mano di 3"
+
+Documento di progetto per Claude Code. Descrive una variante della battaglia a carte ([modalita-sfida.md](modalita-sfida.md)):
+ogni giocatore ha **3 carte in mano** e sceglie quale giocare, in attacco e in difesa.
+
+Stato: **da costruire, in prova**. Per ora la vede solo chi ha un mazzo chiamato "admin". Se convince,
+**sostituisce** la modalità attuale per tutti; se no si toglie. Dove questo documento non dice niente, valgono le
+regole e le decisioni di [modalita-sfida.md](modalita-sfida.md).
+
+## Perché
+
+Con le regole attuali chi difende **non sceglie niente**: guarda la sua carta in cima e spera. Se l'avversario ha carte
+forti sceglie sempre una statistica rara con un valore alto, e quasi tutte le carte (soprattutto le comuni) hanno 0
+in quella statistica. Con la mano di 3:
+
+- chi difende ha una scelta a ogni turno ("lo blocco o sacrifico la carta peggiore?");
+- costruire il mazzo conta di più: conviene coprire tutte le statistiche, non solo avere il totale più alto.
+
+## Regole
+
+| | Modalità attuale | Variante |
+|---|---|---|
+| Carte nel mazzo | 10 | **8** (le prime 8 del mazzo scelto, vedi sotto) |
+| Turni massimi | 40 | **30** |
+| Carte in mano | 1 (quella in cima) | **3** |
+| Attacco | sceglie la statistica della carta in cima | sceglie **una delle 3 carte** e poi una sua statistica (solo quelle maggiori di 0, come ora) |
+| Difesa | nessuna scelta | sceglie **una delle 3 carte**, conoscendo la statistica ma **non** la carta né il valore dell'attaccante |
+| Pareggio | le carte vanno nel piatto, la scelta passa all'altro | **vince chi difende**: prende le due carte e attacca al turno dopo |
+| Piatto | sì | **no** (ogni turno ha un vincitore) |
+
+- **La mano**: a inizio partita, dopo il mescolamento, ognuno pesca le prime 3 carte del suo mazzo. Dopo ogni turno
+  ognuno ripesca fino a 3 dalla cima del mazzo.
+- **Chi vince il turno** mette in fondo al proprio mazzo prima la sua carta, poi quella dell'altro (come ora), e
+  attacca al turno dopo.
+- **Meno di 3 carte**: chi ha il mazzo vuoto gioca con le carte che ha in mano (2 o 1).
+- **Fine partita**:
+  - vince subito chi prende tutte le carte dell'avversario (mazzo e mano vuoti);
+  - altrimenti dopo 30 turni vince chi ha **più carte in tutto** (mazzo più mano);
+  - a pari carte si va allo spareggio: vince chi vince il turno successivo. Senza pareggi nei turni, finisce sempre al 31°.
+- **Le due carte tutte a zero** (Cumarina, Glicole dietilenico): in attacco mostrano solo Cancro con valore 0, come ora.
+  Con il pareggio vinto da chi difende, attaccarci perde sempre il turno.
+- I numeri (8, 30, 3) vanno in `js/appsettings.js`, accanto a `DECK_SIZE` e `MAX_TURNS`.
+
+### Perché il pareggio lo vince chi difende
+
+Con un simulatore (4000 partite per confronto, carte vere, computer "furbo" da tutte e due le parti) la mano di 3 con
+il pareggio lasciato all'attaccante **peggiorava** il problema. L'attaccante sceglie tra 3 carte per tutte le loro
+statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica. Spesso chi difende non può battere un
+5 o un 6, ma può pareggiarlo: se il pareggio lo fa vincere, la difesa ha un obiettivo raggiungibile.
+
+| Mazzo di Rare contro il boss | Attuale | Mano di 3, pareggio all'attaccante | Mano di 3, pareggio nel piatto e scelta all'altro | **Mano di 3, pareggio a chi difende** |
+|---|---|---|---|---|
+| Don Ciminiera: vittorie | 21% | 3% | 6% | **9%** |
+| Baronessa Nicotina: vittorie | 24% | 1% | 7% | **19%** |
+| Turni vinti da chi difende | 8–9% | 6–7% | 8–9% | **25–33%** |
+| Durata media | ~23 turni | ~10 | ~14 | **~20** |
+
+- Un mazzo che copre tutte le statistiche, contro uno con il totale più alto (stesse rarità): 57% nella modalità attuale,
+  52–69% nella variante, secondo la regola del pareggio.
+- Tendenza generale: più scelte vogliono dire meno fortuna, quindi il mazzo più forte vince più spesso. Con
+  i mazzi deboli contro quelli forti la variante resta più dura della modalità attuale: va tenuto d'occhio provando.
+- Il simulatore va rifatto nel repository (`tools/`), con le regole definitive, e serve per scegliere i mazzi dei nemici.
+
+## Accensione, mazzi, progressi
+
+- **Interruttore**: se tra i mazzi del giocatore ce n'è uno chiamato **"admin"** (maiuscole o minuscole non
+  contano), **tutte le battaglie contro il computer** si giocano con la variante. Niente altro interruttore: per
+  tornare alla modalità normale si rinomina (o si cancella) il mazzo. È lo stesso trucco usato per provare la sfida tra
+  due telefoni (`pvpHidden`, commit `98077ce`, tolto in `b2ecbb6`): una funzione pura in `js/duel.js`, con un test.
+- **Mazzi**: gli stessi mazzi da 10, di cui si giocano **le prime 8 carte** (nell'ordine del mazzo). Anche il mazzo
+  "admin" si può usare per giocare. Lo stato del gioco non cambia struttura: niente `GAME_VERSION` da alzare.
+  - Da vedere: la potenza del mazzo (`deckPower`) è calcolata sulle 10 carte; con la variante accesa avrebbe senso
+    calcolarla sulle 8 che si giocano.
+- **Progressi e premi**: **gli stessi della modalità attuale** (`duel.won`, un pacchetto alla prima vittoria di ogni
+  battaglia, il boss una volta al giorno). Le battaglie già sbloccate restano sbloccate; quelle nuove si giocano con la
+  variante e danno gli stessi premi. Quando la variante sostituirà la modalità attuale, nessuno perde niente.
+- **Sfida tra due telefoni**: per ora **resta sulla modalità normale**, anche con il mazzo "admin". La variante a due
+  telefoni si costruisce dopo (vedi in fondo).
+
+## Il computer
+
+- **In attacco** sceglie una carta della sua mano e una statistica. Come ora, la strategia cresce con la posizione della
+  battaglia:
+  - battaglie 1–3 (`rand`): una carta a caso e una sua statistica maggiore di 0 a caso;
+  - battaglie 4–6 (`high`): la coppia carta + statistica con il valore più alto;
+  - battaglie 7–10 (`smart`): la coppia più difficile da battere (`winOdds`). A parità rischia la carta con il totale
+    più basso.
+- **In difesa** (nuovo), proposta:
+  - `rand`: una carta a caso della mano;
+  - `high`: la carta con il valore più alto nella statistica attaccata;
+  - `smart`: la carta con il valore più alto in quella statistica; se tutte hanno 0 (non può né vincere né
+    pareggiare), sacrifica la carta con il totale più basso. A parità di valore gioca quella con il totale più basso.
+- Il computer non bara: in difesa non guarda la carta dell'attaccante, ma solo la statistica.
+- **Mazzi dei nemici da 8**: li sceglie Claude con il simulatore. Si tolgono 2 carte da ogni famiglia, e i boss
+  restano con **3 Leggendarie** e 5 tra Epiche e Rare. Poi si rifà l'ordine delle battaglie per difficoltà vera, come in
+  [modalita-sfida.md](modalita-sfida.md), con il test che lo controlla. I mazzi da 8 stanno accanto a quelli da 10 in
+  `js/enemies.js` (la modalità normale non cambia).
+
+## La schermata
+
+Parte da quella di adesso (`js/ui/fight.js`, `css/duel.css`): in alto la X e i turni, poi i conteggi, poi i due slot
+(il tuo a sinistra, quello dell'avversario a destra), il messaggio e lo spazio dei pulsanti.
+
+- **Conteggi**: senza il riquadro del piatto, restano solo le tue carte e quelle dell'avversario. Il numero è il
+  **totale delle carte, mazzo più mano**, per tutti e due: così si capisce anche quante carte ha in mano chi sta
+  finendo il mazzo (con scritto 2, ha 2 carte in mano e 0 nel mazzo), visto che la mano dell'avversario non si vede.
+  La carta giocata nello slot conta finché il turno non è finito, e le carte in volo contano solo quando atterrano,
+  come ora.
+- **La mano dell'avversario non si vede**: si vede solo la sua carta coperta nello slot quando la gioca, come ora.
+- **Turni**: su 30.
+
+### La mano
+
+- Sta in basso, nello spazio dei pulsanti. Le carte sono **affiancate, intere** (nessuna sovrapposizione) e ognuna
+  occupa **circa un terzo della larghezza**: sono grandi quanto lo spazio permette, in larghezza e in altezza.
+- Con 2 o 1 carta restano della **stessa misura**, centrate, con lo spazio vuoto ai lati.
+- Le carte in mano hanno **l'ombra**, così sembrano sollevate, ma **stanno ferme**: nessuna animazione di
+  galleggiamento (quella resta alle carte negli slot). Sono disegnate da `cardHTML`, senza riflesso né parallasse:
+  sono tre carte in più a schermo a ogni turno.
+- La carta pescata compare alla **fine (a destra)** della mano. L'ordine della mano è solo dell'interfaccia: le regole
+  sanno quali carte ci sono, non in che ordine.
+
+### Muovere le carte
+
+La fisica è quella di `js/ui/drag.js` (già presa dalla mano di LootisLife): la carta segue il dito con un po' di
+ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si solleva dalla sua ombra. In più, da
+`lootislife-rpg/scenes/combat/hand/` (`HandLayoutController.gd`, `HandInsertController.gd`, `HandDragController.gd`):
+
+- **Ogni carta ha una posizione obiettivo** e ci va con un **lerp** a ogni fotogramma
+  (`pos += (obiettivo - pos) * min(1, velocità * dt)`), così tutti gli spostamenti sono morbidi e si possono
+  interrompere a metà. In LootisLife la velocità della mano è 12 e quella di una carta trascinata è 18.
+- **Riordinare la mano**: si trascina una carta lungo la mano. Il posto in cui sta per entrare si calcola dalla x del
+  dito (`compute_insert_index`: il posto di cui il dito è nella metà sinistra). Le altre si spostano e lasciano un varco
+  in quel posto. Lasciata, la carta va nel varco.
+- **Lasciata fuori dalla mano e lontana dallo slot**: torna al suo posto con il lerp.
+- Si muovono solo `transform` e `opacity` (regola di [CLAUDE.md](../CLAUDE.md) e [animazioni.md](animazioni.md)).
+  Le misure si leggono prima di scrivere gli stili, non a ogni fotogramma dopo averli scritti.
+- Mentre si trascina, la tab non deve scorrere né far scorrere niente: lo schermo della battaglia è già fisso.
+- **Riduci movimento**: niente inclinazione né sollevamento (come nel carosello), gli spostamenti restano ma brevi.
+
+### Giocare una carta
+
+- Due modi: **toccarla**, sotto gli 8 px di movimento come nel carosello, oppure **trascinarla fino allo slot** e
+  lasciarla lì.
+  - **Toccata**: vola nello slot in alto a sinistra **ingrandendosi mentre vola**, come le carte che volano nei mazzi
+    (`js/ui/flight.js`).
+  - **Trascinata**: lasciata sopra lo slot (o abbastanza vicino), ci entra con il lerp, ingrandendosi alla misura dello
+    slot.
+- Appena una carta lascia la mano, le altre si **ricompattano centrate** con il lerp.
+- **In attacco**: quando la carta è arrivata nello slot, le carte rimaste **scivolano in basso** fuori dallo schermo,
+  e al loro posto entrano le **barre delle statistiche** della carta (solo quelle maggiori di 0), come ora.
+  - **Ripensarci**: finché non si sceglie la statistica, si può **toccare la carta nello slot** o **trascinarla di
+    nuovo nella mano**. Le barre escono, la mano risale e la carta ci torna: toccata, al posto da cui era partita;
+    trascinata, nel posto in cui la si lascia, con il varco che si apre. Poi se ne può giocare un'altra.
+  - Scelta la statistica non si torna indietro (contro il computer non c'è "Cambia statistica", come ora).
+- **In difesa**: il computer ha già giocato la sua carta coperta nello slot di destra, e il messaggio dice la
+  statistica che ha scelto. La tua mano è su e scegli una carta: **appena arriva nello slot parte il confronto**,
+  senza conferma e senza poterci ripensare.
+  - **Il valore sopra ogni carta**: con 3 carte affiancate le icone e i numeri delle statistiche sono troppo piccoli,
+    quindi sopra ogni carta della mano compare un **numero grande**: il suo valore nella statistica scelta
+    dall'attaccante (con l'icona di quella statistica). È un'etichetta che sta sopra la carta, non dentro:
+    non cambia l'HTML della carta. Compare quando arriva la statistica, va via quando la carta parte, e si sposta con
+    la carta se la trascini. Un valore 0 si vede comunque, più spento.
+  - In attacco non serve: scelta la carta, le barre mostrano già i suoi valori.
+- **Confronto e carte al vincitore**: come ora (`flight.js`). Le due carte volano nel mazzo di chi vince; i conteggi
+  contano le carte in volo solo quando atterrano.
+- **Il turno dopo**: quando tocca di nuovo a te scegliere una carta, la mano **risale dal basso già con la carta
+  nuova** (la terza), senza un'animazione di pesca a parte.
+- **Tenere premuto** contro il computer (i turni vanno avanti da soli): si ferma a ogni scelta, quindi a ogni turno,
+  perché nella variante scegli anche in difesa.
+
+### Misure da controllare
+
+- La schermata non deve scorrere: altezze in `dvh`, come ora. Con la mano in basso, gli slot in alto vanno
+  rimpiccioliti: l'altezza si divide tra slot, messaggio e mano.
+- Da provare a **390×844** e **320×568**. A 320 una carta della mano è larga circa 95 px: il nome e le icone delle
+  statistiche devono restare leggibili (eventualmente con una versione più semplice della carta, come `mode: 'flat'`).
+
+## Da decidere più avanti
+
+- **Tutorial e spiegazioni**: durante la prova niente tutorial per la variante. Se sostituirà la modalità attuale,
+  vanno riscritti i fumetti della prima battaglia (la mano, la difesa, il pareggio a chi difende) e la spiegazione
+  del pareggio (`seen.tie`).
+- **Testi**: anche quelli della prova vanno in `locales/it.js`, `en.js` ed `es.js` (lo richiede `npm run i18n`).
+- **Sfida tra due telefoni con la variante** (dopo la prova contro il computer):
+  - le mani si ricalcolano su tutti e due i telefoni dal seme comune e dalle mosse, come ora la carta in cima.
+    Nessuno dei due telefoni mostra la mano dell'altro;
+  - ogni carta della mano ha una **forma**: cerchio, triangolo o quadrato (basta, la mano è di 3; niente colori). Chi
+    attacca dice la forma e poi la statistica ("triangolo, cancerogeno"), chi difende dice solo la sua forma
+    ("quadrato"), e ognuno tocca sul suo telefono la carta coperta dell'altro con quella forma;
+  - la forma è della carta, non del posto sullo schermo: se riordini la mano, ogni carta tiene la sua. La carta
+    pescata prende la forma di quella appena giocata, così le tre forme sono sempre tutte diverse;
+  - la mossa diventa carta + statistica dell'attaccante e carta del difensore. Si alza `PROTO` in `pvp.js`, così un
+    telefono con le regole vecchie rifiuta il QR. Il QR porta 8 carte invece di 10;
+  - il codice di controllo e "Annulla ultimo turno" restano come ora.
+- **Se la variante sostituisce la modalità attuale**: si toglie l'interruttore "admin" e il codice della modalità
+  vecchia, i mazzi passano a 8 carte (l'editor ne chiede 8), si aggiornano [modalita-sfida.md](modalita-sfida.md),
+  [decisioni.md](decisioni.md) e [CLAUDE.md](../CLAUDE.md).
+
+## Ordine di lavoro
+
+1. **Motore puro della variante, con i test** (accanto a `js/battle.js`, che resta per la modalità normale): mani,
+   pesca, scelta di carta e statistica, pareggio a chi difende, fine partita a 30 turni con le carte in tutto,
+   difesa del computer. Stesso seme e stesse scelte = stessa partita.
+2. **Simulatore in `tools/`** e **mazzi dei nemici da 8**: scelti, ordinati per difficoltà, con il test.
+3. **Interruttore "admin"** in `js/duel.js` (puro, con test), e le prime 8 carte del mazzo.
+4. **Schermata**: la mano (misure, ombra, lerp, riordino, varco), il gioco con tocco e trascinamento, il volo nello
+   slot, la mano che scende e risale, le barre, il ripensamento, la difesa, i conteggi senza piatto.
+5. Testi in tre lingue, `sw.js` (`CACHE` e i file nuovi in `APP`), `modulepreload` in `index.html` per i moduli nuovi,
+   prova nel browser a 390×844 e 320×568.

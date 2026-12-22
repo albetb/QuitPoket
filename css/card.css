@@ -27,28 +27,40 @@
   --hex:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2017.32%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M8.66%200%2017.32%205v10L8.66%2020%200%2015V5z%22%2F%3E%3Cpath%20d%3D%22M8.66%2020v10%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .r-0{--art:color-mix(in srgb,var(--rc) 55%,var(--ink))}
 .front,.info{color:var(--ink);border:3.2cqw solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--frame) border-box;box-shadow:var(--fin),0 8px 20px var(--sh);padding:4.6cqw 4.6cqw 5cqw;display:flex;flex-direction:column;gap:2.5cqw}
-.c-top{display:flex;justify-content:space-between;align-items:center;font:800 6.5cqw/1 Nunito,sans-serif;color:var(--mute)}
-.c-rar{display:flex;gap:1.2cqw}
-.c-rar i{width:4cqw;height:4cqw;transform:rotate(45deg);border-radius:.8cqw;background:var(--rc)}
-.c-rar .star{width:8cqw;height:8cqw;margin:-2cqw -1cqw;filter:drop-shadow(0 .6cqw .8cqw color-mix(in srgb,var(--rc) 55%,transparent))}
+.c-rar{--rm:4cqw}
 .c-art{position:relative;flex:1;border-radius:3cqw;background:radial-gradient(circle at 35% 30%,var(--card),var(--inset) 80%);box-shadow:inset 0 1px 4px var(--sh);display:grid;place-items:center;overflow:hidden}
-.c-art svg{position:relative;width:86%;height:86%}
+/* the molecule is the panel's own svg (">"): the Legendary's star in the rarity symbol is an svg in the panel too */
+.c-art>svg{position:relative;width:86%;height:86%}
 :is(.r-1,.r-2,.r-3) .c-art{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rc) 3%,var(--card)),color-mix(in srgb,var(--rc) 12%,var(--inset)) 85%)}
-/* The hexagons: the rarity colour seen through a mask (one pattern for every rarity and theme). They stay under
-   the molecule by painting order (both positioned, the molecule later), not with isolation or z-index, which
-   made building the collection grid twice as slow. */
-:is(.r-2,.r-3) .c-art::before{content:"";position:absolute;inset:0;background:var(--rc);opacity:.15;-webkit-mask:var(--hex) center/7cqw 12.12cqw;mask:var(--hex) center/7cqw 12.12cqw}
-.r-3 .c-art::before{opacity:.2}
+/* The hexagons (.c-wall, Rare and Epic): a bitmap in the rarity's colour (--hexes, drawn by card.js with the colour
+   of base.css), not the colour through a mask nor an SVG image: both were painted again at every frame on the Epic's
+   back wall, which moves (parallax) and changes scale with the carried card; a bitmap is only moved. They stay under
+   the molecule by painting order (both positioned, the molecule later), not with isolation or z-index, which made
+   building the collection grid twice as slow. */
+.c-wall{position:absolute;inset:0;background:var(--hexes) center/7cqw 12.12cqw;opacity:.15}
+.r-3 .c-wall{opacity:.2}
+/* The rarity in the panel's upper corner, as the formula is in the lower one; drawn after the molecule, so over it
+   (painting order, no z-index). It does not move with the parallax: only the molecule and the wall do. Where it is,
+   no molecule of the catalogue reaches it (the nearest: Stirene, o-Toluidina). The missing card's silhouette puts
+   it at the same place (album.css). */
+.c-art>.c-rar{position:absolute;top:3.4cqw;right:3.6cqw}
 .c-form{position:absolute;right:3.2cqw;bottom:2.6cqw;font:800 5.8cqw/1 Nunito,sans-serif;color:var(--ink);opacity:.62}
 /* Every name stays on one line and shrinks to fit it (84cqw of text space; --len, set by card.js). */
 .c-name{font:900 min(9.5cqw,calc(84cqw / (var(--len,10) * .6)))/1.1 Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-height:10.5cqw;display:flex;align-items:flex-end}
 .c-fam{font:900 5.6cqw/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5cqw;white-space:nowrap;color:color-mix(in srgb,var(--rc) 60%,var(--ink));min-height:5.6cqw;margin-top:-1cqw}
 .r-0 .c-fam{color:var(--mute)}
-.c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2cqw;padding-top:2cqw;border-top:.6cqw solid var(--line)}
-.c-stats>span{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;color:var(--ink)}
-.c-stats>span.off .si{opacity:.2}
-.c-stats .si{display:block;width:9cqw;height:9cqw;background:currentColor;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.c-stats .sbar{width:100%;height:2.4cqw}
+/* A stat is its bar (card.js), with the icon above it (::before) and the notches between the six steps (::after).
+   The row leaves the icons' room above the bars (2 + 9 + 1.2cqw). The bar: the track, the filled part over it (ending
+   straight; only the bar's own ends are round, so a full bar is round on both); its value is a class (.v1 … .v6,
+   card.js: length and colour). No long declaration here holds a var(): one that does is parsed again for every
+   element, and the bars of a grid took some 20% of its time for it. The notches are a fixed pattern one pixel wider
+   than the bar (the one after the last step falls outside it), in currentColor (the card's colour). */
+.c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2cqw;padding-top:12.2cqw;border-top:.6cqw solid var(--line)}
+.st{position:relative;display:block;height:2.4cqw;border-radius:99px;color:var(--card);background-color:var(--line);background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;background-size:0 100%}
+.st.est{background-image:repeating-linear-gradient(-45deg,var(--fill) 0 3px,color-mix(in srgb,var(--fill) 35%,transparent) 3px 6px)}
+.st::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),currentColor calc(100%/6 - 1px) calc(100%/6)) 0 0/calc(100% + 1px) 100% no-repeat}
+.st::before{content:"";position:absolute;left:50%;bottom:calc(100% + 1.2cqw);width:9cqw;height:9cqw;margin-left:-4.5cqw;background:var(--ink);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.st.off::before{opacity:.2}
 .sbar{position:relative;display:block;border-radius:99px;background:var(--line);overflow:hidden;--fill:color-mix(in srgb,var(--bad) clamp(0%,calc((var(--v) * 6 - 1) / 5 * 100%),100%),#f2c230)}
 /* The filled part ends straight: only the bar's own ends are round (overflow), so a full bar is round on both.
    The notches are a pattern one pixel wider than the bar, so the one after the last segment falls outside it. */
@@ -81,51 +93,39 @@
   -webkit-mask:var(--hex) center/7cqw 12.12cqw,linear-gradient(#000 15%,rgba(0,0,0,.22));-webkit-mask-composite:source-in;
   mask:var(--hex) center/7cqw 12.12cqw,linear-gradient(#000 15%,rgba(0,0,0,.22));mask-composite:intersect}
 .r-4 .c-art{background:none;box-shadow:none}
+/* In a grid only the cards on screen shine (.lit, card.js watchShine): off screen they have no sheen running. */
+:is(.agrid,.dkgrid) :is(.r-3,.r-4):not(.lit) .front::after{animation:none}
 @keyframes sheen{0%{transform:translateX(-90%)}60%,100%{transform:translateX(30%)}}
 /* Parallax (docs/animazioni.md): the Epic panel is a window onto a hollow, the Legendary molecule stands raised
-   over the card. A fake 3D (a real translateZ needs preserve-3d, which the panel's overflow and the faces flatten, and
-   one more layer for each card): each plane is moved, on the card's own plane, where a layer at height z would be seen
-   from the card's angles: z·tan θ (capped).
-   Epic: the hexagons are the back wall, deep (--wall-z), the molecule halfway (--mol-z); both move the other way and
-   more than the frame, cut by the window's edge, whose shadow (::after) lies over them as over the inside of a box.
-   Legendary: the molecule goes the same way as the turn (--mol-z > 0) and casts its shadow on the card, which stays
-   on the card's plane: lit from above left, it falls a little to the lower right and slides out from under the
-   molecule as the card leans, which is what makes it read as raised.
-   The angles: --tilt-x/-y (the card carried in the carousel, rail.js; a card flying in a battle, flight.js),
-   --turn (the flip, transitioned with the card's turn), --face (the back face is turned half a turn), --float-x/-y
-   (the card floating over its shadow, molfloat with ftfloat), --view (a slide off the carousel's middle, in slides:
-   seen sideways, as by an eye in front of the middle). Still, they are all zero, so a grid card stays as drawn.
-   The angles that move are set, transitioned and animated on the panel (.c-art: rail.js, flight.js, here) and are not
-   inherited: the molecule and the wall take them with an explicit inherit, and the tangents are registered numbers.
-   Inherited, set on the card or its slide at every frame, they made the browser redo the style of the whole card
-   (some 60 elements, ~10 ms a frame on a phone) to move one drawing; now 3 elements. */
-@property --tilt-x{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --tilt-y{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --turn{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --float-x{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --float-y{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --view{syntax:'<number>';inherits:false;initial-value:0}
-@property --tx{syntax:'<number>';inherits:false;initial-value:0}
-@property --ty{syntax:'<number>';inherits:false;initial-value:0}
+   over the card. A fake 3D (a real translateZ needs preserve-3d, which the panel's overflow and the faces flatten):
+   each plane is moved, on the card's own plane, where a layer at height z would be seen from the card's angles:
+   z·tan θ, capped (card.js lean(), leanStyle()).
+   Epic: the hexagons are the back wall (.c-wall), deep (--wall-z), the molecule halfway (--mol-z); both move the
+   other way and more than the frame, cut by the window's edge, whose shadow (::after) lies over them as over the
+   inside of a box. Legendary: the molecule goes the same way as the turn (--mol-z > 0) and casts its shadow on the
+   card, which stays on the card's plane: lit from above left, it falls a little to the lower right and slides out
+   from under the molecule as the card leans, which is what makes it read as raised.
+   Moved by: the card carried in the carousel and the slides off its middle (rail.js), a card flying in a battle
+   (flight.js). Still, nothing is set, so a grid card stays as drawn. Not the flip (turning, the molecule ran to its
+   limit and swung back with the card's bounce: on a flat card it read as the drawing sliding off), nor a card
+   floating in a pack or a battle (2 px, not seen, for a face drawn again at every frame).
+   The offsets are written by JS as plain translate and filter values; only the heights are custom properties, and
+   they never change. Where they move, the molecule and the wall have a compositing layer of their own: moved, they
+   are not painted again, and the page is not split into layers again (with the collection's grid behind the sheet,
+   a few ms a frame). Measured: changing custom properties at every frame redid the style of the whole card when
+   inherited, and repainted the wall (an element with an image) even on its own layer. */
 .r-3{--mol-z:-14cqw;--wall-z:-32cqw}.r-4{--mol-z:20cqw}
-:is(.r-3,.r-4).flipped .c-art{--turn:180deg}
-.face.b{--face:180deg}
-:is(.r-3,.r-4) .c-art{transition:--turn .55s cubic-bezier(.3,.7,.3,1.2)}
-:is(.r-3,.r-4) .c-art svg,.r-3 .c-art::before{--tilt-x:inherit;--tilt-y:inherit;--turn:inherit;--float-x:inherit;--float-y:inherit;--view:inherit;
-  --ty:clamp(-1,tan(calc(var(--tilt-y) + var(--turn) + var(--face,0deg) + var(--float-y) + var(--view) * 14deg)),1);
-  --tx:clamp(-1,tan(calc(var(--tilt-x) + var(--float-x))),1)}
-:is(.r-3,.r-4) .c-art svg{translate:calc(var(--mol-z) * var(--ty)) calc(var(--mol-z) * -1 * var(--tx))}
-/* the wall is larger than the window, so its edge never shows */
-.r-3 .c-art::before{inset:-34cqw;translate:calc(var(--wall-z) * var(--ty)) calc(var(--wall-z) * -1 * var(--tx))}
+/* the wall is larger than its window by its largest move (32cqw × .5, TAN_MAX in card.js), so its edge never shows */
+.r-3 .c-wall{inset:-17cqw}
 .r-3 .c-art::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1.4cqw 3.5cqw light-dark(rgba(40,30,90,.22),rgba(0,0,0,.55))}
-/* The Legendary molecule: its golden glow, then its shadow on the card (where the card's plane is: the light's offset
-   less the molecule's own move). */
-.r-4 .c-art svg{filter:drop-shadow(0 0 2cqw light-dark(color-mix(in srgb,var(--rc) 30%,transparent),color-mix(in srgb,var(--rc) 45%,transparent)))
-  drop-shadow(calc(var(--mol-z) * (.1 - var(--ty))) calc(var(--mol-z) * (.14 + var(--tx))) 1.4cqw light-dark(rgba(90,60,0,.32),rgba(0,0,0,.6)))}
+/* The Legendary molecule: its golden glow, then its shadow on the card (leanStyle() writes the same, moved). */
+.r-4 .c-art>svg{--mol-glow:light-dark(color-mix(in srgb,var(--rc) 30%,transparent),color-mix(in srgb,var(--rc) 45%,transparent));--mol-shade:light-dark(rgba(90,60,0,.32),rgba(0,0,0,.6));
+  filter:drop-shadow(0 0 2cqw var(--mol-glow)) drop-shadow(calc(var(--mol-z) * .1) calc(var(--mol-z) * .14) 1.4cqw var(--mol-shade))}
 /* Raised, the Legendary molecule may go past its box, over the card. */
 .r-4 .c-art{overflow:visible}
-@keyframes molfloat{0%,100%{--float-x:1.8deg;--float-y:-2.5deg}50%{--float-x:-1.8deg;--float-y:2.5deg}}
-@media (prefers-reduced-motion:reduce){:is(.r-3,.r-4) .c-art svg,.r-3 .c-art::before{translate:none}}
+/* Their own layers where they move: the carousel's cards (front shown: a layer inside a face turned away could show
+   through it) and a card flying in a battle (.fl, flight.js). */
+:is(.cv-slide,.fl) :is(.r-3,.r-4):not(.flipped) .c-art>svg,:is(.cv-slide,.fl) .r-3:not(.flipped) .c-wall{will-change:translate}
 
 .info{font:600 6cqw/1.35 Nunito,sans-serif;color:var(--ink);overflow-y:auto;gap:3cqw}
 .info h4{margin:0;font:900 8.5cqw/1.1 Nunito,sans-serif}

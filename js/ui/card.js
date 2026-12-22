@@ -20,9 +20,21 @@ export const ICONS = {
   hex: svg('<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8v6.6M20 16.6l-5.7-3.3M4 16.6l5.7-3.3"/>'),
 };
 
-/** Rarity symbol: one diamond per level; the Legendary (top level) is a single rounded star with a light facet. */
-const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/></svg>';
-export const rarMark = r => r === RARITIES.length - 1 ? STAR : '<i></i>'.repeat(r + 1);
+/* ---- the rarity's symbol: the only place it is drawn (style: the .rmark block of base.css) ---- */
+// One diamond per level; the Legendary (top level) is a single rounded star with a light facet. Its colour is --rc:
+// a card sets it already, elsewhere the symbol sets it on itself.
+const LEGEND = RARITIES.length - 1;
+const star = (attrs = '') => `<svg class="rm-star" viewBox="0 0 24 24" aria-hidden="true"${attrs}><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/></svg>`;
+const rc = r => ` style="--rc:${RARITIES[r].color}"`;
+
+/** The whole symbol of rarity r, in its box (.rmark). cls: classes added (the place's size, --rm). own: false inside
+ *  a card, which gives the colour already (one inline style less on every card of a grid). */
+export const rarMark = (r, { cls = '', own = true } = {}) =>
+  `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${r === LEGEND ? star() : '<i></i>'.repeat(r + 1)}</span>`;
+
+/** One piece of the symbol: a diamond in the rarity's colour, or (star) the star of the Legendary. For the filters
+ *  (a diamond for every rarity: star false) and the deck's gems (one per card). */
+export const rarGem = (r, { star: s = true } = {}) => r === LEGEND && s ? star(rc(r)) : `<i class="rgem"${rc(r)}></i>`;
 
 const pad3 = n => String(n).padStart(3, '0');
 
@@ -30,28 +42,57 @@ export const rarityName = r => t('rarity.' + RARITIES[r].id);
 export const statName = id => t('stat.' + id);
 export const familyName = id => t('family.' + id);
 
-const bar = (v, est) => `<b class="sbar${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>`;
 
-// The stat icons on a card are one masked element each (the drawing of ICONS as an image, one rule per stat
-// added once here): an inline SVG is 3-5 nodes, five on every card, and grids of cards were made of them for a third.
+// A stat on a card is one element, its bar, with the icon as its ::before (the drawing of ICONS as a mask image,
+// one rule per stat added once here): it was a column, an icon, a bar and the bar's two pseudo-elements, 25 boxes of
+// a card's ~45, and some 40% of the time to build a grid of cards.
 if (typeof document !== 'undefined') {
   const url = id => `url("data:image/svg+xml,${encodeURIComponent(ICONS[id].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}")`;
-  const css = STATS.map(st => `.si-${st.id}{-webkit-mask-image:${url(st.id)};mask-image:${url(st.id)}}`).join('');
-  document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
+  const css = STATS.map(st => `.st-${st.id}::before{-webkit-mask-image:${url(st.id)};mask-image:${url(st.id)}}`).join('')
+    // A bar's value is a class (.v1 … .vN): its length and its colour, yellow to red, without custom properties.
+    + Array.from({ length: STAT_MAX }, (_, i) => i + 1).map(v =>
+      `.st.v${v}{background-size:${+(v / STAT_MAX * 100).toFixed(3)}% 100%;--fill:color-mix(in srgb,var(--bad) ${+((v - 1) / (STAT_MAX - 1) * 100).toFixed(3)}%,#f2c230)}`).join('');
+  document.head.insertAdjacentHTML('beforeend', `<style>${css}${hexRules()}</style>`);
+}
+
+/** The hexagons of the Rare and Epic panels (card.css, --hexes), in the rarity's colour as base.css gives it (read
+ *  from the page: the colours are written only there; those two are the same in both themes). A bitmap drawn here,
+ *  5 times the tile (sharp up to a 350 px card at 3x): an SVG image was drawn again at every frame on the Epic's back
+ *  wall, which moves and changes scale with the carried card; a bitmap is only moved. */
+function hexRules() {
+  const probe = document.createElement('i'), cv = document.createElement('canvas'), k = 5;
+  document.documentElement.append(probe);
+  cv.width = Math.round(17.32 * k); cv.height = 30 * k;
+  const g = cv.getContext('2d');
+  const css = [2, 3].map(r => {
+    probe.style.color = RARITIES[r].color;
+    g.setTransform(cv.width / 17.32, 0, 0, cv.height / 30, 0, 0);
+    g.clearRect(0, 0, 17.32, 30);
+    g.strokeStyle = getComputedStyle(probe).color;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(8.66, 0); g.lineTo(17.32, 5); g.lineTo(17.32, 15); g.lineTo(8.66, 20); g.lineTo(0, 15); g.lineTo(0, 5); g.closePath();
+    g.moveTo(8.66, 20); g.lineTo(8.66, 30);
+    g.stroke();
+    return `.r-${r}{--hexes:url("${cv.toDataURL('image/png')}")}`;
+  }).join('');
+  probe.remove();
+  return css;
 }
 
 function statsRow(c) {
   return STATS.map(st => {
     const v = c.stats[st.id] || 0, est = c.est?.includes(st.id);
-    return `<span class="${v ? '' : 'off'}" title="${t(est ? 'card.statEst' : 'card.stat', { stat: statName(st.id), v, max: STAT_MAX })}"><i class="si si-${st.id}"></i>${bar(v, est)}</span>`;
+    return `<b class="st st-${st.id} v${v}${v ? '' : ' off'}${est ? ' est' : ''}"></b>`;
   }).join('');
 }
 
-/** Front: number and rarity; molecule with the formula in its corner; name, family; statistics. */
-export function front(c, total) {
+/** Front: the molecule from the top, with the rarity in its upper corner and the formula in the lower one; name,
+ *  family; statistics. No serial number (docs/decisioni.md): the collection is followed in the binder. */
+export function front(c) {
   const len = [...c.name].length;
-  return `<div class="face front"><div class="c-top"><span>${pad3(c.id)} / ${total}</span><span class="c-rar" title="${rarityName(c.rarity)}">${rarMark(c.rarity)}</span></div>
-<div class="c-art">${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span></div>
+  return `<div class="face front">
+<div class="c-art">${c.rarity === 2 || c.rarity === 3 ? '<i class="c-wall"></i>' : ''}${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span>${rarMark(c.rarity, { cls: 'c-rar', own: false })}</div>
 <div class="c-name" style="--len:${len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
 <div class="c-stats">${statsRow(c)}</div></div>`;
 }
@@ -67,19 +108,65 @@ export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
  * Full card. mode 'album': front + info back. mode 'deal': cover first, front on flip.
  * mode 'flat': the front only, with no 3D turn, for grids of cards that never turn (no compositing layer each).
  */
-export function cardHTML(c, total, { mode = 'album', tag = 'div', attrs = '' } = {}) {
+export function cardHTML(c, { mode = 'album', tag = 'div', attrs = '' } = {}) {
   const R = RARITIES[c.rarity];
-  if (mode === 'flat') return `<${tag} class="tcard flat r-${c.rarity}" style="--rc:${R.color}" ${attrs}>${front(c, total)}</${tag}>`;
+  if (mode === 'flat') return `<${tag} class="tcard flat r-${c.rarity}" style="--rc:${R.color}" ${attrs}>${front(c)}</${tag}>`;
   const faces = mode === 'deal'
-    ? front(c, total).replace('face front', 'face b front') + cover().replace('face b cover', 'face cover')
-    : front(c, total) + info(c);
+    ? front(c).replace('face front', 'face b front') + cover().replace('face b cover', 'face cover')
+    : front(c) + info(c);
   return `<${tag} class="tcard r-${c.rarity}" style="--rc:${R.color}" ${attrs}><div class="in">${faces}</div></${tag}>`;
 }
 
 /** Missing card. With `rarity` (detail carousel) it also shows the rarity's border and symbol, faded. */
 export const missingHTML = (c, rarity = false) => rarity
-  ? `<div class="miss rar" style="--rc:${RARITIES[c.rarity].color}">${ICONS.hex}<b>${pad3(c.id)}</b><span class="c-rar">${rarMark(c.rarity)}</span></div>`
+  ? `<div class="miss rar" style="--rc:${RARITIES[c.rarity].color}">${ICONS.hex}<b>${pad3(c.id)}</b>${rarMark(c.rarity, { cls: 'c-rar', own: false })}</div>`
   : `<div class="miss">${ICONS.hex}<b>${pad3(c.id)}</b></div>`;
 
 export const packHTML = (label = '') =>
   `<div class="pack">${ICONS.hex}${label ? `<span class="band">${label}</span>` : ''}</div>`;
+
+/* ---- parallax of the Epic and Legendary molecule (card.css) ---- */
+// A plane at height z over a card turned by θ is seen moved by z·tan θ on the card: the molecule (--mol-z) and the
+// Epic's back wall (--wall-z), from the card's angles (degrees: ax around the horizontal axis, ay around the
+// vertical one). Capped, as a tilt of ~27°: the wall is made that much larger than its window.
+const TAN_MAX = .5;
+const tanOf = deg => Math.max(-TAN_MAX, Math.min(TAN_MAX, Math.tan(deg * Math.PI / 180)));
+const n3 = v => +v.toFixed(3);
+
+/**
+ * The inline styles that set the parallax for the angles: { mol: {translate, filter?}, wall: {translate} }. The
+ * Legendary's molecule also casts its shadow on the card, which stays on the card's plane: the light's offset (.1, .14)
+ * less the molecule's own move. Written as plain values from JS, never as custom properties that change: a change of
+ * custom property repaints an element with an image (the wall), even on its own layer.
+ */
+export function leanStyle(legend, ax, ay) {
+  const tx = tanOf(ax), ty = tanOf(ay);
+  const mol = { translate: `calc(var(--mol-z) * ${n3(ty)}) calc(var(--mol-z) * ${n3(-tx)})` };
+  if (legend) mol.filter = `drop-shadow(0 0 2cqw var(--mol-glow)) drop-shadow(calc(var(--mol-z) * ${n3(.1 - ty)}) calc(var(--mol-z) * ${n3(.14 + tx)}) 1.4cqw var(--mol-shade))`;
+  return { mol, wall: { translate: `calc(var(--wall-z) * ${n3(ty)}) calc(var(--wall-z) * ${n3(-tx)})` } };
+}
+
+/** Lean the molecule (and wall) of a card's panel `art` (.c-art of an Epic or Legendary card); 0, 0 puts it back. */
+const leaning = new WeakMap(); // panel -> the angles' key it was last set to (nothing written when unchanged)
+export function lean(art, ax, ay) {
+  const key = `${n3(tanOf(ax))},${n3(tanOf(ay))}`;
+  if ((leaning.get(art) ?? '0,0') === key) return;
+  leaning.set(art, key);
+  const L = leanStyle(!!art.closest('.r-4'), ax, ay), mol = art.querySelector(':scope>svg'), wall = art.querySelector('.c-wall');
+  if (mol) Object.assign(mol.style, L.mol);
+  if (wall) Object.assign(wall.style, L.wall);
+}
+
+/* ---- the sheen of Epic and Legendary cards in a grid (card.css) ---- */
+// Only the cards on screen shine (.lit): the others are paused. Measured: a card laid out just off screen (the margin
+// of content-visibility) does not get its sheen on the compositor, and its animation, run by the page instead, drew
+// it and split the whole page into layers again at every frame, for as long as the grid was there (even under the
+// card detail). A paused animation asks for no frames.
+let shineIO = null;
+const shining = new WeakSet();
+/** Watch the shining cards of a grid just (re)built: call it after every change of its HTML. */
+export function watchShine(root) {
+  if (typeof IntersectionObserver === 'undefined') return;
+  shineIO ??= new IntersectionObserver(es => { for (const e of es) e.target.classList.toggle('lit', e.isIntersecting); });
+  for (const c of root.querySelectorAll('.tcard.r-3, .tcard.r-4')) if (!shining.has(c)) { shining.add(c); shineIO.observe(c); }
+}

@@ -142,7 +142,7 @@ const MANY_GAP = 110;
 function showCard() {
   const r = res[idx], i = idx - res.findIndex(c => c.pack === r.pack), n = res.filter(c => c.pack === r.pack).length;
   const step = packs > 1 ? t('packs.stepMany', { p: r.pack + 1, np: packs, i: i + 1, n }) : t('packs.step', { i: i + 1, n });
-  dealt = deal(stage(), r.card, catalog.length, { step, glow, from: 'left' });
+  dealt = deal(stage(), r.card, { step, glow, from: 'left' });
 }
 
 /** A tap on the card: turn it, or (already turned) go to the next card or the summary. */
@@ -172,7 +172,7 @@ function holdTick() {
 function stopHold() { clearTimeout(holdT); holdT = null; }
 
 function tile(r, i, flat) {
-  const card = flat ? cardHTML(r.card, catalog.length, { mode: 'flat' }) : cardHTML(r.card, catalog.length);
+  const card = flat ? cardHTML(r.card, { mode: 'flat' }) : cardHTML(r.card);
   return `<div class="tile" style="animation-delay:${i * 60}ms">${r.isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${card}</div>`;
 }
 

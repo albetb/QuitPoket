@@ -60,9 +60,15 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 /* The info button of the packs tab fades out while a pack is opened (js/ui/packs.js) and back in afterwards. */
 #openRates{transition:opacity .35s ease,transform .35s cubic-bezier(.3,.7,.3,1),visibility 0s}
 body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .35s ease,visibility 0s .35s}
-.rmark{display:inline-flex;align-items:center;gap:5px;min-height:18px}
-.rmark i{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:var(--rc)}
-.rmark .star{width:20px;height:20px}
+/* The rarity's symbol (card.js rarMark: the whole symbol in its box; rarGem: one diamond, or the star): the only
+   style it has. Every measure follows --rm, the side of a diamond, which is all a place sets (the card 4cqw, the
+   filters and the deck's gems 10px, here 11px); the colour is --rc. The star takes the room of one diamond (its
+   centre where a diamond's would be), so it lines up with the first diamond of the others, and it is as tall as a
+   diamond: a diamond turned and rounded is ~1.23 sides tall, the star fills ~78% of its box, so its box is 1.58
+   sides (measured on the pixels, on the card and in the tables). */
+.rmark{--rm:11px;display:inline-flex;align-items:center;gap:calc(var(--rm) * .4)}
+.rmark>i,.rgem{flex:none;display:block;width:var(--rm);height:var(--rm);transform:rotate(45deg);border-radius:calc(var(--rm) * .22);background:var(--rc)}
+.rm-star{flex:none;display:block;width:calc(var(--rm) * 1.58);height:calc(var(--rm) * 1.58);margin:calc(var(--rm) * -.29);filter:drop-shadow(0 calc(var(--rm) * .15) calc(var(--rm) * .2) color-mix(in srgb,var(--rc) 55%,transparent))}
 .bonus td.grp{font-weight:900;vertical-align:middle}
 /* pull rates: each group is one row, its rarities stacked in lines of the same height; the marks start at the
    left of a box as wide as the widest (4 gems), centred in the column, the star centred on the first gem */
@@ -71,10 +77,8 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 .rates .rbox{width:62px;margin:0 auto}
 .rates .rbox .rl{justify-content:flex-start}
 .popin p.rates-pity{margin-top:5px}
-/* marks in the info tables: same height for gems and star (rows stay even), the first gem's corner inside the cell,
-   the star centred on the first gem */
+/* marks in the info tables: same height for every rarity (rows stay even), the first gem's corner inside the cell */
 .bonus .rmark{height:20px;padding-left:2px;vertical-align:middle}
-.bonus .rmark .star{margin-left:-4.5px}
 .popicon{display:grid;place-items:center;min-height:64px}
 .popicon svg{width:64px;height:64px;overflow:visible}
 /* Special event (ui/event.js): one drawing per gift, with its amount */

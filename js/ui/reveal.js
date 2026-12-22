@@ -115,10 +115,10 @@ export function swap(stage, html) {
  * from: 'below' (it comes up from below) or 'left' (it comes in from the left, as in a battle, and the card before it,
  * if still on the stage, leaves to the right: pack opening and crafting).
  */
-export function deal(stage, card, total, { step, glow, from = 'below' }) {
+export function deal(stage, card, { step, glow, from = 'below' }) {
   // The card floats over its shadow, as in a battle (flight.js), and jumps as it turns.
   const leaving = swap(stage, `<div class="step">${step}</div>
-<div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(card, total, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` })}</div></div>
+<div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(card, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` })}</div></div>
 <div class="rname">&nbsp;</div>
 <div class="tag"></div>
 <div class="hint">${t('reveal.tapFlip')}</div>`);

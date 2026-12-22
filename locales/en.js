@@ -192,8 +192,6 @@ export default {
   'family.inorganic_gases': 'Inorganic gases',
   'family.metals': 'Metals',
   'family.radioisotopes': 'Radioisotopes',
-  'card.stat': '{stat}: {v}/{max}',
-  'card.statEst': '{stat}: {v}/{max} (estimate)',
   'card.where': 'Where it’s found',
 
   // ---- "i" sheet: stats and sources ----

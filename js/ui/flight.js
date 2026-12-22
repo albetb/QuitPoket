@@ -1,11 +1,12 @@
 // The cards of a battle in motion (fight.js): dealt onto the field, sliding in from their side; flown into a deck;
 // the deck's box pulsing as each one lands. The geometry is pure (tests/flight.test.js); the functions at the bottom
-// run it with the Web Animations API, on transform and opacity only (filter only on the box that pulses).
+// run it with the Web Animations API, on transform and opacity only (filter only on the box that pulses and the Legendary molecule's shadow).
 //
 // The flight comes from lootislife-rpg (FlightRules, CardFlights): a cubic Bézier whose two ends say which way the
 // card leaves and which way it arrives. Its head (the top edge) points along the curve all the way, so a curve that
 // turns smoothly turns the card smoothly; the more it has to turn, the longer the handles, so the arc widens to give
 // it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
+import { leanStyle } from './card.js';
 
 /** How long a card takes to fly into a deck, and a small one from the pot (ms). */
 export const FLY_MS = 640, MINI_MS = 480;
@@ -110,11 +111,11 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const p = kind === 'lob' ? lob(a, b) : intoDeck(a, b);
   const side = Math.sign(b.x - a.x) || -1;
   const steps = samples(p, kind === 'lob' ? { n: 24, small, pop: .25 } : { small });
-  const card = [], sh = [], lean = [];
+  const card = [], sh = [], lean = [], legend = !!node.matches?.('.r-4, .r-4 *') || !!node.querySelector?.('.r-4');
   for (const k of steps) {
     // In the air it leans back (its head into the deck) and rolls toward where it goes.
     const t = tf(k.x, k.y, k.r, k.s, 20 * k.lift, -16 * side * k.lift);
-    lean.push({ '--tilt-x': `${(20 * k.lift).toFixed(2)}deg`, '--tilt-y': `${(-16 * side * k.lift).toFixed(2)}deg` });
+    lean.push(leanStyle(legend, 20 * k.lift, -16 * side * k.lift));
     const fadeIn = kind === 'lob' ? Math.min(1, k.u / .15) : alpha + (1 - alpha) * Math.min(1, k.u / .35);
     const opacity = Math.min(fadeIn, k.u > .86 ? 1 - (k.u - .86) / .14 : 1);
     card.push({ transform: t, opacity });
@@ -126,10 +127,14 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const opts = { duration: ms, delay, easing: 'linear', fill: 'backwards' };
   const anim = el.animate(card, opts);
   shade.animate(sh, opts);
-  // An Epic or Legendary card's molecule leans with it (parallax, card.css): a separate animation, so the card's own
-  // stays on the compositor, and on its panel (the angles are not inherited: on the card they redid the
-  // style of all of it at every frame).
-  for (const m of node.querySelectorAll?.(':is(.r-3,.r-4) .c-art') || []) m.animate(lean, opts);
+  // An Epic or Legendary card's molecule (and the Epic's wall) leans with it (parallax, card.css): animations of
+  // their own translate (and the Legendary's shadow), so the card's own stays on the compositor.
+  const art = still() ? null : node.querySelector?.(':is(.r-3,.r-4) .c-art');
+  if (art) {
+    const mol = art.querySelector(':scope>svg'), wall = art.querySelector('.c-wall');
+    if (mol) mol.animate(lean.map(L => L.mol), opts);
+    if (wall) wall.animate(lean.map(L => L.wall), opts);
+  }
   if (onStart) setTimeout(onStart, delay);
   // It lands when the animation ends, or at the latest a moment after its time (an animation that never ends, in a
   // page that stopped drawing, still counts the card).

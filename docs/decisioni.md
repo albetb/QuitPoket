@@ -255,8 +255,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   nell'angolo; gli isotopi con la notazione nucleare (²³⁵₉₂U): numero di massa in alto, pieno, numero atomico in
   basso, più tenue, in colonna a sinistra staccata dal simbolo, e niente numero nell'angolo.
   Miscele: cresoli → o-cresolo; diossine → TCDD (il CAS del foglio).
-- **Carta, fronte**: in alto il numero (es. 007 / 111) e il simbolo della rarità; il riquadro con la molecola e la
-  formula chimica piccola nel suo angolo in basso a destra; il nome (sempre su una riga: si rimpicciolisce
+- **Carta, fronte**: niente numero di serie (la collezione si segue dal raccoglitore; il numero resta nella griglia,
+  nella sagoma delle carte mancanti e nei testi della creazione). Il riquadro con la molecola parte dall'alto, con il
+  simbolo della rarità nel suo angolo in alto a destra (fermo, anche con la parallasse; nella sagoma della carta
+  mancante sta nello stesso punto) e la formula chimica piccola in quello in basso a destra; il nome (sempre su una riga: si rimpicciolisce
   quanto serve); sotto il nome la **famiglia chimica** (colonna `famiglia` del foglio: 16
   famiglie, es. Aldeidi, IPA, Metalli), nel colore della rarità; in fondo le statistiche.
 - **Rarità come materiali**: ogni rarità aggiunge qualcosa alla precedente. Tutte: cornice sfumata (più chiara in
@@ -269,11 +271,15 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   la molecola sta dietro, gli esagoni ancora più dietro (si spostano al contrario, più della molecola, tagliati dal
   bordo della finestra, che fa ombra su tutti e due). Leggendaria: la molecola è **in rilievo** (si sposta nello stesso
   verso, sopra la carta, e può uscire dal suo riquadro) e fa **ombra sulla carta**: l'ombra resta sulla carta e la
-  molecola se ne stacca quando la carta si inclina. Solo con il movimento dato col dito o dalle animazioni (carosello
-  della collezione, giro della carta, carta che fluttua all'apertura e in battaglia, carte che volano nella sfida):
-  niente giroscopio. Con "riduci animazioni" è spenta (l'ombra della Leggendaria resta, ferma).
+  molecola se ne stacca quando la carta si inclina. Solo con il movimento dato col dito o dalle animazioni (carta presa
+  e carte di lato nel carosello della collezione, carte che volano nella sfida): niente giroscopio. **Non quando la
+  carta si gira** (la molecola scivolava fino al bordo e tornava indietro col rimbalzo: innaturale) **né quando
+  fluttua** (2 px, non si vedevano, e la carta si ridisegnava di continuo). Con "riduci animazioni" è spenta (l'ombra
+  della Leggendaria resta, ferma).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
+  Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
+  "i" del dettaglio.
 - **Carta**: retro con solo descrizione e "dove si trova".
   Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0

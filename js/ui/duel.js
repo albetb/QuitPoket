@@ -8,7 +8,7 @@ import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, pow
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, ICONS, rarityName, statName } from './card.js';
+import { cardHTML, packHTML, ICONS, rarityName, statName, watchShine, rarGem } from './card.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 
@@ -32,9 +32,7 @@ const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
 /** Ten diamonds (a star for the Legendary) in the colours of the deck's rarities, rarest first (five a row). */
 const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
-  .map(c => c.rarity === RARITIES.length - 1
-    ? `<svg class="gem-star" viewBox="0 0 24 24" aria-hidden="true" style="color:${RARITIES[c.rarity].color}"><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`
-    : `<i style="background:${RARITIES[c.rarity].color}"></i>`).join('');
+  .map(c => rarGem(c.rarity)).join('');
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
  *  deck editor, larger; three digits
@@ -150,7 +148,8 @@ function openDeck(i) {
   if (gk !== gridKey) {
     gridKey = gk;
     const cards = owned.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || a.id - b.id);
-    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-pressed="${pick.has(c.id)}" aria-label="${esc(c.name)}">${cardHTML(c, catalog.length, { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span></button>`).join('');
+    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-pressed="${pick.has(c.id)}" aria-label="${esc(c.name)}">${cardHTML(c, { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span></button>`).join('');
+    watchShine($('dkGrid'));
   } else {
     for (const b of $('dkGrid').children) { b.setAttribute('aria-pressed', pick.has(+b.dataset.id)); b.hidden = false; }
   }
@@ -189,7 +188,7 @@ function renameEnd() {
 
 function chips() {
   $('dkRar').innerHTML = `<button data-r="in" aria-pressed="${fIn}">${ICONS.owned}${t('deck.inDeck')}</button>` +
-    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}"><i style="background:${R.color}"></i>${rarityName(i)}</button>`).join('');
+    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}">${rarGem(i, { star: false })}${rarityName(i)}</button>`).join('');
   $('dkStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}">${ICONS[s.id]}${statName(s.id)}</button>`).join('');
 }
 
