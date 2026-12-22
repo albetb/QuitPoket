@@ -84,7 +84,7 @@
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}
 .tag{font:900 18px Nunito,sans-serif;padding:6px 16px;border-radius:99px;min-height:36px;opacity:0;transform:scale(.8);transition:opacity .25s .3s,transform .25s .3s}
 .tag.show{opacity:1;transform:none}
-.tag.new{background:var(--bad);color:#fff;box-shadow:0 6px 16px rgba(229,83,75,.35)}
+.tag.new{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(18,169,196,.35)}
 .tag.dup{background:var(--card);color:#8b5cf6;box-shadow:0 4px 12px var(--sh)}
 .rname{font:900 16px Nunito,sans-serif;letter-spacing:.4px;text-transform:uppercase}
 .summary{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}

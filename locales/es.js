@@ -251,7 +251,6 @@ export default {
   'duel.reward': { one: 'Premio: {n} sobre', other: 'Premio: {n} sobres' },
   'duel.won': 'Ganada',
   'duel.bossToday': 'El jefe de hoy',
-  'duel.hours': '{h}h',
   'duel.nextPack': { one: 'Nuevo premio en {n} hora', other: 'Nuevo premio en {n} horas' },
   'duel.pvp': 'Desafía a un amigo',
   'duel.pvpLocked': 'Gana la primera batalla para desbloquearlo',

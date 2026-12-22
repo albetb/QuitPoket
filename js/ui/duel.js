@@ -69,13 +69,13 @@ function markHTML(r) {
   if (r === 'locked') return `<span class="bt-mark lock" title="${t('duel.locked')}">${LOCK}</span>`;
   if (r === 'first' || r === 'daily') return `<span class="bt-mark pk" title="${t('duel.reward', { n: BATTLE_PACKS })}">${packHTML()}</span>`;
   if (r === 'none') return `<span class="bt-mark ok" title="${t('duel.won')}">${ICONS.owned}</span>`;
-  // 'done': grey pack, a ring filling up until midnight and the hours left (rounded up).
+  // 'done': grey pack and a ring filling up until midnight; the hours left (rounded up) are in the title.
   // The day's real length: 23 or 25 hours on the days the clocks change.
   const now = Date.now(), end = nextMidnight(now), h = Math.ceil((end - now) / HOUR);
   const elapsed = 1 - (end - now) / (end - startOfDay(now));
   // The ring is an SVG stroke, so its ends are rounded (pathLength 100: the dash is the percentage).
   const ring = `<svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle class="on" cx="23" cy="23" r="21" pathLength="100" stroke-dasharray="${(elapsed * 100).toFixed(1)} 100"/></svg>`;
-  return `<span class="bt-mark wait" title="${t('duel.nextPack', { n: h })}">${ring}${packHTML()}<b>${t('duel.hours', { h })}</b></span>`;
+  return `<span class="bt-mark wait" title="${t('duel.nextPack', { n: h })}">${ring}${packHTML()}</span>`;
 }
 
 function battlesHTML(d) {

@@ -251,7 +251,6 @@ export default {
   'duel.reward': { one: 'Reward: {n} pack', other: 'Reward: {n} packs' },
   'duel.won': 'Won',
   'duel.bossToday': 'Today’s boss',
-  'duel.hours': '{h}h',
   'duel.nextPack': { one: 'New reward in {n} hour', other: 'New reward in {n} hours' },
   'duel.pvp': 'Challenge a friend',
   'duel.pvpLocked': 'Win the first battle to unlock it',

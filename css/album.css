@@ -34,7 +34,7 @@
 .agrid .tile>.tcard,.agrid .tile>.miss{content-visibility:auto}
 .agrid .tcard{border-radius:5.5%/3.93%;box-shadow:0 8px 20px var(--sh)}
 .agrid .tile .front{box-shadow:var(--fin)}
-.new-dot{position:absolute;left:-4px;top:-6px;z-index:2;padding:0 7px;height:22px;border-radius:99px;background:var(--bad);color:#fff;font:900 11px/22px Nunito,sans-serif}
+.new-dot{position:absolute;left:-4px;top:-6px;z-index:2;padding:0 7px;height:22px;border-radius:99px;background:var(--teal);color:#fff;font:900 11px/22px Nunito,sans-serif}
 
 /* card detail sheet */
 /* carousel: the track bleeds to the sheet edges so the neighbours' borders show on both sides */
