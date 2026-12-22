@@ -266,7 +266,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   possedute), così scorrendo la carta non si sposta.
   **Una carta posseduta si trascina** (`rail.js`, come le carte in mano di lootislife-rpg): segue il dito con un
   piccolo ritardo, ruota e si inclina in 3D come tenuta dal punto dove la si è presa, si solleva dalla sua ombra, e
-  il carosello la segue; lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una
+  il carosello la segue (l'ombra la segue sotto); trascinata **può uscire dal pannello**, sopra il suo bordo e lo
+  sfondo (non se il pannello scorre, perché salterebbe in cima); lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una
   carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; le
   carte non trovate scorrono come prima, senza effetti.
 - **Pacchetto da aprire** (tab Pacchetti): ondeggia sopra la sua ombra; premuto e trascinato **non si apre**, segue

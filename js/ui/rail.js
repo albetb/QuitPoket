@@ -6,7 +6,8 @@
 // settles back into its slide.
 //
 // The row (`track`) moves with transform only; its parent clips it sideways (overflow-x: clip), so a carried card
-// may rise and turn over what is above and below it.
+// may rise and turn over what is above and below it; onHold(true) lets the page uncut it above that too (the sheet).
+// The shadow is the card's sibling: it follows the card's rise, turn and size, falling further as it is lifted.
 import { held, back, rest, settled, leverOf, TUNE } from './drag.js';
 
 const MOVE = 8;          // px before a press is a swipe and not a tap
@@ -19,9 +20,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /**
  * track: the row of slides (.cv-slide, data-i). carry(i): whether the card of slide i may be carried (yours).
  * onChange(i): the slide in the middle changes (on letting go, toward where it goes; with go()).
+ * onHold(on): a card is carried (true) or back in its slide (false).
  * Returns { go(i, smooth), active() }.
  */
-export function rail(track, { carry, onChange }) {
+export function rail(track, { carry, onChange, onHold }) {
   let pos = 0, vel = 0, idx = 0, raf = 0, last = 0;
   let down = null, mode = 'idle', base = 0, finger = null, fvx = 0, prev = null;
   let card = null, shade = null, st = rest(), lever = { x: 0, y: 0 };
@@ -41,14 +43,16 @@ export function rail(track, { carry, onChange }) {
     card.style.scale = st.s.toFixed(4);
     card.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
     if (shade) {
-      shade.style.translate = `${(7 + 16 * st.lift).toFixed(2)}px ${(16 + 26 * st.lift).toFixed(2)}px`;
+      shade.style.translate = `${(7 + 16 * st.lift).toFixed(2)}px ${(16 + 26 * st.lift + st.y).toFixed(2)}px`;
+      shade.style.rotate = card.style.rotate;
+      shade.style.scale = (.95 * st.s).toFixed(4);
       shade.style.opacity = (1 - .45 * st.lift).toFixed(3);
     }
   };
   const dropCard = () => {
     if (card) for (const p of ['translate', 'rotate', 'scale', 'transform']) card.style[p] = '';
-    if (shade) { shade.style.translate = ''; shade.style.opacity = ''; }
-    card?.closest('.cv-slide')?.classList.remove('held');
+    if (shade) for (const p of ['translate', 'rotate', 'scale', 'opacity']) shade.style[p] = '';
+    if (card) { card.closest('.cv-slide')?.classList.remove('held'); onHold?.(false); }
     card = shade = null;
     st = rest();
   };
@@ -99,6 +103,7 @@ export function rail(track, { carry, onChange }) {
       card = c;
       shade = c.parentElement.querySelector('.cv-shade');
       card.closest('.cv-slide').classList.add('held');
+      onHold?.(true);
       const r = c.getBoundingClientRect();
       lever = leverOf({ x: down.x - (r.left + r.width / 2), y: down.y - (r.top + r.height / 2) }, c.offsetWidth, c.offsetHeight);
       st = rest();

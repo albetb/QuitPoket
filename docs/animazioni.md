@@ -25,7 +25,16 @@ lista di controllo che ne viene fuori.
   in JavaScript (Web Animations, `element.animate`): quelle devono controllare `still()` da sole.
 - **Come misurare**: Chrome DevTools → Performance (registrare un'apertura di pacchetto o un turno di battaglia),
   Rendering → "Paint flashing" (in verde quello che si ridisegna). Meglio su un telefono vero e lento, con
-  `chrome://inspect`. In Chrome headless le animazioni CSS avanzano, ma la fluidità non si giudica.
+  `chrome://inspect`. In Chrome headless le animazioni CSS avanzano, ma la fluidità non si giudica; si contano però
+  gli eventi della traccia (`Tracing.start` con `devtools.timeline` via DevTools Protocol) al secondo: `Paint`
+  (ridisegno), `RasterTask` (pixel ricalcolati), `UpdateLayoutTree` (stile), `Layerize`. Togliendo un pezzo alla
+  volta con un foglio di stile di prova si trova chi costa. Misurare dopo che la pagina si è assestata: i primi
+  secondi dopo il caricamento sono pieni di raster che non dipende dalle animazioni.
+- **Spostato da JS a ogni fotogramma** (`translate`, `scale`… in `requestAnimationFrame`): senza `will-change` Chrome
+  ricalcola i pixel a ogni nuova dimensione. `will-change: transform` solo mentre si muove (classe `.held`), non
+  sempre: sul pacchetto, che ondeggia già con un'animazione CSS, peggiorava (ridisegno a ogni fotogramma).
+- **Un `filter` sopra qualcosa che si muove** (drop-shadow su un gruppo di scintille, grigio su uno slot con la carta
+  che ondeggia) viene riapplicato a ogni fotogramma: va messo sull'elemento fermo, o sostituito da un disegno fisso.
 
 Legenda della colonna **Stato**: ok = solo transform/opacity, niente di sospetto; **controllare** = c'è qualcosa
 che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
@@ -42,15 +51,15 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Barra delle tab che si nasconde durante l'apertura | `base.css` `.tabs` | transizione di transform | ok |
 | Interruttori | `base.css` `.switch` | transizione di background e transform | ok |
 | Pannelli trascinabili per chiuderli | `js/ui/sheet.js` | trascinamento, poi transizione; a fine corsa un timer, non `transitionend` | ok |
-| Alone colorato dietro le schermate (`--glow`) | `card.css` `.glow` | transizione di un colore registrato (`@property`) dentro un gradiente radiale a tutto schermo | **controllare**: ridisegna tutto lo schermo per 0,4 s a ogni cambio (apertura delle carte, ogni risultato in battaglia). In alternativa, due livelli colorati fissi e transizione solo di `opacity` |
+| Alone colorato dietro le schermate (`--glow`) | `card.css` `.glow`, `reveal.js` `glowIn` | il colore cambia subito, l'alone appare e sparisce con una transizione di `opacity` (classe `.glowing`) | ok (ottimizzato: prima la transizione del colore dentro il gradiente ridisegnava tutto lo schermo per 0,4 s) |
 
 ### Tracker
 
 | Animazione | Dove | Come | Stato |
 |---|---|---|---|
 | Anello del timer | `tracker.css` `#ring` | transizione di `stroke-dashoffset` e `stroke` | ok (SVG piccolo) |
-| Barre del grafico | `tracker.css` `.bar i` | transizione di `height` | **controllare**: ricalcola l'impaginazione; si può fare con `transform: scaleY()` |
-| Barra dei pacchetti in arrivo | `packs.css` `.pk-bar i` | transizione di `width` | **controllare**: come sopra, con `scaleX()` (attenzione agli angoli arrotondati che si schiacciano) |
+| Barre del grafico | `tracker.css` `.bar i` | transizione di `height` | ok: ricalcola l'impaginazione, ma solo quando cambiano i dati e su pochi elementi; con `scaleY()` gli angoli arrotondati si schiaccerebbero. Lasciata |
+| Barra dei pacchetti in arrivo | `packs.css` `.pk-bar i` | transizione di `width` | ok: come sopra (cambia ogni 30 s) |
 | Pulsante "+1" che pulsa al tocco | `tracker.css` `.pulse` (`smokepop`) + `tracker.js` | CSS a classe, transform; la classe si toglie a fine animazione | ok (corretto: si chiamava `pop` come quella di `duel.css`, che vinceva) |
 | Pulsante "+1" premuto | `tracker.css` `.smoke:active` | transform | ok |
 | Penalità/guadagno che sale e svanisce | `packs.css` `.pk-pen.go` (`pen`) | CSS a classe, transform + opacity | ok (la classe si toglie dopo 1,9 s) |
@@ -59,8 +68,8 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 
 | Animazione | Dove | Come | Stato |
 |---|---|---|---|
-| Pacchetto che ondeggia in attesa, sopra la sua ombra | `packs.css` `.pk-float` (`float`), `.pk-shade` (`pkshade`) | CSS infinito, transform; l'ombra è un elemento sfocato che si sposta e rimpicciolisce | ok; **controllare** il blur con "Paint flashing". Prima il ridisegno ogni 30 s riscriveva il pacchetto e faceva ripartire l'ondeggiamento: ora `showIdle` lo riscrive solo se cambia |
-| Pacchetto trascinato | `drag.js` `grab()` | `requestAnimationFrame`: `translate`/`rotate`/`scale` sul pulsante (si sommano al `float`), 3D sul `.pack`, `translate`/opacity sull'ombra; ritorno a molla | ok (nuovo, da provare sul telefono) |
+| Pacchetto che ondeggia in attesa, sopra la sua ombra | `packs.css` `.pk-float` (`float`), `.pk-shade` (`pkshade`) | CSS infinito, transform; l'ombra è un elemento sfocato che si sposta e rimpicciolisce | ok (misurato: fermo non ridisegna niente; l'ombra sfocata è disegnata una volta). Prima il ridisegno ogni 30 s riscriveva il pacchetto e faceva ripartire l'ondeggiamento: ora `showIdle` lo riscrive solo se cambia |
+| Pacchetto trascinato | `drag.js` `grab()` | `requestAnimationFrame`: `translate`/`rotate`/`scale` sul pulsante (si sommano al `float`), 3D sul `.pack`, `translate`/opacity sull'ombra; ritorno a molla | ok (misurato: quasi niente raster mentre lo tieni) |
 | Busta strappata | `packs.css` `.bigpack.tear` (`tear`) | CSS a classe, transform + opacity | ok; da rifare (vedi "Da fare") |
 | Pila di pacchetti strappati uno dopo l'altro ("Apri 10") | `packs.css` `.pk-one` | CSS con ritardo per pacchetto | ok |
 | Carta che sale dal pacchetto, in 3D sopra la sua ombra | `flight.js` `rise()` su `.rv-lift`/`.rv-shade` (`reveal.js`) | Web Animations, transform + opacity | ok (nuovo, da provare) |
@@ -70,10 +79,10 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Giro della carta | `card.css` `.tcard .in` | transizione 3D di transform, 0,55 s | ok |
 | Etichetta "Nuova" / polvere | `packs.css` `.tag` | transizione di opacity + transform | ok |
 | Carica della Leggendaria: la carta trema | `card.css` `.charge` (`shake`) | CSS, transform | ok |
-| Carica della Leggendaria: alone che cresce | `card.css` `.fxlayer.charge .aura` (`charge`) | CSS, **`box-shadow`** da 8 px a 60 px | **controllare**: ridisegna un'ombra enorme per 1,1 s. In alternativa un alone già disegnato (gradiente radiale) che cresce con `scale` e `opacity` |
+| Carica della Leggendaria: alone che cresce | `card.css` `.fxlayer.charge .aura`, `.halo` (`charge`, `chargeHalo`) | CSS, opacity di due ombre fisse: una stretta che appare subito, una larga che appare piano | ok (ottimizzato: prima un `box-shadow` animato da 8 a 60 px; ridisegni durante la carica da circa 130 a 40 al secondo, quasi tutti una volta sola all'inizio, raster da 300 a 50) |
 | Lampo bianco | `card.css` `.flash` | CSS, opacity di un gradiente a tutto schermo | ok (solo opacity) |
-| Scintille che si raccolgono / esplodono | `card.css` `.gather`, `.burst` (`reveal.js`) | CSS, 18–26 elementi con `clip-path`, transform + opacity, dentro un `drop-shadow` | **controllare**: il `filter: drop-shadow` sul contenitore ridisegna tutte le scintille a ogni fotogramma |
-| Luccichii intorno alle Epiche e Leggendarie | `card.css` `.twinkle` | CSS infinito, transform + opacity, dentro un `drop-shadow` | **controllare**: come sopra, ma infinito |
+| Scintille che si raccolgono / esplodono | `card.css` `.gather`, `.burst` (`reveal.js`) | CSS, 18–26 elementi, transform + opacity; ognuno ha il suo alone (gradiente radiale) e la stella in un `::after` con `clip-path` | ok (ottimizzato: prima un `drop-shadow` sul contenitore ridisegnava tutte le scintille a ogni fotogramma; raster dell'esplosione da 44 a 1 al secondo) |
+| Luccichii intorno alle Epiche e Leggendarie | `card.css` `.twinkle` | CSS infinito, come le scintille | ok (ottimizzato come sopra: era infinito) |
 | Alone che respira (Epiche, Leggendarie) | `card.css` `.tcard.shine .aura` (`aura`) | CSS infinito, opacity di un `box-shadow` fisso | ok |
 | Riassunto: carte e pacchetti che entrano | `packs.css` `.summary .tile`, `.sum-pack` (`deal`) | CSS con ritardo | ok |
 | Percentuali dei pacchetti che spariscono durante l'apertura | `base.css` `#openRates` | transizione di opacity + transform | ok |
@@ -84,8 +93,8 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 |---|---|---|---|
 | Riflesso delle Epiche e Leggendarie | `card.css` `.front::after` (`sheen`) | CSS infinito, transform di una striscia in `mix-blend-mode: soft-light` | ok (già ottimizzato), ma **controllare**: il `mix-blend-mode` fonde con lo sfondo a ogni fotogramma, e gira su ogni Epica/Leggendaria della griglia visibile |
 | Carosello del dettaglio: la carta corrente grande, le vicine piccole e trasparenti | `album.css` `.cv-slide` | transizione di transform + opacity | ok |
-| Carosello mosso a mano (prima scroll-snap) | `rail.js` | `requestAnimationFrame`: transform della riga; a molla verso la carta | ok (nuovo). **Controllare**: la riga è un livello largo quanto tutte le carte filtrate (fino a 111 × circa 300 px), anche se quasi tutte le slide sono vuote |
-| Carta posseduta trascinata nel carosello | `rail.js` + `drag.js` (`held`, `back`) | `translate`/`rotate`/`scale` + transform 3D della carta, ombra con `translate`/opacity | ok (nuovo, da provare sul telefono) |
+| Carosello mosso a mano (prima scroll-snap) | `rail.js` | `requestAnimationFrame`: transform della riga; a molla verso la carta | ok. Misurato: a ogni fotogramma c'è un `Layerize` di circa 0,4 ms (su PC), metà per la griglia della collezione dietro il pannello; togliere il transform alle slide vuote non cambiava niente. Da guardare solo se va a scatti sul telefono |
+| Carta posseduta trascinata nel carosello | `rail.js` + `drag.js` (`held`, `back`) | `translate`/`rotate`/`scale` + transform 3D della carta; l'ombra (sorella della carta) segue salita, rotazione e dimensione; la carta esce dal pannello (`#cardDlg.loose`) | ok (ottimizzato: `will-change` sulla carta e sull'ombra solo mentre è tenuta; prima la carta era ricalcolata a ogni fotogramma, raster da 80 a 16 al secondo) |
 | Carta posseduta in rilievo sopra la sua ombra | `album.css` `.cv-shade` | statica (elemento sfocato) | ok |
 | Giro della carta nel dettaglio | `card.css` `.tcard .in` | come sopra | ok |
 | Sfumatura ai bordi dei filtri mentre scorrono | `album.css` `.chips` (`chipsL`, `chipsR`) | animazione legata allo scorrimento (`animation-timeline: scroll()`) di una `mask-image` | **controllare**: ridisegna la riga dei filtri a ogni scorrimento (piccola, probabilmente va bene) |
@@ -108,7 +117,7 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Carte che entrano dai lati, inclinate in 3D | `flight.js` `deal()` | Web Animations, transform; ombra con `translate` + opacity | ok (nuova, da provare sul telefono) |
 | Carte che galleggiano sul campo | `duel.css` `.ft-float` (`ftfloat`), `.ft-shade` (`ftshade`) | CSS infinito, transform 3D; l'ombra è un elemento sfocato (`filter: blur`) che si muove con transform | **controllare**: il blur dovrebbe essere disegnato una volta sola e poi solo spostato; verificare con "Paint flashing". Deciso: resta, ma ridotto (vedi "Da fare", punto 3) |
 | Carta dell'avversario che salta mentre si gira | `flight.js` `hop()` | Web Animations, transform | ok |
-| Carta vincente in alto, perdente grigia | `duel.css` `.ft-slot.win/.lose` | transizione di transform, opacity e **`filter: grayscale`** | **controllare**: il grigio è un filtro che si ridisegna per 0,3 s (una carta, va bene) |
+| Carta vincente in alto, perdente grigia | `duel.css` `.ft-slot.win/.lose` | transizione di transform e opacity dello slot; il grigio (`filter: grayscale`) è sulla faccia della carta e sul valore | ok (ottimizzato: il filtro era sullo slot, sopra la carta che ondeggia, e veniva riapplicato a ogni fotogramma finché la carta restava grigia) |
 | Valore della statistica che compare | `duel.css` `.ft-val` (`pop`) | CSS, `scale` + opacity | ok |
 | Carte che volano nel mazzo o nel piatto | `flight.js` `fly()` | Web Animations, 37 fotogrammi di transform 3D calcolati sulla curva, copia della carta in un livello sopra il campo | ok (nuova, da provare). **Controllare**: il primo fotogramma di una Leggendaria copiata (ha `isolation` e il riflesso) |
 | Carte del piatto che volano al vincitore | `flight.js` `fly(…, { kind: 'lob' })` | come sopra, dorsi piccoli | ok |

@@ -135,7 +135,7 @@
 .ft-pot{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
 .ft-pot b{font:900 20px Nunito,sans-serif;color:var(--ink)}
 .ft-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-items:center;flex:none;margin-top:14px}
-.ft-slot{position:relative;width:min(100%,calc((100dvh - 500px) * 5 / 7));transition:transform .3s,opacity .3s,filter .3s}
+.ft-slot{position:relative;width:min(100%,calc((100dvh - 500px) * 5 / 7));transition:transform .3s,opacity .3s}
 .ft-slot.gone{visibility:hidden}
 /* A card on the field floats over its own shadow (no drop shadow of its own): the card rocks slowly in 3D, the shadow
    under it falls further and shrinks as the card rises. Dealt (flight.js), the card comes in high and lands. */
@@ -153,7 +153,11 @@
 .ft-slot.win .ft-shade{translate:10px 22px;opacity:.8}
 .ft-slot.lose .ft-shade{translate:3px 7px}
 :is(.ft-slot,.fl).win .tcard .front{box-shadow:var(--fin),0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
-.ft-slot.lose{opacity:.55;filter:grayscale(.6);transform:scale(.95)}
+/* the grey is on the card's face, not on the slot: on the slot it held the floating card (ftfloat) and the filter was
+   applied again at every frame for as long as the card stayed grey */
+.ft-slot.lose{opacity:.55;transform:scale(.95)}
+.ft-slot :is(.front,.ft-val){transition:filter .3s}
+.ft-slot.lose :is(.front,.ft-val){filter:grayscale(.6)}
 .ft-val{position:absolute;left:50%;bottom:-16px;z-index:3;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;background:var(--card);box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both}
 .ft-val svg{width:20px;height:20px}
 .ft-slot.win .ft-val{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}

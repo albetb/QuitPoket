@@ -14,7 +14,7 @@ import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName } from './card.js';
-import { still } from './reveal.js';
+import { still, glowIn } from './reveal.js';
 import { fly, deal, hop, pulse } from './flight.js';
 
 let catalog = [], byId = () => null, odds = null, goPacks = () => {};
@@ -36,7 +36,7 @@ const CLOCK = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 2.2)
 const UNLOCK = svg('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>', 2.4);
 const foeText = () => cfg.pvp ? cfg.foe : t('enemy.' + cfg.enemy.id);
 const foeName = () => esc(foeText());
-const glow = c => $('fightDlg').style.setProperty('--glow', c || 'transparent');
+const glow = c => glowIn($('fightDlg'))(c);
 // The pauses give time to read what happens (the same with reduced motion); dropped if the battle was closed or
 // rebuilt (undo) meanwhile.
 const later = (ms, fn) => { const mine = b; setTimeout(() => { if (b && b === mine) fn(); }, ms); };

@@ -7,7 +7,7 @@ import { CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
-import { deal } from './reveal.js';
+import { deal, glowIn } from './reveal.js';
 import { grab } from './drag.js';
 
 let catalog = null;
@@ -86,7 +86,7 @@ let jumpTimer;
 
 /* ---- the opening stage ---- */
 const stage = () => $('stage');
-const glow = c => $('view-pacchetti').style.setProperty('--glow', c || 'transparent');
+const glow = c => glowIn($('view-pacchetti'))(c);
 const busy = on => $('pkTimer').hidden = on;
 
 function showIdle() {

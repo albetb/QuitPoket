@@ -28,6 +28,16 @@ function sparks(cls, color, n, dist, dur) {
   }));
 }
 
+/**
+ * The coloured glow behind a screen (the .glow inside `host`): glowIn(host)(color) lights it, (…)() puts it out.
+ * It fades in and out by its opacity only, keeping its last colour while it fades: changing the colour inside the
+ * full-screen gradient would redraw the whole screen at every frame of the fade.
+ */
+export const glowIn = host => c => {
+  if (c) host.style.setProperty('--glow', c);
+  host.classList.toggle('glowing', !!c);
+};
+
 /** Does this card get the charge-up before turning? */
 export const charges = card => card.rarity === LEGEND && !still();
 
@@ -42,7 +52,9 @@ export function chargeUp(el, then) {
   const r = el.getBoundingClientRect(), fxl = document.createElement('div');
   fxl.className = 'fxlayer charge';
   fxl.style.cssText = `--c:${c};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-  fxl.innerHTML = '<span class="aura" aria-hidden="true"></span>' + sparks('gather', c, 18, 190, .8);
+  // The glow grows: a small aura and a wide halo, both drawn once, fade in one after the other (an animated box-shadow
+  // would be drawn again at every frame).
+  fxl.innerHTML = '<span class="aura" aria-hidden="true"></span><span class="aura halo" aria-hidden="true"></span>' + sparks('gather', c, 18, 190, .8);
   host.append(fxl);
   el.classList.add('charge');
   buzz([30, 90, 30, 90, 30, 90, 60]);

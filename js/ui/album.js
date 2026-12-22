@@ -7,7 +7,7 @@ import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
-import { deal } from './reveal.js';
+import { deal, glowIn } from './reveal.js';
 import { rail } from './rail.js';
 
 let catalog = [];
@@ -127,7 +127,7 @@ function renderCard() {
 /* ---- crafting with dust: a full screen like opening a pack ---- */
 // Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn (reveal.js).
 let forging = null, dealt = null;
-const forgeGlow = c => $('forgeDlg').style.setProperty('--glow', c || 'transparent');
+const forgeGlow = c => glowIn($('forgeDlg'))(c);
 
 function forgeAsk(c) {
   const g = state.game, cost = craftCost(c.rarity);
@@ -177,7 +177,9 @@ export function init(cat) {
     row.go(i, false);
   });
   const track = $('cvBody');
-  row = rail(track, { carry: k => !!(deck[k] && state.game.coll[deck[k].id]), onChange: i => { if (open) setCur(i); } });
+  row = rail(track, { carry: k => !!(deck[k] && state.game.coll[deck[k].id]), onChange: i => { if (open) setCur(i); },
+    // The carried card may leave the sheet, unless the sheet scrolls (uncut, it would jump to the top).
+    onHold: on => dlg.classList.toggle('loose', on && dlg.scrollHeight <= dlg.clientHeight + 1) });
   track.addEventListener('click', e => {
     const sl = e.target.closest('.cv-slide'); if (!sl) return;
     const i = +sl.dataset.i;

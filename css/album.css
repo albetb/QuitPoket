@@ -45,7 +45,12 @@
 .cv-slide{flex:none;width:var(--w);display:grid;transition:transform .25s,opacity .25s;transform:scale(.9);opacity:.55}
 .cv-slide.cur{transform:none;opacity:1}
 .cv-slide.held{position:relative;z-index:2}
+/* a card carried (rail.js onHold): the sheet does not cut it, it goes over the sheet's edge and the backdrop */
+#cardDlg.loose{overflow:visible}
 .cv-slide.held .tcard{outline:none}
+/* carried, the card and its shadow are moved from JS every frame: their own layers, drawn once (without this the card
+   was redrawn at each new size, every frame) */
+.cv-slide.held .tcard{will-change:transform}.cv-slide.held .cv-shade{will-change:transform,opacity}
 .cv-slide>*{grid-area:1/1}
 .cv-slide .tcard{--w:100%}
 /* your card stands raised over its own shadow (no drop shadow of its own); carried, the shadow falls further */
