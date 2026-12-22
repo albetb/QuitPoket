@@ -146,7 +146,9 @@ export function init() {
   $('simOk').addEventListener('click', () => { $('simN').dispatchEvent(new Event('change')); $('simDlg').close(); });
   $('smoke').addEventListener('click', () => {
     buzz();
+    // The class goes at the end, or the pulse would restart when the tab is shown again.
     const b = $('smoke'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+    b.onanimationend = e => { if (e.target === b) b.classList.remove('pulse'); };
     view = new Date(); view.setDate(1);
     addSmoke(Date.now());
     toast(t('tracker.recorded', { time: nowHM() }));

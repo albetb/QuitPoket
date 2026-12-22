@@ -147,8 +147,8 @@
 .ft-shade,.fl-shade{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
 .ft-shade{translate:5px 12px;transition:translate .3s,opacity .3s;animation:ftshade 4.4s ease-in-out infinite}
 .ft-slot.foe :is(.ft-float,.ft-shade){animation-delay:-2.2s}
-@keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(2.5deg) rotateY(-3.5deg) rotate(-.5deg)}50%{transform:perspective(900px) translateY(-6px) rotateX(-2.5deg) rotateY(3.5deg) rotate(.5deg)}}
-@keyframes ftshade{50%{transform:translate(3px,5px) scale(.95)}}
+@keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(1.8deg) rotateY(-2.5deg) rotate(-.35deg)}50%{transform:perspective(900px) translateY(-4px) rotateX(-1.8deg) rotateY(2.5deg) rotate(.35deg)}}
+@keyframes ftshade{50%{transform:translate(2px,3.5px) scale(.965)}}
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
 .ft-slot.win .ft-shade{translate:10px 22px;opacity:.8}
 .ft-slot.lose .ft-shade{translate:3px 7px}
