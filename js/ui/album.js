@@ -8,6 +8,7 @@ import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { deal } from './reveal.js';
+import { rail } from './rail.js';
 
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
@@ -58,18 +59,20 @@ export function render() {
   if (open) renderCard();
 }
 
-// Card detail: a carousel over the cards the filters show (frozen while it is open). The track is built once
-// on opening with empty slides; only the slides near the current one get their card (NEAR on each side), so
-// opening doesn't lay out the whole collection. The 30 s re-render only redraws a drawn slide whose content
-// changed, keeping its flip and the scroll. sigs[k] is null for a slide not drawn yet.
+// Card detail: a carousel over the cards the filters show (frozen while it is open), moved by hand (rail.js: your
+// cards are carried by the finger). The track is built once on opening with empty slides; only the slides near the
+// current one get their card (NEAR on each side), so opening doesn't lay out the whole collection. The 30 s
+// re-render only redraws a drawn slide whose content changed, keeping its flip and the position, and never the card
+// being carried. sigs[k] is null for a slide not drawn yet.
 const NEAR = 3;
-let deck = [], cur = -1, sigs = [], seenT = 0;
+let deck = [], cur = -1, sigs = [], seenT = 0, row = null;
 
 const slideSig = c => String(state.game.coll[c.id] || 0);
 
 function slideHTML(c) {
+  // Your card stands raised over its shadow; a card not found yet lies flat, as before.
   return (state.game.coll[c.id] || 0)
-    ? cardHTML(c, catalog.length, { tag: 'button', attrs: `aria-label="${t('reveal.flip')}"` })
+    ? `<span class="cv-shade" aria-hidden="true"></span>${cardHTML(c, catalog.length, { tag: 'button', attrs: `aria-label="${t('reveal.flip')}"` })}`
     : missingHTML(c, true);
 }
 
@@ -80,9 +83,6 @@ function buildTrack(i) {
   cur = -1;
   setCur(i);
 }
-
-const step = () => { const s = $('cvBody').children; return s.length > 1 ? s[1].offsetLeft - s[0].offsetLeft : 1; };
-const scrollTo = (i, smooth) => $('cvBody').scrollTo({ left: i * step(), behavior: smooth ? 'smooth' : 'instant' });
 
 function setCur(i) {
   if (i === cur) return;
@@ -103,7 +103,7 @@ function renderCard() {
   const g = state.game, s = $('cvBody').children;
   deck.forEach((c, k) => {
     const sig = slideSig(c);
-    if (sigs[k] === null || sig === sigs[k]) return;
+    if (sigs[k] === null || sig === sigs[k] || (k === cur && row?.active())) return;
     sigs[k] = sig;
     const flipped = s[k].querySelector('.tcard.flipped');
     s[k].innerHTML = slideHTML(c);
@@ -174,23 +174,20 @@ export function init(cat) {
     const i = deck.findIndex(c => c.id === id);
     buildTrack(i);
     dlg.showModal();
-    scrollTo(i, false);
+    row.go(i, false);
   });
   const track = $('cvBody');
-  track.addEventListener('scroll', () => {
-    const i = Math.max(0, Math.min(deck.length - 1, Math.round(track.scrollLeft / step())));
-    if (open) setCur(i);
-  }, { passive: true });
+  row = rail(track, { carry: k => !!(deck[k] && state.game.coll[deck[k].id]), onChange: i => { if (open) setCur(i); } });
   track.addEventListener('click', e => {
     const sl = e.target.closest('.cv-slide'); if (!sl) return;
     const i = +sl.dataset.i;
-    if (i !== cur) return scrollTo(i, true); // a neighbour's edge: bring it to the centre
+    if (i !== cur) return row.go(i, true); // a neighbour's edge: bring it to the centre
     sl.querySelector('.tcard')?.classList.toggle('flipped');
   });
   dlg.addEventListener('keydown', e => {
     if (!open || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
-    scrollTo(Math.max(0, Math.min(deck.length - 1, cur + (e.key === 'ArrowRight' ? 1 : -1))), true);
+    row.go(cur + (e.key === 'ArrowRight' ? 1 : -1), true);
   });
   $('cvCraft').addEventListener('click', () => { if (open) forgeAsk(open); });
   $('forgeStage').addEventListener('click', e => {

@@ -63,8 +63,9 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
 - **Si ridisegna tutto ogni 30 s** (`setInterval(update)`) e a ogni salvataggio. Lo stato temporaneo dell'interfaccia
   va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura,
   con le carte disegnate solo vicino a quella corrente, `NEAR`; poi si ridisegna solo la carta la cui firma è
-  cambiata, conservando il lato girato e lo scroll) e la sequenza di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
-  `openPack`). Una nuova vista con stato temporaneo deve fare lo stesso.
+  cambiata, conservando il lato girato e la posizione, e mai la carta trascinata: `rail.js`) e la sequenza di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
+  `openPack`) e il pacchetto da aprire (`showIdle` lo riscrive solo se l'HTML cambia, mai mentre è trascinato:
+  `drag.js`). Una nuova vista con stato temporaneo deve fare lo stesso.
 - **Il costo delle carte è nello stile e nell'impaginazione, non nel JS**: 111 carte impaginate insieme rallentano
   ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
   ridisegna quando la apri), si riscrive solo se l'HTML è cambiato, e le carte fuori

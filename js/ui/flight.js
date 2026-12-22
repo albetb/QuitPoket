@@ -135,40 +135,69 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   return delay + ms;
 }
 
+// The card being dealt and its shadow: a battle's slot (.ft-lift, .ft-shade) or the card turned in a pack (.rv-lift,
+// .rv-shade, reveal.js). The shadow's place at rest is its own CSS translate.
+const parts = box => {
+  const lift = box.querySelector('.ft-lift,.rv-lift'), shade = box.querySelector('.ft-shade,.rv-shade');
+  return lift && !still() ? { lift, shade, at: getComputedStyle(shade).translate } : null;
+};
+const along = (at, k) => at.split(' ').map(v => `${(parseFloat(v) * k).toFixed(1)}px`).join(' ');
+
 /**
  * A card dealt onto the field: it slides in from off the screen on its side (dir -1 left, 1 right), tilted in 3D and
  * high (its shadow far below), goes a little past its place, swings back and settles; the shadow comes in under it.
  */
 export function deal(slot, dir, delay = 0) {
-  const lift = slot.querySelector('.ft-lift'), shade = slot.querySelector('.ft-shade');
-  if (!lift || still()) return;
-  const r = lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
+  const p = parts(slot);
+  if (!p) return;
+  const r = p.lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
   const off = dir < 0 ? -(r.right + 40) : w - r.left + 40;
   const v = -dir; // the way it moves
   const k = (x, y, rr, s, rx, ry, offset, easing) => ({ transform: tf(x, y, rr, s, rx, ry), offset, easing });
-  lift.animate([
+  p.lift.animate([
     k(off, -26, 9 * v, 1.05, 8, -34 * v, 0, 'cubic-bezier(.16,.72,.32,1)'),
     k(9 * v, 2, -2.6 * v, 1, -2, 7 * v, .58, 'ease-in-out'),
     k(-2.5 * v, 0, .8 * v, 1, .6, -2.5 * v, .8, 'ease-in-out'),
     k(0, 0, 0, 1, 0, 0, 1),
   ], { duration: 640, delay, fill: 'backwards' });
-  shade.animate([
-    { translate: '26px 48px', opacity: .25, offset: 0, easing: 'cubic-bezier(.16,.72,.32,1)' },
-    { translate: '4px 11px', opacity: 1, offset: .58 },
-    { translate: '5px 12px', opacity: 1, offset: 1 },
+  p.shade.animate([
+    { translate: along(p.at, 4.5), opacity: .25, offset: 0, easing: 'cubic-bezier(.16,.72,.32,1)' },
+    { translate: along(p.at, .85), opacity: 1, offset: .58 },
+    { translate: p.at, opacity: 1, offset: 1 },
   ], { duration: 640, delay, fill: 'backwards' });
 }
 
+/**
+ * The card taken out of a pack: it comes up from below, lying back (its top far away, as if pulled out of the pack)
+ * and a little turned, rises past its place toward you and settles, the shadow coming in under it.
+ */
+export function rise(box, delay = 0) {
+  const p = parts(box);
+  if (!p) return;
+  const k = (y, rr, s, rx, ry, offset, easing) => ({ transform: tf(0, y, rr, s, rx, ry), opacity: offset ? 1 : 0, offset, easing });
+  p.lift.animate([
+    k(150, -7, .78, 58, -10, 0, 'cubic-bezier(.2,.75,.3,1)'),
+    k(-10, 1.6, 1.035, -6, 3, .55, 'ease-in-out'),
+    k(2, -.5, .995, 2, -1, .8, 'ease-in-out'),
+    k(0, 0, 1, 0, 0, 1),
+  ], { duration: 620, delay, fill: 'backwards' });
+  p.shade.animate([
+    { translate: along(p.at, 3.5), opacity: 0, offset: 0, easing: 'cubic-bezier(.2,.75,.3,1)' },
+    { translate: along(p.at, 1.8), opacity: .7, offset: .55 },
+    { translate: p.at, opacity: 1, offset: 1 },
+  ], { duration: 620, delay, fill: 'backwards' });
+}
+
 /** The card turned face up jumps a little toward you while it turns, its shadow falling further away. */
-export function hop(slot) {
-  const lift = slot.querySelector('.ft-lift'), shade = slot.querySelector('.ft-shade');
-  if (!lift || still()) return;
-  lift.animate([
+export function hop(box) {
+  const p = parts(box);
+  if (!p) return;
+  p.lift.animate([
     { transform: tf(0, 0, 0, 1) },
     { transform: tf(0, -16, 0, 1.07, -7, 0), offset: .4, easing: 'ease-in' },
     { transform: tf(0, 0, 0, 1) },
   ], { duration: 460, easing: 'ease-out' });
-  shade.animate([{ translate: '5px 12px' }, { translate: '13px 30px', opacity: .55, offset: .4 }, { translate: '5px 12px' }], { duration: 460, easing: 'ease-out' });
+  p.shade.animate([{ translate: p.at }, { translate: along(p.at, 2.5), opacity: .55, offset: .4 }, { translate: p.at }], { duration: 460, easing: 'ease-out' });
 }
 
 /** A box takes a card: a quick pulse, leaning away from where the card came (`side`: the way it was going). Each

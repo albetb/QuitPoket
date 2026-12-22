@@ -8,12 +8,21 @@ import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal } from './reveal.js';
+import { grab } from './drag.js';
 
 let catalog = null;
 
 // Opening state: null when idle, else the drawn cards (with `pack`: which of the packs opened together), how many
 // packs, where we are and the card being turned (reveal.js).
 let res = null, packs = 1, idx = 0, done = false, dealt = null;
+// The pack waiting to be opened: the stage as last drawn (redrawn only when it changes, so the 30 s render does not
+// restart its floating nor drop it from under the finger) and its drag (drag.js).
+let idleHTML = null, packGrab = null;
+
+/** The big pack: its shadow on the ground, the pack floating over it. The grey one (none to open) stays still. */
+const bigPackHTML = (label = '') => label
+  ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}"><span class="pk-shade" aria-hidden="true"></span><span class="pk-float">${packHTML(label)}</span></button>`
+  : `<div class="bigpack empty"><span class="pk-shade" aria-hidden="true"></span><span class="pk-float">${packHTML()}</span></div>`;
 
 const timerText = g => {
   const h = hoursToNext(g);
@@ -31,7 +40,8 @@ export function render() {
     // Before the first settings are saved there is no game yet.
     $('pkBadge').hidden = true;
     busy(true);
-    stage().innerHTML = `<div class="bigpack empty">${packHTML()}</div><div class="hint">${t('packs.noGame')}</div>`;
+    idleHTML = null;
+    stage().innerHTML = `${bigPackHTML()}<div class="hint">${t('packs.noGame')}</div>`;
     return;
   }
   const n = toOpen(g), p = pending(g), x = g.extra || 0, tm = timerText(g);
@@ -82,18 +92,27 @@ const busy = on => $('pkTimer').hidden = on;
 function showIdle() {
   busy(false); glow();
   const n = toOpen(state.game);
-  if (!catalog?.length) { stage().innerHTML = `<div class="hint">${t('packs.noCards')}</div>`; return; }
+  if (!catalog?.length) { idleHTML = null; stage().innerHTML = `<div class="hint">${t('packs.noCards')}</div>`; return; }
+  // Held or going home: left as it is; redrawn when it is back (onSettle).
+  if (packGrab?.active()) return;
   // With OPEN_MANY packs or more, a button under the pack opens that many in a row (the pack gets smaller: .many).
   stage().classList.toggle('many', n >= OPEN_MANY);
-  stage().innerHTML = n
-    ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}">${packHTML(t('packs.band', { n: CARDS_PER_PACK }))}</button>
+  const html = n
+    ? `${bigPackHTML(t('packs.band', { n: CARDS_PER_PACK }))}
 <div class="hint">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
-    : `<div class="bigpack empty">${packHTML()}</div>
+    : `${bigPackHTML()}
 <div class="hint">${t('packs.none')}</div>`;
+  if (html === idleHTML) return;
+  idleHTML = html;
+  stage().innerHTML = html;
+  // Pressed and moved, the pack follows the finger and goes back when let go, without opening.
+  const p = $('bigPack');
+  packGrab = p && grab(p, { tilt: p.querySelector('.pack'), shade: p.querySelector('.pk-shade'), onSettle: () => { if (!res) showIdle(); } });
 }
 
 /** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */
 function tear(count = 1) {
+  idleHTML = null;
   res = [];                       // opening: keep render() from redrawing the stage while saving
   for (let p = 0; p < count; p++) {
     const r = openPack(catalog);

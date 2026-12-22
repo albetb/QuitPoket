@@ -59,10 +59,14 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 
 | Animazione | Dove | Come | Stato |
 |---|---|---|---|
-| Pacchetto che ondeggia in attesa | `packs.css` `.bigpack` (`float`) | CSS infinito, transform | ok; resta, con in più l'ombra sotto (vedi "Da fare", punto 3) |
+| Pacchetto che ondeggia in attesa, sopra la sua ombra | `packs.css` `.pk-float` (`float`), `.pk-shade` (`pkshade`) | CSS infinito, transform; l'ombra è un elemento sfocato che si sposta e rimpicciolisce | ok; **controllare** il blur con "Paint flashing". Prima il ridisegno ogni 30 s riscriveva il pacchetto e faceva ripartire l'ondeggiamento: ora `showIdle` lo riscrive solo se cambia |
+| Pacchetto trascinato | `drag.js` `grab()` | `requestAnimationFrame`: `translate`/`rotate`/`scale` sul pulsante (si sommano al `float`), 3D sul `.pack`, `translate`/opacity sull'ombra; ritorno a molla | ok (nuovo, da provare sul telefono) |
 | Busta strappata | `packs.css` `.bigpack.tear` (`tear`) | CSS a classe, transform + opacity | ok; da rifare (vedi "Da fare") |
 | Pila di pacchetti strappati uno dopo l'altro ("Apri 10") | `packs.css` `.pk-one` | CSS con ritardo per pacchetto | ok |
-| Carta che entra dal basso | `packs.css` `.stage .tcard` (`deal`) | CSS, transform + opacity | ok; da rifare (vedi "Da fare") |
+| Carta che sale dal pacchetto, in 3D sopra la sua ombra | `flight.js` `rise()` su `.rv-lift`/`.rv-shade` (`reveal.js`) | Web Animations, transform + opacity | ok (nuovo, da provare) |
+| Carta da girare che ondeggia | `packs.css` `.rv-float`, `.rv-shade` (`ftfloat`, `ftshade` di `duel.css`) | CSS infinito, transform | ok |
+| Salto della carta mentre si gira | `flight.js` `hop()` | Web Animations, transform | ok |
+| Carta della conferma "Crea" che entra dal basso | `packs.css` `.stage>.tcard` (`deal`) | CSS, transform + opacity | ok |
 | Giro della carta | `card.css` `.tcard .in` | transizione 3D di transform, 0,55 s | ok |
 | Etichetta "Nuova" / polvere | `packs.css` `.tag` | transizione di opacity + transform | ok |
 | Carica della Leggendaria: la carta trema | `card.css` `.charge` (`shake`) | CSS, transform | ok |
@@ -80,6 +84,9 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 |---|---|---|---|
 | Riflesso delle Epiche e Leggendarie | `card.css` `.front::after` (`sheen`) | CSS infinito, transform di una striscia in `mix-blend-mode: soft-light` | ok (già ottimizzato), ma **controllare**: il `mix-blend-mode` fonde con lo sfondo a ogni fotogramma, e gira su ogni Epica/Leggendaria della griglia visibile |
 | Carosello del dettaglio: la carta corrente grande, le vicine piccole e trasparenti | `album.css` `.cv-slide` | transizione di transform + opacity | ok |
+| Carosello mosso a mano (prima scroll-snap) | `rail.js` | `requestAnimationFrame`: transform della riga; a molla verso la carta | ok (nuovo). **Controllare**: la riga è un livello largo quanto tutte le carte filtrate (fino a 111 × circa 300 px), anche se quasi tutte le slide sono vuote |
+| Carta posseduta trascinata nel carosello | `rail.js` + `drag.js` (`held`, `back`) | `translate`/`rotate`/`scale` + transform 3D della carta, ombra con `translate`/opacity | ok (nuovo, da provare sul telefono) |
+| Carta posseduta in rilievo sopra la sua ombra | `album.css` `.cv-shade` | statica (elemento sfocato) | ok |
 | Giro della carta nel dettaglio | `card.css` `.tcard .in` | come sopra | ok |
 | Sfumatura ai bordi dei filtri mentre scorrono | `album.css` `.chips` (`chipsL`, `chipsR`) | animazione legata allo scorrimento (`animation-timeline: scroll()`) di una `mask-image` | **controllare**: ridisegna la riga dei filtri a ogni scorrimento (piccola, probabilmente va bene) |
 | Creazione con la polvere | `album.js` + `reveal.js` | le stesse del giro nei pacchetti | come sopra |
@@ -121,7 +128,7 @@ Da fare **dopo** aver provato sul telefono le animazioni della battaglia (`fligh
 funziona. Le tre animazioni nuove dovrebbero usare lo stesso motore: un modulo di trascinamento (per esempio
 `js/ui/drag.js`) con la parte pura (posizione, inclinazione, ritorno) testabile in Node, come `flight.js`.
 
-### 1. Carta della collezione trascinabile
+### 1. Carta della collezione trascinabile — fatto (`rail.js`, `drag.js`), da provare sul telefono
 
 **Cosa**: nel dettaglio della collezione (il carosello), una carta posseduta si può afferrare e trascinare, a destra
 e a sinistra, e segue il dito in modo fluido, inclinandosi a seconda di **dove la afferri**: come le carte in mano
@@ -150,12 +157,19 @@ ondeggiamento): si muovono solo quando le trascini.
 
 Il tocco senza movimento (sotto circa 8 px) deve continuare a girare la carta.
 
+**Com'è fatto**: il carosello non usa più lo scroll-snap: la riga si muove con un transform (`rail.js`), una carta
+per gesto come prima. Il trascinamento comincia dopo 8 px in orizzontale (in verticale il dito è del pannello); la
+carta posseduta al centro viene portata (lag e rotazione di `drag.js`, il suo x diventa quello della riga, in
+verticale segue al 35%), il resto scorre uno a uno. Si passa alla carta dopo oltre il 22% del passo o sopra 500 px/s.
+Rispetto a lootislife: in più l'inclinazione 3D (la carta si solleva dal lato dove la tieni), l'ombra e il ritorno a
+molla; le frazioni per fotogramma sono calcolate dalla durata del fotogramma (`1 - e^(-k·dt)`).
+
 **Costi da tenere d'occhio**: il trascinamento muove solo `transform` di una carta, con `requestAnimationFrame`;
 `touch-action: none` solo sulla carta afferrabile, `setPointerCapture` per non perderla. Il carosello ridisegna solo
 la carta la cui firma cambia (vedi CLAUDE.md): la posizione trascinata è stato temporaneo dell'interfaccia e va
 protetta dal ridisegno ogni 30 s.
 
-### 2. Pacchetto trascinabile
+### 2. Pacchetto trascinabile — fatto (`drag.js`, `packs.js`), da provare sul telefono
 
 **Cosa**: nella tab Pacchetti, il pacchetto da aprire si può premere e trascinare senza rilasciare: **non si apre**,
 segue il dito in modo fluido, inclinandosi a seconda di dove lo afferri (stesso motore della carta), e quando lo
@@ -170,7 +184,7 @@ tocchi **continua a ondeggiare** come adesso (`float`), sopra la sua ombra (punt
 - Il pacchetto grigio (nessun pacchetto da aprire) non si trascina.
 - Con "Apri 10" il pulsante resta com'è.
 
-### 3. Ombra e rilievo
+### 3. Ombra e rilievo — fatto
 
 **Deciso**:
 
@@ -190,7 +204,7 @@ afferra (punti 1 e 2) l'ombra si allontana e si sfuma, come se la carta si solle
 Oggi: il pacchetto si gonfia e svanisce (`tear`), poi le carte entrano dal basso una alla volta (`deal`) e si girano
 al tocco.
 
-**Lo scorrimento delle carte — deciso: come ora, ma più belle.** Sempre una carta alla volta, ma entra in 3D con
+**Lo scorrimento delle carte — deciso: come ora, ma più belle. Fatto** (`flight.js` `rise()`, `reveal.js`). Sempre una carta alla volta, ma entra in 3D con
 l'ombra, come le carte in battaglia (`flight.js` `deal()`): arriva inclinata e sollevata, si assesta, l'ombra le
 viene sotto; e si gira con lo stesso salto della carta dell'avversario (`hop()`).
 

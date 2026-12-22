@@ -4,6 +4,7 @@ import { RARITIES } from '../cards.js';
 import { buzz } from '../util.js';
 import { t } from '../i18n.js';
 import { cardHTML, rarityName } from './card.js';
+import { rise, hop } from './flight.js';
 
 export const EPIC = 3, LEGEND = 4;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,8 +81,9 @@ export const revealBuzz = card => buzz(card.rarity >= 3 ? [40, 60, 80] : card.ra
  * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
  */
 export function deal(stage, card, total, { step, glow }) {
+  // The card floats over its shadow, as in a battle (flight.js): it comes up out of the pack, and jumps as it turns.
   stage.innerHTML = `<div class="step">${step}</div>
-${cardHTML(card, total, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` })}
+<div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(card, total, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` })}</div></div>
 <div class="rname">&nbsp;</div>
 <div class="tag"></div>
 <div class="hint">${t('reveal.tapFlip')}</div>`;
@@ -89,10 +91,12 @@ ${cardHTML(card, total, { mode: 'deal', tag: 'button', attrs: `data-deal aria-la
   const R = RARITIES[card.rarity];
   let st = 'down';   // down | charging | up | gone
   glow();
+  rise(stage);
 
   function flip(o) {
     st = 'up';
     el.classList.add('flipped');
+    hop(stage);
     shine(el, card);
     el.setAttribute('aria-label', o.label);
     const name = $s('.rname');

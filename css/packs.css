@@ -48,12 +48,33 @@
 .bigpack .pack{--pw:min(42vw,clamp(120px,28dvh,200px))}
 /* A pack to open is 20% bigger than the empty one, but never taller than the stage (the tab must not scroll). */
 .bigpack:not(.empty) .pack{--pw:min(50.4vw,clamp(144px,33.6dvh,240px),calc((100dvh - var(--banh) - var(--navh) - env(safe-area-inset-bottom) - 207px) * .72))}
-.bigpack{animation:float 2.6s ease-in-out infinite}
-.bigpack.empty{animation:none;filter:grayscale(1);opacity:.35}
+/* The pack floats over its shadow on the ground: as it rises the shadow falls further and shrinks. Held (drag.js), it
+   follows the finger with its own translate/rotate/scale, the pack leans in 3D, the shadow goes further still. */
+.bigpack{position:relative;display:grid;-webkit-tap-highlight-color:transparent}
+.bigpack>.pk-shade,.bigpack>.pk-float{grid-area:1/1}
+.pk-float{display:block;animation:float 2.6s ease-in-out infinite}
+.pk-shade{display:block;border-radius:12%/9%;background:var(--float-sh);filter:blur(9px);translate:6px 14px;scale:.94;animation:pkshade 2.6s ease-in-out infinite;pointer-events:none}
+.bigpack .pack{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
+.bigpack.held{z-index:3}
+.bigpack.empty{filter:grayscale(1);opacity:.35}
+.bigpack.empty :is(.pk-float,.pk-shade){animation:none}
 .bigpack.tear{animation:tear .45s ease-in forwards}
 @keyframes float{50%{transform:translateY(-8px) rotate(1.5deg)}}
+@keyframes pkshade{50%{transform:translate(3px,6px) scale(.92)}}
+/* while the pack is held the stage does not scroll nor clip it, and the tab sits over the bar at the bottom */
+.stage:has(.bigpack.held){overflow:visible}
+#view-pacchetti main:has(.bigpack.held){z-index:6}
 @keyframes tear{30%{transform:scale(1.08) rotate(-3deg)}100%{transform:scale(1.3);opacity:0}}
-.stage .tcard{--w:min(64vw,280px,calc((100dvh - var(--banh) - var(--navh) - 190px) * 5 / 7));animation:deal .35s cubic-bezier(.3,.7,.3,1.2)}
+.stage .tcard{--w:min(64vw,280px,calc((100dvh - var(--banh) - var(--navh) - 190px) * 5 / 7))}
+.stage>.tcard{animation:deal .35s cubic-bezier(.3,.7,.3,1.2)}
+/* The card to turn (reveal.js) floats over its own shadow, as in a battle (ftfloat and ftshade are in duel.css); it
+   comes up out of the pack and jumps as it turns (flight.js rise, hop). */
+.rv-lift{position:relative;display:grid}
+.rv-lift>*{grid-area:1/1}
+.rv-float{animation:ftfloat 4.4s ease-in-out infinite}
+.rv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);translate:8px 18px;scale:.95;animation:ftshade 4.4s ease-in-out infinite;pointer-events:none}
+.rv-lift .tcard:not(.r-4) .front{box-shadow:var(--fin)}
+.rv-lift .cover{box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85)}
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}
 .tag{font:900 18px Nunito,sans-serif;padding:6px 16px;border-radius:99px;min-height:36px;opacity:0;transform:scale(.8);transition:opacity .25s .3s,transform .25s .3s}
 .tag.show{opacity:1;transform:none}

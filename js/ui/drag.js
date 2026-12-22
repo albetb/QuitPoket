@@ -1,0 +1,154 @@
+// Something held under the finger (the pack to open; later the card in the collection): it follows the finger a
+// little behind, turns as if pulled from where it was taken, leans in 3D toward that point, rises off its shadow; let
+// go, it springs back home with a small bounce. A tap (no movement) is left to the element's own click.
+//
+// The motion is lootislife-rpg's hand (HandDragController): the card closes on the finger by a share of the way each
+// frame; the LEVER is how far from the centre it was taken (-1..1 on each axis, nothing under LEVER0); the turn is a
+// torque, movement × lever, up to MAX_TILT degrees, growing with the speed from MIN_SPEED. Here the shares are worked
+// out from the frame's length (1 - e^(-k·dt)), so a slow phone moves the same way. The pure part is tested in Node
+// (tests/drag.test.js); grab() runs it on an element, on its own translate, rotate and scale (they add to the
+// element's transform, so a CSS animation on transform keeps running).
+
+export const TUNE = {
+  follow: 18,       // how fast it closes on the finger (per second)
+  turn: 10,         // how fast the turn and the 3D lean reach their aim (per second)
+  maxTilt: 12,      // the most it turns (degrees)
+  minSpeed: 120,    // px/s below which it does not turn
+  lever0: .15,      // taken this close to the centre, it does not turn
+  lean: 10,         // the most it leans in 3D toward where it is pressed (degrees)
+  swing: 8,         // the most it leans in 3D with the speed (degrees)
+  lift: .05,        // how much bigger it gets while held
+  spring: 190,      // the spring that brings it home
+  damping: .5,      // under 1: it goes a little past home and back
+};
+
+const share = (k, dt) => 1 - Math.exp(-k * dt);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** Where it was taken, from its centre, as a share of its half size (-1..1). */
+export const leverOf = (off, w, h) => ({ x: clamp(off.x / (w / 2), -1, 1), y: clamp(off.y / (h / 2), -1, 1) });
+
+/** The turn it aims at (degrees, clockwise), moving at `vel` (px/s), taken at `lever`. */
+export function tiltFor(vel, lever, t = TUNE) {
+  const speed = Math.hypot(vel.x, vel.y), strength = Math.max(Math.abs(lever.x), Math.abs(lever.y));
+  if (speed < t.minSpeed || strength < t.lever0) return 0;
+  const mx = vel.x / speed, my = vel.y / speed;
+  const torque = my * lever.x - mx * lever.y;
+  const fast = clamp((speed - t.minSpeed) / t.minSpeed, 0, 1);
+  return clamp(torque * t.maxTilt * strength * fast, -t.maxTilt, t.maxTilt);
+}
+
+/** At rest, at home. */
+export const rest = () => ({ x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0 });
+
+/**
+ * One frame held: `aim` is where it should be (from home: the finger, less where it was taken), `lever` where it was
+ * taken, `dt` seconds. fx, fy: the finger's speed, smoothed (pointer events do not come every frame).
+ */
+export function held(st, aim, lever, dt, t = TUNE) {
+  const a = share(t.follow, dt), b = share(t.turn, dt);
+  const x = st.x + (aim.x - st.x) * a, y = st.y + (aim.y - st.y) * a;
+  const vx = (x - st.x) / dt, vy = (y - st.y) / dt;
+  const fx = st.fx + (vx - st.fx) * share(20, dt), fy = st.fy + (vy - st.fy) * share(20, dt);
+  const r = st.r + (tiltFor({ x: fx, y: fy }, lever, t) - st.r) * b;
+  // In 3D: lifted where the finger holds it (that side comes toward you), the leading edge lifting with the speed.
+  const sw = v => clamp(v / 1500, -1, 1) * t.swing;
+  const rx = st.rx + ((lever.y * t.lean + sw(fy)) - st.rx) * b;
+  const ry = st.ry + ((-lever.x * t.lean - sw(fx)) - st.ry) * b;
+  const s = st.s + (1 + t.lift - st.s) * b, lift = st.lift + (1 - st.lift) * b;
+  return { x, y, vx, vy, fx, fy, r, rx, ry, s, lift };
+}
+
+/** One frame let go: a spring home for the position (it keeps the speed it had), the rest eases back. */
+export function back(st, dt, t = TUNE) {
+  const k = t.spring, c = 2 * Math.sqrt(k) * t.damping, b = share(t.turn, dt);
+  // Small steps, so the spring stays steady on a long frame.
+  let { x, y, vx, vy } = st;
+  for (let n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n; n > 0; n--) {
+    vx += (-k * x - c * vx) * h; vy += (-k * y - c * vy) * h;
+    x += vx * h; y += vy * h;
+  }
+  return { x, y, vx, vy, fx: 0, fy: 0, r: st.r * (1 - b), rx: st.rx * (1 - b), ry: st.ry * (1 - b), s: 1 + (st.s - 1) * (1 - b), lift: st.lift * (1 - b) };
+}
+
+/** Home and still, to the eye. */
+export const settled = st => Math.hypot(st.x, st.y) < .3 && Math.hypot(st.vx, st.vy) < 5 && Math.abs(st.r) < .05 && Math.abs(st.rx) + Math.abs(st.ry) < .1 && st.lift < .01;
+
+/* ---- in the page ---- */
+
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOVE = 8; // px the finger moves before it is a drag and not a tap
+
+/**
+ * Make `el` something to hold. `tilt`: the element inside it that leans in 3D (its own transform); `shade`: its
+ * shadow (translate and opacity: from `base`, in px, it falls further and fades as it rises). onSettle: when it is
+ * back home after a drag. While it is held or going home, el has the class "held". Returns { active() }: true while
+ * held or going home (a redraw must not replace it then).
+ */
+export function grab(el, { tilt = null, shade = null, base = [6, 14], onSettle } = {}) {
+  let st = rest(), down = null, holding = false, raf = 0, last = 0, home = null, lever = { x: 0, y: 0 }, off = null, finger = null;
+  const t = still() ? { ...TUNE, maxTilt: 0, lean: 0, swing: 0, lift: 0, damping: 1 } : TUNE;
+  el.style.touchAction = 'none';
+
+  const draw = () => {
+    el.style.translate = `${st.x.toFixed(2)}px ${st.y.toFixed(2)}px`;
+    el.style.rotate = `${st.r.toFixed(3)}deg`;
+    el.style.scale = st.s.toFixed(4);
+    if (tilt) tilt.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
+    if (shade) {
+      shade.style.translate = `${(base[0] + 16 * st.lift).toFixed(2)}px ${(base[1] + 26 * st.lift).toFixed(2)}px`;
+      shade.style.opacity = (1 - .45 * st.lift).toFixed(3);
+    }
+  };
+  const clear = () => {
+    for (const p of ['translate', 'rotate', 'scale']) el.style[p] = '';
+    if (tilt) tilt.style.transform = '';
+    if (shade) { shade.style.translate = ''; shade.style.opacity = ''; }
+    el.classList.remove('held');
+  };
+  const frame = now => {
+    const dt = clamp((now - last) / 1000, 1 / 240, 1 / 20);
+    last = now;
+    if (holding) st = held(st, { x: finger.x - home.x - off.x, y: finger.y - home.y - off.y }, lever, dt, t);
+    else st = back(st, dt, t);
+    if (!holding && settled(st)) { raf = 0; st = rest(); clear(); onSettle?.(); return; }
+    draw();
+    raf = requestAnimationFrame(frame);
+  };
+
+  const move = e => {
+    if (e.pointerId !== down?.id) return;
+    finger = { x: e.clientX, y: e.clientY };
+    if (holding || Math.hypot(finger.x - down.x, finger.y - down.y) < MOVE) return;
+    // It becomes a drag: from where it stands now (maybe still on its way home), the point under the finger.
+    holding = true;
+    const r = el.getBoundingClientRect();
+    home = { x: r.left + r.width / 2 - st.x, y: r.top + r.height / 2 - st.y };
+    off = { x: down.x - (home.x + st.x), y: down.y - (home.y + st.y) };
+    lever = leverOf(off, el.offsetWidth, el.offsetHeight);
+    el.classList.add('held');
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  };
+  const up = e => {
+    if (e.pointerId !== down?.id) return;
+    removeEventListener('pointermove', move);
+    removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+    down = null;
+    if (!holding) return;
+    holding = false;
+    // The click that follows a drag is not a tap.
+    const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    el.addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => el.removeEventListener('click', eat, { capture: true }), 400);
+  };
+  el.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button > 0 || down) return;
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    finger = { x: e.clientX, y: e.clientY };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  });
+  return { active: () => holding || !!raf };
+}

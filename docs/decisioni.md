@@ -264,6 +264,16 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   sotto c'è solo "Non ancora trovata" e la posizione. Nella griglia resta lo spazio vuoto con il numero.
   Il pulsante "Crea con N polvere" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
   possedute), così scorrendo la carta non si sposta.
+  **Una carta posseduta si trascina** (`rail.js`, come le carte in mano di lootislife-rpg): segue il dito con un
+  piccolo ritardo, ruota e si inclina in 3D come tenuta dal punto dove la si è presa, si solleva dalla sua ombra, e
+  il carosello la segue; lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una
+  carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; le
+  carte non trovate scorrono come prima, senza effetti.
+- **Pacchetto da aprire** (tab Pacchetti): ondeggia sopra la sua ombra; premuto e trascinato **non si apre**, segue
+  il dito inclinandosi secondo dove lo si è preso (`drag.js`) e lasciato torna al suo posto con un piccolo rimbalzo.
+  Un tocco lo apre.
+- **Carta da girare** (pacchetti e creazione con la polvere): sale dal pacchetto in 3D sopra la sua ombra, ondeggia
+  come le carte in battaglia e fa un piccolo salto mentre si gira.
 - **Creare una carta con la polvere** apre una schermata intera, come l'apertura di un pacchetto: prima la carta
   coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta
   si gira al tocco con gli stessi effetti dei pacchetti (carica della Leggendaria, alone e scintille di Epiche e
