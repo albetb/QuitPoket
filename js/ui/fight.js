@@ -15,12 +15,18 @@ import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still } from './reveal.js';
+import { fly, deal, hop, pulse } from './flight.js';
 
 let catalog = [], byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (battle.js), the cards by their id in the game, the random numbers,
 // the phase and the last turn.
 // phase: deal | pick (bars shown) | cpu (the computer picks) | reveal | next (waiting for a tap) | take | end
 let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = null, tips = {};
+// The counts on the boxes follow the cards on screen, not only the game: the card on the field has left its deck
+// (onField, until the turn is played), and the cards still flying into a box (inc) or not yet out of the pot (potOut)
+// are not counted where they go, or are still counted where they are. Each card that lands adds one.
+let onField = false, inc = { p: 0, e: 0, pot: 0 }, potOut = 0;
+const calm = () => { onField = false; inc = { p: 0, e: 0, pot: 0 }; potOut = 0; $('ftFly')?.replaceChildren(); };
 
 const svg = (d, w = 2.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const X = svg('<path d="M6 6l12 12M18 6 6 18"/>');
@@ -46,6 +52,7 @@ export function start(c) {
   cfg = c;
   tips = {};
   last = null;
+  calm();
   if (c.pvp) {
     // The other's cards are drawn from this phone's catalogue, with the statistics of the QR (those that count).
     const m = new Map([...matchCards(c.pvp)].map(([id, s]) => [id, { ...byId(s.id), stats: s.stats }]));
@@ -62,6 +69,7 @@ export function start(c) {
 <div class="ft-cards" id="ftCards"><div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
 <div class="ft-msg" id="ftMsg" aria-live="polite"></div>
 <div class="ft-act" id="ftAct"></div>
+<div class="ft-fly" id="ftFly" aria-hidden="true"></div>
 <div class="coach" id="ftCoach" hidden><p id="ftCoachT"></p><button class="btn pri" data-act="tip">${t('tut.ok')}</button></div>`;
   glow();
   // A rematch starts in the dialog already open.
@@ -69,21 +77,28 @@ export function start(c) {
   nextTurn();
 }
 
-function counts(bump) {
-  $('ftP').textContent = b.p.length;
-  $('ftE').textContent = b.e.length;
-  $('ftPot').textContent = b.pot.length * 2;
-  $('ftP').setAttribute('aria-label', t('fight.cards', { n: b.p.length }));
-  $('ftE').setAttribute('aria-label', t('fight.cards', { n: b.e.length }));
-  if (!bump) return;
-  const el = bump === 'pot' ? $('ftPot') : $(bump === 'p' ? 'ftP' : 'ftE').parentElement;
-  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+function counts() {
+  const f = onField ? 1 : 0;
+  const p = Math.max(0, b.p.length - f - inc.p), e = Math.max(0, b.e.length - f - inc.e);
+  $('ftP').textContent = p;
+  $('ftE').textContent = e;
+  $('ftPot').textContent = Math.max(0, b.pot.length * 2 + potOut - inc.pot);
+  $('ftP').setAttribute('aria-label', t('fight.cards', { n: p }));
+  $('ftE').setAttribute('aria-label', t('fight.cards', { n: e }));
 }
+
+/** The box a card goes into: a deck ('p', 'e') or the pot. */
+const box = to => to === 'pot' ? $('ftPot') : $(to === 'p' ? 'ftP' : 'ftE').parentElement;
+
+/** A card on the field: the shadow under it, and the card floating over it. */
+const slotHTML = card => `<div class="ft-lift"><span class="ft-shade"></span><div class="ft-float">${card}</div></div>`;
 
 function nextTurn() {
   if (b.over) return end();
   phase = 'deal';
   glow();
+  // The top card of each deck comes out onto the field.
+  onField = true;
   counts();
   // The tie-break (battle.js): after MAX_TURNS turns with equal decks the next won turn wins. A red pulse around the
   // screen while it lasts, and a banner when it starts.
@@ -92,13 +107,17 @@ function nextTurn() {
   $('fightDlg').classList.toggle('sudden', sd);
   $('ftTurn').classList.toggle('sd', sd);
   $('ftTurn').textContent = sd ? t('fight.sudden') : t('fight.turn', { n: b.turn + 1, max: MAX_TURNS });
-  const wait = b.turn === MAX_TURNS ? (banner(), 2250) : 250;
+  const wait = b.turn === MAX_TURNS ? (banner(), 2250) : still() ? 250 : 450;
   const pc = look(b.p[0]), ec = look(b.e[0]);
-  $('ftCards').className = 'ft-cards';
-  $('ftMe').className = 'ft-slot me';
-  $('ftFoe').className = 'ft-slot foe';
-  $('ftMe').innerHTML = cardHTML(pc, catalog.length);
-  $('ftFoe').innerHTML = cardHTML(ec, catalog.length, { mode: 'deal' });
+  // The slots back as they were, without fading back from the last result (win, lose, gone).
+  for (const [id, side] of [['ftMe', 'me'], ['ftFoe', 'foe']]) { $(id).style.transition = 'none'; $(id).className = 'ft-slot ' + side; }
+  $('ftMe').innerHTML = slotHTML(cardHTML(pc, catalog.length));
+  $('ftFoe').innerHTML = slotHTML(cardHTML(ec, catalog.length, { mode: 'deal' }));
+  void $('ftCards').offsetWidth;
+  for (const id of ['ftMe', 'ftFoe']) $(id).style.transition = '';
+  // Yours slides in from the left, the other's from the right, a moment later.
+  deal($('ftMe'), -1);
+  deal($('ftFoe'), 1, 110);
   $('ftMsg').textContent = '';
   $('ftMsg').className = 'ft-msg';
   $('ftAct').className = 'ft-act';
@@ -177,9 +196,26 @@ function cpuTurn() {
 /* ---- the comparison ---- */
 const valHTML = (v, k) => `<span class="ft-val">${ICONS[k]}<b>${v}</b></span>`;
 
+/** Where the cards of the turn just played go: both to the winner (and the pot after them), or both to the pot. A tie
+ *  that empties both decks gives each side its own cards back (battle.js), the pot's too. */
+function planOf(res, potBefore) {
+  const w = res.win;
+  if (w) return { field: [w, w], pot: Array(res.pot).fill(w) };
+  if (b.pot.length) return { field: ['pot', 'pot'], pot: [] };
+  return { field: ['p', 'e'], pot: Array.from({ length: potBefore }, (_, i) => i % 2 ? 'e' : 'p') };
+}
+
 function reveal(k) {
+  const potBefore = b.pot.length * 2;
   const res = last = playTurn(b, k, look);
+  // The two cards are no longer in the decks, but the boxes show them only as they land (next).
+  onField = false;
+  res.plan = planOf(res, potBefore);
+  for (const to of [...res.plan.field, ...res.plan.pot]) inc[to]++;
+  potOut = res.plan.pot.length;
+  counts();
   $('ftFoe').querySelector('.tcard').classList.add('flipped');
+  hop($('ftFoe'));
   later(480, () => {
     $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k));
     $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k));
@@ -192,7 +228,6 @@ function reveal(k) {
     $('ftMsg').className = 'ft-msg ' + (w === 'p' ? 'good' : w === 'e' ? 'bad' : 'even');
     glow(w === 'p' ? '#22b26a' : w === 'e' ? '#e5534b' : '');
     buzz(w === 'p' ? [30, 50, 60] : w === 'e' ? 60 : 30);
-    counts(w || 'pot');
     later(200, () => coach(tipsAfter(res), showNext));
   });
 }
@@ -236,8 +271,46 @@ function next() {
   phase = 'take';
   $('ftAct').classList.remove('check');
   $('ftAct').innerHTML = '';
-  $('ftCards').classList.add('take-' + (last.win || 'pot'));
-  later(360, nextTurn);
+  // The next cards come in once these have landed: the box takes them, then gives its top card.
+  const done = take(last);
+  later(b.over ? Math.max(360, done + 300) : Math.max(360, done + 40), nextTurn);
+}
+
+/** The cards of the turn fly into their boxes: the two on the field (the winner's own first), then the pot's, small
+ *  and face down, one after the other. Returns when the last one lands (ms). */
+function take(res) {
+  const slots = { p: $('ftMe'), e: $('ftFoe') }, mine = b;
+  const land = (to, side) => { if (b !== mine) return; inc[to] = Math.max(0, inc[to] - 1); counts(); pulse(box(to), side); buzz(8); };
+  if (still()) {
+    inc = { p: 0, e: 0, pot: 0 };
+    potOut = 0;
+    counts();
+    for (const s of Object.values(slots)) s.classList.add('gone');
+    return 0;
+  }
+  const layer = $('ftFly');
+  const order = res.win === 'e' ? ['e', 'p'] : ['p', 'e'];
+  let end = 0;
+  order.forEach((side, i) => {
+    const slot = slots[side], card = slot.querySelector('.tcard'), to = res.plan.field[side === 'p' ? 0 : 1];
+    const cls = ['me', 'foe', 'win', 'lose', 'tie'].filter(c => slot.classList.contains(c)).join(' ');
+    end = Math.max(end, fly(layer, card.cloneNode(true), card.getBoundingClientRect(), box(to).getBoundingClientRect(), {
+      delay: i * 80, cls, alpha: +getComputedStyle(slot).opacity, onLand: s => land(to, s),
+    }));
+    slot.classList.add('gone');
+  });
+  const from = $('ftPot').getBoundingClientRect(), w = 26;
+  const mini = { left: from.left + from.width / 2 - w / 2, top: from.top + from.height / 2 - w * .7, width: w, height: w * 1.4 };
+  res.plan.pot.forEach((to, i) => {
+    const back = document.createElement('i');
+    back.className = 'fl-back';
+    end = Math.max(end, fly(layer, back, mini, box(to).getBoundingClientRect(), {
+      kind: 'lob', delay: 160 + i * 70, cls: 'mini',
+      onStart: () => { if (b === mine) { potOut = Math.max(0, potOut - 1); counts(); } },
+      onLand: s => land(to, s),
+    }));
+  });
+  return end;
 }
 
 /* Against the computer, holding the screen down on a result goes on by itself, turn after turn, leaving each result
@@ -261,6 +334,7 @@ function rewind() {
   savePvp(cfg.pvp);
   b = replay(cfg.pvp, look); // a new game object: the pauses still pending for the old one are dropped
   last = null;
+  calm();
   glow();
   nextTurn();
 }
@@ -423,7 +497,7 @@ export function init(cat, opts) {
   $('fightDlg').addEventListener('close', () => {
     const done = cfg?.onClose;
     stopHold();
-    b = null; phase = 'idle'; tipQueue = []; tipThen = null; glow(); $('fight').innerHTML = '';
+    b = null; phase = 'idle'; tipQueue = []; tipThen = null; calm(); glow(); $('fight').innerHTML = '';
     done?.();
   });
 }

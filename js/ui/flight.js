@@ -1,0 +1,185 @@
+// The cards of a battle in motion (fight.js): dealt onto the field, sliding in from their side; flown into a deck;
+// the deck's box pulsing as each one lands. The geometry is pure (tests/flight.test.js); the functions at the bottom
+// run it with the Web Animations API, on transform and opacity only (filter only on the box that pulses).
+//
+// The flight comes from lootislife-rpg (FlightRules, CardFlights): a cubic Bézier whose two ends say which way the
+// card leaves and which way it arrives. Its head (the top edge) points along the curve all the way, so a curve that
+// turns smoothly turns the card smoothly; the more it has to turn, the longer the handles, so the arc widens to give
+// it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
+
+/** How long a card takes to fly into a deck, and a small one from the pot (ms). */
+export const FLY_MS = 640, MINI_MS = 480;
+// Perspective of the 3D tilts, in the card's own pixels.
+const PERSP = 700;
+
+const norm = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
+const turnOf = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y)));
+const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
+
+/** The four points of a flight from `from` leaving along `out`, to `to` arriving along `into`, the handles `reach` long. */
+export const path = (from, out, to, into, reach) => {
+  const o = norm(out), i = norm(into);
+  return [from, { x: from.x + o.x * reach, y: from.y + o.y * reach }, { x: to.x - i.x * reach, y: to.y - i.y * reach }, to];
+};
+
+/** The point at `s` (0..1) of `p`. */
+export function point(p, s) {
+  const u = 1 - s, a = u * u * u, b = 3 * u * u * s, c = 3 * u * s * s, d = s * s * s;
+  return { x: a * p[0].x + b * p[1].x + c * p[2].x + d * p[3].x, y: a * p[0].y + b * p[1].y + c * p[2].y + d * p[3].y };
+}
+
+/** The way `p` goes at `s` (not normalised; zero where the curve stands still). */
+export function tangent(p, s) {
+  const u = 1 - s, a = 3 * u * u, b = 6 * u * s, c = 3 * s * s;
+  return {
+    x: a * (p[1].x - p[0].x) + b * (p[2].x - p[1].x) + c * (p[3].x - p[2].x),
+    y: a * (p[1].y - p[0].y) + b * (p[2].y - p[1].y) + c * (p[3].y - p[2].y),
+  };
+}
+
+/**
+ * From the field into a deck's box (above the cards): the card leaves upward, the way its head points (so it does not
+ * snap round on the first frame), and arrives moving sideways into the box, leaning `slant` upward. A card under its
+ * own box rises, swings out and hooks back in; one across the screen sweeps over in a long arc.
+ */
+export function intoDeck(from, to, { pull = .3, perTurn = .35, slant = .4 } = {}) {
+  const side = Math.sign(to.x - from.x) || -1;
+  const out = { x: 0, y: -1 }, into = norm({ x: side, y: -slant });
+  const reach = Math.hypot(to.x - from.x, to.y - from.y) * (pull + perTurn * turnOf(out, into) / Math.PI);
+  return path(from, out, to, into, reach);
+}
+
+/** A plain lob (the pot to a deck): it sets off `deg` above the straight line and comes down at the same angle. */
+export function lob(from, to, deg = 40) {
+  const line = { x: to.x - from.x, y: to.y - from.y }, len = Math.hypot(line.x, line.y);
+  if (len < .01) return path(from, { x: 0, y: -1 }, to, { x: 0, y: 1 }, 0);
+  const a = deg * Math.PI / 180, dir = norm(line);
+  // Of the two ways to turn the line by the angle, the one that rises (screen y grows downward).
+  const turn = rot(dir, a).y < rot(dir, -a).y ? a : -a;
+  return path(from, rot(dir, turn), to, rot(dir, -turn), len / (3 * Math.cos(a)));
+}
+
+const sine = u => (1 - Math.cos(Math.PI * u)) / 2;
+
+/**
+ * The flight sampled in time: n + 1 steps of { u (time, 0..1), x, y (from the start), r (degrees, the head along the
+ * curve, without jumps), s (scale), lift (0 on the ground, 1 at the top of the flight) }. The way along the curve is
+ * a sine in and out; the scale goes from 1 to `small`, early, after a small `pop` as the card is picked up.
+ */
+export function samples(p, { n = 36, small = .25, pop = .08 } = {}) {
+  const out = [];
+  let r = 0;
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, s = sine(u), at = point(p, s), tg = tangent(p, s);
+    if (Math.hypot(tg.x, tg.y) > 1e-6) {
+      let a = Math.atan2(tg.y, tg.x) * 180 / Math.PI + 90;
+      if (i) { while (a - r > 180) a -= 360; while (a - r < -180) a += 360; }
+      r = a;
+    }
+    const scale = (1 + (small - 1) * (1 - (1 - s) ** 2.2)) * (1 + pop * Math.sin(Math.PI * Math.min(u / .4, 1)));
+    out.push({ u, x: at.x - p[0].x, y: at.y - p[0].y, r, s: scale, lift: Math.sin(Math.PI * s) });
+  }
+  return out;
+}
+
+/* ---- in the page ---- */
+
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+const tf = (x, y, r, s, rx = 0, ry = 0) =>
+  `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)}) perspective(${PERSP}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+
+/**
+ * Fly `node` (a card's copy, or a small back) from the rectangle `from` into the box `to` (both from
+ * getBoundingClientRect), in `layer`: it is placed where it stands, flies, and is removed as it lands, calling
+ * `onLand`. kind 'deck' (from the field) or 'lob' (from the pot). `alpha`: its opacity at the start (a losing card is
+ * faded), back to full on the way. `cls`: classes of the flying card. Returns the time it lands, from now (ms).
+ */
+export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '', alpha = 1, onStart, onLand } = {}) {
+  const L = layer.getBoundingClientRect(), a = center(from), b = center(to);
+  const el = document.createElement('div');
+  el.className = 'fl ' + cls;
+  Object.assign(el.style, { left: from.left - L.left + 'px', top: from.top - L.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+  const shade = document.createElement('span');
+  shade.className = 'fl-shade';
+  el.append(shade, node);
+  layer.append(el);
+  const ms = kind === 'lob' ? MINI_MS : FLY_MS;
+  // It ends about as tall as the box it goes into, so it disappears behind it (the layer is under the scoreboard).
+  const small = Math.min(1, to.height * 1.05 / from.height);
+  const p = kind === 'lob' ? lob(a, b) : intoDeck(a, b);
+  const side = Math.sign(b.x - a.x) || -1;
+  const steps = samples(p, kind === 'lob' ? { n: 24, small, pop: .25 } : { small });
+  const card = [], sh = [];
+  for (const k of steps) {
+    // In the air it leans back (its head into the deck) and rolls toward where it goes.
+    const t = tf(k.x, k.y, k.r, k.s, 20 * k.lift, -16 * side * k.lift);
+    const fadeIn = kind === 'lob' ? Math.min(1, k.u / .15) : alpha + (1 - alpha) * Math.min(1, k.u / .35);
+    const opacity = Math.min(fadeIn, k.u > .86 ? 1 - (k.u - .86) / .14 : 1);
+    card.push({ transform: t, opacity });
+    // The shadow falls down and right on the screen, further the higher the card: turned back into the card's own
+    // axes (it is inside the turned card), and in its own size, so a small card has a near shadow.
+    const off = rot({ x: 5 + 20 * k.lift, y: 12 + 30 * k.lift }, -k.r * Math.PI / 180);
+    sh.push({ transform: `translate(${off.x.toFixed(1)}px,${off.y.toFixed(1)}px)`, opacity: 1 - .6 * k.lift });
+  }
+  const opts = { duration: ms, delay, easing: 'linear', fill: 'backwards' };
+  const anim = el.animate(card, opts);
+  shade.animate(sh, opts);
+  if (onStart) setTimeout(onStart, delay);
+  // It lands when the animation ends, or at the latest a moment after its time (an animation that never ends, in a
+  // page that stopped drawing, still counts the card).
+  let done = false;
+  const land = () => { if (done) return; done = true; el.remove(); onLand?.(side); };
+  anim.onfinish = land;
+  setTimeout(land, delay + ms + 250);
+  return delay + ms;
+}
+
+/**
+ * A card dealt onto the field: it slides in from off the screen on its side (dir -1 left, 1 right), tilted in 3D and
+ * high (its shadow far below), goes a little past its place, swings back and settles; the shadow comes in under it.
+ */
+export function deal(slot, dir, delay = 0) {
+  const lift = slot.querySelector('.ft-lift'), shade = slot.querySelector('.ft-shade');
+  if (!lift || still()) return;
+  const r = lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
+  const off = dir < 0 ? -(r.right + 40) : w - r.left + 40;
+  const v = -dir; // the way it moves
+  const k = (x, y, rr, s, rx, ry, offset, easing) => ({ transform: tf(x, y, rr, s, rx, ry), offset, easing });
+  lift.animate([
+    k(off, -26, 9 * v, 1.05, 8, -34 * v, 0, 'cubic-bezier(.16,.72,.32,1)'),
+    k(9 * v, 2, -2.6 * v, 1, -2, 7 * v, .58, 'ease-in-out'),
+    k(-2.5 * v, 0, .8 * v, 1, .6, -2.5 * v, .8, 'ease-in-out'),
+    k(0, 0, 0, 1, 0, 0, 1),
+  ], { duration: 640, delay, fill: 'backwards' });
+  shade.animate([
+    { translate: '26px 48px', opacity: .25, offset: 0, easing: 'cubic-bezier(.16,.72,.32,1)' },
+    { translate: '4px 11px', opacity: 1, offset: .58 },
+    { translate: '5px 12px', opacity: 1, offset: 1 },
+  ], { duration: 640, delay, fill: 'backwards' });
+}
+
+/** The card turned face up jumps a little toward you while it turns, its shadow falling further away. */
+export function hop(slot) {
+  const lift = slot.querySelector('.ft-lift'), shade = slot.querySelector('.ft-shade');
+  if (!lift || still()) return;
+  lift.animate([
+    { transform: tf(0, 0, 0, 1) },
+    { transform: tf(0, -16, 0, 1.07, -7, 0), offset: .4, easing: 'ease-in' },
+    { transform: tf(0, 0, 0, 1) },
+  ], { duration: 460, easing: 'ease-out' });
+  shade.animate([{ translate: '5px 12px' }, { translate: '13px 30px', opacity: .55, offset: .4 }, { translate: '5px 12px' }], { duration: 460, easing: 'ease-out' });
+}
+
+/** A box takes a card: a quick pulse, leaning away from where the card came (`side`: the way it was going). Each
+ *  landing starts it again, so cards landing one after another make it beat fast. */
+const pulses = new WeakMap();
+export function pulse(el, side = 0) {
+  if (still()) return;
+  pulses.get(el)?.cancel();
+  pulses.set(el, el.animate([
+    { scale: 1, rotate: '0deg', filter: 'brightness(1)' },
+    { scale: 1.24, rotate: `${side * 5}deg`, filter: 'brightness(1.35)', offset: .3 },
+    { scale: 1, rotate: '0deg', filter: 'brightness(1)' },
+  ], { duration: 280, easing: 'ease-out' }));
+}

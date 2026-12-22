@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { point, intoDeck, lob, samples } from '../js/ui/flight.js';
+
+const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
+// A card on the field and the two decks' boxes above it (a phone screen, in px).
+const card = { x: 110, y: 420 }, mine = { x: 60, y: 110 }, theirs = { x: 330, y: 110 }, pot = { x: 195, y: 110 };
+
+test('flight: the curve starts on the card and ends in the box', () => {
+  for (const to of [mine, theirs, pot]) {
+    const p = intoDeck(card, to);
+    assert.deepEqual(point(p, 0), card);
+    const end = point(p, 1);
+    assert.ok(near(end.x, to.x) && near(end.y, to.y));
+  }
+});
+
+test('flight: the card leaves upright, its head along the way, and never spins round', () => {
+  for (const p of [intoDeck(card, mine), intoDeck(card, theirs), intoDeck({ x: 280, y: 420 }, mine), lob(pot, mine), lob(pot, theirs)]) {
+    const k = samples(p);
+    for (let i = 1; i < k.length; i++) assert.ok(Math.abs(k[i].r - k[i - 1].r) < 25, `a jump of ${k[i].r - k[i - 1].r}deg`);
+    assert.ok(Math.abs(k.at(-1).r) < 180);
+  }
+  // From the field it leaves the way an upright card points: no snap on the first frame.
+  assert.ok(near(samples(intoDeck(card, theirs))[0].r, 0));
+});
+
+test('flight: it shrinks to the size asked, and is on the ground at both ends', () => {
+  const k = samples(intoDeck(card, mine), { small: .2 });
+  assert.ok(near(k[0].s, 1) && near(k.at(-1).s, .2));
+  assert.ok(near(k[0].lift, 0) && near(k.at(-1).lift, 0, 1e-9));
+  assert.ok(k[18].lift > .95);
+  assert.deepEqual([k[0].x, k[0].y], [0, 0]);
+});
+
+test('flight: a lob from the pot rises above the straight line', () => {
+  const k = samples(lob(pot, mine));
+  assert.ok(Math.min(...k.map(s => s.y)) < -20);
+  assert.ok(k[1].r < 0, 'going left, its head leans left');
+});

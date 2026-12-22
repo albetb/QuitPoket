@@ -187,6 +187,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
   (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova.
   Dettagli in [modalita-sfida.md](modalita-sfida.md#fine-partita).
+- **Le carte in battaglia** (`js/ui/flight.js`): la tua entra da sinistra e quella dell'altro da destra, inclinate in 3D,
+  vanno un po' oltre il loro posto e si assestano; sul campo galleggiano sopra un'ombra staccata (stile Balatro). Dopo
+  il risultato volano nel mazzo di chi vince (o nel piatto) lungo un arco, con la testa della carta nella direzione
+  del volo, rimpicciolendo, come nel volo delle carte di lootislife-rpg; le carte del piatto ci volano dopo, piccole e
+  coperte. Ogni carta che arriva fa pulsare il riquadro e aggiunge 1 al numero. Il numero sul riquadro sono le carte
+  nel mazzo: **la carta sul campo non c'è** (esce dal mazzo quando entra), quindi la prima mano mostra 9 e non 10.
+  Le carte nuove entrano quando quelle in volo sono arrivate. Con "riduci animazioni" niente voli né galleggiamento.
 
 ## Interfaccia
 
@@ -270,8 +277,3 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 
 - Far rileggere le descrizioni delle sostanze.
 - Forse in futuro: sincronizzazione tra dispositivi, APK.
-
-
-
-da fare animazioni per l'entrata delle carte e quando vanno nel mazzo.
-

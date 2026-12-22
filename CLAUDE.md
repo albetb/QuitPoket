@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 QuitPoket: PWA in italiano per contare le sigarette, che diventa una collezione di carte (le 111 sostanze FDA del fumo):
 meno fumi, più pacchetti ricevi. Tutte le decisioni di gioco e di prodotto sono in [docs/decisioni.md](docs/decisioni.md):
 leggile prima di cambiare regole, testi o interfaccia. Le regole del foglio delle sostanze sono nel [README](README.md).
+Tutte le animazioni, cosa ricontrollare e quelle da fare: [docs/animazioni.md](docs/animazioni.md).
 
 ## Comandi
 
@@ -49,7 +50,9 @@ La carta da girare (in un pacchetto e nella creazione con la polvere) è una sol
 Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`.
 **Sfida (battaglie a carte)**: regole pure in `battle.js` (stesso seme e scelte = stessa partita), nemici e boss del
 giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e
-`ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s). La sfida tra due telefoni:
+`ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
+volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
+opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano). La sfida tra due telefoni:
 `pvp.js` (puro: QR, partita ricalcolata dalle mosse, codice di controllo) e `ui/pvp.js` (QR e fotocamera, con le due
 librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modulepreload`, ma sì in `APP` di `sw.js`). Dettagli in
 [docs/modalita-sfida.md](docs/modalita-sfida.md). I test sono divisi per modulo

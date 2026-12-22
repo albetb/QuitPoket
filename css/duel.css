@@ -123,7 +123,7 @@
   .ft-sd{animation-name:sdfade}
   @keyframes sdfade{0%,100%{opacity:0}10%,90%{opacity:1}}
 }
-.ft-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;flex:none}
+.ft-score{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;flex:none}
 .ft-side{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--mute)}
 .ft-side.foe{flex-direction:row-reverse}
 .ft-side>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -134,21 +134,32 @@
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
 .ft-pot{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
 .ft-pot b{font:900 20px Nunito,sans-serif;color:var(--ink)}
-.bump{animation:bump .45s cubic-bezier(.3,.7,.3,1.6)}
-@keyframes bump{40%{scale:1.25}}
 .ft-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-items:center;flex:none;margin-top:14px}
 .ft-slot{position:relative;width:min(100%,calc((100dvh - 500px) * 5 / 7));transition:transform .3s,opacity .3s,filter .3s}
-.ft-slot .tcard{--w:100%;animation:deal .35s cubic-bezier(.3,.7,.3,1.2) backwards}
-.ft-slot.foe .tcard{animation-delay:.1s}
+.ft-slot.gone{visibility:hidden}
+/* A card on the field floats over its own shadow (no drop shadow of its own): the card rocks slowly in 3D, the shadow
+   under it falls further and shrinks as the card rises. Dealt (flight.js), the card comes in high and lands. */
+:is(.ft-slot,.fl) .tcard{--w:100%}
+:is(.ft-slot,.fl) .tcard:not(.r-4) .front{box-shadow:var(--fin)}
+:is(.ft-slot,.fl) .cover{box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85)}
+.ft-lift{position:relative}
+.ft-float{position:relative;animation:ftfloat 4.4s ease-in-out infinite}
+.ft-shade,.fl-shade{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
+.ft-shade{translate:5px 12px;transition:translate .3s,opacity .3s;animation:ftshade 4.4s ease-in-out infinite}
+.ft-slot.foe :is(.ft-float,.ft-shade){animation-delay:-2.2s}
+@keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(2.5deg) rotateY(-3.5deg) rotate(-.5deg)}50%{transform:perspective(900px) translateY(-6px) rotateX(-2.5deg) rotateY(3.5deg) rotate(.5deg)}}
+@keyframes ftshade{50%{transform:translate(3px,5px) scale(.95)}}
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
-.ft-slot.win .front{box-shadow:var(--fin),0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
+.ft-slot.win .ft-shade{translate:10px 22px;opacity:.8}
+.ft-slot.lose .ft-shade{translate:3px 7px}
+:is(.ft-slot,.fl).win .tcard .front{box-shadow:var(--fin),0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
 .ft-slot.lose{opacity:.55;filter:grayscale(.6);transform:scale(.95)}
 .ft-val{position:absolute;left:50%;bottom:-16px;z-index:3;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;background:var(--card);box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both}
 .ft-val svg{width:20px;height:20px}
 .ft-slot.win .ft-val{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .ft-slot.tie .ft-val{background:var(--inset)}
 /* the enemy's winning card in its own colour, red */
-.ft-slot.foe.win .front{box-shadow:var(--fin),0 0 0 4px var(--bad),0 12px 30px rgba(229,83,75,.45)}
+:is(.ft-slot,.fl).foe.win .tcard .front{box-shadow:var(--fin),0 0 0 4px var(--bad),0 12px 30px rgba(229,83,75,.45)}
 .ft-slot.foe.win .ft-val{background:linear-gradient(180deg,#ff8a80,var(--bad))}
 @keyframes pop{from{scale:.3;opacity:0}}
 .ft-msg{text-align:center;font:900 19px Nunito,sans-serif;min-height:28px;margin-top:12px;flex:none}
@@ -157,12 +168,14 @@
 @keyframes breathe{50%{opacity:.45}}
 .ft-act{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:12px;transition:opacity .2s}
 .ft.coaching .ft-act{pointer-events:none;opacity:.35}
-/* cards going to the winner's deck (top left: you, top right: the enemy), or up to the pot */
-.ft-cards[class*=take-] .ft-slot{animation:take .36s ease-in forwards}
-.ft-cards.take-p .me{--dx:-25%}.ft-cards.take-p .foe{--dx:-135%}
-.ft-cards.take-e .me{--dx:135%}.ft-cards.take-e .foe{--dx:25%}
-.ft-cards.take-pot .me{--dx:55%}.ft-cards.take-pot .foe{--dx:-55%}
-@keyframes take{to{transform:translate(var(--dx),-75%) scale(.2);opacity:0}}
+/* cards flying into a deck or the pot (flight.js): over the field, under the scoreboard, so that each one goes into its
+   box and disappears behind it */
+.ft-fly{position:absolute;inset:0;z-index:2;pointer-events:none}
+.fl{position:absolute;transform-origin:50% 50%;will-change:transform,opacity}
+.fl.lose .tcard{filter:grayscale(.6)}
+/* the pot's cards: small backs */
+.fl.mini .fl-shade{inset:6%;filter:blur(3px)}
+.fl-back{position:absolute;inset:0;border-radius:12%/9%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,#7ee8a0,#17c98a 40%,var(--teal2));box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85)}
 
 /* statistic bars: slanted, sliding in one after the other from the side, each one a step (--step) further left */
 .ft-bars{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:2px 6px 0 0}
@@ -329,4 +342,4 @@
   .ft-cards{margin-top:10px}
   .ft{gap:6px}.ft-msg{margin-top:10px}
 }
-@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}.ft-float,.ft-shade{animation:none}}

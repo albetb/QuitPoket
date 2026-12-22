@@ -280,6 +280,7 @@ Ogni telefono è in uno di due ruoli: **attacco** (sceglie la statistica) o **di
 ### Grafica
 
 - Deve essere curata: animazioni brevi e fluide, nello stile delle animazioni già presenti (apertura dei pacchetti, carica della Leggendaria).
+- Le carte entrano dai lati, galleggiano sopra la loro ombra e volano nel mazzo di chi vince: vedi [decisioni.md](decisioni.md#sfida) e `js/ui/flight.js`.
 - Come nella tab Pacchetti, la schermata di partita **non deve scorrere**: altezze in `dvh`, la carta si adatta allo spazio.
 
 ## Requisiti di determinismo

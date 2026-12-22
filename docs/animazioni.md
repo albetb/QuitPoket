@@ -1,0 +1,215 @@
+# Animazioni
+
+Documento di lavoro per Claude Code. Due parti:
+
+1. **Inventario**: tutte le animazioni dell'app, schermata per schermata, con come sono fatte e cosa ricontrollare
+   per renderle più fluide ed efficienti.
+2. **Da fare**: le animazioni nuove, da fare dopo aver provato sul telefono quelle della battaglia.
+
+Le regole generali (cosa costa, cosa no) sono nelle "Trappole" di [CLAUDE.md](../CLAUDE.md); qui sotto c'è la
+lista di controllo che ne viene fuori.
+
+## Come si controlla un'animazione
+
+- **Muove solo `transform` e `opacity`?** Sono le uniche due proprietà che il browser anima senza ricalcolare
+  l'impaginazione né ridisegnare. `width`, `height`, `top`, `margin` ricalcolano l'impaginazione a ogni fotogramma;
+  `box-shadow`, `filter`, `background`, `mask`, `color` ridisegnano l'elemento a ogni fotogramma.
+- **Quanto è grande quello che si ridisegna?** Un'ombra animata su un pulsante costa poco; un gradiente a tutto
+  schermo che cambia a ogni fotogramma costa molto.
+- **Quante volte c'è?** Un'animazione che gira su ogni carta della griglia pesa 111 volte.
+- **Animazione a classe** (`.go`, `.bump`, `.pulse`…): la classe va tolta a fine animazione, altrimenti riparte
+  quando la tab torna visibile.
+- **Animazioni infinite**: girano anche quando nessuno le guarda (dialog aperto sopra, elemento fuori schermo).
+  Vanno fermate quando non servono.
+- **"Riduci animazioni"**: `base.css` spegne tutte le animazioni e transizioni CSS con `!important`, ma **non** quelle
+  in JavaScript (Web Animations, `element.animate`): quelle devono controllare `still()` da sole.
+- **Come misurare**: Chrome DevTools → Performance (registrare un'apertura di pacchetto o un turno di battaglia),
+  Rendering → "Paint flashing" (in verde quello che si ridisegna). Meglio su un telefono vero e lento, con
+  `chrome://inspect`. In Chrome headless le animazioni CSS avanzano, ma la fluidità non si giudica.
+
+Legenda della colonna **Stato**: ok = solo transform/opacity, niente di sospetto; **controllare** = c'è qualcosa
+che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
+
+## Inventario
+
+### Generali
+
+| Animazione | Dove | Come | Stato |
+|---|---|---|---|
+| Apertura dei pannelli dal basso | `base.css` `dialog[open]` (`up`) | CSS, transform + opacity, 0,25 s | ok |
+| Apertura dei popup | `base.css` `dialog.pop[open]` (`popin`) | CSS, transform + opacity | ok |
+| Apertura delle schermate intere (battaglia, apertura, creazione) | `packs.css` `dialog.full[open]` (`fadein`) | CSS, opacity | ok |
+| Barra delle tab che si nasconde durante l'apertura | `base.css` `.tabs` | transizione di transform | ok |
+| Interruttori | `base.css` `.switch` | transizione di background e transform | ok |
+| Pannelli trascinabili per chiuderli | `js/ui/sheet.js` | trascinamento, poi transizione; a fine corsa un timer, non `transitionend` | ok |
+| Alone colorato dietro le schermate (`--glow`) | `card.css` `.glow` | transizione di un colore registrato (`@property`) dentro un gradiente radiale a tutto schermo | **controllare**: ridisegna tutto lo schermo per 0,4 s a ogni cambio (apertura delle carte, ogni risultato in battaglia). In alternativa, due livelli colorati fissi e transizione solo di `opacity` |
+
+### Tracker
+
+| Animazione | Dove | Come | Stato |
+|---|---|---|---|
+| Anello del timer | `tracker.css` `#ring` | transizione di `stroke-dashoffset` e `stroke` | ok (SVG piccolo) |
+| Barre del grafico | `tracker.css` `.bar i` | transizione di `height` | **controllare**: ricalcola l'impaginazione; si può fare con `transform: scaleY()` |
+| Barra dei pacchetti in arrivo | `packs.css` `.pk-bar i` | transizione di `width` | **controllare**: come sopra, con `scaleX()` (attenzione agli angoli arrotondati che si schiacciano) |
+| Pulsante "+1" che pulsa al tocco | `tracker.css` `.pulse` + `tracker.js` | CSS a classe (`pop`) | **bug**: `@keyframes pop` esiste anche in `duel.css` (`from{scale:.3;opacity:0}`), che è caricato dopo e vince: il pulsante invece di gonfiarsi del 5% riappare da piccolo. In più la classe `.pulse` non viene mai tolta, quindi l'animazione riparte quando la tab torna visibile. Rinominare uno dei due e togliere la classe a fine animazione |
+| Pulsante "+1" premuto | `tracker.css` `.smoke:active` | transform | ok |
+| Penalità/guadagno che sale e svanisce | `packs.css` `.pk-pen.go` (`pen`) | CSS a classe, transform + opacity | ok (la classe si toglie dopo 1,9 s) |
+
+### Pacchetti (apertura delle buste)
+
+| Animazione | Dove | Come | Stato |
+|---|---|---|---|
+| Pacchetto che ondeggia in attesa | `packs.css` `.bigpack` (`float`) | CSS infinito, transform | ok; da sostituire (vedi "Da fare": deve stare fermo, in rilievo) |
+| Busta strappata | `packs.css` `.bigpack.tear` (`tear`) | CSS a classe, transform + opacity | ok; da rifare (vedi "Da fare") |
+| Pila di pacchetti strappati uno dopo l'altro ("Apri 10") | `packs.css` `.pk-one` | CSS con ritardo per pacchetto | ok |
+| Carta che entra dal basso | `packs.css` `.stage .tcard` (`deal`) | CSS, transform + opacity | ok; da rifare (vedi "Da fare") |
+| Giro della carta | `card.css` `.tcard .in` | transizione 3D di transform, 0,55 s | ok |
+| Etichetta "Nuova" / polvere | `packs.css` `.tag` | transizione di opacity + transform | ok |
+| Carica della Leggendaria: la carta trema | `card.css` `.charge` (`shake`) | CSS, transform | ok |
+| Carica della Leggendaria: alone che cresce | `card.css` `.fxlayer.charge .aura` (`charge`) | CSS, **`box-shadow`** da 8 px a 60 px | **controllare**: ridisegna un'ombra enorme per 1,1 s. In alternativa un alone già disegnato (gradiente radiale) che cresce con `scale` e `opacity` |
+| Lampo bianco | `card.css` `.flash` | CSS, opacity di un gradiente a tutto schermo | ok (solo opacity) |
+| Scintille che si raccolgono / esplodono | `card.css` `.gather`, `.burst` (`reveal.js`) | CSS, 18–26 elementi con `clip-path`, transform + opacity, dentro un `drop-shadow` | **controllare**: il `filter: drop-shadow` sul contenitore ridisegna tutte le scintille a ogni fotogramma |
+| Luccichii intorno alle Epiche e Leggendarie | `card.css` `.twinkle` | CSS infinito, transform + opacity, dentro un `drop-shadow` | **controllare**: come sopra, ma infinito |
+| Alone che respira (Epiche, Leggendarie) | `card.css` `.tcard.shine .aura` (`aura`) | CSS infinito, opacity di un `box-shadow` fisso | ok |
+| Riassunto: carte e pacchetti che entrano | `packs.css` `.summary .tile`, `.sum-pack` (`deal`) | CSS con ritardo | ok |
+| Percentuali dei pacchetti che spariscono durante l'apertura | `base.css` `#openRates` | transizione di opacity + transform | ok |
+
+### Collezione
+
+| Animazione | Dove | Come | Stato |
+|---|---|---|---|
+| Riflesso delle Epiche e Leggendarie | `card.css` `.front::after` (`sheen`) | CSS infinito, transform di una striscia in `mix-blend-mode: soft-light` | ok (già ottimizzato), ma **controllare**: il `mix-blend-mode` fonde con lo sfondo a ogni fotogramma, e gira su ogni Epica/Leggendaria della griglia visibile |
+| Carosello del dettaglio: la carta corrente grande, le vicine piccole e trasparenti | `album.css` `.cv-slide` | transizione di transform + opacity | ok |
+| Giro della carta nel dettaglio | `card.css` `.tcard .in` | come sopra | ok |
+| Sfumatura ai bordi dei filtri mentre scorrono | `album.css` `.chips` (`chipsL`, `chipsR`) | animazione legata allo scorrimento (`animation-timeline: scroll()`) di una `mask-image` | **controllare**: ridisegna la riga dei filtri a ogni scorrimento (piccola, probabilmente va bene) |
+| Creazione con la polvere | `album.js` + `reveal.js` | le stesse del giro nei pacchetti | come sopra |
+
+### Sfida (tab e mazzi)
+
+| Animazione | Dove | Come | Stato |
+|---|---|---|---|
+| Pacchetto premio che ondeggia accanto alle battaglie | `duel.css` `.bt-mark.pk .pack` (`bob`) | CSS infinito, transform | ok |
+| Battaglia premuta | `duel.css` `.bt:active` | transform | ok |
+| Contatore del mazzo pieno che lampeggia | `duel.css` `.dk-count.bump` (`dkBump`) | CSS a classe, transform + **`filter` + `box-shadow`** | ok (elemento piccolo, classe tolta a fine animazione) |
+| Carte scelte nell'editor del mazzo | `duel.css` `.dkgrid .tile>.tcard` | transizione di transform + opacity | ok |
+| Mazzo selezionato | `duel.css` `.dk` | transizione di `box-shadow` | ok (piccolo) |
+
+### Battaglia
+
+| Animazione | Dove | Come | Stato |
+|---|---|---|---|
+| Carte che entrano dai lati, inclinate in 3D | `flight.js` `deal()` | Web Animations, transform; ombra con `translate` + opacity | ok (nuova, da provare sul telefono) |
+| Carte che galleggiano sul campo | `duel.css` `.ft-float` (`ftfloat`), `.ft-shade` (`ftshade`) | CSS infinito, transform 3D; l'ombra è un elemento sfocato (`filter: blur`) che si muove con transform | **controllare**: il blur dovrebbe essere disegnato una volta sola e poi solo spostato; verificare con "Paint flashing". Decidere se la carta deve muoversi o stare ferma come il pacchetto (vedi "Da fare") |
+| Carta dell'avversario che salta mentre si gira | `flight.js` `hop()` | Web Animations, transform | ok |
+| Carta vincente in alto, perdente grigia | `duel.css` `.ft-slot.win/.lose` | transizione di transform, opacity e **`filter: grayscale`** | **controllare**: il grigio è un filtro che si ridisegna per 0,3 s (una carta, va bene) |
+| Valore della statistica che compare | `duel.css` `.ft-val` (`pop`) | CSS, `scale` + opacity | ok (è il `pop` che vince su quello del tracker, vedi bug sopra) |
+| Carte che volano nel mazzo o nel piatto | `flight.js` `fly()` | Web Animations, 37 fotogrammi di transform 3D calcolati sulla curva, copia della carta in un livello sopra il campo | ok (nuova, da provare). **Controllare**: il primo fotogramma di una Leggendaria copiata (ha `isolation` e il riflesso) |
+| Carte del piatto che volano al vincitore | `flight.js` `fly(…, { kind: 'lob' })` | come sopra, dorsi piccoli | ok |
+| Riquadro del mazzo che pulsa a ogni carta che arriva | `flight.js` `pulse()` | Web Animations, `scale` + `rotate` + **`filter: brightness`** | ok (piccolo) |
+| Barre delle statistiche che entrano, escono, scattano via | `duel.css` `.sb` (`sbin`, `sbout`, `sbgo`) | CSS, transform | ok |
+| Barra scelta che si accende | `duel.css` `.sb.pick` | transizione di transform, **`background`**, **`box-shadow`** | ok (piccolo) |
+| "Sta scegliendo…", "Tocca per continuare" che respirano | `duel.css` `.ft-msg.wait`, `.ft-hint` (`breathe`) | CSS infinito, opacity | ok |
+| Spareggio: pillola, cornice rossa, numeri che battono | `duel.css` `.ft-turn.sd`, `#fightDlg.sudden::before`, `beat`, `sdpulse` | CSS infinito, `scale` e opacity di un'ombra interna fissa | ok |
+| Spareggio: scritta che entra | `duel.css` `.ft-sd` (`sdin`) | CSS, `scale` + opacity | ok |
+| Fumetto del tutorial | `duel.css` `.coach` (`popin`) | CSS | ok |
+| Fine: raggi che girano dietro la vittoria | `duel.css` `.win .end-bg::before` (`spin`) | CSS infinito, rotate di un quadrato di 760 px con gradiente conico e maschera | **controllare**: livello grande, ma solo transform; verificare che non si ridisegni |
+| Fine: titolo, coriandoli | `duel.css` `.end-t` (`popin`), `.confetti i` (`fall`) | CSS, transform + opacity, 28 coriandoli | ok |
+
+## Da fare
+
+Da fare **dopo** aver provato sul telefono le animazioni della battaglia (`flight.js`), così si parte da quello che
+funziona. Le tre animazioni nuove dovrebbero usare lo stesso motore: un modulo di trascinamento (per esempio
+`js/ui/drag.js`) con la parte pura (posizione, inclinazione, ritorno) testabile in Node, come `flight.js`.
+
+### 1. Carta della collezione trascinabile
+
+**Cosa**: nel dettaglio della collezione (il carosello), una carta posseduta si può afferrare e trascinare, a destra
+e a sinistra, e segue il dito in modo fluido, inclinandosi a seconda di **dove la afferri**: come le carte in mano
+in lootislife-rpg. Le carte non ancora trovate restano come adesso, senza animazione.
+
+**Come funziona in lootislife** (`scenes/combat/hand/HandDragController.gd`), da portare qui:
+
+- La carta segue il dito **con un ritardo morbido**: a ogni fotogramma si avvicina alla posizione del dito (più lo
+  scarto di dove è stata afferrata) di una frazione, `lerp` con velocità 18 al secondo.
+- **La leva**: quanto il punto afferrato è lontano dal centro della carta, da -1 a 1 su tutti e due gli assi.
+  Afferrata al centro (leva sotto 0,15) non si inclina.
+- **La rotazione** è una coppia fisica: `(movimento.y × leva.x) − (movimento.x × leva.y)`, per al massimo 12°,
+  moltiplicata per la forza della leva e per la velocità (da ferma a una velocità minima non si inclina). Anche la
+  rotazione arriva con un `lerp` (10 al secondo). Così una carta presa per l'angolo in alto e tirata a destra
+  ruota come se la tirassi davvero da lì.
+- **Al rilascio** torna al suo posto, posizione con `lerp` 12 al secondo e rotazione 8 al secondo.
+
+Qui in più, stile Balatro: un'inclinazione 3D (`rotateX`/`rotateY`) verso il punto afferrato, e l'ombra che si
+allontana e si sfuma mentre la carta è sollevata.
+
+**Da decidere prima di farla**: il carosello già scorre con il dito a destra e a sinistra (scroll-snap), e il tocco
+gira la carta. Tre strade:
+
+1. **Il trascinamento è lo scorrimento** (proposta): il dito sposta la carta e lei si porta dietro il carosello;
+   se la lasci dopo averla spostata abbastanza (o in fretta) passa alla carta dopo, altrimenti torna al centro.
+   La carta si inclina secondo la leva mentre la sposti. Serve togliere lo scroll-snap e muovere il carosello a mano.
+2. **La carta si muove, il carosello no**: trascinata, la carta si sposta e torna al rilascio; per cambiare carta si
+   tocca la vicina o si scorre fuori dalla carta. Più semplice, ma due gesti simili fanno cose diverse.
+3. **Si afferra tenendo premuto**: lo scorrimento resta com'è, una pressione lunga "solleva" la carta. Rischia di
+   non essere scoperta da nessuno.
+
+Il tocco senza movimento (sotto circa 8 px) deve continuare a girare la carta.
+
+**Costi da tenere d'occhio**: il trascinamento muove solo `transform` di una carta, con `requestAnimationFrame`;
+`touch-action: none` solo sulla carta afferrabile, `setPointerCapture` per non perderla. Il carosello ridisegna solo
+la carta la cui firma cambia (vedi CLAUDE.md): la posizione trascinata è stato temporaneo dell'interfaccia e va
+protetta dal ridisegno ogni 30 s.
+
+### 2. Pacchetto trascinabile
+
+**Cosa**: nella tab Pacchetti, il pacchetto da aprire si può premere e trascinare senza rilasciare: **non si apre**,
+segue il dito in modo fluido, inclinandosi a seconda di dove lo afferri (stesso motore della carta), e quando lo
+lasci **torna al suo posto**, con un piccolo rimbalzo. Un tocco senza movimento lo apre come adesso.
+
+**Attenzione**:
+
+- Oggi il pacchetto è un `<button>` che si apre al `click`: dopo un trascinamento il `click` va ignorato.
+- La tab Pacchetti non deve scorrere (`body.lock`): il pacchetto trascinato non deve far scorrere niente né uscire
+  dallo stage in modo da allargarlo.
+- Il pacchetto grigio (nessun pacchetto da aprire) non si trascina.
+- Con "Apri 10" il pulsante resta com'è.
+
+### 3. Pacchetto e carta della collezione "in rilievo"
+
+**Cosa**: il pacchetto (tab Pacchetti) e la carta mostrata nel dettaglio della collezione devono sembrare
+sollevati, con un'ombra sotto, in 3D, **ma fermi**: non ondeggiano. Oggi il pacchetto ondeggia (`float`): va
+sostituito.
+
+**Come** (proposta): la stessa ombra staccata della battaglia (`.ft-shade`: un elemento sfocato, spostato in basso a
+destra), più un'inclinazione 3D fissa e leggera o un riflesso di luce sul bordo, per dare spessore. Quando la si
+afferra (punti 1 e 2) l'ombra si allontana e si sfuma, come se la carta si sollevasse di più.
+
+**Da decidere**: in battaglia le carte oggi galleggiano muovendosi piano (`ftfloat`). Restano così, o diventano
+ferme come il pacchetto e la collezione, per avere lo stesso stile ovunque?
+
+### 4. Apertura delle buste più bella (idee, da scegliere)
+
+Non c'è ancora un'idea precisa: queste sono proposte da provare. Oggi: il pacchetto si gonfia e svanisce (`tear`),
+poi le carte entrano dal basso una alla volta (`deal`) e si girano al tocco.
+
+**Lo strappo**:
+
+- **Strappo lungo il bordo**: si strappa la striscia in alto del pacchetto (che vola via ruotando), il pacchetto
+  trema un attimo e le carte escono dall'alto, in pila.
+- **Strappo col dito**: si trascina il dito lungo il bordo del pacchetto per aprirlo (il trascinamento del punto 2
+  diventa il gesto per aprirlo). Bello, ma va spiegato, e il tocco semplice deve continuare ad aprirlo.
+- **Presagio della rarità**: prima di aprirsi, il bordo del pacchetto si illumina del colore della carta più rara
+  che contiene. Si somma bene alla carica della Leggendaria che c'è già.
+
+**Lo scorrimento delle carte**:
+
+- **Pila di carte coperte**: le carte escono dal pacchetto come un mazzo, una sopra l'altra con le ombre; quella in
+  cima si gira al tocco, e poi si **trascina via** di lato (stesso motore del punto 1) per vedere la successiva.
+  La carta lanciata vola via con la stessa curva di `flight.js`.
+- **Ventaglio**: le carte si aprono a ventaglio e si girano una dopo l'altra.
+- **Fine dell'apertura**: invece di comparire nel riassunto, le carte volano nella griglia del riassunto con
+  `flight.js`, una dopo l'altra.
+
+**Vincoli**: tenere premuto per far andare avanti le carte da solo deve continuare a funzionare; "Apri 10" apre
+fino a 50 carte, quindi ogni carta deve costare poco (niente nodi in più per carta, solo transform e opacity);
+con "riduci animazioni" niente movimento.
