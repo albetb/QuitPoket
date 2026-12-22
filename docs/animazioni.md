@@ -96,6 +96,7 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Carosello mosso a mano (prima scroll-snap) | `rail.js` | `requestAnimationFrame`: transform della riga; a molla verso la carta | ok. Misurato: a ogni fotogramma c'è un `Layerize` di circa 0,4 ms (su PC), metà per la griglia della collezione dietro il pannello; togliere il transform alle slide vuote non cambiava niente. Da guardare solo se va a scatti sul telefono |
 | Carta posseduta trascinata nel carosello | `rail.js` + `drag.js` (`held`, `back`) | `translate`/`rotate`/`scale` + transform 3D della carta; l'ombra (sorella della carta) segue salita, rotazione e dimensione; la carta esce dal pannello (`#cardDlg.loose`) | ok (ottimizzato: `will-change` sulla carta e sull'ombra solo mentre è tenuta; prima la carta era ricalcolata a ogni fotogramma, raster da 80 a 16 al secondo) |
 | Carta posseduta in rilievo sopra la sua ombra | `album.css` `.cv-shade` | statica (elemento sfocato) | ok |
+| Ombra che si gira con la carta (collezione, pacchetti, battaglie) | `flight.js` `turnShade()`, chiamata da `album.js`, `reveal.js`, `fight.js` | `requestAnimationFrame` per 0,75 s: legge l'angolo dalla transizione della carta, mette `scale` in orizzontale (pari a \|cos\|) e opacity sull'ombra; la proprietà `scale` perché `transform` è dell'ondeggiamento CSS e `translate` di `hop()` | ok (nuovo, da provare sul telefono) |
 | Giro della carta nel dettaglio | `card.css` `.tcard .in` | come sopra | ok |
 | Sfumatura ai bordi dei filtri mentre scorrono | `album.css` `.chips` (`chipsL`, `chipsR`) | animazione legata allo scorrimento (`animation-timeline: scroll()`) di una `mask-image` | **controllare**: ridisegna la riga dei filtri a ogni scorrimento (piccola, probabilmente va bene) |
 | Creazione con la polvere | `album.js` + `reveal.js` | le stesse del giro nei pacchetti | come sopra |
@@ -146,7 +147,10 @@ in lootislife-rpg. Le carte non ancora trovate restano come adesso, senza animaz
 **Come funziona in lootislife** (`scenes/combat/hand/HandDragController.gd`), da portare qui:
 
 - La carta segue il dito **con un ritardo morbido**: a ogni fotogramma si avvicina alla posizione del dito (più lo
-  scarto di dove è stata afferrata) di una frazione, `lerp` con velocità 18 al secondo.
+  scarto di dove è stata afferrata) di una frazione, `lerp` con velocità 18 al secondo. Qui più rapida
+  (`TUNE.follow` in `drag.js`): 26 per il pacchetto, 30 per la carta del carosello (`CARRY` in `rail.js`), perché
+  il carosello intero segue la carta e il ritardo della carta diventa quello della riga (a 18 si sentiva un attimo
+  di attesa prima che partisse).
 - **La leva**: quanto il punto afferrato è lontano dal centro della carta, da -1 a 1 su tutti e due gli assi.
   Afferrata al centro (leva sotto 0,15) non si inclina.
 - **La rotazione** è una coppia fisica: `(movimento.y × leva.x) − (movimento.x × leva.y)`, per al massimo 12°,

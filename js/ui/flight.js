@@ -200,6 +200,35 @@ export function hop(box) {
   p.shade.animate([{ translate: p.at }, { translate: along(p.at, 2.5), opacity: .55, offset: .4 }, { translate: p.at }], { duration: 460, easing: 'ease-out' });
 }
 
+/**
+ * While a card turns over (its .in, in the CSS transition of .flipped), its shadow turns with it: as wide as the card
+ * is seen from the front (|cos| of the angle, read at each frame, overshoot included) and lighter when thin. On the
+ * shadow's own `scale` and `opacity`: its CSS animations move `transform`, hop() moves `translate` (and `opacity`,
+ * which wins while it runs, dimming it about when the card is edge-on anyway). The shadow's own opacity transition
+ * is off meanwhile, or it would trail behind each frame.
+ */
+const turning = new WeakMap();
+export function turnShade(card, shade, ms = 750) {
+  const turn = card?.querySelector('.in');
+  if (!turn || !shade || still()) return;
+  cancelAnimationFrame(turning.get(shade));
+  const s = shade.style;
+  const clear = () => { s.scale = s.opacity = s.transitionProperty = ''; turning.delete(shade); };
+  clear();
+  const cs = getComputedStyle(shade).scale;
+  const [bx, by = bx] = (cs === 'none' ? '1' : cs).split(' ').map(Number);
+  s.transitionProperty = 'translate';
+  const t0 = performance.now();
+  const frame = now => {
+    if (!shade.isConnected || now - t0 >= ms) return clear();
+    const c = Math.abs(new DOMMatrix(getComputedStyle(turn).transform).m11);
+    s.scale = `${(bx * Math.max(.12, c)).toFixed(3)} ${by}`;
+    s.opacity = (.45 + .55 * c).toFixed(3);
+    turning.set(shade, requestAnimationFrame(frame));
+  };
+  turning.set(shade, requestAnimationFrame(frame));
+}
+
 /** A box takes a card: a quick pulse, leaning away from where the card came (`side`: the way it was going). Each
  *  landing starts it again, so cards landing one after another make it beat fast. */
 const pulses = new WeakMap();

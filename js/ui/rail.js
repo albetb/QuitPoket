@@ -14,6 +14,8 @@ const MOVE = 8;          // px before a press is a swipe and not a tap
 const NEXT = .22;        // share of a slide's step that moves on to the next one
 const FLING = 500;       // px/s that move on whatever the distance
 const ROW = { ...TUNE, spring: 260, damping: .85 }; // the row's spring: no bounce to speak of
+// The carried card closes on the finger quicker than the pack: the whole row follows it, so its lag is the row's.
+const CARRY = { ...TUNE, follow: 30 };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -28,11 +30,13 @@ export function rail(track, { carry, onChange, onHold }) {
   let down = null, mode = 'idle', base = 0, finger = null, fvx = 0, prev = null;
   let card = null, shade = null, st = rest(), lever = { x: 0, y: 0 };
   const quiet = still();
-  const tune = quiet ? { ...TUNE, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : TUNE;
+  const tune = quiet ? { ...CARRY, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : CARRY;
 
   const slides = () => track.children;
   const count = () => slides().length;
-  const step = () => { const s = slides(); return s.length > 1 ? s[1].offsetLeft - s[0].offsetLeft : 1; };
+  // From the first slide to the last: offsetLeft is a whole number of px, and one step read from two neighbours
+  // (271.4 read as 272) put card i off centre by i times the rounding (60 px near the end of the collection).
+  const step = () => { const s = slides(), n = s.length; return n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1; };
   // Past the first or the last card the row gives way less and less.
   const edge = p => { const max = (count() - 1) * step(); return p < 0 ? p * .3 : p > max ? max + (p - max) * .3 : p; };
   const place = () => { track.style.transform = `translateX(${(-pos).toFixed(2)}px)`; };

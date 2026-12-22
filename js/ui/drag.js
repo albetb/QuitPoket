@@ -10,7 +10,7 @@
 // element's transform, so a CSS animation on transform keeps running).
 
 export const TUNE = {
-  follow: 18,       // how fast it closes on the finger (per second)
+  follow: 26,       // how fast it closes on the finger (per second; lootislife: 18, here quicker under the finger)
   turn: 10,         // how fast the turn and the 3D lean reach their aim (per second)
   maxTilt: 12,      // the most it turns (degrees)
   minSpeed: 120,    // px/s below which it does not turn

@@ -15,7 +15,7 @@ import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still, glowIn } from './reveal.js';
-import { fly, deal, hop, pulse } from './flight.js';
+import { fly, deal, hop, pulse, turnShade } from './flight.js';
 
 let catalog = [], byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (battle.js), the cards by their id in the game, the random numbers,
@@ -216,6 +216,7 @@ function reveal(k) {
   counts();
   $('ftFoe').querySelector('.tcard').classList.add('flipped');
   hop($('ftFoe'));
+  turnShade($('ftFoe').querySelector('.tcard'), $('ftFoe').querySelector('.ft-shade'));
   later(480, () => {
     $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k));
     $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k));

@@ -4,7 +4,7 @@ import { RARITIES } from '../cards.js';
 import { buzz } from '../util.js';
 import { t } from '../i18n.js';
 import { cardHTML, rarityName } from './card.js';
-import { rise, hop } from './flight.js';
+import { rise, hop, turnShade } from './flight.js';
 
 export const EPIC = 3, LEGEND = 4;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,6 +109,7 @@ export function deal(stage, card, total, { step, glow }) {
     st = 'up';
     el.classList.add('flipped');
     hop(stage);
+    turnShade(el, $s('.rv-shade'));
     shine(el, card);
     el.setAttribute('aria-label', o.label);
     const name = $s('.rname');

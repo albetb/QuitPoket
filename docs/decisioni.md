@@ -268,13 +268,15 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   piccolo ritardo, ruota e si inclina in 3D come tenuta dal punto dove la si è presa, si solleva dalla sua ombra, e
   il carosello la segue (l'ombra la segue sotto); trascinata **può uscire dal pannello**, sopra il suo bordo e lo
   sfondo (non se il pannello scorre, perché salterebbe in cima); lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una
-  carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; le
+  carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; quando
+  si gira per mostrare il retro **l'ombra si gira con lei** (si stringe fino a una striscia a metà giro e torna); le
   carte non trovate scorrono come prima, senza effetti.
 - **Pacchetto da aprire** (tab Pacchetti): ondeggia sopra la sua ombra; premuto e trascinato **non si apre**, segue
   il dito inclinandosi secondo dove lo si è preso (`drag.js`) e lasciato torna al suo posto con un piccolo rimbalzo.
   Un tocco lo apre.
 - **Carta da girare** (pacchetti e creazione con la polvere): sale dal pacchetto in 3D sopra la sua ombra, ondeggia
-  come le carte in battaglia e fa un piccolo salto mentre si gira.
+  come le carte in battaglia e fa un piccolo salto mentre si gira. In tutti i giri di carta (collezione, pacchetti,
+  creazione, la carta dell'altro in battaglia) **l'ombra si gira con la carta** (`turnShade` in `flight.js`).
 - **Creare una carta con la polvere** apre una schermata intera, come l'apertura di un pacchetto: prima la carta
   coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta
   si gira al tocco con gli stessi effetti dei pacchetti (carica della Leggendaria, alone e scintille di Epiche e

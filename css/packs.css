@@ -41,7 +41,10 @@
 /* ---- opening (packs tab) ---- */
 #view-pacchetti{position:relative}
 #view-pacchetti main{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--banh) - var(--navh) - env(safe-area-inset-bottom));padding-top:8px;padding-bottom:12px}
-.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+/* The stage scrolls (overflow), so it cuts what is drawn outside it: it reaches into the side and bottom padding around
+   it (margin out, padding in), so the glow of the buttons at its edges is not cut. */
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding:0 16px 12px;margin:0 -16px -12px}
+#view-pacchetti main>.stage{margin-bottom:-12px} /* over main.wrap>:last-child (tracker.css) */
 .stage::-webkit-scrollbar{display:none}
 .stage .hint{color:var(--mute);font-weight:800;font-size:15px;min-height:22px;text-align:center}
 .stage .step{font:800 14px Nunito,sans-serif;color:var(--mute)}
@@ -107,7 +110,7 @@
 /* ---- crafting with dust: full screen, same reveal as a pack ---- */
 dialog.full{max-width:none;width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;background:linear-gradient(180deg,var(--bg2),var(--bg));padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
 dialog.full[open]{animation:fadein .25s ease-out}@keyframes fadein{from{opacity:0}}
-dialog.full .stage{position:relative;z-index:1;height:100%}
+dialog.full .stage{position:relative;z-index:1;height:calc(100% + 12px)}
 #forgeStage .tcard{--w:min(64vw,280px,calc((100dvh - 330px) * 5 / 7))}
 .cost{width:100%;max-width:320px;background:var(--card);border-radius:20px;box-shadow:0 4px 12px var(--sh);padding:10px 18px;font-weight:800}
 .cost div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}

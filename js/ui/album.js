@@ -9,6 +9,7 @@ import { cardHTML, missingHTML, ICONS, rarityName, statName } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { deal, glowIn } from './reveal.js';
 import { rail } from './rail.js';
+import { turnShade } from './flight.js';
 
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
@@ -184,7 +185,10 @@ export function init(cat) {
     const sl = e.target.closest('.cv-slide'); if (!sl) return;
     const i = +sl.dataset.i;
     if (i !== cur) return row.go(i, true); // a neighbour's edge: bring it to the centre
-    sl.querySelector('.tcard')?.classList.toggle('flipped');
+    const card = sl.querySelector('.tcard');
+    card?.classList.toggle('flipped');
+    // The shadow turns with the card, except on a card being carried (rail.js owns its shadow then).
+    if (!sl.classList.contains('held')) turnShade(card, sl.querySelector('.cv-shade'));
   });
   dlg.addEventListener('keydown', e => {
     if (!open || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
