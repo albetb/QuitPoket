@@ -187,7 +187,7 @@ function renameEnd() {
 }
 
 function chips() {
-  $('dkRar').innerHTML = `<button class="own" data-r="in" aria-pressed="${fIn}">${ICONS.owned}${t('deck.inDeck')}</button>` +
+  $('dkRar').innerHTML = `<button data-r="in" aria-pressed="${fIn}" aria-label="${t('deck.inDeck')}">${ICONS.owned}</button>` +
     RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}" aria-label="${rarityName(i)}">${rarGem(i)}</button>`).join('');
   $('dkStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}" aria-label="${statName(s.id)}">${ICONS[s.id]}</button>`).join('');
 }

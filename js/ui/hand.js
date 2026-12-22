@@ -11,7 +11,7 @@
 // and opacity move.
 import { cardHTML, ICONS } from './card.js';
 import { held, leverOf, TUNE } from './drag.js';
-import { path, point, tangent } from './flight.js';
+import { point, tangent } from './flight.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GAP = 10;          // px between two cards
@@ -127,7 +127,11 @@ export function makeHand(layer, { size, card, target, on }) {
         c.x += (to.x - c.x) * a; c.y += (to.y - c.y) * a; c.s += (to.s - c.s) * a;
         c.r *= 1 - b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
         const near = Math.hypot(to.x - c.x, to.y - c.y) < .4 && Math.abs(to.s - c.s) < .002 && Math.abs(c.r) + Math.abs(c.rx) + Math.abs(c.ry) < .05;
-        if (near) { c.x = to.x; c.y = to.y; c.s = to.s; c.r = c.rx = c.ry = c.lift = 0; if (c.mode === 'slot') { arrive(c); continue; } }
+        if (near) {
+          c.x = to.x; c.y = to.y; c.s = to.s; c.r = c.rx = c.ry = c.lift = 0;
+          if (c.mode === 'slot') { arrive(c); continue; }
+          c.el.style.zIndex = ''; // back in its place: no longer over the others
+        }
         else moving = true;
       }
       draw(c);
@@ -140,15 +144,20 @@ export function makeHand(layer, { size, card, target, on }) {
   const slotAim = T => { const s = local(T); return { x: s.x, y: s.y, s: s.w / w }; };
 
   /**
-   * A flight from where card c is to `to` ({ x, y, s }), as the cards flying into a deck (flight.js) do it: along an
-   * arc that bulges out to one side, the card turning to lie along its way (either end first, so it never turns
-   * round) and leaning back in 3D, lifted off its shadow; it grows or shrinks to the size it goes to.
+   * A flight from where card c is to `to` ({ x, y, s }), as the cards flying into a deck (flight.js) do it: the card
+   * turns to lie along its way (either end first, so it never turns round) and leans back in 3D, lifted off its
+   * shadow; it grows or shrinks to the size it goes to. The way is a single bend, never an S: out of the hand it rises
+   * straight up and then turns toward the slot; back into the hand it heads for it and comes down straight.
    */
   function flight(c, to, done) {
-    const a = { x: c.x, y: c.y }, side = Math.sign(to.x - a.x) || 1, dirY = Math.sign(to.y - a.y) || -1;
-    const reach = Math.hypot(to.x - a.x, to.y - a.y) * .4;
+    const a = { x: c.x, y: c.y }, dx = to.x - a.x, dy = to.y - a.y;
+    const side = Math.sign(dx) || 1, dirY = Math.sign(dy) || -1;
+    const p = done === 'slot'
+      ? [a, { x: a.x, y: a.y + dy * .45 }, { x: to.x - dx * .3, y: to.y - dy * .3 }, to]
+      : [a, { x: a.x + dx * .3, y: a.y + dy * .3 }, { x: to.x, y: to.y - dy * .45 }, to];
     c.mode = 'fly';
-    c.fly = { path: path(a, { x: -side * .35, y: dirY }, to, { x: side * .35, y: dirY }, reach), s0: c.s, s1: to.s, side, dirY, done, t0: performance.now() };
+    c.el.style.zIndex = 2;
+    c.fly = { path: p, s0: c.s, s1: to.s, side, dirY, done, t0: performance.now() };
   }
   function flyAt(f, e) {
     const p = point(f.path, e), env = Math.sin(Math.PI * e), out = { x: p.x, y: p.y, s: (f.s0 + (f.s1 - f.s0) * e) * (1 + .05 * env), lift: .8 * env, r: 0, rx: 0, ry: 0 };
@@ -198,6 +207,8 @@ export function makeHand(layer, { size, card, target, on }) {
   function startDrag(c, f, from) {
     c.mode = 'drag';
     c.el.classList.add('held');
+    // Over the other cards while held, and until it is back in its place.
+    c.el.style.zIndex = 2;
     const off = { x: f.x - c.x, y: f.y - c.y };
     drag = { c, from, off, lever: leverOf(off, w * c.s, w * 7 / 5 * c.s), finger: f, gap: from };
     order = order.filter(id => id !== c.id);

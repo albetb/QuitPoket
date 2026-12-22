@@ -25,7 +25,7 @@ const hasStat = (c, s) => (c.stats[s] || 0) > 0;
 export const newCount = () => Object.keys(state.game?.seen || {}).length;
 
 function chips() {
-  $('fRar').innerHTML = `<button class="own" data-r="own" aria-pressed="${fOwned}">${ICONS.owned}${t('album.owned')}</button>` +
+  $('fRar').innerHTML = `<button data-r="own" aria-pressed="${fOwned}" aria-label="${t('album.owned')}">${ICONS.owned}</button>` +
     RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}" aria-label="${rarityName(i)}">${rarGem(i)}</button>`).join('');
   $('fStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}" aria-label="${statName(s.id)}">${ICONS[s.id]}</button>`).join('');
 }

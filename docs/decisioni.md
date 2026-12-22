@@ -292,7 +292,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Cancro o Cuore), tra le righe si combinano (Ottenute e Rare e con Cancro). Le rarità mostrano solo il loro
   simbolo nel loro colore (un rombo, la stella per la Leggendaria), le statistiche solo l'icona (il nome resta
   per i lettori di schermo); i pulsanti di una riga hanno la stessa larghezza e la riempiono, senza scorrere
-  ("Ottenute" tiene la sua larghezza e le rarità si dividono il resto). Gli stessi filtri sono nell'editor del mazzo.
+  ("Ottenute", e "Nel mazzo" nell'editor del mazzo, è solo la spunta). Premuti, i simboli restano come sono (niente
+  bordo né alone). Gli stessi filtri sono nell'editor del mazzo.
 - **Dettaglio della carta (collezione)**: è un carosello. Ai lati si vedono i bordi delle carte vicine (più piccole
   e sbiadite); scorrendo a destra o sinistra si passa alla carta successiva o precedente, toccando un bordo la si
   porta al centro. Il carosello contiene **solo le carte dei filtri attivi**, nello stesso ordine della griglia;
