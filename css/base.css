@@ -67,7 +67,7 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 .rates .rl{display:flex;align-items:center;justify-content:flex-end;height:32px}
 .rates .rbox{width:62px;margin:0 auto}
 .rates .rbox .rl{justify-content:flex-start}
-.popin p.rates-pity{margin-top:6px}
+.popin p.rates-pity{margin-top:5px}
 /* marks in the info tables: same height for gems and star (rows stay even), the first gem's corner inside the cell,
    the star centred on the first gem */
 .bonus .rmark{height:20px;padding-left:2px;vertical-align:middle}

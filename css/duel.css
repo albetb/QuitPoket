@@ -193,6 +193,9 @@
 @keyframes sbinl{from{transform:translateX(-115%) skewX(var(--sk));opacity:0}}
 /* once the result is shown the chosen bar dashes off, a step back and then away (--go: yours left, the enemy's right) */
 .ft-bars.leave{pointer-events:none}
+/* moved back into the page, the bars restart their animations: those already gone stay hidden (and in place, so the
+   chosen one does not move) */
+.ft-bars.leave .sb.out{visibility:hidden;animation:none}
 .ft-bars.leave .sb.pick{animation:sbgo .4s forwards}
 @keyframes sbgo{
   0%{animation-timing-function:ease-out}
