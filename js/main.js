@@ -25,11 +25,28 @@ const LOCKS = {
 };
 let current = null;
 
+// Changing tab: the new page comes in from the side of its tab in the bar, a little way and quickly, fading in, and
+// the page's name in the tag above the same way; the old page goes at once. Small and short, as it is seen at
+// every change: anything bigger becomes a wait. Web Animations on transform and opacity, nothing left behind.
+const ORDER = Object.keys(VIEWS);
+const SLIDE = { page: 28, title: 18, ms: 220, easing: 'cubic-bezier(.2,.8,.3,1)' };
+function slideIn(el, dx) {
+  el.getAnimations().forEach(a => a.cancel());
+  el.animate([{ transform: `translateX(${dx}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: SLIDE.ms, easing: SLIDE.easing });
+}
+function tabMotion(from, to) {
+  if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dir = Math.sign(ORDER.indexOf(to) - ORDER.indexOf(from));
+  slideIn($('view-' + to), dir * SLIDE.page);
+  slideIn($('title'), dir * SLIDE.title);
+}
+
 function route() {
   let v = HASH[location.hash] || 'tracker';
   // A link or an old bookmark to a disabled tab: back to the tracker.
   if (LOCKS[v]?.locked()) { history.replaceState(null, '', location.pathname); v = 'tracker'; }
   if (current === 'pacchetti' && v !== 'pacchetti') packs.leave();
+  const from = current;
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
   if (v === 'album') album.render(); // its grid is not kept up to date while hidden
@@ -47,6 +64,8 @@ function route() {
     if (state.setup.done && !state.setup.packsIntro && !$('packsIntroDlg').open) $('packsIntroDlg').showModal();
   }
   window.scrollTo(0, 0);
+  // After the page is drawn (the collection builds its grid above), so the first frame of the slide is not lost.
+  tabMotion(from, v);
   showWeek();
 }
 

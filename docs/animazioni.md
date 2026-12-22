@@ -49,6 +49,7 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Apertura dei popup | `base.css` `dialog.pop[open]` (`popin`) | CSS, transform + opacity | ok |
 | Apertura delle schermate intere (battaglia, apertura, creazione) | `packs.css` `dialog.full[open]` (`fadein`) | CSS, opacity | ok |
 | Barra delle tab che si nasconde durante l'apertura | `base.css` `.tabs` | transizione di transform | ok |
+| Cambio di tab: la pagina nuova entra dal lato della sua tab (28 px, 220 ms, con dissolvenza), il nome nell'etichetta in alto allo stesso modo (18 px, ritagliato dall'etichetta); la vecchia sparisce subito. Piccola e breve perché si vede a ogni cambio; niente con "riduci movimento" | `main.js` `tabMotion` | Web Animations su transform e opacity | da provare sul telefono (soprattutto la Collezione, che costruisce la griglia all'apertura) |
 | Interruttori | `base.css` `.switch` | transizione di background e transform | ok |
 | Pannelli trascinabili per chiuderli | `js/ui/sheet.js` | trascinamento, poi transizione; a fine corsa un timer, non `transitionend` | ok |
 | Alone colorato dietro le schermate (`--glow`) | `card.css` `.glow`, `reveal.js` `glowIn` | il colore cambia subito, l'alone appare e sparisce con una transizione di `opacity` (classe `.glowing`) | ok (ottimizzato: prima la transizione del colore dentro il gradiente ridisegnava tutto lo schermo per 0,4 s) |

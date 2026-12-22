@@ -34,6 +34,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .top h1{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-6deg);transform:rotate(calc(-1 * atan2(48px,100vw)));transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}
 /* on a phone the title touches the screen's left edge (square corners there); wider, the column leaves room on its left: round all corners */
 @media (min-width:561px){.top h1{border-radius:14px}}
+/* The name slides in inside the tag when the tab changes (main.js): the tag clips it, its shadow is outside. */
+.top h1{overflow:clip}.top h1>span{display:inline-block}
 .icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
 
 /* Buttons */
