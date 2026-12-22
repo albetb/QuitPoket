@@ -2,17 +2,18 @@
 import { state } from '../store.js';
 import { $, fmtDur, buzz } from '../util.js';
 import { pending, toOpen, hoursToNext, progress as share } from '../packs.js';
-import { MAX_PENDING, MAX_EXTRA } from '../appsettings.js';
+import { MAX_PENDING, MAX_EXTRA, OPEN_MANY } from '../appsettings.js';
 import { CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML } from './card.js';
+import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal } from './reveal.js';
 
 let catalog = null;
 
-// Opening state: null when idle, else the drawn cards, where we are and the card being turned (reveal.js).
-let res = null, idx = 0, done = false, dealt = null;
+// Opening state: null when idle, else the drawn cards (with `pack`: which of the packs opened together), how many
+// packs, where we are and the card being turned (reveal.js).
+let res = null, packs = 1, idx = 0, done = false, dealt = null;
 
 const timerText = g => {
   const h = hoursToNext(g);
@@ -82,30 +83,50 @@ function showIdle() {
   busy(false); glow();
   const n = toOpen(state.game);
   if (!catalog?.length) { stage().innerHTML = `<div class="hint">${t('packs.noCards')}</div>`; return; }
+  // With OPEN_MANY packs or more, a button under the pack opens that many in a row (the pack gets smaller: .many).
+  stage().classList.toggle('many', n >= OPEN_MANY);
   stage().innerHTML = n
     ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}">${packHTML(t('packs.band', { n: CARDS_PER_PACK }))}</button>
-<div class="hint">${t('packs.tapOpen')}</div>`
+<div class="hint">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
     : `<div class="bigpack empty">${packHTML()}</div>
 <div class="hint">${t('packs.none')}</div>`;
 }
 
-function tear() {
-  const p = $('bigPack');
+/** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */
+function tear(count = 1) {
   res = [];                       // opening: keep render() from redrawing the stage while saving
-  const r = openPack(catalog);
-  if (!r) { res = null; return showIdle(); }
-  buzz(40);
-  res = r; idx = 0; done = false;
+  for (let p = 0; p < count; p++) {
+    const r = openPack(catalog);
+    if (!r) break;
+    res.push(...r.map(c => ({ ...c, pack: p })));
+  }
+  if (!res.length) { res = null; return showIdle(); }
+  packs = res.at(-1).pack + 1; idx = 0; done = false;
   navHidden();
   busy(true);
-  p.classList.add('tear'); p.disabled = true;
-  setTimeout(showCard, 420);
+  stage().classList.remove('many');
+  if (packs === 1) {
+    buzz(40);
+    const p = $('bigPack');
+    p.classList.add('tear'); p.disabled = true;
+    return setTimeout(showCard, 420);
+  }
+  // Many packs: a stack of them, torn one after the other (MANY_GAP ms apart), each with a short buzz.
+  stage().innerHTML = `<div class="bigpack pkstack">${Array.from({ length: packs }, (_, i) => packs - 1 - i)
+    .map(i => `<span class="pk-one" style="--i:${i}">${packHTML(t('packs.band', { n: CARDS_PER_PACK }))}</span>`).join('')}</div>
+<div class="hint">&nbsp;</div>`;
+  for (let i = 0; i < packs; i++) setTimeout(() => buzz(25), i * MANY_GAP);
+  setTimeout(showCard, (packs - 1) * MANY_GAP + 320);
 }
+const MANY_GAP = 110;
 
 function showCard() {
-  dealt = deal(stage(), res[idx].card, catalog.length, { step: t('packs.step', { i: idx + 1, n: res.length }), glow });
+  const r = res[idx], i = idx - res.findIndex(c => c.pack === r.pack), n = res.filter(c => c.pack === r.pack).length;
+  const step = packs > 1 ? t('packs.stepMany', { p: r.pack + 1, np: packs, i: i + 1, n }) : t('packs.step', { i: i + 1, n });
+  dealt = deal(stage(), r.card, catalog.length, { step, glow });
 }
 
+/** A tap on the card: turn it, or (already turned) go to the next card or the summary. */
 function tapCard() {
   const r = res[idx];
   const turned = dealt.tap({
@@ -118,16 +139,40 @@ function tapCard() {
   if (idx < res.length) showCard(); else summary();
 }
 
+/* Holding the card down deals the cards by itself, as fast as they can turn, up to the summary (which needs another
+   tap). The tap that ends the hold is not a tap on the card. */
+const HOLD_MS = 350, HOLD_FLIP = 120, HOLD_NEXT = 320;
+let holdT = null, held = false, swallow = 0;
+function holdTick() {
+  if (!res || done || !dealt) return stopHold();
+  const st = dealt.state();
+  if (st === 'charging') { holdT = setTimeout(holdTick, 100); return; }
+  tapCard();
+  holdT = setTimeout(holdTick, st === 'down' ? HOLD_NEXT : HOLD_FLIP);
+}
+function stopHold() { clearTimeout(holdT); holdT = null; }
+
+function tile(r, i, flat) {
+  const card = flat ? cardHTML(r.card, catalog.length, { mode: 'flat' }) : cardHTML(r.card, catalog.length);
+  return `<div class="tile" style="animation-delay:${i * 60}ms">${r.isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${card}</div>`;
+}
+
 function summary() {
   done = true; glow(); navHidden();
   const n = toOpen(state.game);
   const news = res.filter(r => r.isNew).length, dust = res.reduce((s, r) => s + r.dust, 0);
+  // Many packs: one row per pack, scrolling (the buttons stay below); the cards only with their front.
+  const body = packs === 1 ? `<div class="summary">${res.map((r, i) => tile(r, i)).join('')}</div>`
+    : `<div class="sum-many">${Array.from({ length: packs }, (_, p) => {
+      const mine = res.filter(r => r.pack === p), k = mine.filter(r => r.isNew).length;
+      return `<section class="sum-pack" style="animation-delay:${Math.min(p, 6) * 60}ms"><h3>${t('packs.sumPack', { p: p + 1 })}${k ? `<span>${t('packs.sumNew', { n: k })}</span>` : ''}</h3><div class="summary five">${mine.map(r => tile(r, 0, true)).join('')}</div></section>`;
+    }).join('')}</div>`;
   stage().innerHTML = `<div class="step">${news ? t('packs.sumNew', { n: news }) : t('packs.sumNone')}${dust ? ' · ' + t('packs.sumDust', { dust }) : ''}</div>
-<div class="summary">${res.map((r, i) => `<div class="tile" style="animation-delay:${i * 60}ms">${r.isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${cardHTML(r.card, catalog.length)}</div>`).join('')}</div>
+${body}
 <div class="row"><button class="btn" data-act="album">${t('tab.album')}</button>${n ? `<button class="btn pri" data-act="again">${t('packs.again', { n })}</button>` : `<button class="btn pri" data-act="close">${t('packs.done')}</button>`}</div>`;
 }
 
-function finish() { res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }
+function finish() { stopHold(); res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }
 
 /* While a pack is being torn open the bottom navigation is hidden, so the user cannot change tab mid-reveal; the info
    button fades out for the whole opening, summary included, and comes back with the idle pack. */
@@ -140,12 +185,27 @@ export function init(cat, { goAlbum }) {
   catalog = cat;
   onTimerJump(showJump);
   stage().addEventListener('click', e => {
+    if (Date.now() < swallow) return;
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'close' || act === 'again') return finish();
     if (act === 'album') { finish(); return goAlbum(); }
+    if (act === 'many') return tear(OPEN_MANY);
     if (e.target.closest('#bigPack')) return tear();
     if (e.target.closest('[data-deal]')) tapCard();
   });
+  stage().addEventListener('pointerdown', e => {
+    held = false;
+    if (!e.isPrimary || !e.target.closest('[data-deal]')) return;
+    stopHold();
+    holdT = setTimeout(() => { held = true; holdTick(); }, HOLD_MS);
+  });
+  // The click that follows the release of a hold is dropped (only that one: a click the browser does not send then
+  // must not swallow a later tap).
+  for (const ev of ['pointerup', 'pointercancel']) stage().addEventListener(ev, () => {
+    stopHold();
+    if (held) { held = false; swallow = Date.now() + 400; }
+  });
+  stage().addEventListener('contextmenu', e => { if (res) e.preventDefault(); });
 }
 
 /** A pack is being opened (cards still to reveal): no pop-up should cover it. */

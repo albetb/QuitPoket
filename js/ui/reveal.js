@@ -77,7 +77,7 @@ export const revealBuzz = card => buzz(card.rarity >= 3 ? [40, 60, 80] : card.ra
  * tap(o) is the tap on the card: it turns it (after the charge-up for a Legendary) and returns true, or returns
  * false when the card is already turned, so the caller moves on. o = { tag: [class, text], hint, label },
  * the texts shown once it is turned (label: the card's new aria-label).
- * cancel() stops a charge-up from turning the card (the stage was closed meanwhile).
+ * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
  */
 export function deal(stage, card, total, { step, glow }) {
   stage.innerHTML = `<div class="step">${step}</div>
@@ -119,5 +119,7 @@ ${cardHTML(card, total, { mode: 'deal', tag: 'button', attrs: `data-deal aria-la
       return true;
     },
     cancel() { st = 'gone'; },
+    /** down | charging | up | gone: holding the card (packs.js) waits for a charge-up, then goes on. */
+    state: () => st,
   };
 }

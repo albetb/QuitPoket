@@ -16,6 +16,9 @@ const BOX = 92;  // the drawing, letters included, fits this square of the 100 v
 const SMAX = 46; // longest bond: tiny molecules don't get huge bonds
 const fontOf = sc => Math.max(8, Math.min(16, sc * 0.42)); // letter size, readable even on big molecules
 const strokeOf = sc => Math.max(1.6, Math.min(3.4, sc * 0.1));
+// The whole drawing 3% smaller (lines and letters alike, still sharp: it is a vector), around its centre (50, 48.5):
+// a wider viewBox, so the fit above is unchanged. The atoms' tiles (single) keep the 100 viewBox.
+const SHRINK = 0.97, VIEW = [50 - 50 / SHRINK, 48.5 - 48.5 / SHRINK, 100 / SHRINK, 100 / SHRINK].map(v => +v.toFixed(3)).join(' ');
 
 export function moleculeSVG(m, color) {
   if (!m) return '';
@@ -140,7 +143,7 @@ function draw(m, L, nb, lettered, hs, color) {
         : line(nx * d / 2, ny * d / 2) + line(-nx * d / 2, -ny * d / 2);
     }
   }
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round">${bonds}</g>${atoms}</svg>`;
+  return `<svg viewBox="${VIEW}" aria-hidden="true"><g style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round">${bonds}</g>${atoms}</svg>`;
 }
 
 /** The segment (x1,y1)-(x2,y2) as <line>s, without the parts inside the boxes (each box cuts out an interval);

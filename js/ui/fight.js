@@ -211,10 +211,19 @@ function codeHTML() {
 
 function showNext() {
   phase = 'next';
+  // The chosen bar dashes off the screen (yours to the left, the enemy's to the right): it is kept where it was, out
+  // of the layout, while the hint takes its place.
+  const bars = $('ftAct').querySelector('.ft-bars');
+  if (bars) Object.assign(bars.style, { position: 'absolute', top: bars.offsetTop + 'px', left: bars.offsetLeft + 'px', width: bars.offsetWidth + 'px' });
   // No button: the whole screen (except the quit button, and between two phones the check pill) is one transparent
   // button, with a hint where the bars were.
   $('ftAct').classList.toggle('check', !!cfg.pvp);
   $('ftAct').innerHTML = `${cfg.pvp ? codeHTML() : ''}<p class="ft-hint" aria-hidden="true">${t('fight.tap')}</p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
+  if (bars) {
+    bars.classList.add('leave');
+    $('ftAct').prepend(bars);
+    setTimeout(() => bars.remove(), 450);
+  }
   $('ftAct').querySelector('.ft-tap').focus({ preventScroll: true });
 }
 

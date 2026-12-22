@@ -12,6 +12,7 @@ export const MAX_TIMER_H = 12;    // one pack never takes longer than this, pena
 export const WELCOME_PACKS = 5;   // extra packs given at the first save
 export const WELCOME_EPIC_AT = 4; // this pack opened holds an Epic card if none has come yet
 export const WELCOME_TOP_AT = 5;  // this pack opened holds a Legendary card in its last slot
+export const OPEN_MANY = 10;        // with at least this many packs to open, one button opens this many in a row
 
 // ---- Cards and dust (cards.js) ----
 // Pull rates per card slot, one slot per card in a pack: [rarity index, probability], the rest goes to `def`.

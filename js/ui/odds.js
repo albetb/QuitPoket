@@ -18,7 +18,7 @@ function ratesHTML() {
   const lines = (g, f) => g.odds.map(o => `<div class="rl">${f(o)}</div>`).join('');
   const rows = pullGroups().map(g =>
     `<tr><td class="grp">${g.from === g.to ? g.from + 1 : `${g.from + 1}-${g.to + 1}`}</td><td><div class="rbox">${lines(g, ([r]) => mark(r))}</div></td><td>${lines(g, ([, p]) => pct.format(p))}</td></tr>`).join('');
-  return `<p>${t('rates.text', { n: CARDS_PER_PACK })}</p>${table(['rates.cards', 'rates.rarity', 'rates.chance'], rows, 'rates')}<p>${t('rates.pity', { n: PITY })}</p>`;
+  return `<p>${t('rates.text', { n: CARDS_PER_PACK })}</p>${table(['rates.cards', 'rates.rarity', 'rates.chance'], rows, 'rates')}<p class="rates-pity">${t('rates.pity', { n: PITY })}</p>`;
 }
 
 function dustHTML() {

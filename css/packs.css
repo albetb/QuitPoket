@@ -66,6 +66,22 @@
 .summary .tcard{--w:100%;animation:none}
 .summary .new-dot{font-size:10px;height:20px;line-height:20px;padding:0 6px}
 .stage .row{width:100%}
+/* With 10 packs or more: the "Apri 10" button under the pack, which gets smaller to leave it room */
+.stage.many .bigpack:not(.empty) .pack{--pw:min(50.4vw,clamp(144px,33.6dvh,240px),calc((100dvh - var(--banh) - var(--navh) - env(safe-area-inset-bottom) - 269px) * .72))}
+.pk-many{display:inline-flex;align-items:center;gap:8px;flex:none;animation:popin .25s ease-out}
+.pk-many svg{width:20px;height:20px;color:var(--teal2)}
+/* ...the stack of packs, torn one after the other from the top (--i: 0 the top one; ui/packs.js MANY_GAP) */
+.pkstack{display:grid}
+.pk-one{grid-area:1/1;translate:calc(var(--i) * 4px) calc(var(--i) * -4px);animation:tear .22s calc(var(--i) * 110ms) ease-in forwards}
+/* ...and the summary: one row of five per pack, scrolling between the totals and the buttons */
+.sum-many{flex:1;min-height:0;width:100%;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:4px 6px 20px;mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.sum-many::-webkit-scrollbar{display:none}
+.sum-pack{animation:deal .35s backwards}
+.sum-pack h3{display:flex;justify-content:space-between;gap:10px;margin:0 2px 6px;font:900 14px Nunito,sans-serif;color:var(--mute)}
+.sum-pack h3 span{color:var(--bad)}
+.summary.five{flex-wrap:nowrap;gap:6px}
+.summary.five .tile{width:calc((100% - 24px) / 5);animation:none}
+.summary.five .new-dot{font-size:8px;height:16px;line-height:16px;padding:0 4px}
 
 /* ---- crafting with dust: full screen, same reveal as a pack ---- */
 dialog.full{max-width:none;width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;background:linear-gradient(180deg,var(--bg2),var(--bg));padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}

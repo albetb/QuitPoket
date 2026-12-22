@@ -176,7 +176,7 @@
 .sb:active{transform:skewX(var(--sk)) scale(.97)}
 /* the chosen bar (the others leave) goes back to the place of the first one before growing: the lower ones, further
    left, would go past the edge of the screen */
-.sb.pick{background:linear-gradient(90deg,var(--teal2),#5ee6f0);color:#fff;transform:skewX(var(--sk)) translateX(calc(var(--i) * var(--step) - 10px)) scale(1.05);box-shadow:0 10px 26px rgba(18,169,196,.45)}
+.sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--teal2),#5ee6f0);color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px rgba(18,169,196,.45)}
 .sb.pick::before{background:#fff}
 .sb.pick svg{color:#fff}
 .sb.pick .sbar{--fill:#fff;background:rgba(255,255,255,.3)}
@@ -189,8 +189,15 @@
 .sb.foe{--sk:12deg;margin-right:0;animation-name:sbinl;cursor:default}
 .sb.foe::before{left:auto;right:0}
 .sb.foe .sb-in{padding:0 26px 0 16px}
-.sb.foe.pick{background:linear-gradient(90deg,#ff8a80,var(--bad));transform:skewX(var(--sk)) translateX(10px) scale(1.05);box-shadow:0 10px 26px rgba(229,83,75,.4)}
+.sb.foe.pick{--px:10px;--go:1;background:linear-gradient(90deg,#ff8a80,var(--bad));transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px rgba(229,83,75,.4)}
 @keyframes sbinl{from{transform:translateX(-115%) skewX(var(--sk));opacity:0}}
+/* once the result is shown the chosen bar dashes off, a step back and then away (--go: yours left, the enemy's right) */
+.ft-bars.leave{pointer-events:none}
+.ft-bars.leave .sb.pick{animation:sbgo .4s forwards}
+@keyframes sbgo{
+  0%{animation-timing-function:ease-out}
+  30%{transform:skewX(var(--sk)) translateX(calc(var(--px) - var(--go) * 16px)) scale(1.08);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
+  100%{transform:skewX(calc(var(--sk) * 1.8)) translateX(calc(var(--px) + var(--go) * 130vw)) scale(1.05)}}
 .ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:16px;color:var(--mute);animation:popin .25s ease-out,breathe 1.6s .25s ease-in-out infinite}
 .ft-tap{position:absolute;inset:0;z-index:4;-webkit-tap-highlight-color:transparent}
 .ft-tap:focus-visible{outline:none}
