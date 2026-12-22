@@ -45,7 +45,7 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 
 | Animazione | Dove | Come | Stato |
 |---|---|---|---|
-| Apertura dei pannelli dal basso | `base.css` `dialog[open]` (`up`) | CSS, transform + opacity, 0,25 s | ok |
+| Apertura dei pannelli dal basso | `base.css` `dialog[open]` (`up`), velo `::backdrop` (`veil`) | CSS, transform, 0,34 s, `cubic-bezier(.32,.72,0,1)`: il pannello sale intero e opaco da sotto lo schermo, il velo dietro si dissolve insieme (dal 22/12/2026; prima 40 px e dissolvenza in `ease-out`, che sembrava fermarsi verso l'80% e poi strisciare). Su schermo largo `popin` | da provare sul telefono |
 | Apertura dei popup | `base.css` `dialog.pop[open]` (`popin`) | CSS, transform + opacity | ok |
 | Apertura delle schermate intere (battaglia, apertura, creazione) | `packs.css` `dialog.full[open]` (`fadein`) | CSS, opacity | ok |
 | Barra delle tab che si nasconde durante l'apertura | `base.css` `.tabs` | transizione di transform | ok |

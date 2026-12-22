@@ -99,8 +99,11 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 
 /* Bottom sheets */
 dialog{border:0;padding:0;background:var(--bg2);color:var(--ink);width:100%;max-width:560px;height:fit-content;max-height:calc(100dvh - 12px);overflow-y:auto;scrollbar-width:none;margin:auto auto 0;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px var(--sh);overscroll-behavior:contain;touch-action:pan-y}
-dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}
-@media(min-width:640px){dialog{margin:auto;border-radius:28px}}
+/* The sheet comes up from below the screen, whole and opaque, on a curve that slows down evenly (no crawl at the end,
+   as with ease-out over 40 px and a fade); the veil behind fades in with it. On a wide screen (centred sheet) it grows in. */
+dialog[open]{animation:up .34s cubic-bezier(.32,.72,0,1)}@keyframes up{from{transform:translateY(100%)}}
+dialog[open]::backdrop{animation:veil .34s ease-out}@keyframes veil{from{opacity:0}}
+@media(min-width:640px){dialog{margin:auto;border-radius:28px}dialog[open]:not(.pop,.full){animation:popin .25s ease-out}}
 dialog::backdrop{background:light-dark(rgba(200,215,230,.6),rgba(0,0,0,.55));backdrop-filter:blur(4px);opacity:calc(1 - var(--drag,0))}
 dialog::-webkit-scrollbar{display:none}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none;touch-action:none}
