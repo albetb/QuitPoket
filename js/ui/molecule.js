@@ -140,16 +140,32 @@ function draw(m, L, nb, lettered, hs, color) {
     // Stop the line before a letter.
     const gi = lettered[i] ? fs * 0.55 : 0, gj = lettered[j] ? fs * 0.55 : 0;
     x1 += ux * gi; y1 += uy * gi; x2 -= ux * gj; y2 -= uy * gj;
-    const line = (ox, oy, sh = 0) => cut(x1 + ox + ux * sh, y1 + oy + uy * sh, x2 + ox - ux * sh, y2 + oy - uy * sh, keep, w * 1.5);
+    // sh shortens the line at both ends, except at a letter: there both lines of a double bond already stop at
+    // the same distance from it (an aldehyde's inner line would look like a loose dash beside the O).
+    const line = (ox, oy, sh = 0) => {
+      const si = lettered[i] ? 0 : sh, sj = lettered[j] ? 0 : sh;
+      return cut(x1 + ox + ux * si, y1 + oy + uy * si, x2 + ox - ux * sj, y2 + oy - uy * sj, keep, w * 1.5);
+    };
     const nx = -uy, ny = ux, d = Math.max(w * 1.6, sc * 0.16);
     if (o === 1) bonds += line(0, 0);
     else if (o === 3) bonds += line(0, 0) + line(nx * d, ny * d) + line(-nx * d, -ny * d);
     else {
-      // In a ring (or a chain) the second line goes on the side of the other neighbours, shortened;
-      // a terminal double bond (C=O) gets two symmetric lines.
+      // Between two atoms with other bonds the second line goes on one side, shortened: in a ring towards the
+      // ring's centre (also on a bond shared by two rings, or with substituents outside); in a chain on the side
+      // of the other neighbours, and when they are on opposite sides (trans, CH₃–CH=CH–CHO) on the side of the
+      // first atom's. So does a terminal double bond on a bare carbon with one other bond (R–CH=CH₂, R–CHO).
+      // Two symmetric lines there would meet the other bonds between them, with a notch. On a carbon with two
+      // other bonds (a ketone's C=O, a branched C=CH₂) the two symmetric lines stay, as in books.
+      const proj = k => Math.sign((pts[k][0] - x1) * nx + (pts[k][1] - y1) * ny);
+      const ring = ringOf(i, j, nb);
       let side = 0;
-      for (const k of [...nb[i], ...nb[j]]) if (k !== i && k !== j) side += Math.sign((pts[k][0] - x1) * nx + (pts[k][1] - y1) * ny);
-      const inner = nb[i].length > 1 && nb[j].length > 1 && side;
+      if (ring) side = Math.sign(ring.reduce((s, k) => s + (pts[k][0] - x1) * nx + (pts[k][1] - y1) * ny, 0));
+      else {
+        for (const k of [...nb[i], ...nb[j]]) if (k !== i && k !== j) side += proj(k);
+        if (!side) for (const k of nb[i]) if (k !== j) side += proj(k);
+      }
+      const bend = (a, b) => !lettered[a] && nb[a].length === 2 && nb[b].length === 1;
+      const inner = ((nb[i].length > 1 && nb[j].length > 1) || bend(i, j) || bend(j, i)) && side;
       bonds += inner
         ? line(0, 0) + line(nx * d * 1.3 * Math.sign(side), ny * d * 1.3 * Math.sign(side), l * 0.14)
         : line(nx * d / 2, ny * d / 2) + line(-nx * d / 2, -ny * d / 2);
@@ -158,6 +174,24 @@ function draw(m, L, nb, lettered, hs, color) {
   // All the bonds are one path (a subpath for each line): the same drawing as a <line> each (opaque stroke, round
   // caps at every subpath's ends), with one element instead of dozens, on every card of a grid.
   return `<svg viewBox="${VIEW}" aria-hidden="true">${bonds ? `<path d="${bonds}" style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round"/>` : ''}${atoms}</svg>`;
+}
+
+/** The atoms of the smallest ring (up to 8 atoms) through the bond i–j, or null if the bond is not in a ring:
+ *  the shortest path from i to j that does not take the bond itself (breadth-first). */
+function ringOf(i, j, nb) {
+  const prev = new Map([[i, -1]]);
+  let level = [i];
+  for (let depth = 1; depth < 8 && level.length; depth++) {
+    const next = [];
+    for (const a of level) for (const b of nb[a]) {
+      if (prev.has(b) || (a === i && b === j)) continue;
+      prev.set(b, a);
+      if (b === j) { const ring = []; for (let k = j; k !== -1; k = prev.get(k)) ring.push(k); return ring; }
+      next.push(b);
+    }
+    level = next;
+  }
+  return null;
 }
 
 /** The segment (x1,y1)-(x2,y2) as subpaths (M…L…), without the parts inside the boxes (each box cuts out an interval);
