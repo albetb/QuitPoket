@@ -280,6 +280,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   sotto la carta c'è la posizione (es. 3/29). Una carta diventa "vista" quando il carosello si ferma su di lei.
   Carta non trovata nel carosello: sagoma con il numero, bordo e simbolo della rarità nel suo colore ma trasparenti;
   sotto c'è solo "Non ancora trovata" e la posizione. Nella griglia resta lo spazio vuoto con il numero.
+  Le copie di una carta non hanno un contatore sulla griglia: si leggono solo sotto la carta aperta ("Ne hai 3").
   Il pulsante "Crea con N polvere" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
   possedute), così scorrendo la carta non si sposta.
   **Una carta posseduta si trascina** (`rail.js`, come le carte in mano di lootislife-rpg): il carosello segue il

@@ -52,7 +52,7 @@ export function render() {
     const n = g.coll[c.id] || 0;
     const inner = n ? cardHTML(c, catalog.length) : missingHTML(c);
     const isNew = g.seen && c.id in g.seen;
-    return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${n > 1 ? `<span class="cnt">×${n}</span>` : ''}${inner}</button>`;
+    return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${inner}</button>`;
   }).join('') : `<p class="empty">${t('album.empty')}</p>`;
   // Rebuilding 111 cards costs a full style and layout pass: skip it when nothing in the grid changed
   // (the 30 s re-render, saves that don't touch the collection).

@@ -90,7 +90,7 @@ L’obiettivo è completare l’album di 111 carte; l’apertura dei pacchetti �
 2. **Apertura:** un tocco apre il pacchetto; le carte si girano una alla volta, la più rara per ultima.
 3. **Album:** griglia numerata da 001 a 111; le carte mancanti sono sagome grigie con il solo numero, quelle ottenute mostrano il fronte e al tocco il retro.
 4. **Filtri:** per rarità e per statistica (per esempio tutte le carte che colpiscono il cuore).
-5. **Doppioni:** una carta già posseduta mostra un contatore ×2, ×3. Ogni doppia diventa polvere; 10 doppie di una rarità comprano una carta mancante di quella rarità.
+5. **Doppioni:** il numero di copie di una carta si legge solo aprendola ("Ne hai 3"), niente contatore sulla griglia. Ogni doppia diventa polvere; 10 doppie di una rarità comprano una carta mancante di quella rarità.
 
 Pacchetti, carte e album si salvano nell’account come le sigarette, quindi si ritrovano su ogni dispositivo.
 
