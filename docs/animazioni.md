@@ -103,7 +103,6 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Carta posseduta in rilievo sopra la sua ombra | `album.css` `.cv-shade` | statica (elemento sfocato) | ok |
 | Ombra che si gira con la carta (collezione, pacchetti, battaglie) | `flight.js` `turnShade()`, chiamata da `album.js`, `reveal.js`, `fight.js` | `requestAnimationFrame` per 0,75 s: legge l'angolo dalla transizione della carta, mette `scale` in orizzontale (pari a \|cos\|) e opacity sull'ombra; la proprietà `scale` perché `transform` è dell'ondeggiamento CSS e `translate` di `hop()` | ok (nuovo, da provare sul telefono) |
 | Giro della carta nel dettaglio | `card.css` `.tcard .in` | come sopra | ok |
-| Sfumatura ai bordi dei filtri mentre scorrono | `album.css` `.chips` (`chipsL`, `chipsR`) | animazione legata allo scorrimento (`animation-timeline: scroll()`) di una `mask-image` | **controllare**: ridisegna la riga dei filtri a ogni scorrimento (piccola, probabilmente va bene) |
 | Creazione con la polvere | `album.js` + `reveal.js` | le stesse del giro nei pacchetti | come sopra |
 
 ### Sfida (tab e mazzi)

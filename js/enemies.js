@@ -44,9 +44,11 @@ export function bossOf(dayKey) {
 export const enemyOf = (i, dayKey, hand = false) =>
   i === BOSS ? (hand ? HAND_BOSSES : BOSSES)[bossOf(dayKey)] : (hand ? HAND_ENEMIES : ENEMIES)[i];
 
-// The "Mano di 3" variant (hand.js, docs/variante-mano.md): the same enemies with 8 cards, each without its two cards
-// with the lowest total (the bosses keep their 3 Legendary and their 5 Epic). With the simulator (tools/sim-hand.mjs)
-// the battles keep the same order of difficulty, so the same strategy by place; a test checks it.
+// The "Mano di 3" variant (hand.js, docs/variante-mano.md): the same enemies with 8 cards, picked with the simulator
+// (tools/sim-hand.mjs cuts): each without its two cards with the lowest total, but La Nube without Acroleina and
+// Anabasina (so that it stays easier than the bosses) and the bosses without the two that make them hardest (they keep
+// their 3 Legendary, and 5 Epic or Rare). The battles keep the same order of difficulty, so the same strategy by
+// place; a test checks it.
 export const HAND_ENEMIES = [
   { id: 'grill', ai: 'rand', cards: [66, 60, 106, 107, 18, 71, 2, 32] },
   { id: 'tar', ai: 'rand', cards: [19, 22, 23, 37, 44, 48, 47, 77] },
@@ -56,10 +58,10 @@ export const HAND_ENEMIES = [
   { id: 'group1', ai: 'high', cards: [11, 13, 25, 35, 52, 62, 9, 21] },
   { id: 'factory', ai: 'smart', cards: [105, 94, 54, 100, 110, 111, 8, 81] },
   { id: 'metals', ai: 'smart', cards: [36, 70, 79, 38, 72, 17, 28, 109] },
-  { id: 'cloud', ai: 'smart', cards: [33, 64, 55, 29, 7, 69, 63, 108] },
+  { id: 'cloud', ai: 'smart', cards: [33, 64, 55, 29, 69, 63, 108, 83] },
 ];
 export const HAND_BOSSES = [
-  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 55, 33, 38, 25, 63] },
-  { id: 'nicotine', ai: 'smart', cards: [29, 80, 7, 1, 9, 17, 79, 64] },
-  { id: 'ashtray', ai: 'smart', cards: [21, 29, 31, 56, 36, 70, 81, 33] },
+  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 33, 38, 63, 11, 94] },
+  { id: 'nicotine', ai: 'smart', cards: [29, 80, 7, 9, 79, 64, 13, 14] },
+  { id: 'ashtray', ai: 'smart', cards: [21, 29, 31, 56, 70, 81, 104, 54] },
 ];

@@ -277,6 +277,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   fluttua** (2 px, non si vedevano, e la carta si ridisegnava di continuo). Con "riduci animazioni" è spenta (l'ombra
   della Leggendaria resta, ferma).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
+- **Colore d'accento**: turchese (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; non deve somigliare a
+  nessun colore di rarità (per questo la Rara è blu: prima era dello stesso turchese). Il verde dei pacchetti resta il suo.
 - **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
   Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
   "i" del dettaglio.
@@ -284,10 +286,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
   (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).
-- **Filtri della collezione**: due righe di pulsanti. Prima riga: **Possedute** (solo le carte che hai) e le
+- **Filtri della collezione**: due righe di pulsanti. Prima riga: **Ottenute** (solo le carte che hai) e le
   rarità; seconda riga: le statistiche. Niente pulsante "Tutte": senza nulla selezionato si vede tutto. Si possono
   selezionare più pulsanti; un secondo tocco li deseleziona. Dentro una riga i pulsanti si sommano (Comune o Rara;
-  Cancro o Cuore), tra le righe si combinano (Possedute e Rare e con Cancro).
+  Cancro o Cuore), tra le righe si combinano (Ottenute e Rare e con Cancro). Le rarità mostrano solo il loro
+  simbolo nel loro colore (un rombo, la stella per la Leggendaria), le statistiche solo l'icona (il nome resta
+  per i lettori di schermo); i pulsanti di una riga hanno la stessa larghezza e la riempiono, senza scorrere
+  ("Ottenute" tiene la sua larghezza e le rarità si dividono il resto). Gli stessi filtri sono nell'editor del mazzo.
 - **Dettaglio della carta (collezione)**: è un carosello. Ai lati si vedono i bordi delle carte vicine (più piccole
   e sbiadite); scorrendo a destra o sinistra si passa alla carta successiva o precedente, toccando un bordo la si
   porta al centro. Il carosello contiene **solo le carte dei filtri attivi**, nello stesso ordine della griglia;

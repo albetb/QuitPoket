@@ -28,7 +28,8 @@ let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = 
 // The counts on the boxes follow the cards on screen, not only the game: the card on the field has left its deck
 // (onField, until the turn is played), and the cards still flying into a box (inc) or not yet out of the pot (potOut)
 // are not counted where they go, or are still counted where they are. Each card that lands adds one.
-// With the variant the cards played still count where they were (keep: the loser's, until it leaves the slot).
+// With the variant the cards played still count where they were until they leave the slot (keep), and the one that
+// goes back to its own deck is counted all along.
 let onField = false, inc = { p: 0, e: 0, pot: 0 }, potOut = 0, keep = { p: 0, e: 0 };
 const calm = () => { onField = false; inc = { p: 0, e: 0, pot: 0 }; potOut = 0; keep = { p: 0, e: 0 }; $('ftFly')?.replaceChildren(); };
 // The variant: the hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }.
@@ -73,12 +74,12 @@ export function start(c) {
   hand?.clear();
   hand = null;
   move = null;
-  // The variant has no pot: the middle of the scoreboard stays empty.
-  const mid = c.hand ? '<span></span>' : `<div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div>`;
+  // The variant: an empty place under each slot, where its card will go (it stays while a card is dealt over it).
+  const holes = c.hand ? '<div class="ft-hole me" id="ftHoleMe"></div><div class="ft-hole foe" id="ftHoleFoe"></div>' : '';
   const right = c.pvp ? `<button class="icon ft-quit" id="ftUndo" data-act="undo" aria-label="${t('pvp.undo')}" hidden>${UNDO}</button>` : '';
   $('fight').innerHTML = `<div class="ft-top"><button class="icon ft-quit" data-act="quit" aria-label="${t(c.pvp ? 'pvp.quitTitle' : 'fight.quit')}">${X}</button><div class="ft-turn" id="ftTurn"></div><span class="ft-sp">${right}</span></div>
-<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div>${mid}<div class="ft-side foe"><b><span id="ftE"></span></b><span>${foeName()}</span></div></div>
-<div class="ft-cards" id="ftCards"><div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
+<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b><span>${foeName()}</span></div></div>
+<div class="ft-cards" id="ftCards">${holes}<div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
 <div class="ft-msg" id="ftMsg" aria-live="polite"></div>
 <div class="ft-act" id="ftAct"></div>
 <div class="ft-fly" id="ftFly" aria-hidden="true"></div>${c.hand ? '<div class="hd" id="ftHand"></div>' : ''}
@@ -101,7 +102,7 @@ function counts() {
   const p = Math.max(0, n('p') - inc.p), e = Math.max(0, n('e') - inc.e);
   $('ftP').textContent = p;
   $('ftE').textContent = e;
-  if (!cfg.hand) $('ftPot').textContent = Math.max(0, b.pot.length * 2 + potOut - inc.pot);
+  $('ftPot').textContent = Math.max(0, b.pot.length * 2 + potOut - inc.pot);
   $('ftP').setAttribute('aria-label', t('fight.cards', { n: p }));
   $('ftE').setAttribute('aria-label', t('fight.cards', { n: e }));
 }
@@ -176,6 +177,7 @@ function nextHand() {
   for (const [id, side] of [['ftMe', 'me'], ['ftFoe', 'foe']]) { $(id).style.transition = 'none'; $(id).className = 'ft-slot ' + side; $(id).innerHTML = ''; }
   void $('ftCards').offsetWidth;
   for (const id of ['ftMe', 'ftFoe']) $(id).style.transition = '';
+  for (const id of ['ftHoleMe', 'ftHoleFoe']) $(id).classList.remove('full');
   $('ftMsg').textContent = '';
   $('ftMsg').className = 'ft-msg';
   $('ftAct').className = 'ft-act';
@@ -205,7 +207,11 @@ function cpuHand() {
     $('ftMsg').classList.remove('wait');
     $('ftMsg').textContent = t('fight.chose', { name });
     $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(move.stat, look(move.a).stats[move.stat] || 0, 0, 'foe pick')}</div>`;
-    pin($('ftAct').querySelector('.ft-bars'));
+    // In the middle of the room between the message and the hand (its values included).
+    const bars = $('ftAct').querySelector('.ft-bars'), room = hand.top() - $('ftAct').getBoundingClientRect().top;
+    bars.style.marginTop = Math.max(0, (room - bars.offsetHeight) / 2) + 'px';
+    pin(bars);
+    bars.style.marginTop = '0'; // pinned where the margin put it
     buzz(20);
     later(700, () => { hand.values(move.stat, look(move.a).stats[move.stat] || 0); chooseCard(); });
   });
@@ -217,23 +223,27 @@ function foeCard(id, up = false) {
   $('ftFoe').innerHTML = slotHTML(cardHTML(look(id), { mode: up ? 'album' : 'deal' }));
   $('ftFoe').classList.toggle('up', up);
   deal($('ftFoe'), 1);
+  // Its empty place goes once the card has slid in over it.
+  later(still() ? 0 : 600, () => $('ftHoleFoe').classList.add('full'));
 }
 
-/** A card left the hand toward the slot: nothing else can be played meanwhile. */
-function onPlay() {
-  phase = 'fly';
-  hand.enable(false);
-  buzz(12);
-}
-
-/** It landed in the slot: drawn there; the hand goes down. In attack the bars come in, in defence the comparison. */
-function onArrive(id) {
-  $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
+/** A card left the hand toward the slot: the others slide down off the screen meanwhile; in attack its bars come in
+ *  while it flies (a statistic picked before it lands waits for it: the comparison comes later). */
+function onPlay(id) {
   hand.show(false);
+  buzz(12);
   if (b.att === 'p') {
     move = { a: id };
     return showBars();
   }
+  phase = 'fly';
+}
+
+/** It landed in the slot: drawn there. In defence the comparison starts. */
+function onArrive(id) {
+  $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
+  $('ftHoleMe').classList.add('full');
+  if (b.att === 'p') return;
   move.d = id;
   phase = 'reveal';
   later(150, () => reveal(move.stat));
@@ -242,6 +252,7 @@ function onArrive(id) {
 /** The card in the slot taken back (attack, before a statistic): the bars leave, the hand comes up. */
 function onBack() {
   $('ftMe').innerHTML = '';
+  $('ftHoleMe').classList.remove('full');
   const bars = $('ftAct').querySelector('.ft-bars');
   if (bars) {
     for (const el of bars.querySelectorAll('.sb')) el.classList.add('out');
@@ -280,7 +291,7 @@ function pickStat(k) {
   pin($('ftAct').querySelector('.ft-bars'));
   for (const el of $('ftAct').querySelectorAll('.sb')) el.classList.add(el.dataset.stat === k ? 'pick' : 'out');
   if (cfg.hand) {
-    // The computer defends knowing only the statistic: its card face down, then the comparison.
+    // The computer defends seeing your card: its own face down, then the comparison.
     move.stat = k;
     move.d = cpuDefend(b.hand.e, k, look(move.a).stats[k] || 0, cfg.enemy.ai, rnd, look);
     later(250, () => foeCard(move.d));
@@ -328,22 +339,22 @@ function planOf(res, potBefore) {
 
 function reveal(k) {
   let res;
+  const potBefore = b.pot.length * 2;
   if (cfg.hand) {
-    // Both cards go to the winner: its own still counts where it was, the other's once it lands; the loser's card
-    // counts until it leaves the slot.
     res = last = playHand(b, move, look);
-    res.plan = { field: [res.win, res.win], pot: [] };
-    inc[res.win]++;
-    keep[res.win === 'p' ? 'e' : 'p'] = 1;
+    res.plan = planOf(res, potBefore);
+    // A card going to its own side's deck was counted all along; one going elsewhere still counts where it was until
+    // it leaves the slot, and where it goes once it lands.
+    res.plan.field.forEach((to, i) => { const side = i ? 'e' : 'p'; if (to !== side) { inc[to]++; keep[side] = 1; } });
+    for (const to of res.plan.pot) inc[to]++;
   } else {
-    const potBefore = b.pot.length * 2;
     res = last = playTurn(b, k, look);
     // The two cards are no longer in the decks, but the boxes show them only as they land (next).
     onField = false;
     res.plan = planOf(res, potBefore);
     for (const to of [...res.plan.field, ...res.plan.pot]) inc[to]++;
-    potOut = res.plan.pot.length;
   }
+  potOut = res.plan.pot.length;
   counts();
   // The other's card turns face up (with the variant, only the one that defended: the attacker's is already).
   if (!$('ftFoe').classList.contains('up')) {
@@ -357,11 +368,8 @@ function reveal(k) {
     const w = res.win;
     $('ftMe').classList.add(w === 'p' ? 'win' : w ? 'lose' : 'tie');
     $('ftFoe').classList.add(w === 'e' ? 'win' : w ? 'lose' : 'tie');
-    // A tie passes the choice to the other side (battle.js): say who picks now. With the variant it goes to the
-    // defender: say so.
-    const kept = cfg.hand && res.pv === res.ev;
-    $('ftMsg').textContent = kept ? t(w === 'p' ? 'hand.tieWin' : 'hand.tieLose', { name: foeText() })
-      : w ? t(w === 'p' ? 'fight.win' : 'fight.lose')
+    // A tie passes the choice to the other side (battle.js, hand.js): say who picks now.
+    $('ftMsg').textContent = w ? t(w === 'p' ? 'fight.win' : 'fight.lose')
       : b.over ? t('fight.tie') : t(b.att === 'p' ? 'fight.tieYou' : 'fight.tieThem', { name: foeText() });
     $('ftMsg').className = 'ft-msg ' + (w === 'p' ? 'good' : w === 'e' ? 'bad' : 'even');
     glow(w === 'p' ? '#22b26a' : w === 'e' ? '#e5534b' : '');
@@ -418,7 +426,9 @@ function next() {
  *  and face down, one after the other. Returns when the last one lands (ms). */
 function take(res) {
   const slots = { p: $('ftMe'), e: $('ftFoe') }, mine = b;
-  // With the variant the winner's own card was counted all along: it lands without adding one.
+  // With the variant a card going back to its own side's deck was counted all along: it lands without adding one.
+  $('ftHoleMe')?.classList.remove('full');
+  $('ftHoleFoe')?.classList.remove('full');
   const land = (to, side, own) => { if (b !== mine) return; if (!own) inc[to] = Math.max(0, inc[to] - 1); counts(); pulse(box(to), side); buzz(8); };
   keep = { p: 0, e: 0 };
   if (still()) {
@@ -435,11 +445,10 @@ function take(res) {
     const slot = slots[side], card = slot.querySelector('.tcard'), to = res.plan.field[side === 'p' ? 0 : 1];
     const cls = ['me', 'foe', 'win', 'lose', 'tie'].filter(c => slot.classList.contains(c)).join(' ');
     end = Math.max(end, fly(layer, card.cloneNode(true), card.getBoundingClientRect(), box(to).getBoundingClientRect(), {
-      delay: i * 80, cls, alpha: +getComputedStyle(slot).opacity, onLand: s => land(to, s, cfg.hand && side === res.win),
+      delay: i * 80, cls, alpha: +getComputedStyle(slot).opacity, onLand: s => land(to, s, cfg.hand && to === side),
     }));
     slot.classList.add('gone');
   });
-  if (cfg.hand) return end;
   const from = $('ftPot').getBoundingClientRect(), w = 26;
   const mini = { left: from.left + from.width / 2 - w / 2, top: from.top + from.height / 2 - w * .7, width: w, height: w * 1.4 };
   res.plan.pot.forEach((to, i) => {
@@ -530,7 +539,7 @@ function showTip() {
 
 /* ---- the end ---- */
 function confetti() {
-  const colors = ['#1fc8d6', '#e0a92a', '#22b26a', '#8b5cf6', '#e5534b'];
+  const colors = ['var(--accent)', '#e0a92a', '#22b26a', '#8b5cf6', '#e5534b'];
   return `<span class="confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--c:${colors[i % 5]};--d:${(1.8 + Math.random() * 1.4).toFixed(2)}s;--t:${(Math.random() * .8).toFixed(2)}s;--r:${Math.floor(Math.random() * 360)}deg"></i>`).join('')}</span>`;
 }
 

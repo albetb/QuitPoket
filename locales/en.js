@@ -304,8 +304,6 @@ export default {
   'fight.tieYou': 'Tie! Now you pick',
   'fight.tap': 'Tap to continue',
   'hand.pick': 'Pick a card',
-  'hand.tieWin': 'A tie: the defender wins!',
-  'hand.tieLose': 'A tie: {name} defends and wins',
   'fight.quit': 'Leave the battle',
   'fight.quitTitle': 'Leave the battle?',
   'fight.quitText': 'The game ends here and counts as lost. You can try again whenever you like.',

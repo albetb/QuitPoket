@@ -4,17 +4,21 @@
 // h = {
 //   p, e,          // card ids of the player's and the enemy's deck, top first
 //   hand: { p, e } // the cards in hand (at most HAND_SIZE), in the order they were drawn
+//   pot,           // [[playerCard, enemyCard], ...] cards of tied turns, waiting for the next winner
 //   turn,          // turns played
 //   att,           // who attacks: 'p' | 'e'
-//   over,          // null while playing, then the winner: 'p' | 'e'
+//   over,          // null while playing, then the winner: 'p' | 'e' | 'draw'
 // }
 // A turn: the attacker plays a card of its hand and one of its statistics; the defender, seeing that card, plays a card
-// of its own hand. The higher value wins, and a tie goes to the defender: the winner puts its own card,
-// then the other, at the bottom of its deck and attacks next. Then both draw back up to HAND_SIZE. There is no pot:
-// every turn has a winner. The game ends when a side has no cards left (deck and hand), or after HAND_TURNS turns with
-// more cards in all; with as many, the next turn decides (it always does: each turn moves one card).
+// of its own hand. The higher value wins: the winner puts its own card, then the other, then the pot, at the bottom of
+// its deck and attacks next. A tie puts both cards in the pot and passes the attack to the other side, as in the normal
+// mode (battle.js). Then both draw back up to HAND_SIZE. The game ends when a side has no cards left (deck and hand),
+// or after HAND_TURNS turns with more cards in all (the pot does not count); with as many, the next won turn decides.
 import { STATS } from './cards.js';
 import { HAND_TURNS, HAND_SIZE } from './appsettings.js';
+
+// Safety net: a game where every turn ties forever (it never happens with real decks) ends here.
+const HARD_TURNS = HAND_TURNS * 4;
 import { shuffle, options } from './battle.js';
 
 const IDS = STATS.map(s => s.id);
@@ -29,7 +33,7 @@ const draw = (h, side) => { while (h.hand[side].length < HAND_SIZE && h[side].le
 
 /** A new game: both decks shuffled with rnd, then HAND_SIZE cards drawn each; the player attacks first. */
 export function newHand(p, e, rnd) {
-  const h = { p: shuffle(p, rnd), e: shuffle(e, rnd), hand: { p: [], e: [] }, turn: 0, att: 'p', over: null };
+  const h = { p: shuffle(p, rnd), e: shuffle(e, rnd), hand: { p: [], e: [] }, pot: [], turn: 0, att: 'p', over: null };
   draw(h, 'p');
   draw(h, 'e');
   return h;
@@ -38,7 +42,7 @@ export function newHand(p, e, rnd) {
 /**
  * Play one turn: the attacker (h.att) plays card `a` on statistic `stat`, the defender card `d`, both from their hands.
  * byId(id) -> card. Changes h and returns what happened: { stat, att, p, e (the player's and the enemy's card), pv, ev
- * (their values), win: 'p' | 'e' }.
+ * (their values), win: 'p' | 'e' | null (a tie), pot (cards of the pot it took) }.
  */
 export function playHand(h, { a, stat, d }, byId) {
   if (h.over) throw new Error('La partita è finita');
@@ -49,16 +53,26 @@ export function playHand(h, { a, stat, d }, byId) {
   h.hand[att].splice(ai, 1);
   h.hand[def].splice(di, 1);
   const av = byId(a).stats[stat] || 0, dv = byId(d).stats[stat] || 0;
-  const win = av > dv ? att : def;
+  const win = av > dv ? att : dv > av ? def : null;
   const [pid, eid] = att === 'p' ? [a, d] : [d, a];
-  const res = { stat, att, p: byId(pid), e: byId(eid), pv: att === 'p' ? av : dv, ev: att === 'p' ? dv : av, win };
+  const res = { stat, att, p: byId(pid), e: byId(eid), pv: att === 'p' ? av : dv, ev: att === 'p' ? dv : av, win, pot: 0 };
   h.turn++;
-  h[win].push(...(win === att ? [a, d] : [d, a]));
-  h.att = win;
+  if (!win) {
+    h.pot.push([pid, eid]);
+    h.att = def;
+    // Every card of both sides in the pot: each side takes its own back.
+    if (!cardsOf(h, 'p') && !cardsOf(h, 'e')) { for (const [x, y] of h.pot) { h.p.push(x); h.e.push(y); } h.pot = []; }
+  } else {
+    res.pot = h.pot.length * 2;
+    // Its own card first, then the other, then the pot's (each pair its own first too).
+    h[win].push(...(win === att ? [a, d] : [d, a]), ...h.pot.flatMap(([x, y]) => win === 'p' ? [x, y] : [y, x]));
+    h.pot = [];
+    h.att = win;
+  }
   draw(h, 'p');
   draw(h, 'e');
-  const np = cardsOf(h, 'p'), ne = cardsOf(h, 'e');
-  h.over = !np ? 'e' : !ne ? 'p' : h.turn >= HAND_TURNS && np !== ne ? (np > ne ? 'p' : 'e') : null;
+  const np = cardsOf(h, 'p'), ne = cardsOf(h, 'e'), more = np > ne ? 'p' : ne > np ? 'e' : null;
+  h.over = !np ? 'e' : !ne ? 'p' : h.turn >= HAND_TURNS && more ? more : h.turn >= HARD_TURNS ? more || 'draw' : null;
   return res;
 }
 
@@ -87,13 +101,13 @@ export function cpuAttack(ids, ai, rnd, odds, byId) {
 /**
  * The computer defends with hand `ids` against value `av` of statistic `stat`: the attacker's card is face up, as it
  * is for the player. ai 'rand' any card; 'high' its highest value in the statistic; 'smart' the cheapest card (lowest
- * total) that stops it (a tie is the defender's), or, when none can, the cheapest of all.
+ * total) that beats it, else one that ties (the pot, and the attack to the computer), else the cheapest of all.
  */
 export function cpuDefend(ids, stat, av, ai, rnd, byId) {
   const cards = ids.map(byId);
   if (ai === 'rand') return cards[Math.floor(rnd() * cards.length)].id;
   const v = c => c.stats[stat] || 0;
   if (ai === 'high') return cards.reduce((x, c) => v(c) > v(x) ? c : x).id;
-  const stop = cards.filter(c => v(c) >= av);
-  return lowest(stop.length ? stop : cards).id;
+  const beat = cards.filter(c => v(c) > av), tie = cards.filter(c => v(c) === av);
+  return lowest(beat.length ? beat : tie.length ? tie : cards).id;
 }

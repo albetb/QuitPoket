@@ -7,7 +7,7 @@
 .duel-decks h2{font-size:19px}
 .dk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .dk{position:relative;border-radius:18px;background:var(--inset);box-shadow:inset 0 1px 3px var(--sh);transition:box-shadow .2s}
-.dk.on{background:color-mix(in srgb,var(--teal) 10%,var(--card));box-shadow:inset 0 0 0 2.5px var(--teal),0 6px 14px rgba(31,200,214,.2)}
+.dk.on{background:color-mix(in srgb,var(--accent) 10%,var(--card));box-shadow:inset 0 0 0 2.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 20%,transparent)}
 .dk-pick{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px 44px 10px 14px;text-align:left}
 .dk-name{display:block;max-width:100%;font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* power and rarities on one row: the hexagon as tall as the two rows of diamonds (with their corners) */
@@ -32,10 +32,10 @@
 .pre-step,#preBody h3{padding:0 40px}
 #preBody h3{white-space:nowrap;overflow:hidden}
 .dk-gems{--rm:10px;display:grid;grid-template-columns:repeat(5,10px);gap:5px 6px;padding:2px 0 0 2px}
-.dk-use{font-size:12px;font-weight:900;color:var(--teal2);text-transform:uppercase;letter-spacing:.4px}
+.dk-use{font-size:12px;font-weight:900;color:var(--accent2);text-transform:uppercase;letter-spacing:.4px}
 .dk-edit{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .dk-edit svg{width:19px;height:19px}
-.dk-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;color:var(--teal2);font-weight:800;font-size:14px;background:none;box-shadow:none;border:2px dashed var(--line)}
+.dk-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;color:var(--accent2);font-weight:800;font-size:14px;background:none;box-shadow:none;border:2px dashed var(--line)}
 .dk-new svg{width:24px;height:24px}
 .dk-new.wide{grid-column:1/-1;flex-direction:row;gap:8px;min-height:48px}
 .dk-new.wide svg{width:20px;height:20px}
@@ -48,7 +48,7 @@
 /* every row is as tall as one with a two-line description, so the list is even */
 .bt{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 12px 10px 13px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
 .bt:active{transform:scale(.98)}
-.bt-n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 18px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,#5ee6f0,var(--teal) 45%,var(--teal2));box-shadow:0 4px 10px rgba(31,200,214,.3);transform:skewX(-8deg)}
+.bt-n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 18px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent);transform:skewX(-8deg)}
 .bt-n>span{display:inline-block;transform:skewX(8deg)}
 .bt-t{flex:1;display:flex;flex-direction:column;gap:1px}
 .bt-t b{font-weight:900;font-size:16px;line-height:1.2}
@@ -60,17 +60,17 @@
 .bt.boss .bt-n{background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 4px 10px rgba(224,169,42,.35)}
 .bt.boss.locked{box-shadow:0 3px 8px var(--sh)}
 .bt-mark{flex:none;position:relative;width:46px;height:46px;display:grid;place-items:center;color:var(--mute)}
-.bt-mark .pack{--pw:27px;box-shadow:0 4px 10px rgba(18,169,196,.3)}
+.bt-mark .pack{--pw:27px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent2) 30%,transparent)}
 .bt-mark.pk .pack{animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(4px)}50%{transform:translateY(-3px) rotate(1.5deg)}}
 .bt-mark.lock svg{width:24px;height:24px}
 .bt-mark.ok svg{width:28px;height:28px;padding:5px;border-radius:50%;color:#fff;background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.3)}
 /* today's boss pack taken: grey pack and a ring filling until midnight */
 .bt-mark .ring{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;fill:none;stroke:var(--line);stroke-width:4}
-.bt-mark .ring .on{stroke:var(--teal);stroke-linecap:round}
+.bt-mark .ring .on{stroke:var(--accent);stroke-linecap:round}
 .bt-mark.wait .pack{--pw:22px;filter:grayscale(1);opacity:.4;box-shadow:none}
 .btn.pvp{width:100%;margin-bottom:18px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-.btn.pvp small{font-size:11px;font-weight:900;color:var(--teal2);text-transform:uppercase;letter-spacing:.6px}
+.btn.pvp small{font-size:11px;font-weight:900;color:var(--accent2);text-transform:uppercase;letter-spacing:.6px}
 .btn.pvp:disabled{opacity:.6}
 .btn.pvp>span{display:inline-flex;align-items:center;gap:8px}
 .btn.pvp>span svg{width:18px;height:18px}
@@ -81,7 +81,7 @@
 .dk-ed{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .dk-top{display:flex;align-items:center;gap:10px}
 .dk-top h3{flex:1;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk-ren{flex:none;width:42px;height:42px;background:var(--card);box-shadow:0 4px 12px var(--sh);color:var(--teal2)}
+.dk-ren{flex:none;width:42px;height:42px;background:var(--card);box-shadow:0 4px 12px var(--sh);color:var(--accent2)}
 .dk-ren svg{width:19px;height:19px}
 #dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 19px Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
 .dk-ed .chips{flex:none;padding-bottom:4px}
@@ -97,9 +97,9 @@
 .dkgrid::-webkit-scrollbar{display:none}
 .dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}
 .dkgrid .tile .front{box-shadow:var(--fin)}
-.dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--teal) 80%,transparent);transform:scale(.95)}
+.dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 80%,transparent);transform:scale(.95)}
 .dkgrid.full .tile[aria-pressed=false]>.tcard{opacity:.35}
-.dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:linear-gradient(180deg,#5ee6f0,var(--teal2));box-shadow:0 3px 8px rgba(18,169,196,.4)}
+.dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent2));box-shadow:0 3px 8px color-mix(in srgb,var(--accent2) 40%,transparent)}
 .dk-check svg{width:15px;height:15px;stroke-width:3}
 .dkgrid .tile[aria-pressed=true] .dk-check{display:grid}
 .dk-foot{margin-top:0}
@@ -119,7 +119,7 @@
 .pre-prize.off .dk-use{color:var(--mute)}
 .pp-body{flex:1;display:flex;align-items:center;gap:10px;min-height:31px}
 .pp-body b{font-weight:900;font-size:15px;line-height:1.2}
-.pp-body .pack{--pw:22px;flex:none;box-shadow:0 3px 8px rgba(18,169,196,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.pp-body .pack{--pw:22px;flex:none;box-shadow:0 3px 8px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
 .pp-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line)}
 .pp-ic svg{width:16px;height:16px;stroke-width:2.6}
 
@@ -154,7 +154,7 @@
 .ft-side b>span{display:inline-block;transform:skewX(8deg)}
 .ft-side.foe b>span{transform:skewX(-8deg)}
 .ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff;transform:skewX(-8deg)}
-.ft-side.me b{background:linear-gradient(160deg,#5ee6f0,var(--teal) 45%,var(--teal2));box-shadow:0 4px 12px rgba(31,200,214,.35)}
+.ft-side.me b{background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
 .ft-pot{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
 .ft-pot b{font:900 20px Nunito,sans-serif;color:var(--ink)}
@@ -203,14 +203,21 @@
 .fl.lose .tcard{filter:grayscale(.6)}
 /* the pot's cards: small backs */
 .fl.mini .fl-shade{inset:6%;filter:blur(3px)}
-.fl-back{position:absolute;inset:0;border-radius:12%/9%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,#7ee8a0,#17c98a 40%,var(--teal2));box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85)}
+.fl-back{position:absolute;inset:0;border-radius:12%/9%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c));box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85)}
 
 /* the "Mano di 3" variant (ui/hand.js): the hand in the room of the buttons, in a layer over the whole screen so a card
    can fly into the slot. The cards stand still over their shadows (no floating, no shine: three more cards on screen) */
-.ft.hand .ft-slot{aspect-ratio:5/7;width:min(100%,calc((100dvh - 560px) * 5 / 7))}
+/* the slots as big as in the normal mode (the hand needs less room than five bars); under each one its empty place,
+   sunk like a missing card of the collection (.miss) without its symbol, in the same cell: a card dealt slides in over
+   it, and it goes once the card is there (.full) */
+.ft.hand .ft-cards>*{grid-row:1}
+.ft.hand .ft-cards>.me{grid-column:1}
+.ft.hand .ft-cards>.foe{grid-column:2}
+.ft.hand .ft-slot{aspect-ratio:5/7}
+.ft-hole{width:min(100%,calc((100dvh - 500px) * 5 / 7));aspect-ratio:5/7;border-radius:5.5%/3.93%;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);transition:opacity .2s}
+.ft-hole.full{opacity:0}
+@media (max-height:700px){.ft-hole{width:min(100%,calc((100dvh - 430px) * 5 / 7))}}
 .ft.hand .ft-slot.me{touch-action:none}
-/* the empty slots, where the cards go: sunk like a missing card of the collection (.miss), without its symbol */
-.ft.hand .ft-slot:empty{border-radius:5.5%/3.93%;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh)}
 .ft.hand .ft-act{padding-bottom:0}
 /* defence: the red bar of the statistic attacked at the top of the room, the hand under it */
 .ft.hand .ft-bars.foe{margin-bottom:auto}
@@ -222,26 +229,27 @@
 .hd-tilt{position:relative}
 .hd-sh{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
 /* defence: the card's value in the statistic attacked, over the top of the card (not part of it): green if it wins the
-   turn (a tie is the defender's), red if it loses, in the colours of the results (.ft-val), with a white rim */
-.hd-val{position:absolute;left:50%;top:-14px;z-index:2;display:flex;align-items:center;gap:5px;padding:1px 13px 1px 9px;border-radius:99px;color:#fff;border:2.5px solid rgba(255,255,255,.9);font:900 25px/1.15 Nunito,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.2);translate:-50% 0;animation:pop .35s cubic-bezier(.3,.7,.3,1.6) both;pointer-events:none}
-.hd-val svg{width:19px;height:19px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
-.hd-val.win{background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 6px 14px rgba(34,178,106,.45),inset 0 1px 0 rgba(255,255,255,.45)}
-.hd-val.lose{background:linear-gradient(180deg,#ff8a80,var(--bad));box-shadow:0 6px 14px rgba(229,83,75,.4),inset 0 1px 0 rgba(255,255,255,.45)}
-@media (max-height:700px){.ft.hand .ft-slot{width:min(100%,calc((100dvh - 440px) * 5 / 7))}.hd-val{font-size:22px}}
+   turn, grey if it ties (the pot), red if it loses; the same pill as the values under the cards played (.ft-val) */
+.hd-val{position:absolute;left:50%;top:-14px;z-index:2;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;color:#fff;box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both;pointer-events:none}
+.hd-val svg{width:20px;height:20px}
+.hd-val.win{background:linear-gradient(180deg,#5fe0a0,var(--good))}
+.hd-val.lose{background:linear-gradient(180deg,#ff8a80,var(--bad))}
+.hd-val.tie{background:var(--inset);color:var(--ink)}
+@media (max-height:700px){.hd-val{font-size:19px}}
 
 /* statistic bars: slanted, sliding in one after the other from the side, each one a step (--step) further left */
 .ft-bars{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:2px 6px 0 0}
 .sb{--sk:-12deg;--step:12px;position:relative;width:min(92%,380px);min-height:46px;margin-right:calc(var(--i) * var(--step));border-radius:12px;overflow:hidden;transform:skewX(var(--sk));background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);animation:sbin .38s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.3,1.15) both;transition:transform .25s,background .25s,box-shadow .25s}
-.sb::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(180deg,#5ee6f0,var(--teal2))}
+.sb::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(180deg,var(--accent-hi),var(--accent2))}
 .sb-in{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 26px;transform:skewX(calc(var(--sk) * -1));font-weight:900;font-size:16px}
-.sb-in svg{flex:none;width:24px;height:24px;color:var(--teal2)}
+.sb-in svg{flex:none;width:24px;height:24px;color:var(--accent2)}
 .sb-name{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb .sbar{flex:none;width:58px;height:7px}
 .sb-v{min-width:20px;text-align:right;font:900 24px Nunito,sans-serif}
 .sb:active{transform:skewX(var(--sk)) scale(.97)}
 /* the chosen bar (the others leave) goes back to the place of the first one before growing: the lower ones, further
    left, would go past the edge of the screen */
-.sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--teal2),#5ee6f0);color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px rgba(18,169,196,.45)}
+.sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--accent2),var(--accent-hi));color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px color-mix(in srgb,var(--accent2) 45%,transparent)}
 .sb.pick::before{background:#fff}
 .sb.pick svg{color:#fff}
 .sb.pick .sbar{--fill:#fff;background:rgba(255,255,255,.3)}
@@ -269,7 +277,7 @@
 .ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:16px;color:var(--mute);animation:popin .25s ease-out,breathe 1.6s .25s ease-in-out infinite}
 .ft-tap{position:absolute;inset:0;z-index:4;-webkit-tap-highlight-color:transparent}
 .ft-tap:focus-visible{outline:none}
-.ft-act:has(.ft-tap:focus-visible) .ft-hint{color:var(--teal2)}
+.ft-act:has(.ft-tap:focus-visible) .ft-hint{color:var(--accent2)}
 
 /* between two phones: all five bars in defence (a bit lower), then the check code and "Cambia statistica" */
 .ft-bars.all{gap:6px}
@@ -286,9 +294,9 @@
 .ft-code{display:flex;align-items:center;gap:6px}
 .ft-code>span{margin-right:4px;font-weight:900;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
 .sym{width:28px;height:28px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 2px 3px var(--sh))}
-.sym.teal{color:#1fc8d6}.sym.green{color:#22b26a}.sym.purple{color:#8b5cf6}.sym.orange{color:#f08c2e}
+.sym.teal{color:var(--accent)}.sym.green{color:#22b26a}.sym.purple{color:#8b5cf6}.sym.orange{color:#f08c2e}
 /* "Cambia statistica": a back arrow at the end of the pill, past a thin line */
-.ft-change{position:relative;flex:none;width:42px;height:42px;margin-left:4px;border-radius:50%;display:grid;place-items:center;color:var(--teal2);background:var(--inset);box-shadow:inset 0 1px 3px var(--sh)}
+.ft-change{position:relative;flex:none;width:42px;height:42px;margin-left:4px;border-radius:50%;display:grid;place-items:center;color:var(--accent2);background:var(--inset);box-shadow:inset 0 1px 3px var(--sh)}
 .ft-change::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:1.5px;border-radius:1px;background:var(--line)}
 .ft-change svg{width:20px;height:20px}
 .ft-change:active{transform:scale(.92)}
@@ -301,7 +309,7 @@
 .pv-body::-webkit-scrollbar{display:none}
 .pv-box{flex:none;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:22px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi)}
 .pv-step{margin:0;display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1.3}
-.pv-step b{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:900 15px Nunito,sans-serif;background:linear-gradient(160deg,#5ee6f0,var(--teal) 45%,var(--teal2));transform:skewX(-8deg)}
+.pv-step b{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:900 15px Nunito,sans-serif;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));transform:skewX(-8deg)}
 .pv-qr{align-self:center;width:min(70vw,280px,40dvh);aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .pv-qr svg{display:block;width:100%;height:100%}
 .pv-decks h3{margin:0 0 -2px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
@@ -319,14 +327,14 @@
 .pv-hint{margin:-6px 0 0;text-align:center;color:var(--mute);font-weight:700;font-size:13px}
 
 /* tutorial bubble */
-.coach{position:absolute;left:0;right:0;bottom:8px;z-index:5;max-width:440px;margin:0 auto;padding:16px 18px;border-radius:22px;background:var(--card);box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--teal) 45%,transparent);display:flex;flex-direction:column;gap:12px;animation:popin .25s ease-out}
+.coach{position:absolute;left:0;right:0;bottom:8px;z-index:5;max-width:440px;margin:0 auto;padding:16px 18px;border-radius:22px;background:var(--card);box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);display:flex;flex-direction:column;gap:12px;animation:popin .25s ease-out}
 .coach p{margin:0;font-weight:700;font-size:16px;line-height:1.4}
 .coach .btn{align-self:flex-end;min-width:110px}
 
 /* end of the battle: the title, the scoreboard, the prize; a warm halo with slow rays for a win */
 .ft-end{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .end-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.win .end-bg{background:radial-gradient(60% 42% at 50% 38%,rgba(224,169,42,.22),transparent 70%),radial-gradient(80% 50% at 50% 100%,rgba(31,200,214,.1),transparent 70%)}
+.win .end-bg{background:radial-gradient(60% 42% at 50% 38%,rgba(224,169,42,.22),transparent 70%),radial-gradient(80% 50% at 50% 100%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%)}
 .win .end-bg::before{content:"";position:absolute;left:50%;top:38%;width:760px;height:760px;margin:-380px 0 0 -380px;background:repeating-conic-gradient(rgba(255,214,102,.1) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 72%);mask:radial-gradient(closest-side,#000 15%,transparent 72%);animation:spin 40s linear infinite}
 .lose .end-bg{background:radial-gradient(70% 40% at 50% 30%,color-mix(in srgb,var(--bad) 10%,transparent),transparent 70%),linear-gradient(180deg,transparent 60%,light-dark(rgba(90,120,150,.08),rgba(0,0,0,.25)))}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -344,13 +352,13 @@
 .es-side.foe{align-items:flex-end}
 .es-side b{font:900 40px/1 Nunito,sans-serif;letter-spacing:-1px}
 .es-side span{max-width:100%;font-size:12.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.win .es-side:not(.foe) b{color:var(--teal)}
+.win .es-side:not(.foe) b{color:var(--accent)}
 .lose .es-side.foe b{color:var(--bad)}
 .win .es-side.foe b,.lose .es-side:not(.foe) b{color:var(--mute);opacity:.6}
 .es-vs{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--inset);font:900 italic 13px Nunito,sans-serif;color:var(--mute)}
 .es-bar{display:flex;gap:3px;height:8px;margin-top:12px;border-radius:99px;overflow:hidden;background:var(--inset)}
 .es-bar i{border-radius:99px}
-.es-bar .p{background:linear-gradient(90deg,var(--teal2),#5ee6f0)}
+.es-bar .p{background:linear-gradient(90deg,var(--accent2),var(--accent-hi))}
 .es-bar .e{background:linear-gradient(90deg,#ff8a80,var(--bad))}
 .es-turns{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--mute)}
 .es-turns svg{width:15px;height:15px}
@@ -370,8 +378,8 @@
 .taken .ep-k{color:var(--mute)}
 .taken .ep-v{color:var(--ink);font-size:22px}
 /* a new battle unlocked */
-.eu{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:99px;background:color-mix(in srgb,var(--teal) 12%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--teal) 40%,transparent)}
-.eu-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#5ee6f0,var(--teal2));color:#fff;box-shadow:0 3px 8px rgba(31,200,214,.35)}
+.eu{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 40%,transparent)}
+.eu-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--accent-hi),var(--accent2));color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
 .eu-ic svg{width:18px;height:18px}
 .eu-t{font-size:14px;font-weight:700;color:var(--mute);text-align:left;line-height:1.2}
 .eu-t b{display:block;color:var(--ink);font-weight:900;font-size:15px}

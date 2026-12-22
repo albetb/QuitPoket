@@ -187,9 +187,9 @@ function renameEnd() {
 }
 
 function chips() {
-  $('dkRar').innerHTML = `<button data-r="in" aria-pressed="${fIn}">${ICONS.owned}${t('deck.inDeck')}</button>` +
-    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}">${rarGem(i, { star: false })}${rarityName(i)}</button>`).join('');
-  $('dkStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}">${ICONS[s.id]}${statName(s.id)}</button>`).join('');
+  $('dkRar').innerHTML = `<button class="own" data-r="in" aria-pressed="${fIn}">${ICONS.owned}${t('deck.inDeck')}</button>` +
+    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}" aria-label="${rarityName(i)}">${rarGem(i)}</button>`).join('');
+  $('dkStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}" aria-label="${statName(s.id)}">${ICONS[s.id]}</button>`).join('');
 }
 
 /** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */

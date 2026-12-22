@@ -15,7 +15,7 @@ const zero = { cancer: 0, lungs: 0, heart: 0, repro: 0, addict: 0 };
 const card = (id, cancer = 0, lungs = 0, heart = 0) => ({ id, stats: { ...zero, cancer, lungs, heart } });
 const fake = list => { const m = new Map(list.map(c => [c.id, c])); return id => m.get(id); };
 // A game with the given decks and hands (no shuffle, no draw).
-const fixed = (p, e, hp, he, att = 'p') => ({ p: [...p], e: [...e], hand: { p: [...hp], e: [...he] }, turn: 0, att, over: null });
+const fixed = (p, e, hp, he, att = 'p') => ({ p: [...p], e: [...e], hand: { p: [...hp], e: [...he] }, pot: [], turn: 0, att, over: null });
 
 // Both sides played by the computer, the player 'smart'.
 function play(p, e, ai, seed) {
@@ -57,23 +57,37 @@ test('hand: the higher value wins both cards, its own first, attacks next; both 
   assert.equal(h.turn, 1);
 });
 
-test('hand: the defender wins with a higher value, and takes the tie', () => {
+test('hand: a tie goes to the pot and passes the attack; the next winner takes it all, its own first', () => {
   const by = fake([card(1, 3), card(2, 3), card(3, 0, 2), card(4, 0, 5), card(5), card(6), card(7), card(8)]);
   const h = fixed([7], [8], [1, 3, 5], [2, 4, 6]);
   const tie = playHand(h, { a: 1, stat: 'cancer', d: 2 }, by);
-  assert.equal(tie.win, 'e');
-  assert.deepEqual(h.e, [2, 1]); // the defender's own card first
+  assert.deepEqual([tie.win, tie.pot], [null, 0]);
+  assert.deepEqual(h.pot, [[1, 2]]);
+  assert.deepEqual([h.p, h.e], [[], []]); // both drew their last card
   assert.equal(h.att, 'e');
-  // Now the enemy attacks: the results are still told from the player's side.
+  // Now the enemy attacks, and wins: the results are still told from the player's side.
   const r = playHand(h, { a: 4, stat: 'lungs', d: 3 }, by);
-  assert.deepEqual([r.att, r.win, r.pv, r.ev, r.p.id, r.e.id], ['e', 'e', 2, 5, 3, 4]);
+  assert.deepEqual([r.att, r.win, r.pv, r.ev, r.p.id, r.e.id, r.pot], ['e', 'e', 2, 5, 3, 4, 2]);
+  // Its card, the other, then the pot (its own first) went to the bottom of its empty deck; it drew the first back.
+  assert.deepEqual([h.hand.e, h.e], [[6, 8, 4], [3, 2, 1]]);
+  assert.deepEqual(h.pot, []);
+  assert.equal(h.att, 'e');
 });
 
-test('hand: a card with every statistic at 0 only attacks on cancer, and always loses', () => {
-  const by = fake([card(1), card(2), card(3), card(4)]);
+test('hand: a tie with every card in the pot gives each side its cards back', () => {
+  const by = fake([card(1, 3), card(2, 3)]);
+  const h = fixed([], [], [1], [2]);
+  playHand(h, { a: 1, stat: 'cancer', d: 2 }, by);
+  assert.deepEqual([h.hand.p, h.hand.e, h.pot, h.over], [[1], [2], [], null]);
+});
+
+test('hand: a card with every statistic at 0 only attacks on cancer: it loses, or ties a 0', () => {
+  const by = fake([card(1), card(2, 1), card(3), card(4)]);
   const h = fixed([], [], [1, 3], [2, 4]);
   assert.throws(() => playHand(h, { a: 1, stat: 'lungs', d: 2 }, by));
   assert.equal(playHand(h, { a: 1, stat: 'cancer', d: 2 }, by).win, 'e');
+  const g = fixed([], [], [1, 3], [2, 4]);
+  assert.equal(playHand(g, { a: 1, stat: 'cancer', d: 4 }, by).win, null);
 });
 
 test('hand: only cards in hand can be played', () => {
@@ -112,12 +126,23 @@ test(`hand: after ${HAND_TURNS} turns more cards in all wins; with as many, the 
   assert.equal(k.over, 'p');
 });
 
-test('hand: every game ends, by the turn after the last at the latest', () => {
+test('hand: every game ends, and no card is lost', () => {
   for (let s = 0; s < 60; s++) {
     const { h } = play(P8, E8, ['rand', 'high', 'smart'][s % 3], s);
-    assert.ok(h.over && h.turn <= HAND_TURNS + 1, `${s}: ${h.turn}`);
-    assert.equal(cardsOf(h, 'p') + cardsOf(h, 'e'), 16);
+    assert.ok(h.over && h.turn <= HAND_TURNS * 4, `${s}: ${h.turn}`);
+    assert.equal(cardsOf(h, 'p') + cardsOf(h, 'e') + h.pot.length * 2, 16);
   }
+});
+
+test(`hand: a tie at turn ${HAND_TURNS} with as many cards goes on to the next won turn`, () => {
+  const by = fake([card(1, 2), card(2, 2), card(3, 1), card(4, 3), card(5), card(6)]);
+  const h = fixed([5], [6], [1, 3], [2, 4]);
+  h.turn = HAND_TURNS - 1;
+  playHand(h, { a: 1, stat: 'cancer', d: 2 }, by);
+  assert.equal(h.over, null);
+  assert.equal(h.att, 'e');
+  playHand(h, { a: 4, stat: 'cancer', d: 3 }, by);
+  assert.equal(h.over, 'e');
 });
 
 test('hand: the computer attacks at random, with its highest pair, or the pair hardest to beat', () => {
@@ -132,18 +157,20 @@ test('hand: the computer attacks at random, with its highest pair, or the pair h
   assert.equal(cpuAttack([1, 2], 'high', rng(1), odds, by).a, 2);
 });
 
-test('hand: the computer defends at random, with its highest value, or with the cheapest card that stops the attack', () => {
+test('hand: the computer defends at random, with its highest value, or with the cheapest card that beats or ties', () => {
   const by = fake([card(1, 2, 5), card(2, 2), card(3, 0, 1), card(4, 4, 0, 1)]);
   assert.equal(cpuDefend([1, 2, 3, 4], 'cancer', 1, 'high', rng(1), by), 4);
   assert.equal(cpuDefend([1, 2, 3, 4], 'cancer', 1, 'smart', rng(1), by), 2); // 2 is enough, and costs least
-  assert.equal(cpuDefend([1, 2, 3, 4], 'cancer', 4, 'smart', rng(1), by), 4); // a tie is the defender's
+  assert.equal(cpuDefend([1, 2, 3, 4], 'cancer', 4, 'smart', rng(1), by), 4); // none beats it: a tie
   assert.equal(cpuDefend([1, 2, 3], 'cancer', 5, 'smart', rng(1), by), 3);    // none can: the cheapest
+  const by2 = fake([card(1, 4, 1), card(2, 3)]);
+  assert.equal(cpuDefend([1, 2], 'cancer', 3, 'smart', rng(1), by2), 1);      // beating it before a cheaper tie
   const seen = new Set(Array.from({ length: 60 }, (_, i) => cpuDefend([1, 2, 3], 'cancer', 1, 'rand', rng(i), by)));
   assert.equal(seen.size, 3);
   assert.equal(total(by(1)), 7);
 });
 
-test('hand enemies: the same enemies and strategies, each with 8 of its own cards; the bosses 3 Legendary, 5 Epic', () => {
+test('hand enemies: the same enemies and strategies, each with 8 of its own cards; the bosses 3 Legendary, 5 Epic or Rare', () => {
   assert.deepEqual(HAND_ENEMIES.map(en => [en.id, en.ai]), ENEMIES.map(en => [en.id, en.ai]));
   assert.deepEqual(HAND_BOSSES.map(en => en.id), BOSSES.map(en => en.id));
   const full = new Map([...ENEMIES, ...BOSSES].map(en => [en.id, en.cards]));
@@ -153,7 +180,7 @@ test('hand enemies: the same enemies and strategies, each with 8 of its own card
   }
   for (const bo of HAND_BOSSES) {
     const n = r => bo.cards.filter(id => byId(id).rarity === r).length;
-    assert.deepEqual([n(4), n(3)], [3, 5], bo.id);
+    assert.deepEqual([n(4), n(3) + n(2)], [3, 5], bo.id);
   }
 });
 

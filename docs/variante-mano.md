@@ -25,23 +25,27 @@ in quella statistica. Con la mano di 3:
 | Carte in mano | 1 (quella in cima) | **3** |
 | Attacco | sceglie la statistica della carta in cima | sceglie **una delle 3 carte** e poi una sua statistica (solo quelle maggiori di 0, come ora) |
 | Difesa | nessuna scelta | sceglie **una delle 3 carte**, **vedendo** la carta dell'attaccante (scoperta), quindi la statistica e il valore |
-| Pareggio | le carte vanno nel piatto, la scelta passa all'altro | **vince chi difende**: prende le due carte e attacca al turno dopo |
-| Piatto | sì | **no** (ogni turno ha un vincitore) |
+| Pareggio | le carte vanno nel piatto, la scelta passa all'altro | **come ora**: le carte vanno nel piatto, attacca chi difendeva |
+| Piatto | sì | sì, lo prende chi vince il turno dopo |
 
 - **La mano**: a inizio partita, dopo il mescolamento, ognuno pesca le prime 3 carte del suo mazzo. Dopo ogni turno
   ognuno ripesca fino a 3 dalla cima del mazzo.
-- **Chi vince il turno** mette in fondo al proprio mazzo prima la sua carta, poi quella dell'altro (come ora), e
-  attacca al turno dopo.
+- **Chi vince il turno** mette in fondo al proprio mazzo prima la sua carta, poi quella dell'altro, poi il piatto (come
+  ora), e attacca al turno dopo. **A pareggio** le due carte vanno nel piatto e attacca l'altro; se il pareggio mette nel
+  piatto le ultime carte di tutti e due, ognuno si riprende le sue (come ora).
 - **Meno di 3 carte**: chi ha il mazzo vuoto gioca con le carte che ha in mano (2 o 1).
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario (mazzo e mano vuoti);
-  - altrimenti dopo 30 turni vince chi ha **più carte in tutto** (mazzo più mano);
-  - a pari carte si va allo spareggio: vince chi vince il turno successivo. Senza pareggi nei turni, finisce sempre al 31°.
+  - altrimenti dopo 30 turni vince chi ha **più carte in tutto** (mazzo più mano; il piatto non conta);
+  - a pari carte si va allo spareggio: vince chi vince il turno successivo (i pareggi lo allungano, come ora).
 - **Le due carte tutte a zero** (Cumarina, Glicole dietilenico): in attacco mostrano solo Cancro con valore 0, come ora.
-  Con il pareggio vinto da chi difende, attaccarci perde sempre il turno.
+  Attaccarci perde il turno, o lo pareggia contro un altro 0.
 - I numeri (8, 30, 3) vanno in `js/appsettings.js`, accanto a `DECK_SIZE` e `MAX_TURNS`.
 
-### Perché il pareggio lo vince chi difende
+### Il pareggio: com'era nella prima prova
+
+*Superato*: nella prima versione il pareggio lo vinceva chi difendeva. Poi è tornato il piatto (vedi in fondo,
+"Il pareggio"), per avere una regola sola, la stessa della modalità normale. Il ragionamento di allora:
 
 Con un simulatore (4000 partite per confronto, carte vere, computer "furbo" da tutte e due le parti) la mano di 3 con
 il pareggio lasciato all'attaccante **peggiorava** il problema. L'attaccante sceglie tra 3 carte per tutte le loro
@@ -88,31 +92,32 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
 - **In difesa** (nuovo):
   - `rand`: una carta a caso della mano;
   - `high`: la carta con il valore più alto nella statistica attaccata;
-  - `smart`: la carta con il totale più basso tra quelle che fermano l'attacco (valore uguale o più alto: il pareggio
-    è di chi difende); se nessuna può, sacrifica la carta con il totale più basso.
+  - `smart`: la carta con il totale più basso tra quelle che battono l'attacco; se nessuna, una che lo pareggia (il
+    piatto, e l'attacco al computer); se nessuna può, sacrifica la carta con il totale più basso.
 - In difesa il computer vede la tua carta, come tu vedi la sua: chi attacca la gioca scoperta.
 - *Cambiato dopo la prima prova*: all'inizio chi difendeva conosceva solo la statistica. Chi difende deve vedere che
-  cosa sta contrastando, quindi la carta dell'attaccante è scoperta. L'ordine delle battaglie resta lo stesso (il test
-  passa).
-- **Mazzi dei nemici da 8** (`HAND_ENEMIES`, `HAND_BOSSES` in `js/enemies.js`, accanto a quelli da 10): a ogni nemico
-  si tolgono le **2 carte con il totale più basso**; i boss restano con 3 Leggendarie e 5 Epiche (via le 2 Rare). Con il
-  simulatore (`node tools/sim-hand.mjs`; `cuts` prova tutti i modi di togliere 2 carte) l'ordine delle battaglie resta
-  quello della modalità normale, quindi anche la strategia per posto. Il test in `tests/hand.test.js` lo controlla.
-  Vittorie del giocatore (media di tre mazzi da 8: Non comuni, fino alle Rare, i migliori del gioco):
+  cosa sta contrastando, quindi la carta dell'attaccante è scoperta.
+- **Mazzi dei nemici da 8** (`HAND_ENEMIES`, `HAND_BOSSES` in `js/enemies.js`, accanto a quelli da 10), scelti con il
+  simulatore (`node tools/sim-hand.mjs`; `cuts` prova tutti i modi di togliere 2 carte): a ogni nemico si tolgono le
+  **2 carte con il totale più basso**, tranne La Nube (senza Acroleina e Anabasina, così resta più facile dei boss) e i
+  boss (senza le 2 che li rendono più duri: restano 3 Leggendarie e 5 tra Epiche e Rare). L'ordine delle battaglie
+  resta quello della modalità normale, quindi anche la strategia per posto. Il test in `tests/hand.test.js` lo
+  controlla. Vittorie del giocatore, con le regole attuali (carta scoperta, piatto; media di tre mazzi da 8: Non
+  comuni, fino alle Rare, i migliori del gioco):
 
   | Battaglia | 1–3 | 4 Nitro | 5 Aldeidi | 6 Gruppo 1 | 7 Fabbrica | 8 Metalli | 9 Nube | Boss |
   |---|---|---|---|---|---|---|---|---|
-  | Vittorie | ~100% | 85% | 67% | 56% | 49% | 40% | 23% | 18–23% |
+  | Vittorie | ~100% | 91% | 73% | 49% | 42% | 43% | 36% | 16–29% |
 
-  Con il mazzo di sole Non comuni la salita è ripida: 54% alla 4ª, 7% alla 6ª, quasi 0 dalla 7ª. Da tenere d'occhio
-  provando.
+  Con il mazzo di sole Non comuni la salita è ripida: 73% alla 4ª, 10% alla 6ª, 0 dalla 7ª. Con le Rare: 25–38% a
+  metà, 1–8% contro i boss. Da tenere d'occhio provando.
 
 ## La schermata
 
 Parte da quella di adesso (`js/ui/fight.js`, `css/duel.css`): in alto la X e i turni, poi i conteggi, poi i due slot
 (il tuo a sinistra, quello dell'avversario a destra), il messaggio e lo spazio dei pulsanti.
 
-- **Conteggi**: senza il riquadro del piatto, restano solo le tue carte e quelle dell'avversario. Il numero è il
+- **Conteggi**: le tue carte, il piatto e quelle dell'avversario, come ora. Il numero di ognuno è il
   **totale delle carte, mazzo più mano**, per tutti e due: così si capisce anche quante carte ha in mano chi sta
   finendo il mazzo (con scritto 2, ha 2 carte in mano e 0 nel mazzo), visto che la mano dell'avversario non si vede.
   La carta giocata nello slot conta finché il turno non è finito, e le carte in volo contano solo quando atterrano,
@@ -172,8 +177,8 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     quindi sopra ogni carta della mano compare un **numero grande**: il suo valore nella statistica scelta
     dall'attaccante (con l'icona di quella statistica). È un'etichetta che sta sopra la carta, non dentro:
     non cambia l'HTML della carta. Compare quando arriva la statistica, va via quando la carta parte, e si sposta con
-    la carta se la trascini. È una pillola con il bordino bianco, **verde** se la carta vince il turno (valore uguale o più
-    alto di quello dell'attaccante: il pareggio è di chi difende) e **rossa** se lo perde.
+    la carta se la trascini. È la pillola dei valori sotto le carte giocate: **verde** se la carta vince il turno
+    (valore più alto di quello dell'attaccante), **grigia** se lo pareggia (il piatto) e **rossa** se lo perde.
   - In attacco non serve: scelta la carta, le barre mostrano già i suoi valori.
 - **Confronto e carte al vincitore**: come ora (`flight.js`). Le due carte volano nel mazzo di chi vince; i conteggi
   contano le carte in volo solo quando atterrano.
@@ -184,15 +189,19 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 
 ### Misure da controllare
 
-- La schermata non deve scorrere: altezze in `dvh`, come ora. Con la mano in basso, gli slot in alto vanno
-  rimpiccioliti: l'altezza si divide tra slot, messaggio e mano.
+- La schermata non deve scorrere: altezze in `dvh`, come ora. Gli slot hanno la stessa misura della modalità normale:
+  la mano (con la barra rossa sopra) chiede meno spazio delle cinque barre.
+- Il volo dalla mano allo slot e ritorno è come quello nei mazzi: su un arco, la carta si gira lungo la sua strada e
+  si inclina in 3D, poi si raddrizza arrivando. Le carte rimaste scivolano giù (in un tempo fisso, non con il lerp:
+  partirebbe troppo veloce) mentre la carta vola, e in attacco le barre entrano nello stesso momento.
+- In difesa la barra rossa sta a metà tra il messaggio e le carte della mano.
 - Da provare a **390×844** e **320×568**. A 320 una carta della mano è larga circa 95 px: il nome e le icone delle
   statistiche devono restare leggibili (eventualmente con una versione più semplice della carta, come `mode: 'flat'`).
 
 ## Da decidere più avanti
 
-- **Il pareggio, con la carta scoperta**: da ripensare (il piatto serviva proprio per i pareggi). Confronto del
-  simulatore (1500 partite, computer furbo da tutte e due le parti), vittorie del giocatore:
+- **Il pareggio** (*deciso*: piatto, e attacca l'altro). Il confronto del simulatore con la carta scoperta (1500
+  partite, computer furbo da tutte e due le parti), vittorie del giocatore:
 
   | Mazzo contro | Pareggio a chi difende | Piatto, chi attacca riattacca | Piatto, attacca l'altro |
   |---|---|---|---|
@@ -206,10 +215,12 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   Con il pareggio a chi difende un 6 si ferma con un altro 6, e un mazzo fatto solo di carte con un 6 (ce ne sono 10,
   quasi tutte Epiche e Leggendarie) non vince sempre. Con il piatto, e chi attacca che riattacca, quel mazzo vince quasi
   sempre. Con il piatto e la scelta all'altro (come nella modalità normale) è a metà, ma la difesa non vince quasi mai.
+  Scelta quest'ultima: una regola sola per tutto il gioco, e una regola fissa (il pareggio non vince mai, a qualunque
+  valore). In difesa il pareggio serve a prendersi l'attacco.
 
 - **Tutorial e spiegazioni**: durante la prova niente tutorial per la variante. Se sostituirà la modalità attuale,
-  vanno riscritti i fumetti della prima battaglia (la mano, la difesa, il pareggio a chi difende) e la spiegazione
-  del pareggio (`seen.tie`).
+  vanno riscritti i fumetti della prima battaglia (la mano, la difesa). La spiegazione del pareggio (`seen.tie`) vale
+  già anche per la variante, e compare la prima volta che si pareggia.
 - **Testi**: anche quelli della prova vanno in `locales/it.js`, `en.js` ed `es.js` (lo richiede `npm run i18n`).
 - **Sfida tra due telefoni con la variante** (dopo la prova contro il computer):
   - le mani si ricalcolano su tutti e due i telefoni dal seme comune e dalle mosse, come ora la carta in cima.

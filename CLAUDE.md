@@ -131,7 +131,11 @@ regole in `hand.js`, la mano in `ui/hand.js`, `cfg.hand` in `ui/fight.js`; tutto
   I colori che cambiano col tema vanno in variabili CSS con `light-dark()` (es. `--hand-*` in `base.css`).
 - **Colori delle rarità solo in `base.css`** (`--r1` … `--r5`): `RARITIES[r].color` in `cards.js` è `var(--rN)`, e
   nel CSS le carte usano `--rc`. Mai un esadecimale di rarità altrove; le tinte derivate con `color-mix()`. Non sono
-  i colori dell'interfaccia: `--r3` vale come `--teal` e `--r2` come `--good`, ma si cambiano separatamente.
+  i colori dell'interfaccia: `--r2` vale come `--good`, ma si cambiano separatamente.
+- **Colore d'accento solo in `base.css`** (`--accent`, `--accent2` più scuro, `--accent-hi` la luce in alto delle
+  sfumature): mai il suo esadecimale altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
+  i disegni dei popup con `art-accent`/`art-accentl`. Il verde dei pacchetti (pacchetti, retro delle carte, contatori)
+  è a parte: `--pack-a/b/c`. L'accento non deve somigliare a un colore di rarità.
 - **Simbolo della rarità solo da `rarMark()` (simbolo intero) e `rarGem()` (un rombo, o la stella) in `card.js`**, e
   il suo stile solo nel blocco `.rmark` di `base.css`: tutte le misure vengono da `--rm` (il lato del rombo), il
   colore da `--rc`. Un posto nuovo usa quelle funzioni e imposta solo `--rm`; dentro una carta `rarMark(r, { own:
