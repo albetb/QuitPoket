@@ -264,6 +264,12 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   prende una leggera tinta. Rara: in più un reticolo di esagoni nel riquadro. Epica: cornice olografica (viola e
   blu). Leggendaria: crema e oro nel tema chiaro, oro scuro nel tema scuro, la molecola su tutta la carta senza
   riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. Il colore della Leggendaria è l'oro arancio di sempre (#e0a92a).
+- **Parallasse della molecola** (Epica e Leggendaria): la molecola sta su un altro piano rispetto alla carta e,
+  quando la carta si inclina o si muove, si sposta in modo diverso. Epica: poco, **in profondità** (si sposta al
+  contrario, dietro la finestra del riquadro). Leggendaria: di più, **in rilievo** (si sposta nello stesso verso,
+  sopra la carta, e può uscire dal suo riquadro). Solo con il movimento dato col dito o dalle animazioni (carosello
+  della collezione, giro della carta, carta che fluttua all'apertura e in battaglia, carte che volano nella sfida):
+  niente giroscopio. Con "riduci movimento" è spenta.
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
 - **Carta**: retro con solo descrizione e "dove si trova".

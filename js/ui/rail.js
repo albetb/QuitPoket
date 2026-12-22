@@ -40,13 +40,27 @@ export function rail(track, { carry, onChange, onHold }) {
   const step = () => { const s = slides(), n = s.length; return n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1; };
   // Past the first or the last card the row gives way less and less.
   const edge = p => { const max = (count() - 1) * step(); return p < 0 ? p * .3 : p > max ? max + (p - max) * .3 : p; };
-  const place = () => { track.style.transform = `translateX(${(-pos).toFixed(2)}px)`; };
+  // The row, and for the Epic and Legendary cards near the middle how far off it they are (--view, in slides: their
+  // molecule's parallax, card.css). Only those: a style change on a slide redoes its whole card.
+  const place = () => {
+    track.style.transform = `translateX(${(-pos).toFixed(2)}px)`;
+    if (quiet) return;
+    const s = slides(), d = step(), at = Math.round(pos / d);
+    for (let k = Math.max(0, at - 2); k <= Math.min(s.length - 1, at + 2); k++) {
+      if (!s[k].querySelector('.r-3,.r-4')) continue;
+      const v = clamp((k * d - pos) / d, -1.5, 1.5).toFixed(3);
+      if (s[k].style.getPropertyValue('--view') !== v) s[k].style.setProperty('--view', v);
+    }
+  };
   const drawCard = () => {
     if (!card) return;
     card.style.translate = `0px ${st.y.toFixed(2)}px`;
     card.style.rotate = `${st.r.toFixed(3)}deg`;
     card.style.scale = st.s.toFixed(4);
     card.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
+    // The same lean for the molecule's parallax (card.css; only Epic and Legendary use it).
+    card.style.setProperty('--tilt-x', `${st.rx.toFixed(3)}deg`);
+    card.style.setProperty('--tilt-y', `${st.ry.toFixed(3)}deg`);
     if (shade) {
       shade.style.translate = `${(7 + 16 * st.lift).toFixed(2)}px ${(16 + 26 * st.lift + st.y).toFixed(2)}px`;
       shade.style.rotate = card.style.rotate;
@@ -55,7 +69,7 @@ export function rail(track, { carry, onChange, onHold }) {
     }
   };
   const dropCard = () => {
-    if (card) for (const p of ['translate', 'rotate', 'scale', 'transform']) card.style[p] = '';
+    if (card) for (const p of ['translate', 'rotate', 'scale', 'transform', '--tilt-x', '--tilt-y']) card.style.removeProperty(p);
     if (shade) for (const p of ['translate', 'rotate', 'scale', 'opacity']) shade.style[p] = '';
     if (card) { card.closest('.cv-slide')?.classList.remove('held'); onHold?.(false); }
     card = shade = null;

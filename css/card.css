@@ -83,6 +83,31 @@
 .r-4 .c-art{background:none;box-shadow:none}
 .r-4 .c-art svg{filter:drop-shadow(0 0 2cqw light-dark(color-mix(in srgb,var(--rc) 30%,transparent),color-mix(in srgb,var(--rc) 45%,transparent)))}
 @keyframes sheen{0%{transform:translateX(-90%)}60%,100%{transform:translateX(30%)}}
+/* Parallax (docs/animazioni.md): the Epic molecule sits a little below the card, seen through its panel; the
+   Legendary one well above it. A fake 3D (a real translateZ needs preserve-3d, which the panel's overflow and the
+   faces flatten, and one more layer for each card): the molecule is moved, on the card's own plane, where a layer at
+   height --mol-z would be seen, from the card's angles. Layer at height h on a card turned by θ: h·tan θ (here capped).
+   The angles: --tilt-x/-y (the card carried in the carousel, rail.js; a card flying in a battle, flight.js),
+   --turn (the flip, transitioned with the card's turn), --face (the back face is turned half a turn), --float-x/-y
+   (the card floating over its shadow, molfloat with ftfloat), --view (a slide off the carousel's middle, in slides:
+   seen sideways, as by an eye in front of the middle). Still, every value is the same, so a grid card is unchanged. */
+@property --tilt-x{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --tilt-y{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --turn{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --float-x{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --float-y{syntax:'<angle>';inherits:true;initial-value:0deg}
+.r-3{--mol-z:-9cqw}.r-4{--mol-z:24cqw}
+.tcard.flipped .in{--turn:180deg}
+.face.b{--face:180deg}
+:is(.r-3,.r-4) .in{transition:transform .55s cubic-bezier(.3,.7,.3,1.2),--turn .55s cubic-bezier(.3,.7,.3,1.2)}
+:is(.r-3,.r-4) .c-art svg{
+  --ay:calc(var(--tilt-y) + var(--turn) + var(--face,0deg) + var(--float-y) + var(--view,0) * 14deg);
+  --ax:calc(var(--tilt-x) + var(--float-x));
+  translate:calc(var(--mol-z) * clamp(-1.2,tan(var(--ay)),1.2)) calc(var(--mol-z) * -1 * clamp(-1.2,tan(var(--ax)),1.2))}
+/* Raised, the Legendary molecule may go past its box, over the card. */
+.r-4 .c-art{overflow:visible}
+@keyframes molfloat{0%,100%{--float-x:1.8deg;--float-y:-2.5deg}50%{--float-x:-1.8deg;--float-y:2.5deg}}
+@media (prefers-reduced-motion:reduce){:is(.r-3,.r-4) .c-art svg{translate:none}}
 
 .info{font:600 6cqw/1.35 Nunito,sans-serif;color:var(--ink);overflow-y:auto;gap:3cqw}
 .info h4{margin:0;font:900 8.5cqw/1.1 Nunito,sans-serif}

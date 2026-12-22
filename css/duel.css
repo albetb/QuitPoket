@@ -175,6 +175,8 @@
 .ft-slot.foe :is(.ft-float,.ft-shade){animation-delay:-2.2s}
 @keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(1.8deg) rotateY(-2.5deg) rotate(-.35deg)}50%{transform:perspective(900px) translateY(-4px) rotateX(-1.8deg) rotateY(2.5deg) rotate(.35deg)}}
 @keyframes ftshade{50%{transform:translate(2px,3.5px) scale(.965)}}
+/* An Epic or Legendary card floating (here and in a pack, .rv-float): its molecule rocks with it (molfloat, card.css). */
+@media (prefers-reduced-motion:no-preference){:is(.ft-float,.rv-float):has(.r-3,.r-4){animation:ftfloat 4.4s ease-in-out infinite,molfloat 4.4s ease-in-out infinite}}
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
 .ft-slot.win .ft-shade{translate:10px 22px;opacity:.8}
 .ft-slot.lose .ft-shade{translate:3px 7px}

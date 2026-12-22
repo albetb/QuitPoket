@@ -131,6 +131,9 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,#5ee6f0,var(--teal) 45%,var(--teal2));color:#fff;box-shadow:0 4px 10px rgba(31,200,214,.3),inset 0 2px 0 rgba(255,255,255,.4)}
 
 /* A view that must fit the screen (packs tab): the page itself never scrolls. */
+/* The tabs' pages: a page coming in from the right (main.js) must not widen the document for a moment (on the
+   phone the window changed and the bar at the bottom jumped). body's own clip does not do it: it goes to the window. */
+.views{overflow-x:clip}
 html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:100dvh}
 
 /* Bottom navigation */

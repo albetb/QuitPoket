@@ -110,10 +110,11 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const p = kind === 'lob' ? lob(a, b) : intoDeck(a, b);
   const side = Math.sign(b.x - a.x) || -1;
   const steps = samples(p, kind === 'lob' ? { n: 24, small, pop: .25 } : { small });
-  const card = [], sh = [];
+  const card = [], sh = [], lean = [];
   for (const k of steps) {
     // In the air it leans back (its head into the deck) and rolls toward where it goes.
     const t = tf(k.x, k.y, k.r, k.s, 20 * k.lift, -16 * side * k.lift);
+    lean.push({ '--tilt-x': `${(20 * k.lift).toFixed(2)}deg`, '--tilt-y': `${(-16 * side * k.lift).toFixed(2)}deg` });
     const fadeIn = kind === 'lob' ? Math.min(1, k.u / .15) : alpha + (1 - alpha) * Math.min(1, k.u / .35);
     const opacity = Math.min(fadeIn, k.u > .86 ? 1 - (k.u - .86) / .14 : 1);
     card.push({ transform: t, opacity });
@@ -125,6 +126,9 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const opts = { duration: ms, delay, easing: 'linear', fill: 'backwards' };
   const anim = el.animate(card, opts);
   shade.animate(sh, opts);
+  // An Epic or Legendary card's molecule leans with it (parallax, card.css): a separate animation, so the card's own
+  // stays on the compositor.
+  if (node.matches?.('.r-3,.r-4') || node.querySelector?.('.r-3,.r-4')) node.animate(lean, opts);
   if (onStart) setTimeout(onStart, delay);
   // It lands when the animation ends, or at the latest a moment after its time (an animation that never ends, in a
   // page that stopped drawing, still counts the card).
