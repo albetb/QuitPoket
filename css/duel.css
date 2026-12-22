@@ -68,7 +68,7 @@
 .dk-count.bump{animation:dkBump .55s ease-in-out}
 /* A card tapped with the deck full: the count flashes twice in its own colour (lit up, white halo), no red. */
 @keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
-.dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:8px 10px 16px;margin:0 -10px}
+.dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:12px 10px;margin:-4px -10px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .dkgrid::-webkit-scrollbar{display:none}
 .dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}
 .dkgrid .tile .front{box-shadow:var(--fin)}
@@ -232,7 +232,7 @@
 /* the QR screen of "Sfida un amico" (it may scroll: it is not a game screen) */
 .pv{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .pv-title{flex:1;margin:0;text-align:center;font-size:20px}
-.pv-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;padding:4px 2px 10px}
+.pv-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;padding:12px 2px;margin:-8px 0 -2px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .pv-body::-webkit-scrollbar{display:none}
 .pv-box{flex:none;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:22px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi)}
 .pv-step{margin:0;display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1.3}

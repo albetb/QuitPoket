@@ -74,7 +74,7 @@
 .pkstack{display:grid}
 .pk-one{grid-area:1/1;translate:calc(var(--i) * 4px) calc(var(--i) * -4px);animation:tear .22s calc(var(--i) * 110ms) ease-in forwards}
 /* ...and the summary: one row of five per pack, scrolling between the totals and the buttons */
-.sum-many{flex:1;min-height:0;width:100%;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:4px 6px 20px;mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.sum-many{flex:1;min-height:0;width:100%;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:12px 6px;margin-top:-8px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .sum-many::-webkit-scrollbar{display:none}
 .sum-pack{animation:deal .35s backwards}
 .sum-pack h3{display:flex;justify-content:space-between;gap:10px;margin:0 2px 6px;font:900 14px Nunito,sans-serif;color:var(--mute)}

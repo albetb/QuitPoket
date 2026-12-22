@@ -270,3 +270,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 
 - Far rileggere le descrizioni delle sostanze.
 - Forse in futuro: sincronizzazione tra dispositivi, APK.
+
+
+
+da fare animazioni per l'entrata delle carte e quando vanno nel mazzo.
+

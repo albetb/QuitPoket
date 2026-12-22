@@ -34,6 +34,9 @@ const glow = c => $('fightDlg').style.setProperty('--glow', c || 'transparent');
 // The pauses give time to read what happens (the same with reduced motion); dropped if the battle was closed or
 // rebuilt (undo) meanwhile.
 const later = (ms, fn) => { const mine = b; setTimeout(() => { if (b && b === mine) fn(); }, ms); };
+// The bars, once one is chosen, are taken out of the layout where they are: the message above may grow to two lines
+// (a tie with a long name), which would push them down while they leave.
+const pin = el => el && Object.assign(el.style, { position: 'absolute', top: el.offsetTop + 'px', left: el.offsetLeft + 'px', width: el.offsetWidth + 'px' });
 
 /**
  * Start a battle. Against the computer: c = { index, enemy, deck, tutorial, onAgain }. Between two phones:
@@ -141,6 +144,7 @@ function pickStat(k) {
   if (phase !== 'pick') return;
   phase = 'reveal';
   buzz(20);
+  pin($('ftAct').querySelector('.ft-bars'));
   for (const el of $('ftAct').querySelectorAll('.sb')) el.classList.add(el.dataset.stat === k ? 'pick' : 'out');
   if (cfg.pvp) {
     cfg.pvp.moves.push(k);
@@ -164,6 +168,7 @@ function cpuTurn() {
     $('ftMsg').classList.remove('wait');
     $('ftMsg').textContent = t('fight.chose', { name: t('enemy.' + cfg.enemy.id) });
     $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, null, 0, 'foe pick')}</div>`;
+    pin($('ftAct').querySelector('.ft-bars'));
     buzz(20);
     later(700, () => { phase = 'reveal'; reveal(k); });
   });
@@ -212,9 +217,8 @@ function codeHTML() {
 function showNext() {
   phase = 'next';
   // The chosen bar dashes off the screen (yours to the left, the enemy's to the right): it is kept where it was, out
-  // of the layout, while the hint takes its place.
+  // of the layout (pin, since it was chosen), while the hint takes its place.
   const bars = $('ftAct').querySelector('.ft-bars');
-  if (bars) Object.assign(bars.style, { position: 'absolute', top: bars.offsetTop + 'px', left: bars.offsetLeft + 'px', width: bars.offsetWidth + 'px' });
   // No button: the whole screen (except the quit button, and between two phones the check pill) is one transparent
   // button, with a hint where the bars were.
   $('ftAct').classList.toggle('check', !!cfg.pvp);
@@ -235,6 +239,20 @@ function next() {
   $('ftCards').classList.add('take-' + (last.win || 'pot'));
   later(360, nextTurn);
 }
+
+/* Against the computer, holding the screen down on a result goes on by itself, turn after turn, leaving each result
+   on screen a moment; it stops where you have to choose (your bars, a tutorial bubble, the end). The tap that ends
+   the hold is not a tap. Between two phones every result is checked aloud, so there it is a tap each time. */
+const HOLD_MS = 350, HOLD_READ = 700;
+let holdT = null, held = false, nextAt = 0, swallow = 0;
+function holdTick() {
+  if (!b || phase === 'pick' || phase === 'end' || phase === 'idle' || tipThen) return stopHold();
+  if (phase !== 'next') nextAt = 0;
+  else if (!nextAt) nextAt = Date.now() + HOLD_READ;
+  else if (Date.now() >= nextAt) { nextAt = 0; next(); }
+  holdT = setTimeout(holdTick, 100);
+}
+function stopHold() { clearTimeout(holdT); holdT = null; }
 
 /** Between two phones: take back the last move and play its turn again ("Cambia statistica", "Annulla ultimo turno"). */
 function rewind() {
@@ -371,6 +389,7 @@ export function init(cat, opts) {
   odds = winOdds(cat);
   goPacks = opts.goPacks;
   $('fight').addEventListener('click', e => {
+    if (Date.now() < swallow) return;
     const s = e.target.closest('[data-stat]');
     if (s && !s.classList.contains('foe')) return pickStat(s.dataset.stat);
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -383,6 +402,18 @@ export function init(cat, opts) {
     if (act === 'open') return close(goPacks);
     if (act === 'again') return again();
   });
+  $('fight').addEventListener('pointerdown', e => {
+    held = false;
+    stopHold();
+    if (!e.isPrimary || cfg?.pvp || !e.target.closest('[data-act="next"]')) return;
+    holdT = setTimeout(() => { held = true; nextAt = Date.now(); holdTick(); }, HOLD_MS);
+  });
+  // On the document: the button pressed is gone by the time the finger lifts.
+  for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => {
+    stopHold();
+    if (held) { held = false; swallow = Date.now() + 400; }
+  });
+  $('fight').addEventListener('contextmenu', e => e.preventDefault());
   // Esc or the back gesture: during a battle, ask first; on the end screen it is like "Esci".
   $('fightDlg').addEventListener('cancel', e => { e.preventDefault(); if (phase === 'end') close(); else askQuit(); });
   $('quitYes').addEventListener('click', () => { $('quitDlg').close(); close(); });
@@ -391,6 +422,7 @@ export function init(cat, opts) {
   $('undoNo').addEventListener('click', () => $('undoDlg').close());
   $('fightDlg').addEventListener('close', () => {
     const done = cfg?.onClose;
+    stopHold();
     b = null; phase = 'idle'; tipQueue = []; tipThen = null; glow(); $('fight').innerHTML = '';
     done?.();
   });
