@@ -8,11 +8,14 @@ const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="cur
 
 export const ICONS = {
   owned: svg('<path d="M4.5 12.5l5 5 10-11"/>'),
-  cancer: svg('<path d="M12 3c-2 0-3.2 1.6-3.2 3.6 0 2.6 3.2 6.6 3.2 6.6s3.2-4 3.2-6.6C15.2 4.6 14 3 12 3z"/><path d="M10.3 11.6 6.5 20.5l3-.8 1.6 2.3 2.4-6"/><path d="M13.7 11.6l3.8 8.9-3-.8-1.6 2.3"/>'),
+  // Awareness ribbon: two straight strands crossing at (12,13.2), the loop a circle (r 3.6) tangent to both; the
+  // strand underneath stops 0.9 before the other's edge on both sides of the crossing.
+  cancer: svg('<path d="M6.6 20.6L14.91 9.21A3.6 3.6 0 1 0 9.09 9.21L10.23 10.78"/><path d="M13.77 15.62L17.4 20.6"/>'),
   lungs: svg('<path d="M12 3v7"/><path d="M12 10c-.8 1.2-2 1.6-3 1.4M12 10c.8 1.2 2 1.6 3 1.4"/><path d="M8.5 6.5C5.5 6.5 3 12 3 16.5c0 2.2 1 3.5 3 3.5 2.2 0 3.5-1.3 3.5-3.5V7.5a1 1 0 0 0-1-1z"/><path d="M15.5 6.5c3 0 5.5 5.5 5.5 10 0 2.2-1 3.5-3 3.5-2.2 0-3.5-1.3-3.5-3.5V7.5a1 1 0 0 1 1-1z"/>'),
   heart: svg('<path d="M12 20.5s-7.5-4.6-9.2-9.4A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.2 4.5c-1.7 4.8-9.2 9.4-9.2 9.4z"/><path d="M6 12h3l1.5-2.5 2 5 1.5-2.5h4"/>'),
   repro: svg('<circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/>'),
-  addict: svg('<path d="M9.5 14.5l5-5"/><path d="M11 6.5l1.6-1.6a4 4 0 0 1 5.6 5.6L16.6 12"/><path d="M13 17.5l-1.6 1.6a4 4 0 0 1-5.6-5.6L7.4 12"/>'),
+  // Chain: two links on the diagonal and the middle one seen edge-on, symmetric around the centre.
+  addict: svg('<g transform="rotate(-45 12 12)"><rect x="2" y="8.5" width="9" height="7" rx="3.5"/><rect x="13" y="8.5" width="9" height="7" rx="3.5"/><path d="M7.5 12h9"/></g>'),
   dust: svg('<path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', ' fill="currentColor" stroke-width="1"'),
   hex: svg('<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8v6.6M20 16.6l-5.7-3.3M4 16.6l5.7-3.3"/>'),
 };

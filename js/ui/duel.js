@@ -1,10 +1,10 @@
 // Sfida tab: the decks, the list of battles with their packs, the deck editor and the sheet before a battle.
 // The battle itself is in fight.js. Rules in docs/modalita-sfida.md.
 import { state } from '../store.js';
-import { $, key, esc, nextMidnight, startOfDay, HOUR } from '../util.js';
+import { $, key, esc, nextMidnight, startOfDay, HOUR, leftUnit } from '../util.js';
 import { RARITIES, STATS } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState, cleanName, battleDeck } from '../duel.js';
+import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -35,11 +35,17 @@ const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.ra
     ? `<svg class="gem-star" viewBox="0 0 24 24" aria-hidden="true" style="color:${RARITIES[c.rarity].color}"><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`
     : `<i style="background:${RARITIES[c.rarity].color}"></i>`).join('');
 
-/** The small card of deck i: its name, its rarities and "in use". In the tab it selects the deck (and has the edit
+/** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
+ *  deck editor, larger; three digits
+ *  (the most is 128, the 10 strongest cards) a little smaller, to keep their room from the sides. */
+const HEX = '<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z"/></svg>';
+const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `<span class="dk-pw${big ? ' big' : ''}${n > 99 ? ' w3' : ''}" style="--rc:${RARITIES[powerTier(n)].color}" role="img" aria-label="${label}" title="${label}">${HEX}<b>${n}</b></span>`;
+
+/** The small card of deck i: its name, its power beside its rarities, and "in use". In the tab it selects the deck (and has the edit
  *  button); in the sheet before a battle it is only shown; on the QR screen it selects, without the edit button. */
 function deckCard(d, i, { pick = true, edit = true } = {}) {
   const name = esc(deckName(d, i)), on = i === d.sel;
-  const inner = `<span class="dk-name">${name}</span><span class="dk-gems">${gems(d.decks[i])}</span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
+  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
   return pick
     ? `<div class="dk${on ? ' on' : ''}${edit ? '' : ' dk-noedit'}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button>${edit ? `<button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button>` : ''}</div>`
     : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;
@@ -49,7 +55,8 @@ function decksHTML(d) {
   const list = d.decks.map((_, i) => deckCard(d, i));
   if (d.decks.length < MAX_DECKS) {
     list.push(d.decks.length
-      ? `<button class="dk dk-new" data-edit="new">${PLUS}<span>${t('duel.newDeck')}</span></button>`
+      // With two decks the row is full: a low button as wide as both instead of a whole empty tile.
+      ? `<button class="dk dk-new${d.decks.length === 2 ? ' wide' : ''}" data-edit="new">${PLUS}<span>${t('duel.newDeck')}</span></button>`
       : `<button class="btn pri dk-first" data-edit="new">${t('duel.firstDeck')}</button>`);
   }
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
@@ -194,6 +201,7 @@ function deckState() {
   const full = pick.size >= DECK_SIZE;
   $('dkCount').textContent = t('deck.count', { n: pick.size, max: DECK_SIZE });
   $('dkCount').classList.toggle('full', full);
+  $('dkPower').innerHTML = powerHTML(deckPower([...pick], byId), { big: true });
   $('dkGrid').classList.toggle('full', full);
   $('dkSave').disabled = !validDeck(state.game, [...pick]);
 }
@@ -224,21 +232,41 @@ function askDelete() {
 }
 
 /* ---- the sheet before a battle ---- */
-let chosen = -1;
+let chosen = -1, tick = 0;
+
+/** Today's boss pack already taken: the time to midnight, only its largest unit ("5H", "59M", "59S"). */
+const leftText = () => { const { n, u } = leftUnit(nextMidnight(Date.now()) - Date.now()); return t('pre.left.' + u, { n }); };
+
+/** The enemy's name on one line: the font shrinks until it fits (from the size in the CSS, down to 15px). */
+function fitTitle() {
+  const h = $('preBody').querySelector('h3');
+  h.style.fontSize = '';
+  for (let s = parseFloat(getComputedStyle(h).fontSize); h.scrollWidth > h.clientWidth && s > 15; s--) h.style.fontSize = s - 1 + 'px';
+}
 
 function openPre(i) {
   const d = duel(), day = today(), en = enemyOf(i, day), r = rewardState(d, i, day);
   if (r === 'locked') return;
   chosen = i;
   const ready = d.decks[d.sel];
-  $('preBody').innerHTML = `<div class="grab"></div>
+  const foe = deckPower(en.cards, byId);
+  // The enemy's power in the top right corner, coloured by the same tiers as the decks.
+  $('preBody').innerHTML = `<div class="grab"></div>${powerHTML(foe, { big: true, label: t('pre.foePower', { n: foe }) }).replace('dk-pw', 'dk-pw pre-pw')}
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
 <div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : ''}${prizeCard(r, i === BOSS)}</div>
 ${ready ? '' : `<p class="pre-boss">${t('pre.noDeck')}</p>`}
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('duel.firstDeck')}</button>`}</div>`;
-  $('preDlg').showModal();
+  if (!$('preDlg').open) $('preDlg').showModal();
+  fitTitle();
+  // The time left counts down while the sheet is open; at midnight the pack is there again: the sheet is redrawn.
+  clearInterval(tick);
+  if (r === 'done') tick = setInterval(() => {
+    if (rewardState(duel(), i, today()) !== 'done') return openPre(i);
+    const el = $('preBody').querySelector('.pp-left');
+    if (el) el.textContent = leftText();
+  }, 1000);
 }
 
 /** The card beside the deck, the same size: the packs this battle gives, or that its reward is already taken. */
@@ -247,8 +275,8 @@ function prizeCard(r, boss) {
   // The boss's first win is also its pack of the day: it reads as daily, like every day after.
   const tag = boss && r === 'first' ? 'daily' : r;
   const icon = prize ? packHTML() : `<span class="pp-ic">${r === 'done' ? CLOCK : ICONS.owned}</span>`;
-  const main = prize ? t('pre.prize.packs', { n: BATTLE_PACKS }) : t('pre.prize.' + r);
-  return `<div class="dk pre-prize ${prize ? 'on' : 'off'}"><div class="dk-pick"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b>${main}</b></span><span class="dk-use">${r === 'none' ? '&nbsp;' : t('pre.prize.tag.' + tag)}</span></div></div>`;
+  const main = prize ? t('pre.prize.packs', { n: BATTLE_PACKS }) : r === 'done' ? leftText() : t('pre.prize.' + r);
+  return `<div class="dk pre-prize ${prize ? 'on' : 'off'}"><div class="dk-pick"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b${r === 'done' ? ' class="pp-left"' : ''}>${main}</b></span><span class="dk-use">${r === 'none' ? '&nbsp;' : t('pre.prize.tag.' + tag)}</span></div></div>`;
 }
 
 function go() {
@@ -306,6 +334,7 @@ export function init(cat, { goPacks }) {
     if (editing !== null) deleteDeck(editing);
     $('deckDlg').close();
   });
+  $('preDlg').addEventListener('close', () => clearInterval(tick));
   $('deckDlg').addEventListener('close', () => { editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; });
   // before a battle
   $('preBody').addEventListener('click', e => {

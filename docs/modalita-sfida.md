@@ -41,6 +41,8 @@ Una partita in stile "Top Trumps" (in Italia "Top Quartetto") tra due amici vici
 ### Decisioni prese
 
 - **Mazzo di 10 carte**, uguale per tutti e due. I mazzi si preparano **prima della partita**, con le carte della propria collezione, e se ne possono **salvare fino a 4**.
+  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 10 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Va da circa 20 a 128 (le 10 carte più forti); i nemici da 21 a 87, i boss del giorno da 103 a 107. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`, all'incirca la potenza di un mazzo tutto di quella rarità): grigio fino a 29, verde da 30, teal da 50, viola da 75, arancione da 100 (i boss). Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
+  - Nella lista dei mazzi, con **esattamente 2 mazzi** "Nuovo mazzo" è un pulsante basso largo quanto la riga; con 0, 1 o 3 mazzi è un riquadro come gli altri.
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario;
@@ -76,6 +78,8 @@ Stesse regole della sfida tra due giocatori (mazzo di 10, 40 turni, piatto), ma 
 - Accanto al pulsante di ogni battaglia che **deve ancora dare il premio** c'è il simbolo di un **pacchetto** (lo stesso disegno dei pacchetti dell'app, in piccolo).
 - Le battaglie già vinte non hanno il simbolo; quelle ancora bloccate hanno un lucchetto.
 - **Ultima battaglia, premio del giorno già preso**: al posto del pacchetto colorato c'è un **pacchetto grigio** con un **timer circolare** (tipo spinner, come quello dei pacchetti in arrivo) che si riempie fino a mezzanotte, senza numeri sopra (le ore che mancano sono solo nel title). A mezzanotte torna il pacchetto colorato.
+- **Prima di combattere il boss, con il premio di oggi già preso**: nel riquadro del premio c'è il tempo che manca a mezzanotte, solo nell'unità più grande e arrotondato per difetto: "5H" da un'ora in su, "59M" sotto l'ora, "59S" sotto il minuto (`leftUnit` in `util.js`). Conta alla rovescia ogni secondo finché il riquadro è aperto; a mezzanotte torna il pacchetto.
+- Il **nome del nemico** in quel riquadro sta sempre su una riga: se non ci sta, il carattere si rimpicciolisce (fino a 15px).
 
 ### Mazzi dei nemici
 

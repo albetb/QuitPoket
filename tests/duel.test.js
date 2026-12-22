@@ -1,6 +1,7 @@
 import { test } from 'node:test';
+import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
+import { deckPower, powerTier, duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS } from '../js/appsettings.js';
 
@@ -85,4 +86,26 @@ test('duel: deck names are trimmed and cut to the limit; deleting a deck deletes
   // a game saved before names existed
   const old = { coll: g.coll, duel: { decks: [ten()], sel: 0, won: 0, daily: '', seen: {} } };
   assert.deepEqual(duelOf(old).names, []);
+});
+
+test('duel: a deck\'s power is the sum of all the statistics of its cards', () => {
+  const cards = { 1: { stats: { cancer: 3, lungs: 2 } }, 2: { stats: { heart: 6, addict: 0 } }, 3: { stats: {} } };
+  const byId = id => cards[id];
+  assert.equal(deckPower([1, 2, 3], byId), 11);
+  assert.equal(deckPower([], byId), 0);
+  assert.equal(deckPower([1, 99], byId), 5); // an unknown card counts 0
+});
+
+test('duel: a deck\'s power takes the colour of a rarity, by tiers', () => {
+  assert.deepEqual([0, 29, 30, 49, 50, 74, 75, 99, 100, 128].map(powerTier), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+});
+
+test('duel: the time to the next boss pack shows only its largest unit', () => {
+  const M = 60000;
+  assert.deepEqual(leftUnit(5 * HOUR + 40 * M), { n: 5, u: 'h' });
+  assert.deepEqual(leftUnit(HOUR), { n: 1, u: 'h' });
+  assert.deepEqual(leftUnit(HOUR - 1), { n: 59, u: 'm' });
+  assert.deepEqual(leftUnit(M), { n: 1, u: 'm' });
+  assert.deepEqual(leftUnit(M - 1), { n: 59, u: 's' });
+  assert.deepEqual(leftUnit(-5), { n: 0, u: 's' });
 });

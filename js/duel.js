@@ -9,7 +9,7 @@
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
 //   seen,    // { tab, deck, tutorial, pvp, tie }: explanations already shown
 // }
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA } from './appsettings.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 
 export function duelOf(g) {
@@ -24,6 +24,12 @@ export const ownedIds = g => Object.keys(g.coll).filter(id => g.coll[id] > 0).ma
 /** DECK_SIZE different cards, all owned. */
 export const validDeck = (g, ids) =>
   ids.length === DECK_SIZE && new Set(ids).size === DECK_SIZE && ids.every(id => (g.coll[id] || 0) > 0);
+
+/** A deck's power: the sum of every statistic of its cards (byId: id -> card; unknown ids count 0). */
+export const deckPower = (ids, byId) => ids.reduce((s, id) => s + Object.values(byId(id)?.stats || {}).reduce((a, v) => a + v, 0), 0);
+
+/** The rarity (0 = Common … 4 = Legendary) whose colour a deck of this power takes. */
+export const powerTier = n => POWER_TIERS.filter(min => n >= min).length;
 
 /** A deck name as saved: trimmed, spaces collapsed, at most DECK_NAME_MAX characters ('' = the default name). */
 export const cleanName = s => [...String(s ?? '').replace(/\s+/g, ' ').trim()].slice(0, DECK_NAME_MAX).join('').trim();
