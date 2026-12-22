@@ -74,6 +74,9 @@ librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modu
   Niente `isolation`/`z-index` negativi dentro la carta per mettere un livello sotto un altro (con il giro in 3D
   della collezione raddoppiavano il tempo di costruzione della griglia): si usa l'ordine di disegno (gli esagoni
   del riquadro sono un `::before` posizionato, la molecola è posizionata dopo). Fa eccezione solo la Leggendaria.
+  Le linee della molecola si fermano prima delle lettere con un calcolo in `molecule.js`, non con una `<mask>` SVG
+  (un livello in più da disegnare per carta), e il disegno non ha id: la stessa carta dà sempre lo stesso HTML, ed è
+  questo che fa saltare la ricostruzione della griglia quando non cambia niente.
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
   tab torna visibile.
 - **La tab Pacchetti non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si

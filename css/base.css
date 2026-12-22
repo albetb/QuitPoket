@@ -1,7 +1,9 @@
 /* Theme, surfaces, buttons, sheets and navigation shared by every view. */
 :root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--teal:#1fc8d6;--teal2:#12a9c4;--good:#22b26a;--bad:#e5534b;--navh:68px;--banh:100px;
   /* the welcome hand: yellow in light mode, green-teal (like a pack) in dark mode */
-  --hand-a:light-dark(#ffe08a,#7ee8a0);--hand-b:light-dark(#ffc85a,#17c98a);--hand-c:light-dark(#ffb43a,#12a9c4);--hand-line:light-dark(rgba(170,90,0,.3),rgba(10,90,100,.28))}
+  --hand-a:light-dark(#ffe08a,#7ee8a0);--hand-b:light-dark(#ffc85a,#17c98a);--hand-c:light-dark(#ffb43a,#12a9c4);--hand-line:light-dark(rgba(170,90,0,.3),rgba(10,90,100,.28));
+  /* the light on the element tile of the cards (js/ui/molecule.js): soft on the dark theme, not to cover the number */
+  --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1))}
 /* Rarity colours (Comune … Leggendaria): defined only here; RARITIES in cards.js points to them. They are not the
    interface colours: --r3 has the value of --teal and --r2 that of --good, but each changes on its own. */
 :root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#1fc8d6;--r4:#8b5cf6;--r5:#e0a92a}

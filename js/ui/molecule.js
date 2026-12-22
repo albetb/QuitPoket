@@ -1,28 +1,122 @@
 // Draws a real molecule as a skeletal formula (textbook style) for the card art.
 // m = { a: [[element, x, y, charge?]], b: [[i, j, order]], iso? } from data/molecole.json (2D coordinates from
 // PubChem, hydrogens removed except in molecules with at most 2 heavy atoms). Carbons are implicit (line vertices),
-// other atoms are coloured letters. Bonds take the rarity colour.
+// other atoms are coloured letters with their hydrogens (OH, NH₂, NH). Bonds take the rarity colour.
 
 // Element colours: CPK convention, brightened to read on both themes.
 const EL = { C: '#8a97a8', N: '#4d8dff', O: '#ff5a52', S: '#f2c230', Cl: '#3ccf6e', P: '#ff9a3c' };
 const elColor = e => EL[e] || 'currentColor';
+// Usual valence, for the hydrogens PubChem leaves out on the lettered atoms (a charge adds one: N⁺ 4, O⁻ 1).
+const VAL = { N: 3, O: 2, S: 2, P: 3, Cl: 1 };
+// Approximate widths of the letters in Nunito 900, in em: enough to place the H beside its atom.
+const EM = { H: 0.74, O: 0.8, N: 0.76, S: 0.62, P: 0.66, C: 0.68, Cl: 1.08 };
+const em = s => EM[s] ?? 0.62;
+
+const BOX = 92;  // the drawing, letters included, fits this square of the 100 viewBox
+const SMAX = 46; // longest bond: tiny molecules don't get huge bonds
+const fontOf = sc => Math.max(8, Math.min(16, sc * 0.42)); // letter size, readable even on big molecules
+const strokeOf = sc => Math.max(1.6, Math.min(3.4, sc * 0.1));
 
 export function moleculeSVG(m, color) {
   if (!m) return '';
   if (m.a.length === 1) return single(m.a[0][0], m.iso, color);
-  const xs = m.a.map(a => a[1]), ys = m.a.map(a => a[2]);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  // PubChem bond length is ~1: fit in the box, but cap the scale so tiny molecules don't get huge bonds
-  // (the cap still lets a 3-atom molecule fill the panel instead of floating in it).
-  const sc = Math.min(80 / Math.max(maxX - minX, maxY - minY, 0.01), 46);
-  const P = a => [50 + (a[1] - (minX + maxX) / 2) * sc, 50 + (a[2] - (minY + maxY) / 2) * sc];
-  const pts = m.a.map(P);
-  const w = Math.max(1.6, Math.min(3.4, sc * 0.1)); // bond stroke
-  const fs = Math.max(8, Math.min(16, sc * 0.42)); // letter size, readable even on big molecules
-  const nb = m.a.map(() => []);
-  for (const [i, j] of m.b) { nb[i].push(j); nb[j].push(i); }
+  const nb = m.a.map(() => []), ord = m.a.map(() => 0);
+  for (const [i, j, o] of m.b) { nb[i].push(j); nb[j].push(i); ord[i] += o; ord[j] += o; }
   // Carbons are implicit, except when charged (⁻C≡O⁺) or with hydrogens drawn (HCN, CH₂O).
   const lettered = m.a.map(([e, , , ch], i) => e !== 'C' || !!ch || nb[i].some(k => m.a[k][0] === 'H'));
+  // Hydrogens on the lettered atoms, from the valence (none where PubChem drew them: NH₃, N₂H₄).
+  const hs = m.a.map(([e, , , ch = 0], i) => e in VAL ? Math.max(0, VAL[e] + ch - ord[i]) : 0);
+
+  // As big as it fits: the panel is square, so turning the drawing (in steps of 30°, which keep the rings
+  // upright as in books) makes long molecules bigger. A turn is kept only if it gains at least 10%.
+  // The search is the costly part and depends only on the molecule: done once, kept for the next renders.
+  let best = fitted.get(m);
+  if (!best) {
+    for (let k = 0; k < 6; k++) {
+      const r = k * Math.PI / 6, c = Math.cos(r), s = Math.sin(r);
+      const L = fit(m, m.a.map(a => [a[1] * c - a[2] * s, a[1] * s + a[2] * c]), nb, lettered, hs);
+      if (!best || L.sc > best.sc * 1.1) best = L;
+    }
+    fitted.set(m, best);
+  }
+  return draw(m, best, nb, lettered, hs, color);
+}
+const fitted = new WeakMap();
+
+/** The largest bond scale whose drawing, letters included, fits the box (letters grow with it, up to a cap). */
+function fit(m, raw, nb, lettered, hs) {
+  const xs = raw.map(p => p[0]), ys = raw.map(p => p[1]);
+  const ext = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 0.01);
+  const span = sc => {
+    const pts = raw.map(p => [p[0] * sc, p[1] * sc]), fs = fontOf(sc);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const add = ([a, b, c = a, d = b]) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+    pts.forEach(add);
+    m.a.forEach((a, i) => { if (lettered[i]) label(a, i, pts, nb, hs, fs).boxes.forEach(add); });
+    return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  };
+  // From the old fit (80 units, letters left out) it grows as long as everything fits; it shrinks below it
+  // only as much as the hydrogens need not to be cut by the panel's edge (H₂N– on a tiny molecule).
+  const fits = sc => { const b = span(sc); return Math.max(b.w, b.h) <= BOX; };
+  let lo = Math.min(80 / ext, SMAX), hi = SMAX;
+  if (!fits(lo)) { hi = lo; lo = hi / 2; }
+  for (let it = 0; it < 12; it++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid; else hi = mid;
+  }
+  const b = span(lo);
+  // A little above the centre: the formula sits in the panel's bottom right corner, just under the box.
+  return { sc: lo, raw, ox: 50 - b.cx, oy: 48.5 - b.cy };
+}
+
+/** An atom's letters: the element centred on the atom, its hydrogens on the free side, its charge sign. */
+function label([e, , , ch], i, pts, nb, hs, fs) {
+  const [x, y] = pts[i];
+  let vx = 0, vy = 0;
+  for (const k of nb[i]) { vx += pts[k][0] - x; vy += pts[k][1] - y; }
+  const n = nb[i].length, h = hs[i], c = elColor(e), ew = em(e) * fs;
+  const parts = [{ s: e, x, y, size: fs, w: ew }];
+  // H beside the letter, away from the bonds: on the right unless the bond comes from the right (HO–);
+  // inside a chain or ring, opposite the neighbours (an NH in a ring has its H outside).
+  let side = 'r';
+  if (n === 1) side = vx > 0.25 * Math.hypot(vx, vy) ? 'l' : 'r';
+  else if (n > 1) side = Math.abs(vy) > Math.abs(vx) ? (vy > 0 ? 'u' : 'd') : (vx > 0 ? 'l' : 'r');
+  if (h) {
+    const hw = em('H') * fs, sub = h > 1 ? String(h) : '', sw = sub ? em(sub) * fs * 0.62 : 0;
+    const hx = side === 'r' ? x + (ew + hw) / 2 - fs * 0.04 : side === 'l' ? x - (ew + hw) / 2 - sw + fs * 0.04 : x;
+    const hy = side === 'u' ? y - fs * 0.98 : side === 'd' ? y + fs * 0.98 : y;
+    parts.push({ s: 'H', x: hx, y: hy, size: fs, w: hw });
+    if (sub) parts.push({ s: sub, x: hx + (hw + sw) / 2 - fs * 0.02, y: hy + fs * 0.3, size: fs * 0.62, w: sw });
+  }
+  if (ch) {
+    // Charge sign up and away from the bonds, and from the H.
+    let sx = vx > 0.1 ? -1 : 1;
+    if (h && side === 'r') sx = -1;
+    if (h && side === 'l') sx = 1;
+    parts.push({ s: ch > 0 ? '+' : '−', x: x + sx * fs * 0.62, y: y - fs * 0.6, size: fs * 0.6, w: fs * 0.36 });
+  }
+  const boxes = parts.map(p => [p.x - p.w / 2, p.y - p.size * 0.5, p.x + p.w / 2, p.y + p.size * 0.5]);
+  return { parts, boxes, c };
+}
+
+function draw(m, L, nb, lettered, hs, color) {
+  const { sc } = L, fs = fontOf(sc), w = strokeOf(sc);
+  const pts = L.raw.map(p => [p[0] * sc + L.ox, p[1] * sc + L.oy]);
+
+  // Letters always sit clear of the bonds: every line is cut where it enters the box of a letter (widened by the
+  // line's half width and a margin), so no line (double bonds, wide symbols like Cl) crosses or touches a letter.
+  // Cut here once, in numbers, instead of with an SVG mask: a mask is an offscreen layer to paint on every card.
+  let atoms = '';
+  const keep = [];
+  const pad = w / 2 + fs * 0.12;
+  m.a.forEach((a, i) => {
+    if (!lettered[i]) return;
+    const lb = label(a, i, pts, nb, hs, fs);
+    for (const p of lb.parts) {
+      atoms += text(p.x, p.y, p.s, p.size, lb.c);
+      keep.push([p.x - p.w / 2 - pad, p.y - p.size * 0.4 - pad, p.x + p.w / 2 + pad, p.y + p.size * 0.4 + pad]);
+    }
+  });
 
   let bonds = '';
   for (const [i, j, o] of m.b) {
@@ -31,8 +125,7 @@ export function moleculeSVG(m, color) {
     // Stop the line before a letter.
     const gi = lettered[i] ? fs * 0.55 : 0, gj = lettered[j] ? fs * 0.55 : 0;
     x1 += ux * gi; y1 += uy * gi; x2 -= ux * gj; y2 -= uy * gj;
-    const line = (ox, oy, sh = 0) =>
-      `<line x1="${f(x1 + ox + ux * sh)}" y1="${f(y1 + oy + uy * sh)}" x2="${f(x2 + ox - ux * sh)}" y2="${f(y2 + oy - uy * sh)}"/>`;
+    const line = (ox, oy, sh = 0) => cut(x1 + ox + ux * sh, y1 + oy + uy * sh, x2 + ox - ux * sh, y2 + oy - uy * sh, keep, w * 1.5);
     const nx = -uy, ny = ux, d = Math.max(w * 1.6, sc * 0.16);
     if (o === 1) bonds += line(0, 0);
     else if (o === 3) bonds += line(0, 0) + line(nx * d, ny * d) + line(-nx * d, -ny * d);
@@ -47,42 +140,55 @@ export function moleculeSVG(m, color) {
         : line(nx * d / 2, ny * d / 2) + line(-nx * d / 2, -ny * d / 2);
     }
   }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round">${bonds}</g>${atoms}</svg>`;
+}
 
-  // Letters always sit on top of the bonds: the same letters, drawn thicker, cut the lines out of a mask,
-  // so no line (double bonds, wide symbols like Cl) ever crosses or touches a letter.
-  let atoms = '', cut = '';
-  const halo = f(fs * 0.3);
-  const put = (x, y, s, size, c) => {
-    atoms += text(x, y, s, size, c);
-    cut += text(x, y, s, size, '#000').replace('<text ', `<text stroke="#000" stroke-width="${halo}" stroke-linejoin="round" `);
-  };
-  m.a.forEach(([e, , , ch], i) => {
-    if (!lettered[i]) return;
-    const [x, y] = pts[i], c = elColor(e);
-    put(x, y, e, fs, c);
-    if (ch) {
-      // Charge sign up and away from the bonds.
-      let vx = 0, vy = 0;
-      for (const k of nb[i]) { vx += pts[k][0] - x; vy += pts[k][1] - y; }
-      const sx = vx > 0.1 ? -1 : 1;
-      put(x + sx * fs * 0.62, y - fs * 0.6, ch > 0 ? '+' : '−', fs * 0.6, c);
+/** The segment (x1,y1)-(x2,y2) as <line>s, without the parts inside the boxes (each box cuts out an interval);
+ *  pieces shorter than min are dropped (a scrap between two letters, like N and its +, would look like a dot). */
+function cut(x1, y1, x2, y2, boxes, min) {
+  const dx = x2 - x1, dy = y2 - y1;
+  let parts = [[0, 1]];
+  for (const [bx0, by0, bx1, by1] of boxes) {
+    // Liang-Barsky: the interval [t0, t1] of the segment inside the box.
+    let t0 = 0, t1 = 1;
+    for (const [p, q] of [[-dx, x1 - bx0], [dx, bx1 - x1], [-dy, y1 - by0], [dy, by1 - y1]]) {
+      if (p === 0) { if (q < 0) { t0 = 1; t1 = 0; } continue; }
+      const r = q / p;
+      if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
     }
-  });
-  const id = 'mk' + (++uid);
-  const mask = cut ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/>${cut}</mask>` : '';
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${mask}<g style="stroke:${color}" stroke-width="${f(w)}" stroke-linecap="round"${cut ? ` mask="url(#${id})"` : ''}>${bonds}</g>${atoms}</svg>`;
+    if (t0 >= t1) continue;
+    parts = parts.flatMap(([a, b]) => [[a, Math.min(b, t0)], [Math.max(a, t1), b]].filter(([u, v]) => v - u > 1e-3));
+  }
+  const len = Math.hypot(dx, dy);
+  return parts.filter(([a, b]) => (b - a) * len > min).map(([a, b]) =>
+    `<line x1="${f(x1 + dx * a)}" y1="${f(y1 + dy * a)}" x2="${f(x1 + dx * b)}" y2="${f(y1 + dy * b)}"/>`).join('');
 }
 
-/** A pure element (metal, isotope): one big sphere with its symbol and, for isotopes, the mass number. */
+// Atomic numbers of the pure elements of the catalogue.
+const Z = { As: 33, Be: 4, Cd: 48, Cr: 24, Co: 27, Pb: 82, Hg: 80, Ni: 28, Po: 84, Se: 34, U: 92 };
+// Widths of the symbol letters in Nunito 900, in em, to set the isotope numbers beside the symbol.
+const SYM = { U: 0.74, P: 0.66, o: 0.6 };
+
+/** A pure element (metal, isotope): a tile of the periodic table, opaque over the panel's hexagons, with the
+ *  symbol and the atomic number in the corner. An isotope uses the nuclear notation instead (²³⁵₉₂U): mass
+ *  number up, in full ink, atomic number down, fainter, both right-aligned in a column kept apart from the symbol. */
 function single(e, iso, color) {
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32" style="fill:${color}" opacity=".26"/>`
-    + `<circle cx="50" cy="50" r="32" fill="none" style="stroke:${color}" stroke-width="3"/>`
-    + (iso ? '' : `<circle cx="38" cy="36" r="7" fill="#fff" opacity=".3"/>`)
-    + (iso ? `<text x="${e.length > 1 ? 40 : 45}" y="40" font-size="10" font-weight="900" fill="currentColor" text-anchor="end" dominant-baseline="central" font-family="Nunito,system-ui,sans-serif">${iso}</text>` : '')
-    + text(50 + (iso ? 6 : 0), 52, e, 26, 'currentColor') + '</svg>';
+  const z = String(Z[e] ?? ''), FS = 30, NS = 11, cy = 53;
+  let body;
+  if (!iso) body = num(24, 27, z, 'start', 0.7) + text(50, cy + 1, e, FS, 'currentColor');
+  else {
+    const sw = [...e].reduce((a, ch) => a + (SYM[ch] ?? 0.7), 0) * FS;
+    const col = Math.max(String(iso).length, z.length) * 0.6 * NS, gap = 2.6, xr = 50 - (col + gap + sw) / 2 + col;
+    body = num(xr, cy - 9.6, iso, 'end', 1) + num(xr, cy + 9.4, z, 'end', 0.6) + text(xr + gap + sw / 2, cy + 1, e, FS, 'currentColor');
+  }
+  const r = 'x="15" y="15" width="70" height="70" rx="13"';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect ${r} style="fill:var(--card)"/>`
+    + `<rect ${r} fill="url(#art-tile)"/><rect ${r} style="fill:${color};stroke:${color}" fill-opacity=".16" stroke-width="3"/>`
+    + body + '</svg>';
 }
+const num = (x, y, s, anchor, op) =>
+  `<text x="${f(x)}" y="${f(y)}" font-size="11" font-weight="900" fill="currentColor"${op < 1 ? ` opacity="${op}"` : ''} text-anchor="${anchor}" dominant-baseline="central" font-family="Nunito,system-ui,sans-serif">${s}</text>`;
 
-let uid = 0; // unique mask ids: many cards share one page
 const f = v => Math.round(v * 10) / 10;
 const text = (x, y, s, size, fill) =>
   `<text x="${f(x)}" y="${f(y)}" font-size="${f(size)}" font-weight="900" fill="${fill}" text-anchor="middle" dominant-baseline="central" font-family="Nunito,system-ui,sans-serif">${s}</text>`;

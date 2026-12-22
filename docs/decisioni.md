@@ -215,8 +215,14 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   intorno ai bordi (non sopra la molecola). Con "riduci animazioni" del telefono gli effetti non ci sono.
 - **Molecola sulla carta**: struttura vera (coordinate 2D di PubChem) disegnata come **formula di struttura** dei
   libri: linee nel colore della rarità (grigio scurito per le comuni, per leggersi sul bianco), carboni sottintesi,
-  altri atomi come lettere colorate (O rosso, N blu, Cl verde), cariche formali. Idrogeni nascosti, tranne nelle
-  molecole con al massimo 2 atomi pesanti (NH₃, CH₂O, HCN). Metalli e isotopi: una sfera con il simbolo.
+  altri atomi come lettere colorate (O rosso, N blu, Cl verde) con i loro idrogeni (OH, NH₂, NH: gli atomi veri),
+  cariche formali. Gli idrogeni sui carboni sono sottintesi; nelle molecole con al massimo 2 atomi pesanti sono
+  tutti disegnati (NH₃, CH₂O, HCN). La molecola è grande quanto il riquadro permette: può essere ruotata (a passi
+  di 30°, che lasciano gli anelli diritti) se così diventa più grande di almeno il 10%, e non è mai più piccola di
+  prima, salvo il minimo che serve perché le lettere non escano dal bordo. Metalli e isotopi: una casella della
+  tavola periodica (piena, il reticolo del riquadro non si vede attraverso) con il simbolo e il numero atomico
+  nell'angolo; gli isotopi con la notazione nucleare (²³⁵₉₂U): numero di massa in alto, pieno, numero atomico in
+  basso, più tenue, in colonna a sinistra staccata dal simbolo, e niente numero nell'angolo.
   Miscele: cresoli → o-cresolo; diossine → TCDD (il CAS del foglio).
 - **Carta, fronte**: in alto il numero (es. 007 / 111) e il simbolo della rarità; il riquadro con la molecola e la
   formula chimica piccola nel suo angolo in basso a destra; il nome (sempre su una riga: si rimpicciolisce
