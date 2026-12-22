@@ -7,7 +7,7 @@ import { CARDS_PER_PACK } from '../cards.js';
 import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
-import { deal, glowIn } from './reveal.js';
+import { deal, swap, glowIn } from './reveal.js';
 import { grab } from './drag.js';
 
 let catalog = null;
@@ -142,7 +142,7 @@ const MANY_GAP = 110;
 function showCard() {
   const r = res[idx], i = idx - res.findIndex(c => c.pack === r.pack), n = res.filter(c => c.pack === r.pack).length;
   const step = packs > 1 ? t('packs.stepMany', { p: r.pack + 1, np: packs, i: i + 1, n }) : t('packs.step', { i: i + 1, n });
-  dealt = deal(stage(), r.card, catalog.length, { step, glow });
+  dealt = deal(stage(), r.card, catalog.length, { step, glow, from: 'left' });
 }
 
 /** A tap on the card: turn it, or (already turned) go to the next card or the summary. */
@@ -186,9 +186,9 @@ function summary() {
       const mine = res.filter(r => r.pack === p), k = mine.filter(r => r.isNew).length;
       return `<section class="sum-pack" style="animation-delay:${Math.min(p, 6) * 60}ms"><h3>${t('packs.sumPack', { p: p + 1 })}${k ? `<span>${t('packs.sumNew', { n: k })}</span>` : ''}</h3><div class="summary five">${mine.map(r => tile(r, 0, true)).join('')}</div></section>`;
     }).join('')}</div>`;
-  stage().innerHTML = `<div class="step">${news ? t('packs.sumNew', { n: news }) : t('packs.sumNone')}${dust ? ' · ' + t('packs.sumDust', { dust }) : ''}</div>
+  swap(stage(), `<div class="step">${news ? t('packs.sumNew', { n: news }) : t('packs.sumNone')}${dust ? ' · ' + t('packs.sumDust', { dust }) : ''}</div>
 ${body}
-<div class="row"><button class="btn" data-act="album">${t('tab.album')}</button>${n ? `<button class="btn pri" data-act="again">${t('packs.again', { n })}</button>` : `<button class="btn pri" data-act="close">${t('packs.done')}</button>`}</div>`;
+<div class="row"><button class="btn" data-act="album">${t('tab.album')}</button>${n ? `<button class="btn pri" data-act="again">${t('packs.again', { n })}</button>` : `<button class="btn pri" data-act="close">${t('packs.done')}</button>`}</div>`);
 }
 
 function finish() { stopHold(); res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }

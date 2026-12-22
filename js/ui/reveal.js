@@ -4,7 +4,7 @@ import { RARITIES } from '../cards.js';
 import { buzz } from '../util.js';
 import { t } from '../i18n.js';
 import { cardHTML, rarityName } from './card.js';
-import { rise, hop, turnShade } from './flight.js';
+import { rise, deal as dealIn, leave, hop, turnShade, AFTER_LEAVE } from './flight.js';
 
 export const EPIC = 3, LEGEND = 4;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,25 +85,49 @@ export function shine(el, card) {
 export const revealBuzz = card => buzz(card.rarity >= 3 ? [40, 60, 80] : card.rarity >= 2 ? 50 : 20);
 
 /**
+ * Replace what is on `stage` with `html`, sending the card that was on it (its .rv-lift) off to the right instead of
+ * making it vanish. The card is not copied nor moved elsewhere in the page (its floating would start over with a
+ * jump): it stays where it is, pinned there out of the layout, and everything else around it is replaced. The new
+ * content goes before it, so the stage's queries find the new card first; the leaving card is drawn over it (it is
+ * picked up). Returns whether a card is leaving.
+ */
+export function swap(stage, html) {
+  const old = still() ? null : stage.querySelector(':scope>.rv-lift:not(.rv-gone)');
+  if (!old) { stage.innerHTML = html; return false; }
+  // Pinned where it stands (the stage is its containing block; offsets are in its scrolled content, like the pin).
+  Object.assign(old.style, { position: 'absolute', left: old.offsetLeft + 'px', top: old.offsetTop + 'px', width: getComputedStyle(old).width });
+  old.classList.add('rv-gone');
+  old.inert = true;
+  old.querySelector('[data-deal]')?.removeAttribute('data-deal');
+  for (const n of [...stage.childNodes]) if (n !== old && !n.classList?.contains('rv-gone')) n.remove();
+  old.insertAdjacentHTML('beforebegin', html);
+  leave(old, 1, () => old.remove());
+  return true;
+}
+
+/**
  * Deal `card` face down on `stage` (above it the `step` text, below it the rarity name, the tag and the hint)
  * and return its controller. glow(color) colours the backdrop; glow() clears it.
  * tap(o) is the tap on the card: it turns it (after the charge-up for a Legendary) and returns true, or returns
  * false when the card is already turned, so the caller moves on. o = { tag: [class, text], hint, label },
  * the texts shown once it is turned (label: the card's new aria-label).
  * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
+ * from: 'below' (it comes up out of the pack: crafting) or 'left' (it comes in from the left, as in a battle, and the
+ * card before it, if still on the stage, leaves to the right: pack opening).
  */
-export function deal(stage, card, total, { step, glow }) {
-  // The card floats over its shadow, as in a battle (flight.js): it comes up out of the pack, and jumps as it turns.
-  stage.innerHTML = `<div class="step">${step}</div>
+export function deal(stage, card, total, { step, glow, from = 'below' }) {
+  // The card floats over its shadow, as in a battle (flight.js), and jumps as it turns.
+  const leaving = swap(stage, `<div class="step">${step}</div>
 <div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(card, total, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` })}</div></div>
 <div class="rname">&nbsp;</div>
 <div class="tag"></div>
-<div class="hint">${t('reveal.tapFlip')}</div>`;
+<div class="hint">${t('reveal.tapFlip')}</div>`);
   const el = stage.querySelector('[data-deal]'), $s = sel => stage.querySelector(sel);
   const R = RARITIES[card.rarity];
   let st = 'down';   // down | charging | up | gone
   glow();
-  rise(stage);
+  // From the left, a moment after the card before it started leaving, so it comes in under it, not through it.
+  if (from === 'left') dealIn(stage.querySelector('.rv-lift'), -1, leaving ? AFTER_LEAVE : 0); else rise(stage);
 
   function flip(o) {
     st = 'up';

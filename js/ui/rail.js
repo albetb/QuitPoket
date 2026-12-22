@@ -1,8 +1,8 @@
 // The carousel of the collection's card detail, moved by hand (it replaced a scroll-snap row): one card a swipe, as
-// before. Swiping on the card in the middle, when it is yours, CARRIES it: the card follows the finger a little
-// behind, turns and leans as held from where it was taken, rises off its shadow (drag.js, after lootislife-rpg's
-// hand), and the row follows the card. Anywhere else (a card not found yet, a neighbour's edge) the row follows the
-// finger one to one. Let go, it goes on to the next card if moved far or fast enough, or back; the carried card
+// before. The row always follows the finger one to one, with no lag (you must be able to run through your cards
+// fast). Swiping on the card in the middle, when it is yours, also CARRIES it: it turns and leans as held from where
+// it was taken and rises off its shadow, with drag.js's lag (after lootislife-rpg's hand), and goes up and down a
+// little behind the finger; sideways it is the row's. Let go, it goes on to the next card if moved far or fast enough, or back; the carried card
 // settles back into its slide.
 //
 // The row (`track`) moves with transform only; its parent clips it sideways (overflow-x: clip), so a carried card
@@ -14,7 +14,7 @@ const MOVE = 8;          // px before a press is a swipe and not a tap
 const NEXT = .22;        // share of a slide's step that moves on to the next one
 const FLING = 500;       // px/s that move on whatever the distance
 const ROW = { ...TUNE, spring: 260, damping: .85 }; // the row's spring: no bounce to speak of
-// The carried card closes on the finger quicker than the pack: the whole row follows it, so its lag is the row's.
+// The carried card's lag (its turn, lean and rise, its up and down): quicker than the pack's.
 const CARRY = { ...TUNE, follow: 30 };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -67,11 +67,11 @@ export function rail(track, { carry, onChange, onHold }) {
     if (mode === 'plain' || mode === 'carry') {
       const dx = finger.x - down.x;
       if (mode === 'carry') {
-        // The card's lag is the row's: the row moves with the card's x, the card itself only up and down.
+        // The card's x (a little behind the finger) only gives its speed, for the turn: the row itself is the finger's.
         st = held(st, { x: dx, y: (finger.y - down.y) * .35 }, lever, dt, tune);
-        pos = edge(base - st.x);
         drawCard();
-      } else pos = edge(base - dx);
+      }
+      pos = edge(base - dx);
       // The finger's speed, smoothed (pointer events do not come every frame).
       fvx += ((finger.x - prev.x) / dt - fvx) * (1 - Math.exp(-20 * dt));
       prev = { ...finger };

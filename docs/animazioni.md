@@ -72,9 +72,11 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Pacchetto trascinato | `drag.js` `grab()` | `requestAnimationFrame`: `translate`/`rotate`/`scale` sul pulsante (si sommano al `float`), 3D sul `.pack`, `translate`/opacity sull'ombra; ritorno a molla | ok (misurato: quasi niente raster mentre lo tieni) |
 | Busta strappata | `packs.css` `.bigpack.tear` (`tear`) | CSS a classe, transform + opacity | ok; da rifare (vedi "Da fare") |
 | Pila di pacchetti strappati uno dopo l'altro ("Apri 10") | `packs.css` `.pk-one` | CSS con ritardo per pacchetto | ok |
-| Carta che sale dal pacchetto, in 3D sopra la sua ombra | `flight.js` `rise()` su `.rv-lift`/`.rv-shade` (`reveal.js`) | Web Animations, transform + opacity | ok (nuovo, da provare) |
+| Carta che entra da sinistra (pacchetti), in 3D sopra la sua ombra | `flight.js` `deal()` su `.rv-lift`/`.rv-shade`, da `reveal.js` `deal(..., { from: 'left' })` | Web Animations, transform; ombra con `translate` + opacity. Parte 120 ms dopo l'uscita della carta prima (`AFTER_LEAVE`), così entra sotto di lei | ok (nuova, da provare sul telefono) |
+| Carta vista che va via a destra (pacchetti, anche l'ultima verso il riassunto) | `flight.js` `leave()`, `reveal.js` `swap()` | Web Animations, transform + opacity, 0,42 s. La carta non è copiata né spostata (l'ondeggiamento ripartirebbe con un salto): resta nello stage, fissata dov'è (`position:absolute`, `.rv-gone`, sopra la nuova), e intorno si sostituisce il resto; parte dalla posizione attuale, anche a metà dell'entrata | ok (nuova, da provare). Misurato su PC, 900 ms intorno al passaggio: 2 Layout (fissarla e la carta nuova), 24 Paint, 19 RasterTask, meno di quanti ne fa il giro della carta in stile (22 contro 82 UpdateLayoutTree). Lo stage ha `overflow-x:hidden`, perché la carta che esce non lo allarghi |
+| Carta che sale dal basso (creazione con la polvere) | `flight.js` `rise()` | Web Animations, transform + opacity | ok |
 | Carta da girare che ondeggia | `packs.css` `.rv-float`, `.rv-shade` (`ftfloat`, `ftshade` di `duel.css`) | CSS infinito, transform | ok |
-| Salto della carta mentre si gira | `flight.js` `hop()` | Web Animations, transform | ok |
+| Salto della carta mentre si gira | `flight.js` `hop()` | Web Animations, transform, `composite: 'add'`: si somma all'entrata se la carta si gira mentre arriva (tenendo premuto) | ok |
 | Carta della conferma "Crea" che entra dal basso | `packs.css` `.stage>.tcard` (`deal`) | CSS, transform + opacity | ok |
 | Giro della carta | `card.css` `.tcard .in` | transizione 3D di transform, 0,55 s | ok |
 | Etichetta "Nuova" / polvere | `packs.css` `.tag` | transizione di opacity + transform | ok |
@@ -148,9 +150,9 @@ in lootislife-rpg. Le carte non ancora trovate restano come adesso, senza animaz
 
 - La carta segue il dito **con un ritardo morbido**: a ogni fotogramma si avvicina alla posizione del dito (più lo
   scarto di dove è stata afferrata) di una frazione, `lerp` con velocità 18 al secondo. Qui più rapida
-  (`TUNE.follow` in `drag.js`): 26 per il pacchetto, 30 per la carta del carosello (`CARRY` in `rail.js`), perché
-  il carosello intero segue la carta e il ritardo della carta diventa quello della riga (a 18 si sentiva un attimo
-  di attesa prima che partisse).
+  (`TUNE.follow` in `drag.js`): 26 per il pacchetto, 30 per la carta del carosello (`CARRY` in `rail.js`). **Nel
+  carosello il ritardo non è nello scorrimento**: la riga segue il dito uno a uno (con il ritardo non si riusciva a
+  scorrere velocemente), il ritardo resta solo nella rotazione, nell'inclinazione, nella salita e nel su e giù.
 - **La leva**: quanto il punto afferrato è lontano dal centro della carta, da -1 a 1 su tutti e due gli assi.
   Afferrata al centro (leva sotto 0,15) non si inclina.
 - **La rotazione** è una coppia fisica: `(movimento.y × leva.x) − (movimento.x × leva.y)`, per al massimo 12°,
@@ -172,8 +174,8 @@ Il tocco senza movimento (sotto circa 8 px) deve continuare a girare la carta.
 
 **Com'è fatto**: il carosello non usa più lo scroll-snap: la riga si muove con un transform (`rail.js`), una carta
 per gesto come prima. Il trascinamento comincia dopo 8 px in orizzontale (in verticale il dito è del pannello); la
-carta posseduta al centro viene portata (lag e rotazione di `drag.js`, il suo x diventa quello della riga, in
-verticale segue al 35%), il resto scorre uno a uno. Si passa alla carta dopo oltre il 22% del passo o sopra 500 px/s.
+riga segue sempre il dito uno a uno; la carta posseduta al centro in più ruota, si inclina e si solleva (lag di
+`drag.js`), e in verticale segue al 35%. Si passa alla carta dopo oltre il 22% del passo o sopra 500 px/s.
 Rispetto a lootislife: in più l'inclinazione 3D (la carta si solleva dal lato dove la tieni), l'ombra e il ritorno a
 molla; le frazioni per fotogramma sono calcolate dalla durata del fotogramma (`1 - e^(-k·dt)`).
 
@@ -220,6 +222,8 @@ al tocco.
 **Lo scorrimento delle carte — deciso: come ora, ma più belle. Fatto** (`flight.js` `rise()`, `reveal.js`). Sempre una carta alla volta, ma entra in 3D con
 l'ombra, come le carte in battaglia (`flight.js` `deal()`): arriva inclinata e sollevata, si assesta, l'ombra le
 viene sotto; e si gira con lo stesso salto della carta dell'avversario (`hop()`).
+**Poi: entra da sinistra ed esce a destra. Fatto** (`flight.js` `deal()` e `leave()`, `reveal.js` `swap()`): la
+carta presa si solleva e va via a destra, la prossima entra da sinistra sotto di lei, come in battaglia.
 
 **Lo strappo — rimandato**: per ora niente, ci pensi tu. Le idee raccolte, se servono:
 

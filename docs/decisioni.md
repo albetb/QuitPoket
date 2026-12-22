@@ -212,7 +212,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 
 ## Interfaccia
 
-- **Quattro tab**: Tracker, Pacchetti (badge rosso con i pacchetti da aprire), Collezione (punto per le carte nuove), Sfida.
+- **Quattro tab**: Tracker, Pacchetti (badge teal con i pacchetti da aprire: non rosso, tenere pacchetti da parte non è un allarme), Collezione (punto per le carte nuove), Sfida.
 - **Tab disattivate finché sono vuote** (grigie; toccandole non succede niente, senza avvisi, e un link diretto riporta al Tracker):
   la **Collezione** fino alla prima carta, la **Sfida** fino a 10 carte diverse (vedi sopra).
 - L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
@@ -224,7 +224,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - Come in un'app nativa, **tenendo premuto non si seleziona il testo** (né si apre il menu di iOS); nei campi da
   compilare invece sì.
 - **Tracker**: riga sottile con il timer; pacchetto piccolo grigio se non ce ne sono, verde se ce ne sono,
-  numero sopra solo da 2 in su. Al tocco del pulsante grande appare "+x min" rosso (senza pill, solo ombra).
+  numero sopra solo da 2 in su (teal come il badge della tab). Al tocco del pulsante grande appare "+x min" rosso (senza pill, solo ombra).
 - **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
   orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono pacchetti extra, un piccolo riquadro
   arancione con il loro numero a sinistra dei quadratini.
@@ -279,9 +279,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   sotto c'è solo "Non ancora trovata" e la posizione. Nella griglia resta lo spazio vuoto con il numero.
   Il pulsante "Crea con N polvere" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
   possedute), così scorrendo la carta non si sposta.
-  **Una carta posseduta si trascina** (`rail.js`, come le carte in mano di lootislife-rpg): segue il dito con un
-  piccolo ritardo, ruota e si inclina in 3D come tenuta dal punto dove la si è presa, si solleva dalla sua ombra, e
-  il carosello la segue (l'ombra la segue sotto); trascinata **può uscire dal pannello**, sopra il suo bordo e lo
+  **Una carta posseduta si trascina** (`rail.js`, come le carte in mano di lootislife-rpg): il carosello segue il
+  dito **senza ritardo** (per scorrere velocemente le carte), la carta ruota e si inclina in 3D come tenuta dal punto
+  dove la si è presa e si solleva dalla sua ombra, con un piccolo ritardo (l'ombra la segue sotto); trascinata **può uscire dal pannello**, sopra il suo bordo e lo
   sfondo (non se il pannello scorre, perché salterebbe in cima); lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una
   carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; quando
   si gira per mostrare il retro **l'ombra si gira con lei** (si stringe fino a una striscia a metà giro e torna); le
@@ -289,8 +289,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Pacchetto da aprire** (tab Pacchetti): ondeggia sopra la sua ombra; premuto e trascinato **non si apre**, segue
   il dito inclinandosi secondo dove lo si è preso (`drag.js`) e lasciato torna al suo posto con un piccolo rimbalzo.
   Un tocco lo apre.
-- **Carta da girare** (pacchetti e creazione con la polvere): sale dal pacchetto in 3D sopra la sua ombra, ondeggia
-  come le carte in battaglia e fa un piccolo salto mentre si gira. In tutti i giri di carta (collezione, pacchetti,
+- **Carta da girare** (pacchetti e creazione con la polvere): ondeggia sopra la sua ombra come le carte in battaglia
+  e fa un piccolo salto mentre si gira. **Aprendo un pacchetto** entra da sinistra come le carte in battaglia e,
+  toccata dopo averla vista, viene presa e **va via a destra** (passa sopra la carta dopo, che entra sotto di lei);
+  anche l'ultima, mentre arriva il riassunto. **Nella creazione** sale dal basso, come se uscisse dal pacchetto. In tutti i giri di carta (collezione, pacchetti,
   creazione, la carta dell'altro in battaglia) **l'ombra si gira con la carta** (`turnShade` in `flight.js`).
 - **Creare una carta con la polvere** apre una schermata intera, come l'apertura di un pacchetto: prima la carta
   coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta

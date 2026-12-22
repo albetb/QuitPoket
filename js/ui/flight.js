@@ -136,9 +136,11 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
 }
 
 // The card being dealt and its shadow: a battle's slot (.ft-lift, .ft-shade) or the card turned in a pack (.rv-lift,
-// .rv-shade, reveal.js). The shadow's place at rest is its own CSS translate.
+// .rv-shade, reveal.js), given as the box holding it or as the lift itself. The shadow's place at rest is its own CSS
+// translate.
+const LIFT = '.ft-lift,.rv-lift';
 const parts = box => {
-  const lift = box.querySelector('.ft-lift,.rv-lift'), shade = box.querySelector('.ft-shade,.rv-shade');
+  const lift = box.matches(LIFT) ? box : box.querySelector(LIFT), shade = lift?.querySelector('.ft-shade,.rv-shade');
   return lift && !still() ? { lift, shade, at: getComputedStyle(shade).translate } : null;
 };
 const along = (at, k) => at.split(' ').map(v => `${(parseFloat(v) * k).toFixed(1)}px`).join(' ');
@@ -167,6 +169,39 @@ export function deal(slot, dir, delay = 0) {
   ], { duration: 640, delay, fill: 'backwards' });
 }
 
+/** How long a card takes to leave the screen, and how long the next one waits to come in after it (ms). */
+export const LEAVE_MS = 420, AFTER_LEAVE = 120;
+
+/**
+ * A card that was looked at leaves on its side (dir 1 right, -1 left), like a card deal() brings in, leaning into its
+ * way the same: it is picked up (toward you, its shadow falling further), then swept off the screen tilted in 3D. It
+ * never goes back toward the middle, where the next card comes in under it. It starts
+ * from where it is now, so a card still coming in turns round without a jump. Calls `then` once it is off.
+ */
+export function leave(box, dir = 1, then = () => {}) {
+  const p = parts(box);
+  if (!p) return then();
+  const from = getComputedStyle(p.lift).transform, shFrom = getComputedStyle(p.shade);
+  for (const a of [...p.lift.getAnimations(), ...p.shade.getAnimations()]) if (!(a instanceof CSSAnimation)) a.cancel();
+  const r = p.lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
+  const off = dir > 0 ? w - r.left + 40 : -(r.right + 40);
+  const anim = p.lift.animate([
+    { transform: from === 'none' ? tf(0, 0, 0, 1) : from, easing: 'ease-out' },
+    { transform: tf(18 * dir, -12, 2.5 * dir, 1.05, 5, -9 * dir), offset: .24, easing: 'cubic-bezier(.4,.15,.85,.55)' },
+    { transform: tf(off, -34, 11 * dir, 1.07, 8, -34 * dir) },
+  ], { duration: LEAVE_MS, fill: 'forwards' });
+  p.shade.animate([
+    { translate: shFrom.translate, opacity: shFrom.opacity },
+    { translate: along(p.at, 2.2), opacity: .7, offset: .24, easing: 'cubic-bezier(.4,.15,.85,.55)' },
+    { translate: along(p.at, 4.5), opacity: .2 },
+  ], { duration: LEAVE_MS, fill: 'forwards' });
+  // Gone when it ends, or a moment after its time (a page that stopped drawing does not end animations).
+  let done = false;
+  const end = () => { if (!done) { done = true; then(); } };
+  anim.onfinish = end;
+  setTimeout(end, LEAVE_MS + 250);
+}
+
 /**
  * The card taken out of a pack: it comes up from below, lying back (its top far away, as if pulled out of the pack)
  * and a little turned, rises past its place toward you and settles, the shadow coming in under it.
@@ -188,7 +223,11 @@ export function rise(box, delay = 0) {
   ], { duration: 620, delay, fill: 'backwards' });
 }
 
-/** The card turned face up jumps a little toward you while it turns, its shadow falling further away. */
+/**
+ * The card turned face up jumps a little toward you while it turns, its shadow falling further away. The jump is
+ * added to the card's motion (composite 'add'): a card turned while still coming in (holding down deals the cards by
+ * itself) jumps on its way instead of snapping to its place. At rest there is nothing under it to add to.
+ */
 export function hop(box) {
   const p = parts(box);
   if (!p) return;
@@ -196,7 +235,7 @@ export function hop(box) {
     { transform: tf(0, 0, 0, 1) },
     { transform: tf(0, -16, 0, 1.07, -7, 0), offset: .4, easing: 'ease-in' },
     { transform: tf(0, 0, 0, 1) },
-  ], { duration: 460, easing: 'ease-out' });
+  ], { duration: 460, easing: 'ease-out', composite: 'add' });
   p.shade.animate([{ translate: p.at }, { translate: along(p.at, 2.5), opacity: .55, offset: .4 }, { translate: p.at }], { duration: 460, easing: 'ease-out' });
 }
 
