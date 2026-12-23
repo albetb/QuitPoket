@@ -145,7 +145,8 @@ function renderCard() {
     if (flipped) s[k].querySelector('.tcard')?.classList.add('flipped');
   });
   const c = open, n = g.coll[c.id] || 0, cost = craftCost(c.rarity);
-  const pos = deck.length > 1 ? ` · ${cur + 1}/${deck.length}` : '';
+  // The card's number in the whole collection, not its place among the filtered cards.
+  const pos = ` · ${catalog.indexOf(c) + 1}/${catalog.length}`;
   $('cvHint').innerHTML = n
     ? `${n > 1 ? t('album.copies', { n }) + ' · ' : ''}${t('album.tapFlip')}${pos}`
     : t('album.notFound') + pos;
