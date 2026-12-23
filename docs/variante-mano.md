@@ -171,8 +171,11 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   gli slot sono nascosti e la pila prende tutto lo spazio sotto il messaggio ("Scegli una statistica").
   - Ogni statistica è un **pulsante**, con l'icona e la barra della carta come sono: **un tocco sceglie carta e
     statistica insieme**. Le statistiche a 0 sono spente, senza riquadro (una carta tutta a 0 gioca Cancro, come ora).
-  - La pila **sale dal basso**, una carta dopo l'altra. Toccata una statistica, il pulsante si accende per un attimo;
-    poi la carta **vola nello slot rimpicciolendosi** (la stessa curva e la stessa inclinazione del volo dalla mano),
+  - La pila **sale dal basso**, una carta dopo l'altra; parte due fotogrammi dopo essere stata disegnata (il primo è
+    lungo, e un'animazione già partita ne saltava l'inizio: sembrava uno scatto). Toccata una statistica, i riquadri
+    dei pulsanti **svaniscono subito** su tutte le carte (le statistiche tornano quelle della carta: niente pulsante
+    illuminato in volo); poi la carta **vola nello slot rimpicciolendosi**, su una linea **quasi dritta** (un arco
+    leggero e una piccola inclinazione: la curva del volo dalla mano qui sembrava innaturale),
     mentre le altre **scendono sotto lo schermo**. Ognuna resta al suo posto nell'ordine della pila: quelle davanti
     alla carta scelta le passano davanti mentre cadono (portarla davanti di colpo sembrava un salto). Gli slot tornano
     e sotto c'è la **barra stile Persona** della statistica scelta, fissata dov'è: "Tocca per continuare" compare sotto

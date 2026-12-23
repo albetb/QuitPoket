@@ -18,7 +18,7 @@ import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still, glowIn } from './reveal.js';
-import { fly, deal, hop, pulse, turnShade, point, tangent } from './flight.js';
+import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
 import { makeHand } from './hand.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
@@ -252,13 +252,24 @@ function choosePile() {
   $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(b.hand.p)}</div>`;
   for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(+c.dataset.i);
   layPile();
-  // The cards come up from under the screen, one after the other (the first, in front, first).
+  // The cards come up from under the screen, one after the other (the first, in front, first). They wait under the
+  // screen for two frames: the first one, with the new pile to lay out and draw, is long, and an animation already
+  // running would skip its start.
   if (still()) return;
-  [...$('ftPile').children].forEach((c, i) => {
-    const r = c.getBoundingClientRect();
-    c.animate([{ transform: `translateY(${innerHeight - r.top + 20}px)` }, { transform: 'none' }],
-      { duration: PILE_IN, delay: i * 70, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' });
+  const mine = b, cards = [...$('ftPile').children].map(c => {
+    const off = `translateY(${Math.round(innerHeight - c.getBoundingClientRect().top + 20)}px)`;
+    c.style.transform = off;
+    return { c, off };
   });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (b !== mine) return;
+    cards.forEach(({ c, off }, i) => {
+      const a = c.animate([{ transform: off }, { transform: 'none' }],
+        { duration: PILE_IN, delay: i * 60, easing: 'cubic-bezier(.25,.75,.3,1)', fill: 'both' });
+      c.style.transform = '';
+      a.onfinish = () => a.cancel();
+    });
+  }));
 }
 
 /** A statistic tapped on a card of the pile: the button lights up a moment; the card flies into your slot getting
@@ -271,14 +282,14 @@ function pickPile(i, k) {
   phase = 'reveal';
   buzz(20);
   const pile = $('ftPile');
-  pile.querySelector(`[data-card="${i}"][data-stat="${k}"]`)?.classList.add('pick');
+  // The statistics stop being buttons at once (their background fades), on every card.
   pile.classList.add('go');
+  for (const c of pile.children) c.classList.add('go');
   move = { a: id, stat: k };
   move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
   later(still() ? 0 : 160, () => {
     // The pile's cards leave the layout where they are (over the battle, in the flights' layer), so that the slots
     // coming back do not move them.
-    pile.querySelector('.pick')?.classList.remove('pick');
     const layer = $('ftFly'), L = layer.getBoundingClientRect();
     const cards = [...pile.children].map(c => {
       const r = c.getBoundingClientRect();
@@ -305,16 +316,15 @@ function pickPile(i, k) {
         continue;
       }
       const a = { x: c.r.left + c.r.width / 2, y: c.r.top + c.r.height / 2 }, z = { x: to.left + to.width / 2, y: to.top + to.height / 2 };
+      // Almost straight: a light bow (a tenth of the way, to the side the card leans) and a small tilt.
       const dx = z.x - a.x, dy = z.y - a.y, side = Math.sign(dx) || 1;
-      const path = [a, { x: a.x, y: a.y + dy * .45 }, { x: z.x - dx * .3, y: z.y - dy * .3 }, z];
+      const bow = { x: -dy * .1 * side, y: dx * .1 * side };
+      const path = [a, { x: a.x + dx * .33 + bow.x, y: a.y + dy * .33 + bow.y }, { x: a.x + dx * .7 + bow.x * .6, y: a.y + dy * .7 + bow.y * .6 }, z];
       const s1 = to.width / c.r.width, frames = [];
       for (let i = 0; i <= 24; i++) {
-        const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e), tg = tangent(path, e);
-        let r = Math.atan2(tg.y, tg.x) * 180 / Math.PI + 90;
-        while (r > 90) r -= 180;
-        while (r < -90) r += 180;
-        const sc = (1 + (s1 - 1) * e) * (1 + .05 * env);
-        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y).toFixed(1)}px) rotate(${(r * env).toFixed(1)}deg) rotateX(${(14 * env).toFixed(1)}deg) rotateY(${(-12 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+        const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
+        const sc = (1 + (s1 - 1) * e) * (1 + .04 * env);
+        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y).toFixed(1)}px) rotate(${(-6 * side * env).toFixed(1)}deg) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
       }
       // It lands when the animation ends, or at the latest a moment after its time (as fly() in flight.js); not in a
       // battle closed meanwhile.
@@ -693,12 +703,20 @@ function end() {
 <h2 class="end-t">${title}</h2>
 <p class="end-p">${text}</p>
 <div class="es"><div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${e}</b><span>${name}</span></div></div>
-<div class="es-bar" aria-hidden="true">${p ? `<i class="p" style="flex:${p}"></i>` : ''}${e ? `<i class="e" style="flex:${e}"></i>` : ''}</div>
+<div class="es-bar" aria-hidden="true">${endBar(p, e, b.pot.length * 2)}</div>
 <div class="es-turns">${CLOCK}${t('end.turns', { n: b.turn })}</div></div>
 ${prize}
 ${unlocked ? `<div class="eu"><span class="eu-ic">${UNLOCK}</span><span class="eu-t">${t('end.unlocked')}<b>${esc(unlocked)}</b></span></div>` : ''}
 <div class="end-btns">${buttons}</div></div>`;
   buzz(won ? [40, 60, 80, 60, 120] : 40);
+}
+
+/** The bar of the end: your cards, the other's, and the cards left in the pot as an empty piece, so the whole bar is
+ *  every card of the game. The empty piece sits between the two, or on the side of whoever has no cards left. */
+function endBar(p, e, pot) {
+  const piece = (cls, n) => n ? `<i class="${cls}" style="flex:${n}"></i>` : '';
+  const parts = !p ? [['pot', pot], ['p', p], ['e', e]] : !e ? [['p', p], ['e', e], ['pot', pot]] : [['p', p], ['pot', pot], ['e', e]];
+  return parts.map(([cls, n]) => piece(cls, n)).join('');
 }
 
 /** The prize box: the pack and three lines; 'taken' when the win gave none (the pack grey, with a check). */
