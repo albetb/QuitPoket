@@ -20,6 +20,7 @@ import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still, glowIn } from './reveal.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
 import { makeHand } from './hand.js';
+import { makePile } from './pile.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (battle.js), the cards by their id in the game, the random numbers,
@@ -34,7 +35,7 @@ let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = 
 let onField = false, inc = { p: 0, e: 0, pot: 0 }, potOut = 0, keep = { p: 0, e: 0 };
 const calm = () => { onField = false; inc = { p: 0, e: 0, pot: 0 }; potOut = 0; keep = { p: 0, e: 0 }; $('ftFly')?.replaceChildren(); };
 // The variant: the hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }.
-let hand = null, move = null;
+let hand = null, pile = null, move = null;
 // The same card can be twice in a hand (a substance in both decks: you win the other's copy), so the hand on screen
 // knows its cards by a key of their own, "id.n", kept from a turn to the next for the cards still there.
 let handKeys = [], keyN = 0;
@@ -82,6 +83,8 @@ export function start(c) {
     b = c.hand ? newHand(c.deck, c.enemy.cards, rnd) : newBattle(c.deck, c.enemy.cards, rnd);
   }
   hand?.clear();
+  pile?.stop();
+  pile = null;
   hand = null;
   move = null;
   handKeys = [];
@@ -210,36 +213,21 @@ function nextHand() {
 /* ---- the variant, in attack: the pile ---- */
 // Your cards one over the other, the first in front and whole, each of the others showing below it its name and its
 // statistics; every statistic above 0 is a button. The slots are out of the way meanwhile (.pile), to leave the room
-// to the pile.
-function pileHTML(ids) {
-  return ids.map((id, i) => `<div class="pl-c" data-i="${i}" style="z-index:${ids.length - i}">${cardHTML(look(id), { mode: 'flat' })}</div>`).join('');
+// to the pile. The cards are in the hand's order (the same in attack and defence), and can be reordered by dragging
+// them (ui/pile.js): the new order goes back to the hand. By key (the same card can be there twice: keysOf).
+function pileHTML(keys) {
+  return keys.map(k => `<div class="pl-c" data-k="${k}">${cardHTML(look(keyId(k)), { mode: 'flat' })}</div>`).join('');
 }
 
-/** The statistics of the card at place i of the pile as buttons (by place: the same card can be there twice): the same
- *  icon and bar as on the card, each in its button; those that cannot be played are disabled (at 0, as in the normal
- *  mode: options() of battle.js, which leaves Cancro to a card all at 0). */
-function statButtons(i) {
-  const c = look(b.hand.p[i]), can = options(c);
+/** The statistics of a card of the pile (by key) as buttons: the same icon and bar as on the card, each in its button;
+ *  those that cannot be played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro
+ *  to a card all at 0). */
+function statButtons(key) {
+  const c = look(keyId(key)), can = options(c);
   return STATS.map(s => {
     const v = c.stats[s.id] || 0;
-    return `<button class="pl-s" data-card="${i}" data-stat="${s.id}"${can.includes(s.id) ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${v}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b></button>`;
+    return `<button class="pl-s" data-card="${key}" data-stat="${s.id}"${can.includes(s.id) ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${v}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b></button>`;
   }).join('');
-}
-
-/** The pile laid out in its room: as large as the room allows (the whole first card and a strip of each other), at
- *  the bottom. The card's insides are in cqw, so the strip is a fixed share of the card's width: measured once. */
-function layPile() {
-  const pile = $('ftPile');
-  if (!pile) return;
-  const cards = [...pile.children], room = pile.getBoundingClientRect();
-  if (!cards.length) return;
-  const one = cards[0];
-  one.style.width = '100px';
-  const cr = one.getBoundingClientRect(), nr = one.querySelector('.c-name').getBoundingClientRect();
-  const hk = cr.height / 100, sk = (cr.bottom - nr.top) / 100 + .03;
-  const n = cards.length, w = Math.max(90, Math.min(room.width - 36, 330, (room.height - 12) / (hk + (n - 1) * sk)));
-  const top = Math.max(0, room.height - 12 - w * (hk + (n - 1) * sk));
-  cards.forEach((c, i) => { c.style.width = w + 'px'; c.style.top = top + i * w * sk + 'px'; });
 }
 
 const ease = u => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
@@ -249,9 +237,10 @@ function choosePile() {
   phase = 'card';
   $('ftMsg').textContent = t('fight.pick');
   $('fight').classList.add('pile');
-  $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(b.hand.p)}</div>`;
-  for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(+c.dataset.i);
-  layPile();
+  const keys = [...hand.order];
+  $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(keys)}</div>`;
+  for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(c.dataset.k);
+  pile = makePile($('ftPile'), keys, { onOrder: ks => hand.reorder(ks) });
   // The cards come up from under the screen, one after the other (the first, in front, first). They wait under the
   // screen for two frames: the first one, with the new pile to lay out and draw, is long, and an animation already
   // running would skip its start.
@@ -272,30 +261,34 @@ function choosePile() {
   }));
 }
 
-/** A statistic tapped on a card of the pile: the button lights up a moment; the card flies into your slot getting
+/** A statistic tapped on a card of the pile (by key): the buttons fade at once; the card flies into your slot getting
  *  smaller (the way the hand's cards fly: one bend, turned along its way in the middle, straight as it lands) while the
  *  others slide down off the screen, each keeping its place in the pile's order (those in front of it pass in front); the slots are back meanwhile, and under them the bar of the statistic, as in the
  *  normal mode. The computer defends seeing your card. */
-function pickPile(i, k) {
+function pickPile(key, k) {
   if (phase !== 'card' || b.att !== 'p') return;
-  const id = b.hand.p[i];
+  const id = keyId(key);
   phase = 'reveal';
+  pile?.stop();
+  pile = null;
+  // Played: out of the hand's keys (with two copies, the other keeps its own and its place).
+  handKeys = handKeys.filter(x => x !== key);
   buzz(20);
-  const pile = $('ftPile');
+  const el = $('ftPile');
   // The statistics stop being buttons at once (their background fades), on every card.
-  pile.classList.add('go');
-  for (const c of pile.children) c.classList.add('go');
+  el.classList.add('go');
+  for (const c of el.children) c.classList.add('go');
   move = { a: id, stat: k };
   move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
   later(still() ? 0 : 160, () => {
     // The pile's cards leave the layout where they are (over the battle, in the flights' layer), so that the slots
     // coming back do not move them.
     const layer = $('ftFly'), L = layer.getBoundingClientRect();
-    const cards = [...pile.children].map(c => {
+    const cards = [...el.children].map(c => {
       const r = c.getBoundingClientRect();
-      Object.assign(c.style, { left: r.left - L.left + 'px', top: r.top - L.top + 'px', width: r.width + 'px', translate: 'none' });
+      Object.assign(c.style, { left: r.left - L.left + 'px', top: r.top - L.top + 'px', width: r.width + 'px', translate: 'none', transform: '' });
       layer.append(c);
-      return { el: c, r, mine: +c.dataset.i === i };
+      return { el: c, r, mine: c.dataset.k === key };
     });
     $('fight').classList.remove('pile');
     $('ftMsg').textContent = '';
@@ -698,6 +691,8 @@ function end() {
   const p = cfg.hand ? cardsOf(b, 'p') : b.p.length, e = cfg.hand ? cardsOf(b, 'e') : b.e.length;
   hand?.clear();
   hand = null;
+  pile?.stop();
+  pile = null;
   $('fight').classList.remove('hand', 'pile');
   $('fight').innerHTML = `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
 <h2 class="end-t">${title}</h2>
@@ -736,6 +731,8 @@ function again() {
 function close(then) {
   // Between two phones, leaving ends the game: a new one needs the QR codes again.
   if (cfg?.pvp) savePvp(null);
+  pile?.stop();
+  pile = null;
   $('fightDlg').classList.remove('sudden');
   $('fightDlg').close();
   then?.();
@@ -749,7 +746,7 @@ export function init(cat, opts) {
   $('fight').addEventListener('click', e => {
     if (Date.now() < swallow) return;
     const s = e.target.closest('[data-stat]');
-    if (s?.dataset.card) return pickPile(+s.dataset.card, s.dataset.stat);
+    if (s?.dataset.card) return pickPile(s.dataset.card, s.dataset.stat);
     if (s && !s.classList.contains('foe') && !s.classList.contains('pick')) return pickStat(s.dataset.stat);
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'tip') return showTip();

@@ -207,3 +207,13 @@ test('hand on screen: the cards side by side, centred, the same size with fewer;
   assert.equal(insertAt(2, room, w, three[1].x + 5), 1);
   assert.equal(insertAt(2, room, w, 999), 2);
 });
+
+test('pila: il posto di una carta trascinata è il gradino più vicino', async () => {
+  const { slotAt } = await import('../js/ui/pile.js');
+  // 3 cards, the first at 100, 60 px a step
+  assert.equal(slotAt(3, 100, 60, 100), 0);
+  assert.equal(slotAt(3, 100, 60, 125), 0);
+  assert.equal(slotAt(3, 100, 60, 135), 1);
+  assert.equal(slotAt(3, 100, 60, 400), 2);  // under the pile: the last
+  assert.equal(slotAt(3, 100, 60, -50), 0);  // over it: the first
+});

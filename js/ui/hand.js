@@ -198,7 +198,8 @@ export function makeHand(layer, { size, card, target, on }) {
   const listen = () => { addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); };
   const unlisten = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
   const fingerAt = e => { const l = L(); return { x: e.clientX - l.left, y: e.clientY - l.top }; };
-  const inRoom = f => Math.abs(f.y - room.y) < room.h / 2 + w * .35 && Math.abs(f.x - room.x) < room.w / 2 + w * .3;
+  // Near the hand: the dragged card (where the finger holds it) still over the row of the cards, by about a third.
+  const inRoom = f => Math.abs(f.y - drag.off.y - places(1, room, w)[0].y) < w * 7 / 5 * .7 && Math.abs(f.x - room.x) < room.w / 2 + w * .3;
   const overSlot = (c, f) => {
     const s = local(target());
     return (Math.abs(f.x - s.x) < s.w * .6 && Math.abs(f.y - s.y) < s.h * .6) || Math.hypot(c.x - s.x, c.y - s.y) < s.w * .55;
@@ -229,8 +230,9 @@ export function makeHand(layer, { size, card, target, on }) {
     }
     if (!drag) return;
     drag.finger = f;
-    // In the hand the others open a gap where it would go; out of it, the gap stays at the place it came from.
-    drag.gap = inRoom(f) ? insertAt(order.length, room, w, f.x) : drag.from;
+    // Near the hand the others open a gap where it would go; away from it they close up in the middle (it is out of
+    // the hand), and open again when it comes back.
+    drag.gap = inRoom(f) ? insertAt(order.length, room, w, f.x) : null;
   }
 
   function up(e) {
@@ -247,7 +249,8 @@ export function makeHand(layer, { size, card, target, on }) {
       return run();
     }
     if (!drag) return;
-    const { c, gap } = drag, f = fingerAt(e);
+    // Let go away from the hand (no gap): back to the place it came from.
+    const { c } = drag, gap = drag.gap ?? drag.from, f = fingerAt(e);
     drag = null;
     c.el.classList.remove('held');
     c.mode = 'hand';
@@ -317,6 +320,8 @@ export function makeHand(layer, { size, card, target, on }) {
       listen();
     },
     get order() { return order; },
+    /** The order changed elsewhere (the pile of the attack, ui/pile.js): the same cards, in `ids`' order. */
+    reorder(ids) { order = [...ids.filter(id => order.includes(id)), ...order.filter(id => !ids.includes(id))]; run(); },
     get busy() { return !!drag || !!press || [...cards.values()].some(c => c.mode === 'fly' || c.mode === 'slot'); },
     clear() { cancelAnimationFrame(raf); raf = 0; unlisten(); for (const c of cards.values()) c.el.remove(); cards = new Map(); order = []; drag = press = null; fromOf.clear(); },
   };

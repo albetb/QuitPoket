@@ -149,6 +149,9 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 - **Riordinare la mano**: si trascina una carta lungo la mano. Il posto in cui sta per entrare si calcola dalla x del
   dito (`compute_insert_index`: il posto di cui il dito è nella metà sinistra). Le altre si spostano e lasciano un varco
   in quel posto. Lasciata, la carta va nel varco.
+- **Portata via dalla mano** (il suo centro lontano dalla fila delle carte più di circa un terzo della sua altezza): le
+  altre si **richiudono al centro**, perché si veda che è uscita dalla mano; riavvicinata, il varco si riapre dove
+  andrà. *Cambiato dopo una prova*: prima il varco restava aperto anche con la carta in alto.
 - **Lasciata fuori dalla mano e lontana dallo slot**: torna al suo posto con il lerp.
 - Si muovono solo `transform` e `opacity` (regola di [CLAUDE.md](../CLAUDE.md) e [animazioni.md](animazioni.md)).
   Le misure si leggono prima di scrivere gli stili, non a ogni fotogramma dopo averli scritti.
@@ -180,12 +183,23 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     alla carta scelta le passano davanti mentre cadono (portarla davanti di colpo sembrava un salto). Gli slot tornano
     e sotto c'è la **barra stile Persona** della statistica scelta, fissata dov'è: "Tocca per continuare" compare sotto
     di lei e si scopre quando la barra esce. Il computer difende vedendo la tua carta.
+  - **Riordinare la pila** (`ui/pile.js`): si prende una carta da qualsiasi punto, anche da un pulsante, e la si
+    trascina su o giù. Come nella mano: se il dito si muove di più di 8 px è un trascinamento (e la statistica sotto
+    il dito non si gioca), altrimenti è un tocco. La carta segue il dito con la stessa fisica della mano (si inclina e
+    si solleva) e sta sopra tutte; le altre lasciano un varco dove andrà: il **gradino più vicino** al bordo alto
+    della carta (`slotAt`: nella pila le carte sono tutte alla stessa distanza, la striscia di nome e statistiche).
+    Portata via dalla pila (in alto o di lato), le altre si richiudono in basso; lasciata lì, torna al suo posto.
+    Lasciata nel varco, prende subito la sua altezza nell'ordine della pila (è vicina al suo posto: si vede appena).
+    Non si gioca trascinandola: in attacco serve anche la statistica, e la sceglie solo il tocco.
+  - **L'ordine resta**: la pila mostra le carte nell'ordine della mano, e il nuovo ordine torna alla mano
+    (`hand.reorder`): vale anche in difesa e nei turni dopo; la carta pescata arriva in fondo. Il motore non cambia.
+    Mentre sale, una carta non si prende (un tocco su una statistica sì).
   - Non si torna indietro, come contro il computer nella modalità normale.
 - **La stessa carta due volte in mano**: una sostanza può stare in tutti e due i mazzi, e vincendo la copia
   dell'avversario ne hai due. Il motore lo regge (cerca le carte per posizione); l'interfaccia no, finché le
   riconosceva per numero: la mano della difesa ne mostrava una sola (una mano di 2 con il mazzo pieno) e la pila
   faceva volare tutte e due le copie, con il confronto giocato due volte. Ora la mano dà a ogni copia una chiave sua
-  (`keysOf` in `fight.js`) e la pila le riconosce per posizione.
+  (`keysOf` in `fight.js`), e anche la pila le riconosce per chiave.
 - **Gli ultimi turni**: la scritta del turno diventa **arancione** nei 4 turni prima dell'ultimo e **rossa, con un
   leggero lampeggio**, nell'ultimo (anche nella modalità normale), perché la fine non arrivi di sorpresa.
   - In `js/ui/fight.js`: `choosePile`, `layPile`, `pickPile`; stili `.pl` in `css/duel.css`. La mano di `ui/hand.js`
