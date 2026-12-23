@@ -2,7 +2,8 @@
 // Rarità and Effetti menus. In a menu the choices add up (Comune or Rara; Cancro or Cuore), the three filters
 // combine; nothing chosen = no filter. A menu stays open while you pick, and closes with a tap on its button or
 // outside it (that tap only closes it). A button with something chosen shows the symbols chosen instead of its name.
-// The bar is built once: the 30 s re-render never touches it, so an open menu stays open.
+// A chosen item has a dot in the accent under its symbol and its name in the accent; the menu is as wide as its
+// longest name. The bar is built once: the 30 s re-render never touches it, so an open menu stays open.
 import { RARITIES, STATS } from '../cards.js';
 import { t } from '../i18n.js';
 import { ICONS, rarGem, rarityName, statName } from './card.js';
@@ -42,7 +43,7 @@ export function filterBar(el, { tick, change }) {
     const K = KINDS[k];
     kind = k;
     el.insertAdjacentHTML('beforeend', `<div class="fmenu ${k}" role="menu" aria-label="${t(K.aria)}">` +
-      K.items.map(v => `<button class="fmi" role="menuitemcheckbox" data-v="${v}" aria-checked="${f[k].has(v)}"><span class="fic">${K.sym(v)}</span><span class="fnm">${K.name(v)}</span>${ICONS.owned}</button>`).join('') +
+      K.items.map(v => `<button class="fmi" role="menuitemcheckbox" data-v="${v}" aria-checked="${f[k].has(v)}"><span class="fic">${K.sym(v)}</span><span class="fnm">${K.name(v)}</span></button>`).join('') +
       '</div>');
     menu = el.lastElementChild;
     btn(k).setAttribute('aria-expanded', 'true');
