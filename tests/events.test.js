@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { eventToday, claimEvent, giftsOf } from '../js/events.js';
-import { EVENTS, MAX_EXTRA, MAX_DUST } from '../js/appsettings.js';
+import { EVENTS, PAST_EVENTS, MAX_EXTRA, MAX_DUST } from '../js/appsettings.js';
 
 const EV = [
   { id: 'a', from: '2027-01-10', to: '2027-01-12', packs: 3, dust: 25 },
@@ -54,6 +54,7 @@ test('events: a condition not met hides the event until it is', () => {
 test('events: the real list has unique ids and valid days', () => {
   assert.equal(new Set(EVENTS.map(e => e.id)).size, EVENTS.length);
   for (const e of EVENTS) {
+    assert.ok(!PAST_EVENTS.includes(e.id), `${e.id}: id of a past event, never reused`);
     assert.match(e.from, /^\d{4}-\d\d-\d\d$/);
     assert.ok(!e.to || e.to >= e.from);
     assert.ok(Object.keys(giftsOf(e)).length);

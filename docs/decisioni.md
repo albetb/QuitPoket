@@ -136,8 +136,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   aspettano la festa e la scelta della domenica. Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
 - Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, a mezzanotte).
   Il popup già aperto resta e il regalo si può prendere; dopo quell'ora non ne compaiono di nuovi.
-- Primo evento: **"Grazie per i tuoi test!"**, solo il 22/12/2026, 3 pacchetti e 25 polvere.
-- **"Stiamo aggiornando l'app"** (`update-sorry`): 23/12/2026 fino alle 17:00, 1 pacchetto, con le scuse per i disagi.
+- Un evento passato si toglie dalla lista, insieme ai suoi testi, e il suo `id` va in `PAST_EVENTS` (`appsettings.js`):
+  non si riusa mai, e un test lo controlla.
+- Eventi passati (tolti dall'app):
+  - **"Grazie per i tuoi test!"** (`test-thanks`): solo il 22/12/2026, 3 pacchetti e 25 polvere.
+  - **"Stiamo aggiornando l'app"** (`update-sorry`): 23/12/2026 fino alle 17:00, 1 pacchetto, con le scuse per i disagi.
 
 ## Benvenuto e primo avvio
 

@@ -7,6 +7,7 @@ import { RARITIES } from '../cards.js';
 import { BASE_TIERS, SIM_MIN, SIM_MAX } from '../appsettings.js';
 import { bonusRows } from '../weekly.js';
 import { t, fmtDate } from '../i18n.js';
+import { roll, shownOf } from './roll.js';
 
 let view = new Date(); view.setDate(1);
 let sel = null;
@@ -65,6 +66,10 @@ function openBonus() {
   $('bonusDlg').showModal();
 }
 
+// From 100 € on no cents (€123, not €123,45), from two digits on no decimals (12, not 12,4): the numbers must fit.
+const moneyText = v => eur(v, Math.round(v * 100) / 100 >= 100 ? 0 : 2);
+const avgText = v => fmt1(Math.round(v * 10) / 10 >= 10 ? Math.round(v) : v);
+
 /** The savings simulation: what it is, and how many a day it counts. */
 function openSim() {
   $('simN').value = simCigs();
@@ -82,18 +87,19 @@ export function render() {
   if (!tt) renderSub();
   renderUndo();
 
-  // From 100 € on no cents (€123, not €123,45): the number must fit its card.
-  const money = savings().money;
-  $('saved').textContent = eur(money, Math.round(money * 100) / 100 >= 100 ? 0 : 2);
   // Started at 0: the savings are a simulation, explained (and changed) from the "?".
   const sim = isSim();
   $('simHelp').hidden = !sim;
   $('savedLbl').textContent = sim ? t('tracker.savedSim', { n: simCigs() }) : t('tracker.saved');
-  // From two digits on no decimals (12, not 12,4): the number must fit its small box.
   const avg = weekAvg();
-  $('sAvg').textContent = fmt1(Math.round(avg * 10) / 10 >= 10 ? Math.round(avg) : avg);
   $('sAvg').classList.toggle('over', !!cfg.base && avg > cfg.base);
+  const money = savings().money;
+  // Fitted once, to the longer of the texts shown before and after (no measuring at every frame); again at the end.
+  const long = (k, el, v, f) => { const a = f(shownOf(k) ?? v), b = f(v); $(el).textContent = a.length >= b.length ? a : b; };
+  long('saved', 'saved', money, moneyText); long('avg', 'sAvg', avg, avgText);
   fitTop();
+  roll('saved', money, (v, last) => { $('saved').textContent = moneyText(v); if (last) fitTop(); }, moneyText);
+  roll('avg', avg, (v, last) => { $('sAvg').textContent = avgText(v); if (last) fitTop(); }, avgText);
 
   const wk = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(today); d.setDate(d.getDate() - 6 + i);

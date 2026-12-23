@@ -1,0 +1,37 @@
+---
+paths:
+  - "css/**"
+  - "js/ui/**"
+  - "index.html"
+---
+
+# Icone, disegni e colori
+
+- **Niente emoji né caratteri Unicode come icone** (↶, ✕, ‹ ›…): ogni simbolo è un disegno SVG nello stile dell'app.
+  Icone piccole: SVG `viewBox="0 0 24 24"`, `fill="none" stroke="currentColor"`, tratto arrotondato, come `ICONS` in
+  `js/ui/card.js`; in un `::before` CSS, SVG in data URL (vedi `.wk-down`). Disegni dei popup (`.popicon`, 72px):
+  SVG `viewBox="0 0 64 64"`, di due tipi. Concetti e occasioni (benvenuto, domenica, feste, sfida, mazzo): una
+  piastrella come l'icona dell'app (`<use href="#art-t-<colore>"/>`: angoli continui di iOS, un solo colore sfumato,
+  luce in alto e bordo di vetro, ombra del suo colore) con sopra un simbolo bianco pieno e semplice (`#fff`, i livelli
+  dietro più trasparenti, ombra `art-gsh`) e al massimo un dettaglio colorato (la stella, l'impugnatura). Oggetti del
+  gioco (pacchetti, polvere): l'oggetto com'è nell'app (`art-pack`; `art-pk0` senza simbolo), con l'ombra del suo
+  colore (`art-glow`). Niente stelline sparse. Piastrelle, sfumature e ombre sono definite una volta in `index.html`
+  (`.art-defs`, id `art-*`): riusale e aggiungi lì le nuove.
+  I colori che cambiano col tema vanno in variabili CSS con `light-dark()` (es. `--tile-gloss` in `base.css`).
+- **Colori delle rarità solo in `base.css`** (`--r1` … `--r5`): `RARITIES[r].color` in `cards.js` è `var(--rN)`, e
+  nel CSS le carte usano `--rc`. Mai un esadecimale di rarità altrove; le tinte derivate con `color-mix()`. Non sono
+  i colori dell'interfaccia: `--r2` vale come `--good`, ma si cambiano separatamente.
+- **Colore d'accento solo in `base.css`** (`--accent`, `--accent2` più scuro, `--accent-hi` la luce in alto delle
+  sfumature): mai il suo esadecimale altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
+  i disegni dei popup con `art-t-accent` (piastrella) e `art-bg-accent`. Il verde dei pacchetti (pacchetti, retro delle carte, contatori)
+  è a parte: `--pack-a/b/c`. L'accento non deve somigliare a un colore di rarità.
+- **Simbolo della rarità solo da `rarMark()` (simbolo intero) e `rarGem()` (un rombo, o la stella) in `card.js`**, e
+  il suo stile solo nel blocco `.rmark` di `base.css`: tutte le misure vengono da `--rm` (il lato del rombo), il
+  colore da `--rc`. Un posto nuovo usa quelle funzioni e imposta solo `--rm`; dentro una carta `rarMark(r, { own:
+  false })`, perché il colore lo dà già la carta.
+
+## Verifica dell'interfaccia
+
+I test Node coprono solo la logica. Per l'interfaccia serve un browser: Chrome headless pilotato via DevTools Protocol
+su `npm run serve`, viewport da telefono (390×844, e 320×568 per i casi stretti). In Chrome headless le animazioni CSS
+non avanzano: verifica le classi o gli stati, non `animationend`.

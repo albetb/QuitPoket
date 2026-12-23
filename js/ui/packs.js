@@ -10,6 +10,7 @@ import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal, swap, glowIn } from './reveal.js';
 import { grab } from './drag.js';
 import { aim, SUN } from './sun.js';
+import { roll, stop } from './roll.js';
 
 // The pack held rises less than the default (drag.js RISE): with 1.8 its shadow, larger than a card's, came off too far.
 const PACK_RISE = 1.1;
@@ -54,9 +55,19 @@ export function render() {
   $('rowN').textContent = n;
   $('rowN').hidden = n < 2;
   $('rowPack').classList.toggle('empty', !n);
-  $('rowTxt').innerHTML = hoursToNext(g) === null ? t('packs.pausedRow')
-    : `${tm.lbl} <b>${tm.num}</b>`;
-  $('rowBar').style.width = progress(g) * 100 + '%';
+  // The time and the bars roll with the savings (roll.js): a cigarette takes them back in the same time.
+  const h = hoursToNext(g);
+  if (h === null) {
+    stop('next');
+    $('rowTxt').textContent = t('packs.pausedRow');
+    $('pkTime').textContent = tm.num;
+  } else {
+    if (!$('rowTxt').querySelector('b')) $('rowTxt').innerHTML = `${tm.lbl} <b></b>`;
+    else $('rowTxt').firstChild.textContent = `${tm.lbl} `;
+    const b = $('rowTxt').querySelector('b');
+    roll('next', h, v => { b.textContent = $('pkTime').textContent = fmtDur(v); }, fmtDur);
+  }
+  roll('bar', progress(g), v => { $('rowBar').style.width = $('pkBar').style.width = v * 100 + '%'; });
 
   // Tab badge
   $('pkBadge').hidden = !n;
@@ -64,8 +75,6 @@ export function render() {
 
   // Packs tab timer
   $('pkLbl').textContent = tm.lbl;
-  $('pkTime').textContent = tm.num;
-  $('pkBar').style.width = progress(g) * 100 + '%';
   // Timer packs as 4 squares (a box in games saved before the extra packs, which could hold more);
   // extra packs, when there are some, in a small box on the left of the squares.
   const xbox = x ? `<b class="xbox${x >= MAX_EXTRA ? ' max' : ''}" title="${t('packs.extra', { n: x })}">${x}</b>` : '';

@@ -1,0 +1,56 @@
+---
+paths:
+  - "css/**"
+  - "js/ui/**"
+---
+
+# Prestazioni di stile, impaginazione e animazioni
+
+- **Il costo delle carte è nello stile e nell'impaginazione, non nel JS**: 111 carte impaginate insieme rallentano
+  ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
+  ridisegna quando la apri), con le stesse carte riscrive solo le caselle cambiate (chiave per casella: carta,
+  posseduta, nuova), e le carte fuori
+  dallo schermo saltano il lavoro (`content-visibility:auto`, per questo l'ombra sta sulla `.tcard` stessa).
+  L'editor del mazzo tiene la griglia tra un'apertura e l'altra (la ricostruisce solo se cambiano le carte
+  possedute). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro
+  né il 3D del giro (impaginati e disegnati per niente). Il disegno delle molecole è in cache (`moleculeSVG`).
+  Il carosello del dettaglio all'apertura disegna solo la carta e le due vicine, le altre dopo l'apertura.
+  Misurato (22/12/2026, 111 carte piatte): il costo è stile + impaginazione, e conta più *come* sono scritti gli stili
+  che quanti elementi ci sono. **Una dichiarazione lunga che contiene `var()` si rianalizza per ogni elemento**:
+  le barre delle statistiche con sfondi a più livelli e `var()` erano il ~20% del tempo della griglia. Su elementi
+  ripetuti (5 statistiche × 111 carte) tieni i `var()` in dichiarazioni corte (`background-color`, `color`), i
+  gradienti fissi con `currentColor`, e i valori come classi (`.v1`…`.v6`, generate in `card.js`) invece di
+  `style="--v:…"`. Cambiare impaginazione (flex, altezza fissa, `contain`) non cambia niente. Una statistica è un solo
+  elemento (`.st`: la barra, l'icona nel `::before`, le tacche nel `::after`); i legami della molecola sono un solo
+  `<path>`. Restano il testo SVG delle lettere degli atomi (~16%) e la formula (~7%).
+  Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono maschere, non SVG. Le animazioni che girano sempre sulle carte (il riflesso) muovono solo
+  `transform`/`opacity`: animare uno sfondo ricalcola stile e disegno di ogni carta a ogni frame.
+  Niente `isolation`/`z-index` negativi dentro la carta per mettere un livello sotto un altro (con il giro in 3D
+  della collezione raddoppiavano il tempo di costruzione della griglia): si usa l'ordine di disegno (gli esagoni
+  del riquadro sono un `.c-wall` posizionato, la molecola è posizionata dopo). Fa eccezione solo la Leggendaria.
+  Le linee della molecola si fermano prima delle lettere con un calcolo in `molecule.js`, non con una `<mask>` SVG
+  (un livello in più da disegnare per carta), e il disegno non ha id: la stessa carta dà sempre lo stesso HTML, ed è
+  questo che fa saltare la ricostruzione della griglia quando non cambia niente.
+- **Niente variabili CSS cambiate a ogni fotogramma** (la parallasse, `lean()`/`leanStyle()` in `card.js`): scrivi da JS il valore
+  finale (`translate`, `filter`) sull'elemento che si muove, e lascia in CSS solo le costanti (`--mol-z`). Misurato:
+  una variabile ereditata cambiata sulla carta ricalcola lo stile di tutti i suoi elementi; una non ereditata
+  sull'elemento stesso lo fa ridisegnare se ha un'immagine (sfondo o maschera), anche con un livello suo. Anche
+  un'immagine SVG di sfondo su un livello che si muove e cambia scala si ridisegna a ogni fotogramma: lì serve una
+  bitmap (gli esagoni sono una PNG fatta da un canvas in `card.js`).
+  Nel JS che muove qualcosa a ogni fotogramma non leggere misure (`offsetLeft`…) dopo aver scritto stili: misura prima.
+  Anche `innerHeight` e `document.documentElement.clientWidth` forzano l'impaginazione: la misura dello schermo è
+  `screen()` in `sun.js`, tenuta fino al ridimensionamento. In un gesto (un tocco che fa partire dei voli) prima leggi
+  tutto, poi scrivi tutto: ogni lettura dopo una scrittura impagina di nuovo la battaglia.
+- **Lo stile ricalcolato da una classe o da una variabile su un contenitore pesa quanto quello che contiene**: una
+  regola `html.x .views *` ricalcola tutto il documento quando cambia la classe; cambiare `overflow` di un pannello
+  ricalcola tutto il pannello; una variabile scritta su una griglia (o sulla scatola di una carta) passa a tutti i suoi
+  elementi. Scrivi le variabili sull'elemento che le usa, registrate con `@property` e `inherits: false` (come
+  `--sx`/`--sy` in `base.css`), e nascondi con `visibility` sul contenitore invece che con regole sui discendenti.
+- **Due animazioni della stessa proprietà sullo stesso elemento** (un'entrata con `opacity` e un respiro infinito con
+  `opacity`): Chrome non le dà al compositor e le fa sul thread principale per sempre. La seconda va su un elemento
+  dentro (`.ft-hint>span`). Una transizione di opacità su molte carte insieme (l'editor del mazzo) ricalcola lo stile
+  di tutte a ogni fotogramma: lì il cambio è immediato.
+- **Animazioni infinite sulle carte di una griglia** (il riflesso): Chrome non le mette sul compositor sulle carte
+  impaginate fuori dallo schermo, e lì girano sul thread principale ridisegnando la pagina a ogni fotogramma. Nelle
+  griglie il riflesso gira solo sulle carte visibili (`.lit`, `watchShine()` in `card.js`, da chiamare dopo ogni
+  ricostruzione della griglia).

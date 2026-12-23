@@ -128,10 +128,6 @@ export default {
   'event.ok': 'Thank you!',
   'event.gift.packs': { one: 'pack', other: 'packs' },
   'event.gift.dust': 'dust',
-  'event.update-sorry.title': 'We are updating the app',
-  'event.update-sorry.text': 'We are updating QuitPoket, and we are sorry if you run into any trouble. To make up for it, here is a pack as a gift.',
-  'event.test-thanks.title': 'Thanks for testing!',
-  'event.test-thanks.text': 'You are trying QuitPoket before anyone else, and every report you send makes it better. As a thank you, here is a small gift.',
 
   // ---- Card reveal (packs and crafting) ----
   'reveal.flip': 'Flip the card',

@@ -6,8 +6,6 @@
   --accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0;
   /* The packs' green (packs, card backs, the pack counters): its own colours, they do not follow the accent */
   --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;
-  /* the welcome hand: yellow in light mode, green-teal (like a pack) in dark mode */
-  --hand-a:light-dark(#ffe08a,var(--pack-a));--hand-b:light-dark(#ffc85a,var(--pack-b));--hand-c:light-dark(#ffb43a,var(--pack-c));--hand-line:light-dark(rgba(170,90,0,.3),rgba(10,90,100,.28));
   /* the light on the element tile of the cards (js/ui/molecule.js): soft on the dark theme, not to cover the number */
   --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
   /* The sun of the game's objects (js/ui/sun.js): its height (SUN.high, px) */
@@ -104,15 +102,14 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 .popin p.rates-pity{margin-top:5px}
 /* marks in the info tables: same height for every rarity (rows stay even), the first gem's corner inside the cell */
 .bonus .rmark{height:20px;padding-left:2px;vertical-align:middle}
-.popicon{display:grid;place-items:center;min-height:64px}
-.popicon svg{width:64px;height:64px;overflow:visible}
-/* Special event (ui/event.js): one drawing per gift, with its amount */
+/* The pop-up's drawing (index.html .art-defs): drawn on 64 units, shown at 72px; its shadow goes past its box */
+.popicon{display:grid;place-items:center;min-height:72px;margin-bottom:2px}
+.popicon svg{width:72px;height:72px;overflow:visible}
+/* Special event (ui/event.js): one drawing per gift (the object, as in the app), with its amount */
 .ev-gifts{display:flex;justify-content:center;gap:30px;margin-bottom:4px}
 .ev-gift{display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .ev-art{display:grid;place-items:center;width:84px;height:76px;margin-bottom:6px}
-.ev-art svg{width:64px;height:64px;overflow:visible}
-.ev-art .pack{--pw:44px;grid-area:1/1;transform-origin:50% 100%;transform:translateX(calc(var(--i) * 14px)) rotate(calc(var(--i) * 16deg));box-shadow:0 6px 14px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
-.ev-art .pack:not(:last-child){filter:brightness(.88)}
+.ev-art svg{width:72px;height:72px;overflow:visible}
 .ev-gift b{font:900 26px Nunito,sans-serif}
 .ev-gift small{font-weight:800;font-size:13px;color:var(--mute)}
 .ev-packs b{color:var(--accent2)}

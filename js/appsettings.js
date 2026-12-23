@@ -49,10 +49,9 @@ export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift 
 // id: never reused (it marks the event as taken). Gifts: packs (extra), dust. need: a condition in events.NEEDS.
 // until: 'HH:MM' local time at which the event ends on its last day (no until = until midnight).
 // Texts: 'event.<id>.title' and 'event.<id>.text' ({packs}, {dust}) in every locale.
-export const EVENTS = [
-  { id: 'test-thanks', from: '2026-12-22', to: '2026-12-22', packs: 3, dust: 25 },
-  { id: 'update-sorry', from: '2026-12-23', to: '2026-12-23', until: '17:00', packs: 1 },
-];
+// A past event is taken out of the list (with its texts) and its id goes to PAST_EVENTS: never to be used again.
+export const EVENTS = [];
+export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
 
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
 export const DECK_SIZE = 8;         // cards in a deck, the player's and every enemy's (10 before the "Mano di 3")
