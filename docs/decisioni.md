@@ -256,6 +256,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
   orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono pacchetti extra, un piccolo riquadro
   arancione con il loro numero a sinistra dei quadratini.
+  Senza pacchetti da aprire, se lo schermo è troppo basso per il pacchetto grigio (a riposo), questo non viene
+  tagliato: resta intero e fluttua davanti alla card del timer, sopra di lui.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
   Con **almeno 10 pacchetti da aprire**, sotto il pacchetto c'è "Apri 10 pacchetti" (`OPEN_MANY`): i 10 pacchetti
   si strappano uno dopo l'altro (una pila, circa 1 s), poi le 50 carte si girano di fila ("Pacchetto 2 di 10 · Carta

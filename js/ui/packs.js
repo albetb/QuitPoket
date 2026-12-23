@@ -46,6 +46,7 @@ export function render() {
     $('pkBadge').hidden = true;
     busy(true);
     idleHTML = null;
+    stage().classList.remove('locked');
     stage().innerHTML = `${bigPackHTML()}<div class="hint">${t('packs.noGame')}</div>`;
     return;
   }
@@ -105,11 +106,13 @@ const busy = on => $('pkTimer').hidden = on;
 function showIdle() {
   busy(false); glow();
   const n = toOpen(state.game);
-  if (!catalog?.length) { idleHTML = null; stage().innerHTML = `<div class="hint">${t('packs.noCards')}</div>`; return; }
+  if (!catalog?.length) { idleHTML = null; stage().classList.remove('locked'); stage().innerHTML = `<div class="hint">${t('packs.noCards')}</div>`; return; }
   // Held or going home: left as it is; redrawn when it is back (onSettle).
   if (packGrab?.active()) return;
   // With OPEN_MANY packs or more, a button under the pack opens that many in a row (the pack gets smaller: .many).
   stage().classList.toggle('many', n >= OPEN_MANY);
+  // None to open (the grey pack, at rest): on a screen too short for it, it rises over the timer card (.locked).
+  stage().classList.toggle('locked', !n);
   const html = n
     ? `${bigPackHTML(t('packs.band', { n: CARDS_PER_PACK }))}
 <div class="hint pk-tap">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
@@ -127,6 +130,7 @@ function showIdle() {
 /** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */
 function tear(count = 1) {
   idleHTML = null;
+  stage().classList.remove('locked');
   res = [];                       // opening: keep render() from redrawing the stage while saving
   for (let p = 0; p < count; p++) {
     const r = openPack(catalog);

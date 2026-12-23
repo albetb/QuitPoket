@@ -65,6 +65,13 @@
 .bigpack.held{z-index:3}
 .bigpack.empty{filter:grayscale(1);opacity:.35}
 .bigpack.empty :is(.pk-float,.pk-shade){animation:none}
+/* None to open, at rest (ui/packs.js .locked): the stage does not clip, and on a screen too short for the grey pack it
+   stays whole and floats over the timer card above. Centred while there is room (auto margins); with no room the auto
+   margins are 0 and flex-end makes it overflow upward, over the card (the stage comes later, so it is drawn on top). */
+.stage.locked{overflow:visible;justify-content:flex-end}
+.stage.locked>:first-child{margin-top:auto}
+.stage.locked>:last-child{margin-bottom:auto}
+.stage.locked .bigpack{pointer-events:none}
 .bigpack.tear{animation:tear .45s ease-in forwards}
 @keyframes float{50%{transform:translateY(-8px) rotate(1.5deg)}}
 @keyframes pkshade{50%{transform:translate(calc(var(--sx) * var(--z) * .45px),calc(var(--sy) * var(--z) * .45px)) rotate(1.5deg) scale(.92)}}
