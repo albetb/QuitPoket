@@ -176,9 +176,11 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     statistica insieme**. Le statistiche a 0 sono spente, senza riquadro (una carta tutta a 0 gioca Cancro, come ora).
   - La pila **sale dal basso**, una carta dopo l'altra; parte due fotogrammi dopo essere stata disegnata (il primo è
     lungo, e un'animazione già partita ne saltava l'inizio: sembrava uno scatto). Toccata una statistica, i riquadri
-    dei pulsanti **svaniscono subito** su tutte le carte (le statistiche tornano quelle della carta: niente pulsante
+    dei pulsanti **spariscono subito** su tutte le carte e il volo **parte con il tocco** (prima aspettava 160 ms; le statistiche tornano quelle della carta: niente pulsante
     illuminato in volo); poi la carta **vola nello slot rimpicciolendosi**, su una linea **quasi dritta** (un arco
     leggero e una piccola inclinazione: la curva del volo dalla mano qui sembrava innaturale),
+    e a metà del volo, dove va più veloce, le statistiche tornano quelle della carta senza i pulsanti (sono un po' più
+    grandi e distanziate: arrivando nello slot si vedeva la carta cambiare),
     mentre le altre **scendono sotto lo schermo**. Ognuna resta al suo posto nell'ordine della pila: quelle davanti
     alla carta scelta le passano davanti mentre cadono (portarla davanti di colpo sembrava un salto). Gli slot tornano
     e sotto c'è la **barra stile Persona** della statistica scelta, fissata dov'è: "Tocca per continuare" compare sotto
@@ -191,6 +193,9 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     Portata via dalla pila (in alto o di lato), le altre si richiudono in basso; lasciata lì, torna al suo posto.
     Lasciata nel varco, prende subito la sua altezza nell'ordine della pila (è vicina al suo posto: si vede appena).
     Non si gioca trascinandola: in attacco serve anche la statistica, e la sceglie solo il tocco.
+    Le carte della pila hanno un livello loro (`will-change` su `.pl-c`, come le carte della mano): senza, ogni
+    fotogramma del trascinamento ridisegnava le carte intere con la loro ombra (`drop-shadow`), e sul telefono il
+    movimento era lento e pesante. Misurato su 2,5 s di trascinamento: il disegno è passato da 150 a 6 ms.
   - **L'ordine resta**: la pila mostra le carte nell'ordine della mano, e il nuovo ordine torna alla mano
     (`hand.reorder`): vale anche in difesa e nei turni dopo; la carta pescata arriva in fondo. Il motore non cambia.
     Mentre sale, una carta non si prende (un tocco su una statistica sì).

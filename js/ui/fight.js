@@ -261,7 +261,7 @@ function choosePile() {
   }));
 }
 
-/** A statistic tapped on a card of the pile (by key): the buttons fade at once; the card flies into your slot getting
+/** A statistic tapped on a card of the pile (by key): the buttons go at once, and at once the card flies into your slot getting
  *  smaller (the way the hand's cards fly: one bend, turned along its way in the middle, straight as it lands) while the
  *  others slide down off the screen, each keeping its place in the pile's order (those in front of it pass in front); the slots are back meanwhile, and under them the bar of the statistic, as in the
  *  normal mode. The computer defends seeing your card. */
@@ -275,12 +275,13 @@ function pickPile(key, k) {
   handKeys = handKeys.filter(x => x !== key);
   buzz(20);
   const el = $('ftPile');
-  // The statistics stop being buttons at once (their background fades), on every card.
+  // The statistics stop being buttons at once, on every card.
   el.classList.add('go');
   for (const c of el.children) c.classList.add('go');
   move = { a: id, stat: k };
   move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
-  later(still() ? 0 : 160, () => {
+  // At once (no wait: the flight starts with the tap).
+  {
     // The pile's cards leave the layout where they are (over the battle, in the flights' layer), so that the slots
     // coming back do not move them.
     const layer = $('ftFly'), L = layer.getBoundingClientRect();
@@ -325,8 +326,17 @@ function pickPile(key, k) {
       const mine = b, end = () => { if (done) return; done = true; c.el.remove(); if (b === mine) land(); };
       c.el.animate(frames, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' }).onfinish = end;
       later(PILE_FLY + 250, end);
+      // Halfway, where it goes fastest, the statistics become the card's own (without the buttons around them, as in
+      // the slot): the card is a little shorter, so it moves down by half of that, to stay on its way.
+      later(PILE_FLY / 2, () => {
+        if (done) return;
+        const h0 = c.el.offsetHeight;
+        for (const s of c.el.querySelectorAll('.pl-s')) s.replaceWith(s.firstElementChild);
+        c.el.classList.add('plain');
+        c.el.style.top = parseFloat(c.el.style.top) + (h0 - c.el.offsetHeight) / 2 + 'px';
+      });
     }
-  });
+  }
 }
 
 function chooseCard() {

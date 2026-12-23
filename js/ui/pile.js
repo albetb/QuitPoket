@@ -79,7 +79,7 @@ export function makePile(el, keys, { onOrder }) {
         const to = at.get(key);
         c.x -= c.x * a; c.y += (to.y - c.y) * a; c.s += (1 - c.s) * a;
         c.r *= 1 - b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
-        c.el.style.zIndex = to.z;
+        if (c.z !== to.z) c.el.style.zIndex = c.z = to.z;
         if (Math.abs(c.x) + Math.abs(to.y - c.y) < .4 && Math.abs(1 - c.s) < .002 && Math.abs(c.r) + Math.abs(c.rx) + Math.abs(c.ry) < .05) {
           Object.assign(c, { x: 0, y: to.y, s: 1, r: 0, rx: 0, ry: 0, lift: 0 });
         } else moving = true;
@@ -91,7 +91,9 @@ export function makePile(el, keys, { onOrder }) {
   const run = () => { if (!raf && !gone) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   /* ---- the finger ---- */
-  const fingerAt = e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top }; };
+  // The pile's box, measured when the finger goes down (not at each move, after the frame wrote the styles).
+  let box = null;
+  const fingerAt = e => ({ x: e.clientX - box.left - box.width / 2, y: e.clientY - box.top });
   // Near the pile: the dragged card over it, not lifted above it by more than a share of its height.
   const near = c => c.y > top0 - h * .4 && Math.abs(c.x) < w * .6;
   const listen = () => { addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); };
@@ -102,6 +104,7 @@ export function makePile(el, keys, { onOrder }) {
     eat = false;
     // Not while the pile is still coming up (its cards are animated).
     if (!ce || gone || !e.isPrimary || e.button > 0 || press || drag || ce.getAnimations().length) return;
+    box = el.getBoundingClientRect();
     press = { key: ce.dataset.k, x: e.clientX, y: e.clientY, pid: e.pointerId };
     listen();
   }
@@ -119,7 +122,7 @@ export function makePile(el, keys, { onOrder }) {
       const off = { x: f.x - c.x, y: f.y - c.y };
       drag = { key, pid, from, off, lever: leverOf({ x: off.x, y: off.y - h / 2 }, w, h), f, gap: from };
       c.el.classList.add('held');
-      c.el.style.zIndex = cards.size + 1;
+      c.el.style.zIndex = c.z = cards.size + 1;
       run();
     }
     if (!drag) return;
@@ -139,7 +142,7 @@ export function makePile(el, keys, { onOrder }) {
     order.splice(gap, 0, key);
     const c = cards.get(key);
     c.el.classList.remove('held');
-    c.el.style.zIndex = cards.size - gap;
+    c.el.style.zIndex = c.z = cards.size - gap;
     if (order.join() !== keys.join()) { keys = [...order]; onOrder([...order]); }
     run();
   }
@@ -148,7 +151,7 @@ export function makePile(el, keys, { onOrder }) {
   // The click that ends a drag (if the finger was let go on a statistic) does not play it.
   el.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
   lay();
-  for (const [key, to] of aims()) { const c = cards.get(key); c.y = to.y; c.el.style.zIndex = to.z; draw(c); }
+  for (const [key, to] of aims()) { const c = cards.get(key); c.y = to.y; c.el.style.zIndex = c.z = to.z; draw(c); }
 
   return {
     /** A statistic was chosen: nothing moves any more (the cards go to the flights' layer, as they are). */
