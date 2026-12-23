@@ -59,7 +59,7 @@ opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).
 **Ombre degli oggetti di gioco (`ui/sun.js`)**: le proietta un sole sopra lo schermo, lontano dal punto sotto di lui;
 la direzione sta in `--sx`/`--sy` sulla scatola dell'oggetto (scritta da `aim`, mai a ogni fotogramma), l'altezza in
 `--z` di ogni ombra; chi muove un oggetto a ogni fotogramma scrive il `translate` dell'ombra da `ray()`. La griglia
-del mazzo ha tutte le ombre in un solo livello (`shadeGrid`); quella della collezione non ha ombre. Dettagli in [docs/animazioni.md](docs/animazioni.md). La sfida tra due telefoni:
+del mazzo ha tutte le ombre in un solo livello (`shadeGrid`), come l'apertura dei pacchetti (`liftHTML` in `reveal.js`: due ombre che si incrociano restano una); quella della collezione non ha ombre. Dettagli in [docs/animazioni.md](docs/animazioni.md). La sfida tra due telefoni:
 `pvp.js` (puro: QR, partita ricalcolata dalle mosse, codice di controllo) e `ui/pvp.js` (QR e fotocamera, con le due
 librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modulepreload`, ma sì in `APP` di `sw.js`). Dettagli in
 [docs/modalita-sfida.md](docs/modalita-sfida.md). Contro il computer si gioca con la "Mano di 3" (mazzi da 8, 3 carte in mano):

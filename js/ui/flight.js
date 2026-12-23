@@ -155,13 +155,28 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
 // .rv-shade, reveal.js), given as the box holding it or as the lift itself. The shadow's place at rest is its own CSS
 // translate.
 const LIFT = '.ft-lift,.rv-lift';
+/**
+ * The card taken out of a pack has its shadow out of it (reveal.js liftHTML): in the ground layer of its .rv-spot, in
+ * a box of its own (.rv-gm, "the mover") that every motion of the card moves the same way, so that the shadows of two
+ * cards crossing are one shadow and not darker (the layer is drawn at once, with one opacity). The mover of a lift: the
+ * first in its spot's layer, kept once read (a card leaving takes its mover into the next card's layer).
+ */
+const movers = new WeakMap();
+export function moverOf(lift) {
+  if (!lift) return null;
+  if (!movers.has(lift)) movers.set(lift, lift.parentElement?.matches('.rv-spot') ? lift.parentElement.querySelector(':scope>.rv-ground>.rv-gm') : null);
+  return movers.get(lift);
+}
 // The shadow's place comes from the sun's light where the card is (sun.js): `aimed` takes it there first, for a card
 // just put down and about to come in (read before its animation moves it).
 const parts = (box, aimed = false) => {
-  const lift = box.matches(LIFT) ? box : box.querySelector(LIFT), shade = lift?.querySelector('.ft-shade,.rv-shade');
-  if (lift && aimed) aim(lift);
-  return lift && !still() ? { lift, shade, at: getComputedStyle(shade).translate } : null;
+  const lift = box.matches(LIFT) ? box : box.querySelector(LIFT), mover = moverOf(lift);
+  const shade = (mover ?? lift)?.querySelector('.ft-shade,.rv-shade');
+  if (lift && aimed) { aim(lift); if (mover) aim(mover); }
+  return lift && !still() ? { lift, mover, shade, at: getComputedStyle(shade).translate } : null;
 };
+/** Move the card (its lift), and its shadow's mover the same way. Returns the card's animation. */
+const move = (p, frames, opts) => { p.mover?.animate(frames, opts); return p.lift.animate(frames, opts); };
 const along = (at, k) => (at === 'none' ? '0px' : at).split(' ').map(v => `${(parseFloat(v) * k).toFixed(1)}px`).join(' ');
 
 /**
@@ -175,7 +190,7 @@ export function deal(slot, dir, delay = 0) {
   const off = dir < 0 ? -(r.right + 40) : w - r.left + 40;
   const v = -dir; // the way it moves
   const k = (x, y, rr, s, rx, ry, offset, easing) => ({ transform: tf(x, y, rr, s, rx, ry), offset, easing });
-  p.lift.animate([
+  move(p, [
     k(off, -26, 9 * v, 1.05, 8, -34 * v, 0, 'cubic-bezier(.16,.72,.32,1)'),
     k(9 * v, 2, -2.6 * v, 1, -2, 7 * v, .58, 'ease-in-out'),
     k(-2.5 * v, 0, .8 * v, 1, .6, -2.5 * v, .8, 'ease-in-out'),
@@ -201,10 +216,10 @@ export function leave(box, dir = 1, then = () => {}) {
   const p = parts(box);
   if (!p) return then();
   const from = getComputedStyle(p.lift).transform, shFrom = getComputedStyle(p.shade);
-  for (const a of [...p.lift.getAnimations(), ...p.shade.getAnimations()]) if (!(a instanceof CSSAnimation)) a.cancel();
+  for (const a of [p.lift, p.mover, p.shade].flatMap(e => e?.getAnimations() ?? [])) if (!(a instanceof CSSAnimation)) a.cancel();
   const r = p.lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
   const off = dir > 0 ? w - r.left + 40 : -(r.right + 40);
-  const anim = p.lift.animate([
+  const anim = move(p, [
     { transform: from === 'none' ? tf(0, 0, 0, 1) : from, easing: 'ease-out' },
     { transform: tf(18 * dir, -12, 2.5 * dir, 1.05, 5, -9 * dir), offset: .24, easing: 'cubic-bezier(.4,.15,.85,.55)' },
     { transform: tf(off, -34, 11 * dir, 1.07, 8, -34 * dir) },
@@ -229,7 +244,7 @@ export function rise(box, delay = 0) {
   const p = parts(box, true);
   if (!p) return;
   const k = (y, rr, s, rx, ry, offset, easing) => ({ transform: tf(0, y, rr, s, rx, ry), opacity: offset ? 1 : 0, offset, easing });
-  p.lift.animate([
+  move(p, [
     k(150, -7, .78, 58, -10, 0, 'cubic-bezier(.2,.75,.3,1)'),
     k(-10, 1.6, 1.035, -6, 3, .55, 'ease-in-out'),
     k(2, -.5, .995, 2, -1, .8, 'ease-in-out'),
@@ -250,7 +265,7 @@ export function rise(box, delay = 0) {
 export function hop(box) {
   const p = parts(box);
   if (!p) return;
-  p.lift.animate([
+  move(p, [
     { transform: tf(0, 0, 0, 1) },
     { transform: tf(0, -16, 0, 1.07, -7, 0), offset: .4, easing: 'ease-in' },
     { transform: tf(0, 0, 0, 1) },

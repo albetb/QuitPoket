@@ -74,11 +74,21 @@
 .stage>.tcard{animation:deal .35s cubic-bezier(.3,.7,.3,1.2)}
 /* The card to turn (reveal.js) floats over its own shadow, as in a battle (ftfloat and ftshade are in duel.css); it
    comes up out of the pack and jumps as it turns (flight.js rise, hop). */
-.rv-lift{position:relative;z-index:1;display:grid}
+.rv-spot{position:relative;z-index:1;display:grid}
 .rv-gone{z-index:2;pointer-events:none} /* the card leaving to the right (reveal.js swap), picked up over the next one */
-.rv-lift>*{grid-area:1/1}
-.rv-float{animation:ftfloat 4.4s ease-in-out infinite}
-.rv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);--z:170;animation:ftshade 4.4s ease-in-out infinite;pointer-events:none}
+.rv-lift{position:relative;display:grid}
+.rv-float{position:relative;display:grid;animation:ftfloat 4.4s ease-in-out infinite}
+/* The shadows are under the cards, in one layer (reveal.js liftHTML): each full, the layer as light as one shadow, so
+   where two cross (a card leaving over the next one) they are one shadow, not darker. Each in a box moved as its card
+   (.rv-gm, flight.js). */
+.rv-ground{position:absolute;inset:0;opacity:.34;pointer-events:none}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .rv-ground{opacity:.62}}
+:root[data-mode=dark] .rv-ground{opacity:.62}
+.rv-gm{position:absolute;inset:0}
+.rv-shade{position:absolute;inset:0;border-radius:5.5%/3.93%;background:var(--float-shc);filter:blur(10px);--z:170;animation:ftshade 4.4s ease-in-out infinite;pointer-events:none}
+/* the shadow of the card leaving where it falls on the next card (reveal.js cast): cut to the card */
+.rv-cast{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:5.5%/3.93%;pointer-events:none}
+.rv-cast>i{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);transform-origin:0 0}
 .rv-lift .tcard:not(.r-4) .front{box-shadow:var(--fin)}
 .rv-lift .cover{box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85)}
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}

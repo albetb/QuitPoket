@@ -42,7 +42,7 @@ export const screen = () => ({ w: document.documentElement.clientWidth, h: inner
 
 /** The boxes that hold an object standing still and its shadow, aimed by aimAll(). The carousel (rail.js), the pile
  *  (pile.js) and the hand (hand.js) move theirs and aim them themselves. */
-export const AIMED = '.bigpack,.ft-lift,.rv-lift';
+export const AIMED = '.bigpack,.ft-lift,.rv-lift,.rv-gm';
 
 /**
  * Where `el` will be once what moves its boxes around it has stopped: its rect, less the way an ancestor is moved now
@@ -61,7 +61,7 @@ export function restRect(el) {
 }
 
 /** The sun's y for a box: lower for the pack to open and the card taken out of it. */
-const sunOf = el => el.matches('.bigpack') ? SUN.pack : el.matches('.rv-lift') ? SUN.reveal : SUN.y;
+const sunOf = el => el.matches('.bigpack') ? SUN.pack : el.matches('.rv-lift,.rv-gm') ? SUN.reveal : SUN.y;
 const n4 = v => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4);
 /**
  * Give `el` the direction of the light where it stands (its box, or `at` when given: a rect or a centre; `sy` as for

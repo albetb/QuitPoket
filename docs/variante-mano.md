@@ -372,10 +372,6 @@ Nel codice:
 - **Il passaggio sui telefoni veri**: un gioco vecchio ripreso da un backup passa da `duelOf` e viene tagliato anche
   lui (manca `duel.v`). Controllare che il messaggio compaia una volta sola anche dopo un ripristino.
 
-### Proposte non confermate (solo se l'utente le chiede)
-
-- Nella pila, toccare il nome di una carta per portarla davanti.
-
 ## Dove sta nel codice
 
 - Regole: `js/hand.js` (puro: `newHand`, `playHand`, `cpuAttack`, `cpuDefend`, `cardsOf`), numeri in `js/appsettings.js`

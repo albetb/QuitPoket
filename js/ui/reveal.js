@@ -4,7 +4,7 @@ import { RARITIES } from '../cards.js';
 import { buzz } from '../util.js';
 import { t } from '../i18n.js';
 import { cardHTML, rarityName } from './card.js';
-import { rise, deal as dealIn, leave, hop, turnShade, AFTER_LEAVE } from './flight.js';
+import { rise, deal as dealIn, leave, hop, turnShade, moverOf, AFTER_LEAVE } from './flight.js';
 
 export const EPIC = 3, LEGEND = 4;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,23 +85,65 @@ export function shine(el, card) {
 export const revealBuzz = card => buzz(card.rarity >= 3 ? [40, 60, 80] : card.rarity >= 2 ? 50 : 20);
 
 /**
- * Replace what is on `stage` with `html`, sending the card that was on it (its .rv-lift) off to the right instead of
- * making it vanish. The card is not copied nor moved elsewhere in the page (its floating would start over with a
- * jump): it stays where it is, pinned there out of the layout, and everything else around it is replaced. The new
- * content goes before it, so the stage's queries find the new card first; the leaving card is drawn over it (it is
- * picked up). Returns whether a card is leaving.
+ * A card floating over its shadow, on a stage (`inner`: the card). The shadow is not in the card's box (.rv-lift) but
+ * beside it, in the ground layer of their place (.rv-spot): when a card leaves over the next one, its shadow goes into
+ * the next one's layer, and the layer, drawn at once with one opacity (packs.css), makes their crossing one shadow, as
+ * under one sun, instead of two laid one on the other (darker). flight.js moves the shadow's box with the card.
+ */
+export const liftHTML = inner => `<div class="rv-spot"><div class="rv-ground" aria-hidden="true"><div class="rv-gm"><span class="rv-shade"></span></div></div>
+<div class="rv-lift"><div class="rv-float">${inner}</div></div></div>`;
+
+/**
+ * The shadow of the card leaving (`shade`) where it falls on the next card (`spot`): a copy of it inside that card,
+ * cut to its shape, moved to where the shadow is at each frame while the card leaves (its own place is on the ground,
+ * under the next card). Gone with the shadow.
+ */
+function cast(shade, spot) {
+  const float = spot.querySelector('.rv-float');
+  if (!float) return;
+  float.insertAdjacentHTML('beforeend', '<span class="rv-cast" aria-hidden="true"><i></i></span>');
+  const box = float.lastElementChild, sh = box.firstElementChild, w = box.offsetWidth;
+  const frame = () => {
+    if (!shade.isConnected || !box.isConnected) return box.remove();
+    const o = shade.getBoundingClientRect(), b = box.getBoundingClientRect(), k = b.width ? w / b.width : 1;
+    sh.style.transform = `translate(${((o.left - b.left) * k).toFixed(1)}px,${((o.top - b.top) * k).toFixed(1)}px) scale(${(o.width / (b.width || 1)).toFixed(4)},${(o.height / (b.height || 1)).toFixed(4)})`;
+    sh.style.opacity = getComputedStyle(shade).opacity;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+/**
+ * Replace what is on `stage` with `html`, sending the card that was on it (its .rv-spot, liftHTML) off to the right
+ * instead of making it vanish. The card is not copied nor moved elsewhere in the page (its floating would start over
+ * with a jump): it stays where it is, pinned there out of the layout, and everything else around it is replaced. The
+ * new content goes before it, so the stage's queries find the new card first; the leaving card is drawn over it (it
+ * is picked up), its shadow under the new card, with the new card's (and on the new card, cast()). Returns whether a
+ * card is leaving.
  */
 export function swap(stage, html) {
-  const old = still() ? null : stage.querySelector(':scope>.rv-lift:not(.rv-gone)');
+  const old = still() ? null : stage.querySelector(':scope>.rv-spot:not(.rv-gone)');
   if (!old) { stage.innerHTML = html; return false; }
   // Pinned where it stands (the stage is its containing block; offsets are in its scrolled content, like the pin).
   Object.assign(old.style, { position: 'absolute', left: old.offsetLeft + 'px', top: old.offsetTop + 'px', width: getComputedStyle(old).width });
   old.classList.add('rv-gone');
   old.inert = true;
   old.querySelector('[data-deal]')?.removeAttribute('data-deal');
+  const m = moverOf(old.querySelector(':scope>.rv-lift')); // read before it leaves its layer
   for (const n of [...stage.childNodes]) if (n !== old && !n.classList?.contains('rv-gone')) n.remove();
   old.insertAdjacentHTML('beforebegin', html);
-  leave(old, 1, () => old.remove());
+  const next = stage.querySelector(':scope>.rv-spot:not(.rv-gone)');
+  if (m && next) {
+    // Its shadow into the new card's layer, where it stood (the old place less the new one); its rocking goes on
+    // where it was (moved, a CSS animation starts over).
+    const sh = m.firstElementChild, t = sh.getAnimations().find(a => a instanceof CSSAnimation)?.currentTime;
+    Object.assign(m.style, { inset: 'auto', left: old.offsetLeft - next.offsetLeft + 'px', top: old.offsetTop - next.offsetTop + 'px', width: old.offsetWidth + 'px', height: old.offsetHeight + 'px' });
+    next.querySelector(':scope>.rv-ground').append(m);
+    const a = sh.getAnimations().find(a => a instanceof CSSAnimation);
+    if (a && t != null) a.currentTime = t;
+    cast(sh, next);
+  }
+  leave(old, 1, () => { old.remove(); m?.remove(); });
   return true;
 }
 
@@ -118,22 +160,22 @@ export function swap(stage, html) {
 export function deal(stage, card, { step, glow, from = 'below' }) {
   // The card floats over its shadow, as in a battle (flight.js), and jumps as it turns.
   const leaving = swap(stage, `<div class="step">${step}</div>
-<div class="rv-lift"><span class="rv-shade" aria-hidden="true"></span><div class="rv-float">${cardHTML(card, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` })}</div></div>
+${liftHTML(cardHTML(card, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` }))}
 <div class="rname">&nbsp;</div>
 <div class="tag"></div>
 <div class="hint">${t('reveal.tapFlip')}</div>`);
-  const el = stage.querySelector('[data-deal]'), $s = sel => stage.querySelector(sel);
+  const el = stage.querySelector('[data-deal]'), $s = sel => stage.querySelector(sel), spot = $s(':scope>.rv-spot:not(.rv-gone)');
   const R = RARITIES[card.rarity];
   let st = 'down';   // down | charging | up | gone
   glow();
   // From the left, a moment after the card before it started leaving, so it comes in under it, not through it.
-  if (from === 'left') dealIn(stage.querySelector('.rv-lift'), -1, leaving ? AFTER_LEAVE : 0); else rise(stage);
+  if (from === 'left') dealIn(spot, -1, leaving ? AFTER_LEAVE : 0); else rise(spot);
 
   function flip(o) {
     st = 'up';
     el.classList.add('flipped');
-    hop(stage);
-    turnShade(el, $s('.rv-shade'));
+    hop(spot);
+    turnShade(el, moverOf(spot.querySelector(':scope>.rv-lift'))?.firstElementChild);
     shine(el, card);
     el.setAttribute('aria-label', o.label);
     const name = $s('.rname');
