@@ -336,7 +336,7 @@ export default {
 
   'tut.ok': 'Ok',
   'tut.hand': 'Hai sempre 3 carte in mano: dopo ogni turno peschi dal tuo mazzo fino a riaverne 3.',
-  'tut.pick': 'Tocca una statistica di una delle tue carte per giocarla: vince la carta con il valore più alto. Trascinando le carte puoi cambiarne l’ordine.',
+  'tut.pick': 'Tocca una statistica di una delle tue carte per giocarla: vince la carta con il valore più alto.',
   'tut.won': 'Chi vince il turno prende tutte e due le carte, e al turno dopo attacca.',
   'tut.tie': 'Pareggio! Le due carte vanno nel piatto, le prende chi vince il turno dopo. E al turno dopo attacca l’altro.',
   'tut.defend': 'Ora attacca l’avversario: vedi la sua carta e la statistica scelta. Gioca una delle tue carte per difenderti. Il numero sopra ognuna è il suo valore: verde se vince, grigio se pareggia, rosso se perde.',

@@ -336,7 +336,7 @@ export default {
 
   'tut.ok': 'OK',
   'tut.hand': 'You always hold 3 cards: after each turn you draw from your deck until you have 3 again.',
-  'tut.pick': 'Tap a statistic on one of your cards to play it: the card with the higher value wins. Drag the cards to change their order.',
+  'tut.pick': 'Tap a statistic on one of your cards to play it: the card with the higher value wins.',
   'tut.won': 'Whoever wins the turn takes both cards, and attacks next turn.',
   'tut.tie': 'Tie! Both cards go to the pot, and whoever wins the next turn takes them. Next turn the other side attacks.',
   'tut.defend': 'Now your opponent attacks: you can see its card and the statistic it chose. Play one of your cards to defend. The number above each one is its value: green if it wins, grey if it ties, red if it loses.',

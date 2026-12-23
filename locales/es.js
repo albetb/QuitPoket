@@ -336,7 +336,7 @@ export default {
 
   'tut.ok': 'Vale',
   'tut.hand': 'Siempre tienes 3 cartas en la mano: después de cada turno robas de tu mazo hasta volver a tener 3.',
-  'tut.pick': 'Toca una estadística de una de tus cartas para jugarla: gana la carta con el valor más alto. Arrastrando las cartas puedes cambiar su orden.',
+  'tut.pick': 'Toca una estadística de una de tus cartas para jugarla: gana la carta con el valor más alto.',
   'tut.won': 'Quien gana el turno se lleva las dos cartas, y en el turno siguiente ataca.',
   'tut.tie': '¡Empate! Las dos cartas van al bote y se las lleva quien gane el turno siguiente. En el turno siguiente ataca el otro.',
   'tut.defend': 'Ahora ataca tu rival: ves su carta y la estadística elegida. Juega una de tus cartas para defenderte. El número sobre cada una es su valor: verde si gana, gris si empata, rojo si pierde.',

@@ -142,8 +142,8 @@ const box = to => to === 'pot' ? $('ftPot') : $(to === 'p' ? 'ftP' : 'ftE').pare
 
 /** A card on the field: the shadow under it, and the card floating over it. */
 const slotHTML = card => `<div class="ft-lift"><span class="ft-shade"></span><div class="ft-float">${card}</div></div>`;
-/** Put a card on the field in `slot`, its shadow away from the sun where it stands (sun.js). */
-const put = (slot, card) => { slot.innerHTML = slotHTML(card); aimAll(slot); };
+/** Put a card on the field in `slot`, its shadow away from the sun where it stands (sun.js). `cls`: of its lift. */
+const put = (slot, card, cls = '') => { slot.innerHTML = slotHTML(card); if (cls) slot.firstElementChild.classList.add(cls); aimAll(slot); };
 
 function nextTurn() {
   if (b.over) return end();
@@ -402,7 +402,7 @@ function pickPile(key, k) {
     $('ftAct').innerHTML = `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`;
     if (!cfg.pvp) pin($('ftAct').querySelector('.ft-bars'));
     const land = () => {
-      put($('ftMe'), cardHTML(look(id)));
+      put($('ftMe'), cardHTML(look(id)), 'landed');
       $('ftHoleMe').classList.add('full');
       // Between two phones: say it aloud, then tap the mark the other says.
       if (cfg.pvp) {
@@ -436,10 +436,12 @@ function pickPile(key, k) {
       for (let i = 0; i <= 24; i++) {
         const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
         const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = -6 * side * env;
-        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+        // It ends in the pose the slot's rocking starts from (.landed, duel.css): 2 px up, its shadow 15% further and
+        // 1.75% smaller.
+        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y - 2 * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
         const h = z0 + (FIELD_Z - z0) * e + FIELD_Z * env, l = ray(q, S.w, S.h), t = -rz * Math.PI / 180;
-        const ox = l.x * h / sc, oy = l.y * h / sc;
-        shades.push({ translate: `${(ox * Math.cos(t) - oy * Math.sin(t)).toFixed(2)}px ${(ox * Math.sin(t) + oy * Math.cos(t)).toFixed(2)}px`, scale: grow(h).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
+        const k = 1 + .15 * e, ox = l.x * h * k / sc, oy = (l.y * h * k + 2 * e) / sc; // not up with the card: it stays on the ground
+        shades.push({ translate: `${(ox * Math.cos(t) - oy * Math.sin(t)).toFixed(2)}px ${(ox * Math.sin(t) + oy * Math.cos(t)).toFixed(2)}px`, scale: (grow(h) * (1 - .0175 * e)).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
       }
       sh?.animate(shades, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
       // It lands when the animation ends, or at the latest a moment after its time (as fly() in flight.js); not in a
