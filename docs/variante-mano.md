@@ -296,37 +296,39 @@ I dettagli sono in [modalita-sfida.md](modalita-sfida.md), in cima.
 
 Resta questo, in ordine.
 
-### 1. Sfida un amico con la Mano di 3 (il passo dopo, deciso con l'utente)
+### 1. Sfida un amico con la Mano di 3
 
-Il progetto è sopra, in "Da decidere più avanti", alla voce "Sfida tra due telefoni con la variante". In pratica:
+**Costruita il 23/12/2026** (provata su due schede del browser, non ancora su due telefoni veri). Decisioni prese con
+l'utente:
 
-- **Regole (`js/pvp.js`, puro, con i test)**:
-  - `replay` ricalcola la partita con `newHand`/`playHand` di `hand.js` (oggi usa `playTurn` di `battle.js`);
-  - una mossa diventa carta e statistica di chi attacca, più la carta di chi difende;
-  - le mani si ricalcolano su tutti e due i telefoni dal seme comune e dalle mosse;
-  - `stateHash`/`checkCode` vanno calcolati sullo stato con le mani;
-  - si alza `PROTO` (ora 5: i mazzi da 8; il QR porta già 8 carte).
-- **Le forme sulle carte in mano**: cerchio, triangolo e quadrato, una per carta.
-  - La forma è della carta, non del posto: se riordini, ogni carta tiene la sua.
-  - La carta pescata prende la forma di quella appena giocata, così le tre sono sempre diverse.
-  - Va calcolata nel motore (puro), perché sia uguale sui due telefoni.
-  - **Attenzione**: il codice di controllo usa già delle forme (`SHAPES` in `pvp.js`: cerchio, quadrato, triangolo,
-    stella…). Va deciso come non confonderle: disegno diverso, oppure forme diverse per uno dei due.
-- **Il turno a voce**: chi attacca sceglie dalla pila e dice "forma + statistica". Chi difende tocca sul suo telefono
-  la carta coperta dell'altro con quella forma, e la statistica. Poi gioca una sua carta e dice la sua forma, che chi
-  attacca tocca. **Da decidere con l'utente**: chi tocca cosa e in che ordine, schermata per schermata.
-- **Restano** il codice di controllo, "Cambia statistica" e "Annulla ultimo turno" (`rewind`), da adattare alla mossa
-  nuova. Resta anche il salvataggio della partita in corso (`qp-pvp`); una partita salvata con le regole vecchie va
-  scartata (controllando `PROTO`).
-- **Testi**: da riscrivere la spiegazione della prima volta (`pvp.introP2`) e i messaggi `pvp.attack`/`pvp.defend`,
-  nelle tre lingue.
-- **Interfaccia**: in `ui/fight.js` con `cfg.pvp` e `cfg.hand` insieme. Oggi `start()` usa `replay` e il ramo
-  vecchio (`showBars`/`showDefence`): va portata su `nextHand`, `choosePile` e la mano della difesa.
-- **Quando è pronta**:
-  - si toglie "Prossimamente": `tester` in `duel.js`, il suo test e il testo `duel.pvpSoon` (nelle tre lingue);
-  - `pvpHTML` in `ui/duel.js` torna com'era: bloccata finché non si vince la prima battaglia;
-  - si aggiornano i documenti.
-- **Da provare** su due telefoni veri, anche in lingue diverse.
+- **Il turno**: chi attacca sceglie dalla pila, come contro il computer, e dice «forma, statistica». Chi difende tocca
+  quella forma fra le 3 carte coperte dell'altro: la carta si gira nel suo posto. Poi tocca la statistica, fra quelle
+  della carta, e gioca una sua carta dalla mano. Infine dice la forma della sua carta, che chi attacca tocca. Ogni
+  telefono mostra il risultato appena sa tutto.
+- **Le forme**: la mano usa cerchio, triangolo e quadrato, contornati in un tondo. Il codice di controllo ora usa altre
+  forme, piene e colorate: stella, rombo, croce, cuore, luna e goccia.
+- **Gli errori**: chi difende, prima di giocare la sua carta, può toccare un'altra forma o, toccando la barra rossa,
+  tornare a forme e statistiche. Dopo il risultato c'è "Rifai il turno" (l'ex "Cambia statistica"), e a inizio turno
+  "Annulla ultimo turno". Per chi attacca, il tocco sulla forma dell'altro risolve subito il turno: se sbaglia, usa
+  "Rifai il turno".
+
+Nel codice:
+
+- `pvp.js`: `MARKS`, `cardOfMark`, `playMove`; `replay` usa `newHand`. Una mossa è `[forma di chi attacca, statistica,
+  forma di chi difende]`, cioè quello che si dice a voce, uguale sui due telefoni. Il codice di controllo comprende le
+  mani e le loro forme. `PROTO` è 6, e una partita salvata ha `proto`: quelle delle regole vecchie vengono scartate
+  (`playable` in `ui/pvp.js`).
+- `ui/fight.js`: `foeMarks`, `tapMark`, `defStat`, `restat`, `commit`; `marked()` mette la forma sulle carte della
+  pila e della mano (`face` di `makeHand`).
+- I testi sono `pvp.*` (sayAtt, tapFoe, defendStat, play, sayDef, restat, foeHand, mark.*) e la spiegazione
+  `pvp.introP2`.
+
+**Resta**:
+
+- provarla su due telefoni veri, anche in lingue diverse;
+- poi togliere "Prossimamente": `tester` in `duel.js`, il suo test e `duel.pvpSoon` (nelle tre lingue). `pvpHTML` in
+  `ui/duel.js` torna bloccata solo finché non si vince la prima battaglia;
+- aggiornare la parte sulla sfida tra due giocatori in [modalita-sfida.md](modalita-sfida.md).
 
 ### 2. Togliere le regole vecchie (dopo il punto 1)
 

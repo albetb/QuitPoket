@@ -14,7 +14,7 @@ const DB = [2, 7, 22, 30, 40, 50, 60, 33]; // 7 and 33 are in both decks
 
 /** The two phones: each has its own offer as "mine". */
 function phones(nA = 10, nB = 20) {
-  const a = makeOffer(deck(DA), 'Anna', nA), b = makeOffer(deck(DB), '', nB);
+  const a = makeOffer(deck(DA), 'Metalli', nA), b = makeOffer(deck(DB), '', nB);
   return [newMatch(a, b), newMatch(b, a)];
 }
 
@@ -50,7 +50,7 @@ test('pvp: an offer survives the QR text, name and statistics included', () => {
 });
 
 test('pvp: other codes, damaged codes and other versions are refused', () => {
-  const text = encode(makeOffer(deck(DA), 'Anna', 5));
+  const text = encode(makeOffer(deck(DA), 'Metalli', 5));
   assert.deepEqual(decode('https://example.com'), { err: 'invalid' });
   assert.deepEqual(decode(''), { err: 'invalid' });
   assert.deepEqual(decode(text.slice(0, -3)), { err: 'invalid' });

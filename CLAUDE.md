@@ -64,7 +64,7 @@ del mazzo ha tutte le ombre in un solo livello (`shadeGrid`); quella della colle
 librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modulepreload`, ma sì in `APP` di `sw.js`). Dettagli in
 [docs/modalita-sfida.md](docs/modalita-sfida.md). Contro il computer si gioca con la "Mano di 3" (mazzi da 8, 3 carte in mano):
 regole in `hand.js`, la mano della difesa in `ui/hand.js`, la pila dell'attacco in `ui/pile.js`, `cfg.hand` in `ui/fight.js`; tutto in [docs/variante-mano.md](docs/variante-mano.md).
-La sfida tra due telefoni è ancora sulle regole vecchie (`battle.js`), "Prossimamente" tranne per chi ha un mazzo chiamato "admin" (`tester` in `duel.js`), finché non viene rifatta con la mano. **Cosa resta da fare**: sezione "Da fare" di [docs/variante-mano.md](docs/variante-mano.md). I test sono divisi per modulo
+Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (cerchio, triangolo, quadrato) da dire a voce (`playMove` in `pvp.js`). Resta "Prossimamente", tranne per chi ha un mazzo chiamato "admin" (`tester` in `duel.js`), finché non è provata su due telefoni veri. **Cosa resta da fare**: sezione "Da fare" di [docs/variante-mano.md](docs/variante-mano.md). I test sono divisi per modulo
 (`tests/<modulo>.test.js`, con il mondo finto condiviso in `tests/world.js`).
 
 ## Trappole
