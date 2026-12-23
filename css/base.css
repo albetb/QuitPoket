@@ -1,15 +1,26 @@
 /* Theme, surfaces, buttons, sheets and navigation shared by every view. */
 :root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:68px;--banh:100px;
-  /* The accent: buttons, selections, tabs, badges, links, the popup drawings (art-accent in index.html). Defined only
-     here: --accent the colour, --accent2 a darker step (ends of the gradients, text, shadows), --accent-hi the light
-     top of the gradients; the tints are color-mix() of these. Not a rarity colour (--r1 … --r5): keep it apart. */
-  --accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0;
   /* The packs' green (packs, card backs, the pack counters): its own colours, they do not follow the accent */
   --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;
   /* the light on the element tile of the cards (js/ui/molecule.js): soft on the dark theme, not to cover the number */
   --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
   /* The sun of the game's objects (js/ui/sun.js): its height (SUN.high, px) */
   --sun-high:2200}
+/* The accent: buttons, selections, tabs, badges, links, the popup drawings (art-accent in index.html). Defined only
+   here: --accent the colour, --accent2 a darker step (ends of the gradients, text, shadows), --accent-hi the light
+   top of the gradients; the tints are color-mix() of these. Chosen in the settings among nine (ACCENTS in
+   js/ui/settings.js): data-accent on <html> colours the app, data-acc on a swatch shows that colour on it alone.
+   Turquoise is the default, kept apart from the rarity colours (--r1 … --r5); the others are lighter and softer
+   than those. All bright, as close to the turquoise in lightness: white text sits on them. */
+:root,[data-acc=teal]{--accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0}
+:root[data-accent=leaf],[data-acc=leaf]{--accent:#80cc45;--accent2:#5cab2c;--accent-hi:#b2e872}
+:root[data-accent=sage],[data-acc=sage]{--accent:#8fbf80;--accent2:#6c9f5f;--accent-hi:#bcdcae}
+:root[data-accent=peach],[data-acc=peach]{--accent:#ffa860;--accent2:#f0873a;--accent-hi:#ffcb94}
+:root[data-accent=coral],[data-acc=coral]{--accent:#ff8a70;--accent2:#ec6a52;--accent-hi:#ffb3a0}
+:root[data-accent=rose],[data-acc=rose]{--accent:#f784ad;--accent2:#e35f90;--accent-hi:#ffb8d2}
+:root[data-accent=lavender],[data-acc=lavender]{--accent:#a48ef5;--accent2:#8169e3;--accent-hi:#cdbfff}
+:root[data-accent=iris],[data-acc=iris]{--accent:#7f92f2;--accent2:#6072de;--accent-hi:#aebcff}
+:root[data-accent=sky],[data-acc=sky]{--accent:#48b2f2;--accent2:#2793dc;--accent-hi:#96d8ff}
 /* The light's direction where an object stands (--sx, --sy: px of shadow per px of height; sun.js aim() writes them
    on each shadow and Legendary molecule; the initial values where nothing was aimed yet) and the insets of a deck's
    grid (--vt-top, --vt-bot: sun.js aimAll(), on its shadows' layer .g-sh). Not inherited: written on the element that
@@ -157,12 +168,35 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
 .sheet .ver-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sheet .ver{font-size:12px;margin:0;opacity:.75}
 .sheet .f input{width:100%}
+/* Settings' numbers and date: the label on the left, the field on the right, centred on the label's line */
+.sheet .frow{display:flex;align-items:center;gap:12px;margin-top:12px}
+.sheet .frow label{flex:1;min-width:0;margin:0}
+.sheet .frow .f{flex:0 0 max(42%,146px);margin:0}
+.sheet .frow .f input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 10px;text-align:center}
+/* the numbers are short: a third of the row (the date keeps the width it needs) */
+.sheet .frow .f:has(input[type=number]){flex-basis:max(33%,96px)}
+.sheet .frow+small{margin-top:6px}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .group .row{margin-top:12px}
 #bkMsg{display:block;margin-top:8px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
 .seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:15px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+/* The theme (light, dark) and, at its side, the accent's button: a button as the others (.btn: white, a pill, its
+   shadow and light), always as tall as the switch at its side (the row stretches it), with the colour chosen inside it, a pill too. It opens a small card of the nine colours (#accPop, ui/settings.js), under the button
+   or, without room there in the sheet, above it (.up); it stays open while colours are tried. */
+.theme-row{position:relative;display:flex;gap:10px;align-items:stretch}.theme-row .seg{flex:1}
+.acc-btn{flex:none;width:80px;padding:10px 12px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.acc-btn[aria-expanded=true]{box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi),0 0 0 2.5px color-mix(in srgb,var(--accent) 55%,transparent)}
+.acc-sw{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
+.acc-pop{position:absolute;z-index:3;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,46px);gap:12px;padding:14px;border-radius:22px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:calc(100% - 40px) 0;animation:accpop .22s cubic-bezier(.3,.7,.3,1.2)}
+.acc-pop.up{top:auto;bottom:calc(100% + 10px);transform-origin:calc(100% - 40px) 100%}
+@keyframes accpop{from{transform:scale(.85);opacity:0}}
+.acc-pop button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.acc-pop svg{width:50%;height:50%;opacity:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+/* the colour in use: a ring of its own colour around it, and the tick */
+.acc-pop button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.acc-pop button[aria-pressed=true] svg{opacity:1}
 
 /* A view that must fit the screen (packs tab): the page itself never scrolls. */
 /* The tabs' pages: a page coming in from the right (main.js) must not widen the document for a moment (on the

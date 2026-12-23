@@ -1,4 +1,4 @@
-// Settings sheet: prices, average, start date, theme, backup, delete data.
+// Settings sheet: prices, average, start date, theme and accent colour, backup, delete data.
 // On first run it opens in "setup" mode: empty required fields, no way out but saving.
 import { state, exportJSON, importJSON, wipe } from '../store.js';
 import { $, key } from '../util.js';
@@ -6,13 +6,27 @@ import { saveCfg, update } from '../actions.js';
 import { t, lang, LANGS, saveLang } from '../i18n.js';
 import { MAX_BASE, MAX_PER_PACK } from '../appsettings.js';
 
-const THEMES = ['light', 'dark', 'auto'];
+const THEMES = ['light', 'dark'];
+/** The accent colours, in the order of their card; the first is the default. Their colours are in base.css
+ *  ([data-accent], [data-acc]), their names in the locales (settings.acc.<id>). */
+const ACCENTS = ['teal', 'leaf', 'sage', 'peach', 'coral', 'rose', 'lavender', 'iris', 'sky'];
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+/** The theme, saved on this device. Anything else (nothing saved yet: the first run; "like the phone", from older
+ *  versions or backups) becomes the phone's theme now, saved: from then on the app keeps it. */
 function applyTheme(m) {
-  if (m === 'light' || m === 'dark') document.documentElement.dataset.mode = m;
-  else { m = 'auto'; delete document.documentElement.dataset.mode; }
+  if (!THEMES.includes(m)) m = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.mode = m;
   for (const b of $('theme').children) b.setAttribute('aria-pressed', b.dataset.m === m);
   try { localStorage.setItem('sig-theme', m); } catch (e) { /* ignore */ }
+}
+
+/** The accent colour, saved on this device; an unknown one is the default. */
+function applyAccent(a) {
+  if (!ACCENTS.includes(a)) a = ACCENTS[0];
+  document.documentElement.dataset.accent = a;
+  for (const b of $('accPop').children) b.setAttribute('aria-pressed', b.dataset.acc === a);
+  try { localStorage.setItem('qp-accent', a); } catch (e) { /* ignore */ }
 }
 
 function download() {
@@ -86,9 +100,50 @@ export function init({ onFirstSave }) {
   });
 
   $('theme').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) applyTheme(b.dataset.m); });
-  let m = 'auto';
-  try { m = localStorage.getItem('sig-theme') || 'auto'; } catch (e) { /* ignore */ }
+  let m = null, a = null;
+  try { m = localStorage.getItem('sig-theme'); a = localStorage.getItem('qp-accent'); } catch (e) { /* ignore */ }
   applyTheme(m);
+
+  // Accent colour: the button beside the theme opens a small card of the colours, under it or, without room in the
+  // sheet, above it. A tap on a colour uses it at once and the card stays, to try several in a row; the button again,
+  // a tap outside (it only closes the card, as the filters' menu) or Esc (not the settings) close it.
+  const pop = $('accPop'), ab = $('accBtn');
+  pop.innerHTML = ACCENTS.map(id => `<button type="button" data-acc="${id}" aria-label="${t('settings.acc.' + id)}">${TICK}</button>`).join('');
+  applyAccent(a);
+  const showPop = () => {
+    pop.classList.remove('up');
+    pop.hidden = false;
+    ab.setAttribute('aria-expanded', 'true');
+    // Under the button if it fits in the visible part of the sheet, else above if that fits better.
+    const box = dlg.getBoundingClientRect(), b = ab.getBoundingClientRect(), h = pop.offsetHeight + 10;
+    const below = box.bottom - b.bottom, above = b.top - box.top;
+    if (below < h && above > below) pop.classList.add('up');
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', onKey, true);
+  };
+  const hidePop = () => {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    ab.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', onKey, true);
+  };
+  // A tap outside the card and its button: the click it makes does nothing else (a tap that scrolls makes none).
+  function outside(e) {
+    if (pop.contains(e.target) || ab.contains(e.target)) return;
+    hidePop();
+    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, true), 500);
+  }
+  function onKey(e) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault(); e.stopPropagation();
+    hidePop();
+  }
+  ab.addEventListener('click', () => { if (pop.hidden) showPop(); else hidePop(); });
+  pop.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) applyAccent(b.dataset.acc); });
+  dlg.addEventListener('close', hidePop);
 
   // Language, under the theme: a choice reloads the app in that language.
   $('lang').innerHTML = Object.entries(LANGS).map(([code, name]) => `<button type="button" data-l="${code}" lang="${code}" aria-pressed="${code === lang}">${name}</button>`).join('');
@@ -108,7 +163,8 @@ export function init({ onFirstSave }) {
     try {
       const prefs = importJSON(await f.text());
       update();
-      if (THEMES.includes(prefs.theme)) applyTheme(prefs.theme);
+      if (prefs.theme) applyTheme(prefs.theme);
+      if (prefs.accent) applyAccent(prefs.accent);
       // The backup's language: the texts are loaded at start, so the app reloads in it (the data is already saved).
       if (LANGS[prefs.lang] && prefs.lang !== lang) { saveLang(prefs.lang); location.reload(); return; }
       $('bkMsg').textContent = t('settings.imported');

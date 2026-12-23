@@ -12,7 +12,7 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   prima apertura. Partire dalla copia salvata sarebbe più veloce, ma ogni aggiornamento richiederebbe due aperture.
   Un'APK forse in futuro (la struttura senza build si può impacchettare con Capacitor).
 - **Dati**: solo nel `localStorage` del telefono, nessun backend. Protezione: export/import JSON nelle impostazioni
-  (con dentro anche tema e lingua; importando un backup in un'altra lingua l'app si ricarica in quella), e dopo il
+  (con dentro anche tema, colore e lingua; importando un backup in un'altra lingua l'app si ricarica in quella), e dopo il
   primo salvataggio l'app chiede al browser di non cancellare i dati quando manca spazio (`navigator.storage.persist`).
   Le sigarette registrate nella vecchia versione artefatto non sono state migrate.
 - **Tono**: l'app non deve far sentire in colpa. Il debito del timer non si mostra mai (né testo né rosso).
@@ -21,6 +21,16 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   traduzioni"). Si usa la lingua del telefono se c'è, altrimenti l'inglese; si cambia con tre pulsanti sotto il tema
   nelle impostazioni (stessa card). L'italiano è la lingua di riferimento: si scrive prima lì, e un testo non
   tradotto si vede in italiano.
+- **Tema**: chiaro o scuro, due pulsanti nelle impostazioni; niente "come il telefono". Al primo avvio si prende il
+  tema del telefono e si salva: da lì in poi vale sempre quello salvato, anche se il telefono cambia (chi aveva scelto
+  "Telefono" in una versione precedente, o importa un backup che lo dice, passa al tema del telefono di quel momento).
+- **Colore dell'app** (l'accento): accanto al tema un pulsante come gli altri (bianco, a pillola) con dentro il colore
+  scelto, anch'esso a pillola.
+  Toccato apre un piccolo riquadro con 9 colori (3 per riga), sotto il pulsante o sopra se sotto non c'è spazio.
+  Toccando un colore lo si usa subito e il riquadro resta aperto, per provarne diversi di fila; si chiude toccando di
+  nuovo il pulsante o fuori dal riquadro (quel tocco chiude e basta, come il menu dei filtri). Colori chiari e vivi,
+  della natura e del benessere: Turchese (predefinito), Foglia, Salvia, Pesca, Corallo, Rosa, Lavanda, Iris, Cielo
+  (niente menta: si confondeva col verde dei pacchetti). Si salva sul telefono e va nel backup.
 
 ## Timer e pacchetti
 
@@ -304,8 +314,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   fluttua** (2 px, non si vedevano, e la carta si ridisegnava di continuo). Con "riduci animazioni" è spenta (l'ombra
   della Leggendaria resta, ferma).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
-- **Colore d'accento**: turchese (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; non deve somigliare a
-  nessun colore di rarità (per questo la Rara è blu: prima era dello stesso turchese). Il verde dei pacchetti resta il suo.
+- **Colore d'accento**: turchese di partenza (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; il turchese
+  non deve somigliare a nessun colore di rarità (per questo la Rara è blu: prima era dello stesso turchese). Gli altri
+  8 colori scelti nelle impostazioni sono più chiari e morbidi delle rarità. Il verde dei pacchetti resta il suo.
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
   sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, rinomina il mazzo, "i"
   del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;

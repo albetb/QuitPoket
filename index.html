@@ -21,6 +21,9 @@
 <link rel="stylesheet" href="css/packs.css">
 <link rel="stylesheet" href="css/album.css">
 <link rel="stylesheet" href="css/duel.css">
+<!-- The theme and the accent saved on this device (ui/settings.js, the keys of PREFS in store.js), before the first
+     paint: set later by the modules, a dark theme or another colour came after a flash of the default. -->
+<script>try{const d=document.documentElement,m=localStorage.getItem('sig-theme'),a=localStorage.getItem('qp-accent');if(m==='light'||m==='dark')d.dataset.mode=m;if(a)d.dataset.accent=a}catch(e){}</script>
 <script type="module" src="js/main.js"></script>
 <!-- Every module and the catalogue are requested at once, not one import level at a time (each level was a
      round trip on a phone). A new module goes here too. -->
@@ -176,22 +179,22 @@
  <form class="sheet" id="setForm">
   <div class="grab"></div>
   <h3 tabindex="-1" autofocus id="setTitle"></h3>
-  <div class="group">
-   <label for="price" data-i18n="settings.price"></label>
-   <div class="f"><input id="price" type="number" step="0.01" min="0" inputmode="decimal"></div>
-   <label for="perPack" data-i18n="settings.perPack"></label>
-   <div class="f"><input id="perPack" type="number" step="1" min="1" inputmode="numeric"></div>
+  <div class="group fields">
+   <div class="frow"><label for="price" data-i18n="settings.price"></label><div class="f"><input id="price" type="number" step="0.01" min="0" inputmode="decimal"></div></div>
+   <div class="frow"><label for="perPack" data-i18n="settings.perPack"></label><div class="f"><input id="perPack" type="number" step="1" min="1" inputmode="numeric"></div></div>
    <div id="baseBox">
-    <label for="base" data-i18n="settings.base"></label>
-    <div class="f"><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
+    <div class="frow"><label for="base" data-i18n="settings.base"></label><div class="f"><input id="base" type="number" step="1" min="0" inputmode="numeric"></div></div>
     <small id="baseHelp"></small>
    </div>
-   <label for="start" data-i18n="settings.start"></label>
-   <div class="f"><input id="start" type="date"></div>
+   <div class="frow"><label for="start" data-i18n="settings.start"></label><div class="f"><input id="start" type="date"></div></div>
   </div>
   <div class="group">
    <label id="themeL" data-i18n="settings.theme"></label>
-   <div class="seg" id="theme" role="group" aria-labelledby="themeL"><button type="button" data-m="light" data-i18n="settings.themeLight"></button><button type="button" data-m="dark" data-i18n="settings.themeDark"></button><button type="button" data-m="auto" data-i18n="settings.themeAuto"></button></div>
+   <div class="theme-row">
+    <div class="seg" id="theme" role="group" aria-labelledby="themeL"><button type="button" data-m="light" data-i18n="settings.themeLight"></button><button type="button" data-m="dark" data-i18n="settings.themeDark"></button></div>
+    <button type="button" class="acc-btn" id="accBtn" aria-expanded="false" aria-controls="accPop" data-i18n-attr="aria-label:settings.accent"><span class="acc-sw"></span></button>
+    <div class="acc-pop" id="accPop" role="group" hidden data-i18n-attr="aria-label:settings.accentTitle"></div>
+   </div>
    <label id="langL" data-i18n="settings.language"></label>
    <div class="seg" id="lang" role="group" aria-labelledby="langL"></div>
   </div>

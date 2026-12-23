@@ -4,7 +4,7 @@ import { DEFAULT_CFG } from './appsettings.js';
 const LS = 'sig-tracker-v1';
 const FORMAT = 'quitpoket-backup';
 // Preferences kept outside the state (read before the app starts), but saved in the backup too.
-const PREFS = { theme: 'sig-theme', lang: 'qp-lang' };
+const PREFS = { theme: 'sig-theme', lang: 'qp-lang', accent: 'qp-accent' };
 // The game between two phones being played (pvp.js): kept apart, not in the state nor in the backup.
 const PVP = 'qp-pvp';
 
@@ -60,7 +60,7 @@ export function wipe() {
   assign({});
 }
 
-/** Theme and language as saved on this device: { theme, lang }, a missing one left out. */
+/** Theme, language and accent as saved on this device: { theme, lang, accent }, a missing one left out. */
 function readPrefs() {
   const p = {};
   try { for (const [k, ls] of Object.entries(PREFS)) { const v = localStorage.getItem(ls); if (v) p[k] = v; } }
@@ -74,14 +74,15 @@ export function exportJSON() {
 
 /**
  * Replace all data with a backup. Throws on a file that is not a backup.
- * Returns the backup's preferences ({ theme, lang }, empty in backups made before them): the caller checks and applies them.
+ * Returns the backup's preferences ({ theme, lang, accent }, undefined where the backup has none, as those made
+ * before them): the caller checks and applies them.
  */
 export function importJSON(text) {
   const o = JSON.parse(text);
   if (!o || (o.format !== FORMAT && !Array.isArray(o.smokes))) throw new Error('File non valido');
   assign(o);
   const p = o.prefs && typeof o.prefs === 'object' ? o.prefs : {};
-  return { theme: typeof p.theme === 'string' ? p.theme : undefined, lang: typeof p.lang === 'string' ? p.lang : undefined };
+  return Object.fromEntries(Object.keys(PREFS).map(k => [k, typeof p[k] === 'string' ? p[k] : undefined]));
 }
 
 /** The game between two phones saved on this one (it survives a reload), or null. */

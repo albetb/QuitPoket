@@ -22,7 +22,9 @@ paths:
   nel CSS le carte usano `--rc`. Mai un esadecimale di rarità altrove; le tinte derivate con `color-mix()`. Non sono
   i colori dell'interfaccia: `--r2` vale come `--good`, ma si cambiano separatamente.
 - **Colore d'accento solo in `base.css`** (`--accent`, `--accent2` più scuro, `--accent-hi` la luce in alto delle
-  sfumature): mai il suo esadecimale altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
+  sfumature): uno dei 9 scelti nelle impostazioni (`ACCENTS` in `ui/settings.js`; i colori in `base.css`,
+  `:root[data-accent=<id>]` per l'app e `[data-acc=<id>]` per il quadratino che lo mostra). Usa sempre le variabili,
+  così ogni posto segue il colore scelto: mai un esadecimale d'accento altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
   i disegni dei popup con `art-t-accent` (piastrella) e `art-bg-accent`. Il verde dei pacchetti (pacchetti, retro delle carte, contatori)
   è a parte: `--pack-a/b/c`. L'accento non deve somigliare a un colore di rarità.
 - **Simbolo della rarità solo da `rarMark()` (simbolo intero) e `rarGem()` (un rombo, o la stella) in `card.js`**, e
