@@ -319,8 +319,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Carta non trovata nel carosello: sagoma con il numero, bordo e simbolo della rarità nel suo colore ma trasparenti;
   sotto c'è solo "Non ancora trovata" e la posizione. Nella griglia resta lo spazio vuoto con il numero.
   Le copie di una carta non hanno un contatore sulla griglia: si leggono solo sotto la carta aperta ("Ne hai 3").
-  Il pulsante "Crea con N polvere" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
-  possedute), così scorrendo la carta non si sposta.
+  Il pulsante "Crea con [polvere N]" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
+  possedute), così scorrendo la carta non si sposta. La polvere nel pulsante è come altrove: il suo simbolo e il
+  numero, viola, in una pillola bianca (niente parola, quindi niente singolare e plurale); senza polvere a sufficienza:
+  "Servono [polvere 40], ne hai [polvere 10]". A parole solo nell'aria-label (`craft.*Label`).
+  **Creazione**: premendo Crea la carta coperta della conferma resta e diventa la carta da girare, scendendo al suo
+  nuovo posto con un piccolo salto (`deal(..., { from: 'here' })`, `settle()` in `flight.js`); prima usciva a destra
+  ed entrava un'altra carta coperta identica.
   **Una carta posseduta si trascina** (`rail.js`, come le carte in mano di lootislife-rpg): il carosello segue il
   dito **senza ritardo** (per scorrere velocemente le carte), la carta ruota e si inclina in 3D come tenuta dal punto
   dove la si è presa e si solleva dalla sua ombra, con un piccolo ritardo (l'ombra la segue sotto); trascinata **può uscire dal pannello**, sopra il suo bordo e lo

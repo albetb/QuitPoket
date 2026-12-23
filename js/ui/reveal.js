@@ -4,7 +4,7 @@ import { RARITIES } from '../cards.js';
 import { buzz } from '../util.js';
 import { t } from '../i18n.js';
 import { cardHTML, rarityName } from './card.js';
-import { rise, deal as dealIn, leave, hop, turnShade, moverOf, AFTER_LEAVE } from './flight.js';
+import { rise, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE } from './flight.js';
 
 export const EPIC = 3, LEGEND = 4;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -155,21 +155,32 @@ export function swap(stage, html) {
  * the texts shown once it is turned (label: the card's new aria-label).
  * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
  * from: 'below' (it comes up from below) or 'left' (it comes in from the left, as in a battle, and the card before it,
- * if still on the stage, leaves to the right: pack opening and crafting).
+ * if still on the stage, leaves to the right: pack opening) or 'here' (the card already on the stage, face down, becomes
+ * this one: it moves to its new place with a little jump; crafting, where the card asked for is the one made).
  */
 export function deal(stage, card, { step, glow, from = 'below' }) {
   // The card floats over its shadow, as in a battle (flight.js), and jumps as it turns.
-  const leaving = swap(stage, `<div class="step">${step}</div>
-${liftHTML(cardHTML(card, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` }))}
-<div class="rname">&nbsp;</div>
+  const face = cardHTML(card, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` });
+  const head = `<div class="step">${step}</div>`, tail = `<div class="rname">&nbsp;</div>
 <div class="tag"></div>
-<div class="hint">${t('reveal.tapFlip')}</div>`);
+<div class="hint">${t('reveal.tapFlip')}</div>`;
+  const here = from === 'here' && !still() ? stage.querySelector(':scope>.rv-spot:not(.rv-gone)') : null;
+  let leaving = false, y0 = 0;
+  if (here) {
+    // The same place (its floating and shadow go on): only what is around it and the card in it change.
+    y0 = here.getBoundingClientRect().top;
+    for (const n of [...stage.childNodes]) if (n !== here) n.remove();
+    here.insertAdjacentHTML('beforebegin', head);
+    here.insertAdjacentHTML('afterend', tail);
+    here.querySelector('.rv-float').innerHTML = face;
+  } else leaving = swap(stage, head + liftHTML(face) + tail);
   const el = stage.querySelector('[data-deal]'), $s = sel => stage.querySelector(sel), spot = $s(':scope>.rv-spot:not(.rv-gone)');
   const R = RARITIES[card.rarity];
   let st = 'down';   // down | charging | up | gone
   glow();
   // From the left, a moment after the card before it started leaving, so it comes in under it, not through it.
-  if (from === 'left') dealIn(spot, -1, leaving ? AFTER_LEAVE : 0); else rise(spot);
+  if (here) settle(spot, y0 - spot.getBoundingClientRect().top);
+  else if (from === 'left') dealIn(spot, -1, leaving ? AFTER_LEAVE : 0); else rise(spot);
 
   function flip(o) {
     st = 'up';

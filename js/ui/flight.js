@@ -258,6 +258,21 @@ export function rise(box, delay = 0) {
 }
 
 /**
+ * A card that stays on the stage but whose place moved by `dy` px (what is around it changed): it goes there from
+ * where it was with a little jump, its shadow falling further at the top. Nothing when it hardly moved.
+ */
+export function settle(box, dy) {
+  const p = parts(box, true);
+  if (!p || Math.abs(dy) < 1) return;
+  move(p, [
+    { transform: tf(0, dy, 0, 1) },
+    { transform: tf(0, dy * .45 - 14, -1.2, 1.04, -6, 0), offset: .45, easing: 'ease-in-out' },
+    { transform: tf(0, 0, 0, 1) },
+  ], { duration: 560, easing: 'ease-out' });
+  p.shade.animate([{ translate: p.at }, { translate: along(p.at, 2.2), opacity: .6, offset: .45 }, { translate: p.at }], { duration: 560, easing: 'ease-out' });
+}
+
+/**
  * The card turned face up jumps a little toward you while it turns, its shadow falling further away. The jump is
  * added to the card's motion (composite 'add'): a card turned while still coming in (holding down deals the cards by
  * itself) jumps on its way instead of snapping to its place. At rest there is nothing under it to add to.

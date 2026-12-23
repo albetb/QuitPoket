@@ -16,6 +16,8 @@
 /* Rarity colours (Comune … Leggendaria): defined only here; RARITIES in cards.js points to them. They are not the
    interface colours: --r2 has the value of --good, but each changes on its own; --r3 (blue) must not look like --accent. */
 :root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#3b82f6;--r4:#8b5cf6;--r5:#e0a92a}
+/* the dust's colour (as the Epic's, but not a rarity: changed apart) */
+:root{--dust:#8b5cf6}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 /* Like a native app: a double tap never zooms (pinch still does), a long press never selects text or opens the iOS

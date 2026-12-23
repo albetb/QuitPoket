@@ -146,15 +146,22 @@ function renderCard() {
   b.classList.toggle('off', !!n);
   b.tabIndex = n ? -1 : 0;
   if (!n) {
+    // The dust as everywhere else: its symbol and the number, in its colour (no word, so no singular and plural);
+    // in words only for who does not see it.
+    const key = g.dust < cost ? 'craft.need' : 'craft.button', html = t(key, { cost: dustChip(cost), dust: dustChip(g.dust) });
     b.disabled = g.dust < cost;
-    b.textContent = t(g.dust < cost ? 'craft.need' : 'craft.button', { cost, dust: g.dust });
+    if (b.innerHTML !== html) b.innerHTML = html;
+    b.setAttribute('aria-label', t(key + 'Label', { cost, dust: g.dust }));
   }
 }
 
+/** An amount of dust in a button: its symbol and the number, in a small light pill (dust's colour on any button). */
+const dustChip = n => `<span class="dchip" aria-hidden="true">${ICONS.dust}${n}</span>`;
+
 /* ---- crafting with dust: a full screen like opening a pack ---- */
 // Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn (reveal.js).
-// The card of the confirmation floats over its shadow like the one to turn (reveal.js liftHTML), so deal() sends it off
-// to the right and the new one comes in from the left under it (their shadows one, where they cross).
+// The card of the confirmation floats over its shadow like the one to turn (reveal.js liftHTML): made, it is the card
+// to turn (deal() 'here'), moving to its new place.
 let forging = null, dealt = null;
 const forgeGlow = c => glowIn($('forgeDlg'))(c);
 
@@ -176,7 +183,7 @@ function forgeDo() {
   const c = forging;
   if (!c || !craft(c)) return $('forgeDlg').close();
   markSeen(c.id);
-  dealt = deal($('forgeStage'), c, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow, from: 'left' });
+  dealt = deal($('forgeStage'), c, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow, from: 'here' });
 }
 
 function forgeTap() {
