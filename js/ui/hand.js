@@ -9,13 +9,19 @@
 // shadow). The cards are in a layer over the whole battle screen, so they can fly into the slot; their places come
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
 // and opacity move.
-import { cardHTML, ICONS } from './card.js';
+import { cardHTML, ICONS, lean } from './card.js';
 import { held, leverOf, TUNE } from './drag.js';
 import { aim, ray, screen } from './sun.js';
 import { point, tangent } from './flight.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const GAP = 10;          // px between two cards
+// At rest the cards are held as a light fan: each over the one on its left by the coloured border only (3.2cqw,
+// card.css .front), so the values on them (.hd-val) stay clear; turned by TILT degrees a place from the middle, and
+// lower by DROP (share of the card's width) times the square of the places from the middle.
+const OVERLAP = .032;
+const TILT = 1.8;
+const DROP = .03;
+const LIFTED = 9;        // z-index of a card dragged or flying, over the hand (the hand's are 1…n, left to right)
 const BOTTOM = 14;       // px under the cards, to the bottom of the room
 const SPEED = 12;        // the hand closing on its places (per second, as in lootislife)
 const DRAG = 18;         // the dragged card closing on the finger
@@ -27,16 +33,21 @@ const share = (k, dt) => 1 - Math.exp(-k * dt);
 // RISE), so the shadow of a card dragged stays near it.
 const HAND_RISE = .8;
 
-/** Where the n cards of a hand stand in a room { x, y, w, h } (its centre and size), cards w wide: their centres. At
- *  the bottom of the room, so that above them there is room for the statistic attacked (the red bar). */
+/** Where the n cards of a hand stand in a room { x, y, w, h } (its centre and size), cards w wide: their centres and
+ *  turns (r, degrees), as a light fan. At the bottom of the room, so that above them there is room for the statistic
+ *  attacked (the red bar). */
 export function places(n, room, w) {
-  const all = n * w + (n - 1) * GAP, x0 = room.x - all / 2 + w / 2;
+  const step = w * (1 - OVERLAP), x0 = room.x - (n - 1) * step / 2, mid = (n - 1) / 2;
   const y = Math.max(room.y, room.y + room.h / 2 - w * 7 / 10 - BOTTOM);
-  return Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + GAP), y }));
+  return Array.from({ length: n }, (_, i) => ({ x: x0 + i * step, y: y + DROP * w * (i - mid) ** 2, r: TILT * (i - mid) }));
 }
 
-/** A card's width in a room for `size` cards: as wide as a share of the room allows, and as tall (5:7). */
-export const cardWidth = (room, size) => Math.max(40, Math.min((room.w - (size - 1) * GAP) / size, room.h * 5 / 7));
+/** A card's width in a room for `size` cards: the fan as wide as the room (its outer corners, turned, included), and as
+ *  tall (5:7). */
+export const cardWidth = (room, size) => {
+  const turn = size > 1 ? 1.4 * Math.sin(TILT * (size - 1) / 2 * Math.PI / 180) : 0;
+  return Math.max(40, Math.min(room.w / (1 + (size - 1) * (1 - OVERLAP) + turn), room.h * 5 / 7));
+};
 
 /** The place the dragged card would go, among n + 1 (the others and the gap): the nearest to the finger's x. */
 export function insertAt(n, room, w, fx) {
@@ -83,7 +94,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     el.innerHTML = `<span class="hd-sh"></span><div class="hd-tilt">${face(id)}</div><span class="hd-val" hidden></span>`;
     el.style.width = w + 'px';
     layer.append(el);
-    const c = { id, el, tilt: el.querySelector('.hd-tilt'), sh: el.querySelector('.hd-sh'), val: el.querySelector('.hd-val'),
+    const c = { id, el, tilt: el.querySelector('.hd-tilt'), sh: el.querySelector('.hd-sh'), val: el.querySelector('.hd-val'), art: el.querySelector('.r-4 .c-art'),
       x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0, mode: 'hand' };
     el.addEventListener('pointerdown', e => grabCard(e, c));
     cards.set(id, c);
@@ -96,7 +107,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     let k = 0;
     for (const id of order) {
       if (drag?.gap === k) k++;
-      out.set(id, { x: ps[k].x, y: ps[k].y + dy, s: 1 });
+      out.set(id, { x: ps[k].x, y: ps[k].y + dy, s: 1, r: ps[k].r, z: k + 1 });
       k++;
     }
     return out;
@@ -113,6 +124,9 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     const ox = l.x * z / c.s, oy = l.y * z / c.s; // in the card's size: on the screen as the slot's, once there
     c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
     c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
+    // A Legendary's molecule casts its shadow by the same light while the card moves (written only when it changes),
+    // so it is already the slot's as the card lands, instead of the hand's until then.
+    if (c.art) lean(c.art, 0, 0, l);
   }
 
   function frame(now) {
@@ -138,12 +152,15 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
         const to = c.mode === 'slot' ? slotAim(T) : at.get(c.id);
         if (!to) continue;
         c.x += (to.x - c.x) * a; c.y += (to.y - c.y) * a; c.s += (to.s - c.s) * a;
-        c.r *= 1 - b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
-        const near = Math.hypot(to.x - c.x, to.y - c.y) < .4 && Math.abs(to.s - c.s) < .002 && Math.abs(c.r) + Math.abs(c.rx) + Math.abs(c.ry) < .05;
+        const r = to.r ?? 0;
+        c.r += (r - c.r) * b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
+        // Over the one on its left, under the one on its right (not while it is still coming back over them).
+        if (to.z && c.el.style.zIndex != LIFTED && c.el.style.zIndex != to.z) c.el.style.zIndex = to.z;
+        const near = Math.hypot(to.x - c.x, to.y - c.y) < .4 && Math.abs(to.s - c.s) < .002 && Math.abs(c.r - r) + Math.abs(c.rx) + Math.abs(c.ry) < .05;
         if (near) {
-          c.x = to.x; c.y = to.y; c.s = to.s; c.r = c.rx = c.ry = c.lift = 0;
+          c.x = to.x; c.y = to.y; c.s = to.s; c.r = r; c.rx = c.ry = c.lift = 0;
           if (c.mode === 'slot') { arrive(c); continue; }
-          c.el.style.zIndex = ''; // back in its place: no longer over the others
+          c.el.style.zIndex = to.z; // back in its place: no longer over the others
         }
         else moving = true;
       }
@@ -152,7 +169,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     // Something changed during the frame (a card landed and the hand goes down): one more.
     raf = moving || dirty ? requestAnimationFrame(frame) : 0;
     // All still: the Legendary molecules' shadows from where each card stands (once, not while they move).
-    if (!raf) for (const c of cards.values()) aim(c.el, { x: org.left + c.x, y: org.top + c.y });
+    if (!raf) for (const c of cards.values()) { aim(c.el, { x: org.left + c.x, y: org.top + c.y }); if (c.art) lean(c.art, 0, 0); }
   }
   const run = () => { dirty = true; if (!raf && room) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
@@ -162,27 +179,29 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
    * A flight from where card c is to `to` ({ x, y, s }), as the cards flying into a deck (flight.js) do it: the card
    * turns to lie along its way (either end first, so it never turns round) and leans back in 3D, lifted off its
    * shadow; it grows or shrinks to the size it goes to. The way is a single bend, never an S: out of the hand it rises
-   * straight up and then turns toward the slot; back into the hand it heads for it and comes down straight.
+   * up, already a little toward the slot (a low arc, more direct), and then turns toward it; back into the hand it heads for it and comes down straight.
    */
   function flight(c, to, done) {
     const a = { x: c.x, y: c.y }, dx = to.x - a.x, dy = to.y - a.y;
     const side = Math.sign(dx) || 1, dirY = Math.sign(dy) || -1;
     const p = done === 'slot'
-      ? [a, { x: a.x, y: a.y + dy * .45 }, { x: to.x - dx * .3, y: to.y - dy * .3 }, to]
+      ? [a, { x: a.x + dx * .12, y: a.y + dy * .41 }, { x: to.x - dx * .31, y: to.y - dy * .31 }, to]
       : [a, { x: a.x + dx * .3, y: a.y + dy * .3 }, { x: to.x, y: to.y - dy * .45 }, to];
     c.mode = 'fly';
-    c.el.style.zIndex = 2;
-    c.fly = { path: p, s0: c.s, s1: to.s, side, dirY, done, t0: performance.now() };
+    c.el.style.zIndex = LIFTED;
+    c.fly = { path: p, s0: c.s, s1: to.s, r0: c.r, r1: to.r ?? 0, side, dirY, done, t0: performance.now() };
   }
   function flyAt(f, e) {
-    const p = point(f.path, e), env = Math.sin(Math.PI * e), out = { x: p.x, y: p.y, s: (f.s0 + (f.s1 - f.s0) * e) * (1 + .05 * env), lift: .8 * env, r: 0, rx: 0, ry: 0 };
+    // Its turn in the fan (from the one it leaves to the one it goes to, none in the slot) under the turn of the flight.
+    const p = point(f.path, e), env = Math.sin(Math.PI * e), base = f.r0 + (f.r1 - f.r0) * e;
+    const out = { x: p.x, y: p.y, s: (f.s0 + (f.s1 - f.s0) * e) * (1 + .05 * env), lift: .8 * env, r: base, rx: 0, ry: 0 };
     if (reduce) return out;
     const tg = tangent(f.path, e);
     let r = Math.atan2(tg.y, tg.x) * 180 / Math.PI + 90;
     while (r > 90) r -= 180;
     while (r < -90) r += 180;
     // Along its way in the middle of the flight, straight again as it lands.
-    return { ...out, r: r * env, rx: 14 * env * -f.dirY, ry: -12 * f.side * env };
+    return { ...out, r: base + r * env, rx: 14 * env * -f.dirY, ry: -12 * f.side * env };
   }
 
   function arrive(c) {
@@ -224,7 +243,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     c.mode = 'drag';
     c.el.classList.add('held');
     // Over the other cards while held, and until it is back in its place.
-    c.el.style.zIndex = 2;
+    c.el.style.zIndex = LIFTED;
     const off = { x: f.x - c.x, y: f.y - c.y };
     drag = { c, from, off, lever: leverOf(off, w * c.s, w * 7 / 5 * c.s), finger: f, gap: from };
     order = order.filter(id => id !== c.id);
@@ -298,7 +317,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
         order.push(id);
         const c = make(id), p = at[Math.min(order.length - 1, at.length - 1)];
         // A new card waits under its place, off the screen, and comes up with the hand.
-        Object.assign(c, { x: p.x, y: p.y + slideAt(performance.now()) });
+        Object.assign(c, { x: p.x, y: p.y + slideAt(performance.now()), r: p.r });
         draw(c);
       }
       for (const c of cards.values()) c.el.style.width = w + 'px';

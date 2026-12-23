@@ -47,9 +47,11 @@ export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift 
 // ---- Special events (events.js) ----
 // Gifts for whoever opens the app between `from` and `to` (day keys, both included; no `to` = one day), once each.
 // id: never reused (it marks the event as taken). Gifts: packs (extra), dust. need: a condition in events.NEEDS.
+// until: 'HH:MM' local time at which the event ends on its last day (no until = until midnight).
 // Texts: 'event.<id>.title' and 'event.<id>.text' ({packs}, {dust}) in every locale.
 export const EVENTS = [
   { id: 'test-thanks', from: '2026-12-22', to: '2026-12-22', packs: 3, dust: 25 },
+  { id: 'update-sorry', from: '2026-12-23', to: '2026-12-23', until: '17:00', packs: 1 },
 ];
 
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----

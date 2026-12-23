@@ -239,6 +239,10 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 - Il volo dalla mano allo slot e ritorno è come quello nei mazzi: su un arco, la carta si gira lungo la sua strada e
   si inclina in 3D, poi si raddrizza arrivando. Le carte rimaste scivolano giù (in un tempo fisso, non con il lerp:
   partirebbe troppo veloce) mentre la carta vola.
+  Verso lo slot l'arco è basso (23/12/2026): la carta sale già un po' verso lo slot invece che dritta in su, più diretta.
+- A riposo la mano è un ventaglio leggero (23/12/2026): carte più grandi con gli stessi margini ai lati, ognuna sopra
+  quella alla sua sinistra solo per il bordo colorato (il valore sopra resta ben visibile), quelle ai lati girate di
+  1,8° verso l'esterno e un po' più in basso (`OVERLAP`, `TILT`, `DROP` in `ui/hand.js`).
 - In difesa la barra rossa sta a metà tra il messaggio e le carte della mano.
 - Da provare a **390×844** e **320×568**. A 320 una carta della mano è larga circa 95 px: il nome e le icone delle
   statistiche devono restare leggibili (eventualmente con una versione più semplice della carta, come `mode: 'flat'`).

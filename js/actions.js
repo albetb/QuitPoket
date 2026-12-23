@@ -35,7 +35,7 @@ function sync(now = Date.now()) {
   offer = settleWeeks(state.game, key(now), { base: state.cfg.base, startK: startKey(), countOn });
   gift = holidayGift(state.game, key(now));
   // Special events only after the packs tab has been explained (the end of the first run).
-  event = state.setup.packsIntro ? eventToday(state.game, key(now)) : null;
+  event = state.setup.packsIntro ? eventToday(state.game, key(now), undefined, undefined, now) : null;
 }
 
 /** Today's holiday gift ({id, day}, see holidays.js), or null. */

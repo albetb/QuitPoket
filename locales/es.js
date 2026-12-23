@@ -132,6 +132,8 @@ export default {
   'event.gift.packs': { one: 'sobre', other: 'sobres' },
   'event.gift.dust': 'polvo',
   'event.gotDust': '¡+{n} de polvo!',
+  'event.update-sorry.title': 'Estamos actualizando la app',
+  'event.update-sorry.text': 'Estamos actualizando QuitPoket y sentimos si notas alguna molestia. Para compensarlo, aquí tienes un sobre de regalo.',
   'event.test-thanks.title': '¡Gracias por tus pruebas!',
   'event.test-thanks.text': 'Estás probando QuitPoket antes que nadie, y cada cosa que nos cuentas lo mejora. Para darte las gracias, aquí tienes un pequeño regalo.',
 

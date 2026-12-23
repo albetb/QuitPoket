@@ -135,7 +135,10 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   mostra "+N pacchetti extra!", come le feste; con solo polvere resta dov'è e mostra "+N polvere!".
 - Ordine: gli eventi non appaiono prima della fine del primo avvio (spiegazione della tab Pacchetti vista) e
   aspettano la festa e la scelta della domenica. Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
+- Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, a mezzanotte).
+  Il popup già aperto resta e il regalo si può prendere; dopo quell'ora non ne compaiono di nuovi.
 - Primo evento: **"Grazie per i tuoi test!"**, solo il 22/12/2026, 3 pacchetti e 25 polvere.
+- **"Stiamo aggiornando l'app"** (`update-sorry`): 23/12/2026 fino alle 17:00, 1 pacchetto, con le scuse per i disagi.
 
 ## Benvenuto e primo avvio
 

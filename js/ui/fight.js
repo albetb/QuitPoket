@@ -19,7 +19,7 @@ import { ENEMIES, BOSS } from '../enemies.js';
 import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, ICONS, statName } from './card.js';
+import { cardHTML, packHTML, ICONS, statName, leanStyle } from './card.js';
 import { still, glowIn } from './reveal.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
 import { aimAll, ray, grow, screen, FIELD_Z } from './sun.js';
@@ -433,6 +433,11 @@ function pickPile(key, k) {
       // and shrinks), so it lands where the slot's own shadow is. Its blur is the slot's once the card is as small.
       const sh = c.el.querySelector('.pl-sh'), z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0, S = screen();
       if (sh) sh.style.filter = `blur(${(7 / s1).toFixed(1)}px)`;
+      // A Legendary's molecule casts its shadow by the same light on the way: from the pile's (its --sx, --sy) to the
+      // slot's, so it does not change as the card lands.
+      const mol = c.el.querySelector('.r-4 .c-art>svg'), mols = [], cs = getComputedStyle(c.el);
+      const l0 = ray(a, S.w, S.h);
+      const d0 = { x: (parseFloat(cs.getPropertyValue('--sx')) || 0) - l0.x, y: (parseFloat(cs.getPropertyValue('--sy')) || 0) - l0.y };
       for (let i = 0; i <= 24; i++) {
         const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
         const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = -6 * side * env;
@@ -441,9 +446,11 @@ function pickPile(key, k) {
         frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y - 2 * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
         const h = z0 + (FIELD_Z - z0) * e + FIELD_Z * env, l = ray(q, S.w, S.h), t = -rz * Math.PI / 180;
         const k = 1 + .15 * e, ox = l.x * h * k / sc, oy = (l.y * h * k + 2 * e) / sc; // not up with the card: it stays on the ground
+        if (mol) mols.push(leanStyle(true, 0, 0, { x: l.x + d0.x * (1 - e), y: l.y + d0.y * (1 - e) }).mol);
         shades.push({ translate: `${(ox * Math.cos(t) - oy * Math.sin(t)).toFixed(2)}px ${(ox * Math.sin(t) + oy * Math.cos(t)).toFixed(2)}px`, scale: (grow(h) * (1 - .0175 * e)).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
       }
       sh?.animate(shades, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
+      mol?.animate(mols, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
       // It lands when the animation ends, or at the latest a moment after its time (as fly() in flight.js); not in a
       // battle closed meanwhile.
       let done = false;

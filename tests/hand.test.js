@@ -180,15 +180,21 @@ test('hand enemies: the battles get harder in order, the bosses are the hardest'
   assert.ok(rates[0] > 0.9);
 });
 
-test('hand on screen: the cards side by side, centred, the same size with fewer; the gap goes nearest the finger', async () => {
+test('hand on screen: a light fan, centred, overlapping by the border only, the same size with fewer; the gap goes nearest the finger', async () => {
   const { places, cardWidth, insertAt } = await import('../js/ui/hand.js');
-  const room = { x: 200, y: 100, w: 360, h: 200 };
+  const room = { x: 200, y: 100, w: 360, h: 300 };
   const w = cardWidth(room, 3);
-  assert.ok(w <= (360 - 20) / 3 && w <= 200 * 5 / 7);
+  assert.ok(w > 360 / 3 && w <= 300 * 5 / 7); // larger than three side by side
   const three = places(3, room, w), one = places(1, room, w);
   assert.equal(three[1].x, 200);
   assert.equal(one[0].x, 200);
-  assert.ok(three[1].x - three[0].x >= w); // no overlap
+  assert.equal(one[0].r, 0);
+  // over the next by its coloured border (3.2% of the width), no more
+  assert.ok(Math.abs(w - (three[1].x - three[0].x) - .032 * w) < 1e-9);
+  // the fan: the outer ones turned outward, a little lower; the outer corners within the room
+  assert.ok(three[0].r < 0 && three[2].r > 0 && three[1].r === 0 && three[0].y > three[1].y && three[0].y === three[2].y);
+  const half = (w / 2) * Math.cos(three[2].r * Math.PI / 180) + (w * .7) * Math.sin(three[2].r * Math.PI / 180);
+  assert.ok(three[2].x + half <= 380 + 1e-9 && three[0].x - half >= 20 - 1e-9);
   assert.equal(insertAt(2, room, w, three[0].x - 30), 0);
   assert.equal(insertAt(2, room, w, three[1].x + 5), 1);
   assert.equal(insertAt(2, room, w, 999), 2);

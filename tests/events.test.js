@@ -22,6 +22,14 @@ test('events: only between from and to, both included; no to = one day', () => {
   assert.equal(eventToday({ ...g, events: { a: '2027-01-10' } }, '2027-01-12', EV, NEEDS), null);
 });
 
+test('events: until ends the event at that local time on its last day', () => {
+  const ev = [{ id: 'u', from: '2027-01-10', to: '2027-01-11', until: '17:00', packs: 1 }];
+  const at = (d, h, m) => new Date(2027, 0, d, h, m).getTime();
+  assert.equal(eventToday(game(), '2027-01-10', ev, NEEDS, at(10, 23, 59)).id, 'u');   // not the last day: no limit
+  assert.equal(eventToday(game(), '2027-01-11', ev, NEEDS, at(11, 16, 59)).id, 'u');
+  assert.equal(eventToday(game(), '2027-01-11', ev, NEEDS, at(11, 17, 0)), null);
+});
+
 test('events: taken once, gifts within the limits', () => {
   const g = { ...game(), extra: MAX_EXTRA - 1, dust: 5 };
   const e = eventToday(g, '2027-01-10', EV, NEEDS);
