@@ -22,7 +22,7 @@ export const ENEMIES = [
 
 // The last battle: one boss a day, in turn (3 Legendary, 5 Epic, 2 Rare each).
 export const BOSSES = [
-  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 55, 33, 38, 25, 63, 11, 94] },
+  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 55, 33, 38, 25, 63, 11, 14] },
   { id: 'nicotine', ai: 'smart', cards: [29, 80, 7, 1, 9, 17, 79, 64, 13, 14] },
   { id: 'ashtray', ai: 'smart', cards: [21, 29, 31, 56, 36, 70, 81, 33, 104, 54] },
 ];
@@ -61,7 +61,7 @@ export const HAND_ENEMIES = [
   { id: 'cloud', ai: 'smart', cards: [33, 64, 55, 29, 69, 63, 108, 83] },
 ];
 export const HAND_BOSSES = [
-  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 33, 38, 63, 11, 94] },
+  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 33, 38, 63, 11, 14] },
   { id: 'nicotine', ai: 'smart', cards: [29, 80, 7, 9, 79, 64, 13, 14] },
   { id: 'ashtray', ai: 'smart', cards: [21, 29, 31, 56, 70, 81, 104, 54] },
 ];

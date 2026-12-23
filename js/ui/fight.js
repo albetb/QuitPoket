@@ -18,7 +18,7 @@ import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still, glowIn } from './reveal.js';
-import { fly, deal, hop, pulse, turnShade } from './flight.js';
+import { fly, deal, hop, pulse, turnShade, point, tangent } from './flight.js';
 import { makeHand } from './hand.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
@@ -223,6 +223,9 @@ function layPile() {
   cards.forEach((c, i) => { c.style.width = w + 'px'; c.style.top = top + i * w * sk + 'px'; });
 }
 
+const ease = u => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
+const PILE_IN = 460, PILE_FLY = 520, PILE_OUT = 420;
+
 function choosePile() {
   phase = 'card';
   $('ftMsg').textContent = t('fight.pick');
@@ -230,27 +233,76 @@ function choosePile() {
   $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(b.hand.p)}</div>`;
   for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(+c.dataset.id);
   layPile();
+  // The cards come up from under the screen, one after the other (the first, in front, first).
+  if (still()) return;
+  [...$('ftPile').children].forEach((c, i) => {
+    const r = c.getBoundingClientRect();
+    c.animate([{ transform: `translateY(${innerHeight - r.top + 20}px)` }, { transform: 'none' }],
+      { duration: PILE_IN, delay: i * 70, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' });
+  });
 }
 
-/** A statistic tapped on a card of the pile: the button lights up, the pile goes, the card comes into your slot with
- *  its statistic as the bar of the normal mode; the computer defends seeing it. */
+/** A statistic tapped on a card of the pile: the button lights up; the card flies into your slot getting smaller
+ *  (the way the hand's cards fly: one bend, turned along its way in the middle, straight as it lands) while the
+ *  others slide down off the screen; the slots are back meanwhile, and under them the bar of the statistic, as in the
+ *  normal mode. The computer defends seeing your card. */
 function pickPile(id, k) {
   if (phase !== 'card' || b.att !== 'p') return;
   phase = 'reveal';
   buzz(20);
-  $('ftPile').querySelector(`[data-card="${id}"][data-stat="${k}"]`)?.classList.add('pick');
-  $('ftPile').classList.add('go');
+  const pile = $('ftPile');
+  pile.querySelector(`[data-card="${id}"][data-stat="${k}"]`)?.classList.add('pick');
+  pile.classList.add('go');
   move = { a: id, stat: k };
-  later(still() ? 0 : 220, () => {
+  move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
+  later(still() ? 0 : 160, () => {
+    // The pile's cards leave the layout where they are (over the battle, in the flights' layer), so that the slots
+    // coming back do not move them.
+    const layer = $('ftFly'), L = layer.getBoundingClientRect();
+    const cards = [...pile.children].map(c => {
+      const r = c.getBoundingClientRect();
+      Object.assign(c.style, { left: r.left - L.left + 'px', top: r.top - L.top + 'px', width: r.width + 'px', translate: 'none' });
+      layer.append(c);
+      return { el: c, r, mine: +c.dataset.id === id };
+    });
     $('fight').classList.remove('pile');
     $('ftMsg').textContent = '';
     $('ftAct').innerHTML = `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`;
-    $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
-    deal($('ftMe'), -1);
-    later(still() ? 0 : 600, () => $('ftHoleMe').classList.add('full'));
-    move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
-    later(450, () => foeCard(move.d));
-    later(1150, () => reveal(k));
+    pin($('ftAct').querySelector('.ft-bars'));
+    const land = () => {
+      $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
+      $('ftHoleMe').classList.add('full');
+      later(150, () => foeCard(move.d));
+      later(850, () => reveal(k));
+    };
+    if (still()) { for (const c of cards) c.el.remove(); return land(); }
+    const to = $('ftMe').getBoundingClientRect();
+    for (const c of cards) {
+      if (!c.mine) {
+        c.el.animate([{ transform: 'none' }, { transform: `translateY(${innerHeight - c.r.top + 20}px)` }],
+          { duration: PILE_OUT, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).onfinish = () => c.el.remove();
+        continue;
+      }
+      c.el.style.zIndex = 9; // over the others, which slide down across its way
+      const a = { x: c.r.left + c.r.width / 2, y: c.r.top + c.r.height / 2 }, z = { x: to.left + to.width / 2, y: to.top + to.height / 2 };
+      const dx = z.x - a.x, dy = z.y - a.y, side = Math.sign(dx) || 1;
+      const path = [a, { x: a.x, y: a.y + dy * .45 }, { x: z.x - dx * .3, y: z.y - dy * .3 }, z];
+      const s1 = to.width / c.r.width, frames = [];
+      for (let i = 0; i <= 24; i++) {
+        const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e), tg = tangent(path, e);
+        let r = Math.atan2(tg.y, tg.x) * 180 / Math.PI + 90;
+        while (r > 90) r -= 180;
+        while (r < -90) r += 180;
+        const sc = (1 + (s1 - 1) * e) * (1 + .05 * env);
+        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y).toFixed(1)}px) rotate(${(r * env).toFixed(1)}deg) rotateX(${(14 * env).toFixed(1)}deg) rotateY(${(-12 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+      }
+      // It lands when the animation ends, or at the latest a moment after its time (as fly() in flight.js); not in a
+      // battle closed meanwhile.
+      let done = false;
+      const mine = b, end = () => { if (done) return; done = true; c.el.remove(); if (b === mine) land(); };
+      c.el.animate(frames, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' }).onfinish = end;
+      later(PILE_FLY + 250, end);
+    }
   });
 }
 
@@ -378,6 +430,7 @@ function planOf(res, potBefore) {
 }
 
 function reveal(k) {
+  (window.__rv ||= []).push([b.turn, phase, JSON.stringify(move), new Error().stack.split('\n').slice(2, 6).join(' | ')]); // DEBUG
   let res;
   const potBefore = b.pot.length * 2;
   if (cfg.hand) {

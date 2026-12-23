@@ -9,6 +9,7 @@
 //   addict: FDA AD 3 + abbreviated list
 //   column "valori" overrides a level: "heart=~4" is an estimate (striped bar), "addict=6" a fixed value.
 // Rarity: cards ranked by total score; top 5 R5, next 20 R4, then 28 R3, 29 R2, 29 R1.
+// Ties: more points outside cancer first (cancer is the most common statistic, so the weakest), then highest value.
 // Column "rarita" (1-5) forces a card's rarity; quotas still hold.
 // Column "famiglia": the chemical family's id (e.g. aldehydes); its name is a text of the interface ('family.<id>').
 //
@@ -92,7 +93,7 @@ const cards = rows.map(r => {
       ...(r.iarc !== '-' ? [{ id: 'iarc', url: IARC_URL }] : []),
       ...(r.carc !== '-' || r.repr !== '-' || +r.inal ? [{ id: 'clp', url: CLP_URL }] : []),
     ],
-    _score: total, _max: max, _rid: r.ridotta === 'si', _force: r.rarita ? +r.rarita - 1 : null,
+    _score: total, _other: total - stats.cancer, _max: max, _rid: r.ridotta === 'si', _force: r.rarita ? +r.rarita - 1 : null,
   };
 });
 
@@ -101,7 +102,7 @@ const left = [...QUOTA];
 for (const c of cards) if (c._force !== null) { c.rarity = c._force; left[c._force]--; }
 if (left.some(n => n < 0)) throw new Error('Troppe rarità forzate per una quota');
 const free = cards.filter(c => c._force === null)
-  .sort((a, b) => b._score - a._score || b._max - a._max || b._rid - a._rid || a.id - b.id);
+  .sort((a, b) => b._score - a._score || b._other - a._other || b._max - a._max || b._rid - a._rid || a.id - b.id);
 let i = 0;
 for (let r = 4; r >= 0; r--) for (let k = 0; k < left[r]; k++) free[i++].rarity = r;
 
@@ -110,7 +111,7 @@ const MOL = JSON.parse(fs.readFileSync(new URL('../data/molecole.json', import.m
 const missing = cards.filter(c => !MOL[c.id]).map(c => c.id);
 if (missing.length) console.warn('Senza struttura (npm run molecole):', missing.join(', '));
 const PUBCHEM = cid => ({ id: 'pubchem', url: `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}` });
-const out = cards.map(({ _score, _max, _rid, _force, ...c }) => ({
+const out = cards.map(({ _score, _other, _max, _rid, _force, ...c }) => ({
   ...c, sources: [...c.sources, ...(MOL[c.id]?.cid ? [PUBCHEM(MOL[c.id].cid)] : [])], score: _score, mol: MOL[c.id],
 }));
 // One card per line: readable diffs without spreading the coordinates over thousands of lines.

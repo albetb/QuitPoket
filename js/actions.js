@@ -24,10 +24,9 @@ let gift = null;    // today's holiday gift, while it is still to take
 let event = null;   // today's special event, while it is still to take
 
 /** Recount, bring the timer and the Sunday bonus up to now, no save. The game exists only once settings were saved. */
-function sync() {
+function sync(now = Date.now()) {
   recount();
   if (!state.setup.done) return;
-  const now = Date.now();
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
   state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
@@ -87,12 +86,15 @@ export function update() {
 
 /** Apply a change to the data and report how much it moved the timer. */
 function change(fn) {
-  sync();                              // time passing alone is not a "jump"
+  // Both sides are measured at the same instant: time passing alone is not a "jump" (the few ms
+  // between two clocks came out as a gain, shown rounded up as "−1 min" after saving the settings).
+  const now = Date.now();
+  sync(now);
   const before = state.game ? total(state.game) : null;
   fn();
+  sync(now);
+  const jump = before === null || !state.game ? 0 : total(state.game) - before;
   update();
-  if (before === null || !state.game) return;
-  const jump = total(state.game) - before;
   if (Math.abs(jump) > 1e-6) for (const f of listeners) f(jump);
 }
 

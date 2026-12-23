@@ -108,13 +108,13 @@ Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa c
 | # | Nemico | Famiglia | Carte | Rarità C/NC/R/E/L |
 |---|---|---|---|---|
 | 1 | **La Griglia** | ammine che si formano anche cuocendo la carne alla brace | IQ, PhIP, Glu-P-1, Glu-P-2, Trp-P-1, Trp-P-2, A-α-C, MeA-α-C, Acetammide, Acido caffeico | 9/1/0/0/0 |
-| 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Ciclopenta[cd]pirene, Dibenzo[a,h]pirene, Dibenzo[a,i]pirene, Naftalene | 0/3/7/0/0 |
-| 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di etile, di isoamile, di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 1/9/0/0/0 |
-| 4 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NMEA, NPIP, NPYR, NSAR, NNK, NNN | 4/4/2/0/0 |
+| 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Ciclopenta[cd]pirene, Dibenzo[a,h]pirene, Dibenzo[a,i]pirene, Naftalene | 0/5/5/0/0 |
+| 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di etile, di isoamile, di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 0/10/0/0/0 |
+| 4 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NMEA, NPIP, NPYR, NSAR, NNK, NNN | 7/1/2/0/0 |
 | 5 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Crotonaldeide, Furfurale, Diacetile, 2,3-Pentandione, Furano, Ammoniaca | 0/3/5/2/0 |
-| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, o-Toluidina, Benzo[a]pirene, Aflatossina B1, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/5/4/1 |
-| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Stirene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene, Cresoli | 0/2/6/2/0 |
-| 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Cromo, Piombo, Nichel, Cobalto, Mercurio, Selenio, Arsenico, Berillio, Polonio-210, Uranio-238 | 0/2/1/7/0 |
+| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, o-Toluidina, Benzo[a]pirene, Aflatossina B1, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/7/2/1 |
+| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Stirene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene, Cresoli | 0/0/6/4/0 |
+| 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Cromo, Piombo, Nichel, Cobalto, Mercurio, Selenio, Arsenico, Berillio, Polonio-210, Uranio-238 | 0/1/2/7/0 |
 | 9 | **La Nube** | i gas e i vapori del fumo | Monossido di carbonio, Acido cianidrico, Ossido di etilene, 1,3-Butadiene, Acroleina, Isoprene, Idrazina, Uranio-235, 2-Nitropropano, Anabasina | 0/2/1/5/2 |
 | 10 | **Il boss del giorno** | il meglio di tutto: tre boss, uno al giorno | vedi sotto | 0/0/2/5/3 |
 
@@ -122,9 +122,11 @@ Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa c
 
 | Boss | Perché il nome | EN / ES | Leggendarie | Epiche | Rare |
 |---|---|---|---|---|---|
-| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Acroleina, Benzene, Cadmio | Ossido di etilene, Monossido di carbonio, Cobalto, Benzo[a]pirene, Idrazina | 4-Amminobifenile, Fenolo |
+| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Acroleina, Benzene, Cadmio | Ossido di etilene, Monossido di carbonio, Cobalto, Benzo[a]pirene, Idrazina | 4-Amminobifenile, Ammoniaca |
 | **Baronessa Nicotina** | l'unico dei tre con la Nicotina, più l'Acetaldeide che ne rafforza l'effetto | Baroness Nicotine / Baronesa Nicotina | 1,3-Butadiene, Nicotina, Acroleina | Acetaldeide, Acrilonitrile, Arsenico, Nichel, Acido cianidrico | 2-Naftilammina, Ammoniaca |
 | **Lord Posacenere** | il più "pesante": Cadmio, Cromo, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Benzene, 1,3-Butadiene, Cadmio | Formaldeide, Cromo, Piombo, Nitrobenzene, Monossido di carbonio | o-Toluidina, Glicole etilenico |
+
+Nota (23/12/2026): con le nuove rarità il Fenolo è diventato Epico, e in Don Ciminiera l'ha sostituito l'Ammoniaca (anche nella variante "Mano di 3"), per tenere 3 Leggendarie, 5 Epiche e 2 Rare.
 
 Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app sul tabacco).
 

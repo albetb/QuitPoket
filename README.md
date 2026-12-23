@@ -127,8 +127,8 @@ formula di PubChem coincida con quella del foglio.
 ### Rarità
 
 Le carte sono ordinate per punteggio totale (somma delle cinque statistiche): le prime 5 sono Leggendarie, le 20
-successive Epiche, poi 28 Rare, 29 Non comuni e 29 Comuni. A pari punteggio conta il valore più alto, poi la lista
-ridotta.
+successive Epiche, poi 28 Rare, 29 Non comuni e 29 Comuni. A pari punteggio vince chi ha più punti fuori dal
+cancro (la statistica più diffusa, quindi la più debole), poi il valore più alto, poi la lista ridotta.
 
 ### Fonti
 

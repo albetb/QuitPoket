@@ -160,7 +160,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   Il conteggio riparte da ogni Leggendaria trovata in un pacchetto (anche quella del benvenuto), non da quelle
   create con la polvere. Non si mostra all'utente. Le partite già in corso iniziano a contare dal 21/12/2026.
 - Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **29 / 29 / 28 / 20 / 5**,
-  assegnate per classifica di pericolosità (somma delle 5 statistiche). Correzioni a mano possibili dalla colonna
+  assegnate per classifica di pericolosità (somma delle 5 statistiche). A pari punteggio vince chi ha più punti
+  fuori dal cancro: il cancro è la statistica più diffusa, quindi la più debole (dal 23/12/2026; 16 carte hanno
+  cambiato rarità). Chi ha già una carta la tiene con la rarità nuova; la polvere già ricevuta non cambia. Correzioni a mano possibili dalla colonna
   `rarita` del foglio; per ora nessuna.
 - Simulazione: l'album si completa in circa 400 pacchetti con la polvere (≈4,5 mesi a 3 al giorno), circa 970 senza.
 
