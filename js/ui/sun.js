@@ -12,14 +12,20 @@
 // shadow on the card (card.css). What moves every frame (a card carried, flying, in the hand) computes its own
 // shadow from ray() and writes the translate itself. A grid's cards have their shadows in one layer (shadeGrid()).
 
-/** x, y: where the sun stands over the screen (shares of its width and height); high: its height (px); far: the
- *  distance (px) past which a shadow grows no longer (softly), so a wide screen does not stretch them. The same
- *  numbers are in base.css (--sun-high) and in the grids' keyframes (card.css): tests/sun.test.js checks them. */
-export const SUN = { x: .5, y: .12, high: 2200, far: 700 };
+/** x, y: where the sun stands over the screen (shares of its width and height); album: its y in the collection's
+ *  card detail, lower, so the shadows there are shorter and do not cover the text under the card;
+ *  high: its height (px); far: the distance (px) past which a shadow grows no longer (softly), so a wide screen does
+ *  not stretch them. The same numbers are in base.css (--sun-high) and in the grids' keyframes (card.css):
+ *  tests/sun.test.js checks them. */
+export const SUN = { x: .5, y: .12, album: .35, high: 2200, far: 700 };
 
-/** The direction of the shadow of an object whose centre is at p, on a screen w × h: px of shadow per px of height. */
-export function ray(p, w, h) {
-  const dx = p.x - w * SUN.x, dy = p.y - h * SUN.y, d = Math.hypot(dx, dy);
+/** The height (px) of a card on the battle field: .ft-shade's --z (duel.css), for the cards flown to it. */
+export const FIELD_Z = 120;
+
+/** The direction of the shadow of an object whose centre is at p, on a screen w × h: px of shadow per px of height.
+ *  `sy`: where the sun is up and down (SUN.y, or SUN.album in the collection). */
+export function ray(p, w, h, sy = SUN.y) {
+  const dx = p.x - w * SUN.x, dy = p.y - h * sy, d = Math.hypot(dx, dy);
   const k = d > 1e-6 ? SUN.far * Math.tanh(d / SUN.far) / d : 1;
   return { x: dx * k / SUN.high, y: dy * k / SUN.high };
 }
@@ -37,12 +43,12 @@ export const screen = () => ({ w: document.documentElement.clientWidth, h: inner
 export const AIMED = '.bigpack,.ft-lift,.rv-lift';
 
 const n4 = v => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4);
-/** Give `el` the direction of the light where it stands (its box, or `at` when given: a rect or a centre). Writes
- *  only what changed. Returns the direction. */
-export function aim(el, at = el.getBoundingClientRect()) {
+/** Give `el` the direction of the light where it stands (its box, or `at` when given: a rect or a centre; `sy` as
+ *  for ray()). Writes only what changed. Returns the direction. */
+export function aim(el, at = el.getBoundingClientRect(), sy = SUN.y) {
   if ('width' in at && !at.width && !at.height) return null; // not shown (a hidden tab): aimed when it is
   const s = screen(), p = 'x' in at && !('width' in at) ? at : { x: at.left + at.width / 2, y: at.top + at.height / 2 };
-  const r = ray(p, s.w, s.h), x = n4(r.x), y = n4(r.y), st = el.style;
+  const r = ray(p, s.w, s.h, sy), x = n4(r.x), y = n4(r.y), st = el.style;
   if (st.getPropertyValue('--sx') !== x) st.setProperty('--sx', x);
   if (st.getPropertyValue('--sy') !== y) st.setProperty('--sy', y);
   return r;

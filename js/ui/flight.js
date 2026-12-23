@@ -7,12 +7,12 @@
 // turns smoothly turns the card smoothly; the more it has to turn, the longer the handles, so the arc widens to give
 // it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
 import { leanStyle } from './card.js';
-import { aim, ray, screen } from './sun.js';
+import { aim, ray, screen, FIELD_Z } from './sun.js';
 
 /** How long a card takes to fly into a deck, and a small one from the pot (ms). */
 export const FLY_MS = 640, MINI_MS = 480;
-// The height (px, sun.js) of a card leaving the field, as on it (.ft-shade); in the air it rises to 3.5 times that.
-const FL_Z = 120;
+// A card leaving the field starts from its height there (sun.js); in the air it rises to 3.5 times that.
+const FL_Z = FIELD_Z;
 // Perspective of the 3D tilts, in the card's own pixels.
 const PERSP = 700;
 

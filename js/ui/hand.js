@@ -45,11 +45,12 @@ export function insertAt(n, room, w, fx) {
 
 /**
  * The hand, in `layer` (positioned over the battle screen). size: cards in a full hand. card(id) -> the card.
+ * face(id) -> the card's HTML (by default the card, flat; between two phones with its mark).
  * target(): the slot's rectangle (getBoundingClientRect). on: { play(id): it left the hand toward the slot,
  * arrive(id): it reached the slot (the battle draws it there, the hand drops it), back(id): a card taken back from
  * the slot }.
  */
-export function makeHand(layer, { size, card, target, on }) {
+export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { mode: 'flat' }), target, on }) {
   let cards = new Map(), order = [], room = null, w = 0, down = true, enabled = false, raf = 0, last = 0, dirty = false;
   // For the shadows (sun.js): where the layer is on the screen, the screen, and the shadows' height at rest (--z);
   // read with the room, not at every frame.
@@ -76,7 +77,7 @@ export function makeHand(layer, { size, card, target, on }) {
     const el = document.createElement('div');
     el.className = 'hd-c';
     el.dataset.id = id;
-    el.innerHTML = `<span class="hd-sh"></span><div class="hd-tilt">${cardHTML(card(id), { mode: 'flat' })}</div><span class="hd-val" hidden></span>`;
+    el.innerHTML = `<span class="hd-sh"></span><div class="hd-tilt">${face(id)}</div><span class="hd-val" hidden></span>`;
     el.style.width = w + 'px';
     layer.append(el);
     const c = { id, el, tilt: el.querySelector('.hd-tilt'), sh: el.querySelector('.hd-sh'), val: el.querySelector('.hd-val'),
@@ -102,11 +103,11 @@ export function makeHand(layer, { size, card, target, on }) {
     const h = w * 7 / 5;
     c.el.style.transform = `translate(${(c.x - w / 2).toFixed(2)}px,${(c.y - h / 2).toFixed(2)}px) rotate(${c.r.toFixed(3)}deg) scale(${c.s.toFixed(4)})`;
     c.tilt.style.transform = c.rx || c.ry ? `perspective(700px) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg)` : '';
-    // Away from the sun where the card is, from higher as it rises; turned back into the card's own axes (the shadow
-    // is inside the turned card).
+    // Away from the sun where the card is, from higher as it rises; turned back into the card's own axes and size (the
+    // shadow is inside the turned, grown card): its height is the field's, so it lands where the slot's own shadow is.
     if (!S) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
     const l = ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), z = Z * (1 + RISE * c.lift), a = -c.r * Math.PI / 180;
-    const ox = l.x * z, oy = l.y * z;
+    const ox = l.x * z / c.s, oy = l.y * z / c.s; // in the card's size: on the screen as the slot's, once there
     c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
     c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
   }

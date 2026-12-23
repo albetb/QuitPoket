@@ -10,10 +10,11 @@
 // may rise and turn over what is above and below it; onHold(true) lets the page uncut it above that too (the sheet).
 // The shadow is the card's sibling: it follows the card's rise, turn and size, falling further as it is lifted. Every
 // shadow falls away from the sun (sun.js), so it turns as its card goes along the row: written every frame on the
-// shadows near the middle while the row moves, and given to the CSS (aim) when it stops.
+// shadows near the middle while the row moves, and given to the CSS (aim) when it stops. The collection's sun is
+// lower (SUN.album).
 import { held, back, rest, settled, leverOf, TUNE, RISE } from './drag.js';
 import { lean } from './card.js';
-import { aim, ray, grow, screen } from './sun.js';
+import { aim, ray, grow, screen, SUN } from './sun.js';
 
 const MOVE = 8;          // px before a press is a swipe and not a tap
 const NEXT = .22;        // share of a slide's step that moves on to the next one
@@ -72,9 +73,9 @@ export function rail(track, { carry, onChange, onHold }) {
     const s = slides(), d = step(), at = Math.round(pos / d), S = screen(), idle = mode === 'idle' && !down;
     for (let k = Math.max(0, at - 2); k <= Math.min(s.length - 1, at + 2); k++) {
       // The light where the slide is now: its shadow (but the carried card's, drawCard()) and its molecule's.
-      const p = { x: mid.x + k * d - pos, y: mid.y }, light = ray(p, S.w, S.h), sh = s[k].querySelector(':scope>.cv-shade');
+      const p = { x: mid.x + k * d - pos, y: mid.y }, light = ray(p, S.w, S.h, SUN.album), sh = s[k].querySelector(':scope>.cv-shade');
       if (sh && sh !== shade) {
-        if (idle) { aim(s[k], p); sh.style.translate = ''; }
+        if (idle) { aim(s[k], p, SUN.album); sh.style.translate = ''; }
         else {
           Z ||= parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0;
           sh.style.translate = `${(light.x * Z).toFixed(2)}px ${(light.y * Z).toFixed(2)}px`;
@@ -96,7 +97,7 @@ export function rail(track, { carry, onChange, onHold }) {
     card.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
     if (shade) {
       // Away from the sun where the card is (its slide, and up or down with the finger), from higher as it rises.
-      const S = screen(), h = Z * (1 + RISE * st.lift), r = ray({ x: mid.x + ci * step() - pos, y: mid.y + st.y }, S.w, S.h);
+      const S = screen(), h = Z * (1 + RISE * st.lift), r = ray({ x: mid.x + ci * step() - pos, y: mid.y + st.y }, S.w, S.h, SUN.album);
       shade.style.translate = `${(r.x * h).toFixed(2)}px ${(r.y * h + st.y).toFixed(2)}px`;
       shade.style.rotate = card.style.rotate;
       shade.style.scale = (grow(Z) * st.s).toFixed(4);

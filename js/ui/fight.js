@@ -2,16 +2,18 @@
 // cards going to the winner; the end screen. Against the computer (cfg.hand, "Mano di 3", docs/variante-mano.md): the
 // rules are in hand.js; in attack your hand is a pile of cards one over the other, and you tap a statistic on one of
 // them (card and statistic in one tap); in defence the hand of ui/hand.js, where you play a card; the tutorial
-// bubbles of the first battle, and the pack. Between two phones (cfg.pvp), still with the old rules (battle.js and
-// pvp.js, a card at a time, until it gets the hand too): attack (you pick and say it aloud) or defence (you tap what
-// the other said), the check code, "Cambia statistica", "Annulla ultimo turno" and the rematch. The rules are pure;
-// this module only draws and times them.
+// bubbles of the first battle, and the pack. Between two phones (cfg.pvp, with cfg.hand: pvp.js): every card in a hand
+// has a mark (circle, triangle, square); in attack you play from the pile and say mark and statistic aloud, then tap the
+// mark the other says; in defence you tap the other's mark and statistic (its card turns face up), play a card and say
+// its mark. Then the check code, "Rifai il turno", "Annulla ultimo turno" and the rematch. The rules are pure; this
+// module only draws and times them. (The classic rules of battle.js, a card at a time, are no longer played: to be
+// removed, docs/variante-mano.md, "Da fare".)
 import { $, esc, buzz, key } from '../util.js';
 import { MAX_TURNS, HAND_TURNS, HAND_SIZE } from '../appsettings.js';
 import { STATS } from '../cards.js';
 import { rng, options, newBattle, playTurn, winOdds, cpuPick } from '../battle.js';
 import { newHand, playHand, cpuAttack, cpuDefend, cardsOf } from '../hand.js';
-import { replay, matchCards, isA, checkCode, SHAPES, COLORS } from '../pvp.js';
+import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark } from '../pvp.js';
 import { rewardState } from '../duel.js';
 import { ENEMIES, BOSS } from '../enemies.js';
 import { duel, winBattle, duelSeen } from '../actions.js';
@@ -20,7 +22,7 @@ import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still, glowIn } from './reveal.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
-import { aimAll } from './sun.js';
+import { aimAll, ray, grow, screen, FIELD_Z } from './sun.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
 
@@ -36,7 +38,8 @@ let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = 
 // goes back to its own deck is counted all along.
 let onField = false, inc = { p: 0, e: 0, pot: 0 }, potOut = 0, keep = { p: 0, e: 0 };
 const calm = () => { onField = false; inc = { p: 0, e: 0, pot: 0 }; potOut = 0; keep = { p: 0, e: 0 }; $('ftFly')?.replaceChildren(); };
-// The variant: the hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }.
+// The variant: the hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }
+// (between two phones each one known once tapped).
 let hand = null, pile = null, move = null;
 // The same card can be twice in a hand (a substance in both decks: you win the other's copy), so the hand on screen
 // knows its cards by a key of their own, "id.n", kept from a turn to the next for the cards still there.
@@ -105,7 +108,8 @@ export function start(c) {
   // A rematch starts in the dialog already open.
   if (!$('fightDlg').open) $('fightDlg').showModal();
   if (c.hand) hand = makeHand($('ftHand'), {
-    size: HAND_SIZE, card: k => look(keyId(k)), target: () => $('ftMe').getBoundingClientRect(),
+    size: HAND_SIZE, card: k => look(keyId(k)), face: k => marked(cardHTML(look(keyId(k)), { mode: 'flat' }), keyId(k)),
+    target: () => $('ftMe').getBoundingClientRect(),
     on: { play: onPlay, arrive: onArrive },
   });
   nextTurn();
@@ -204,6 +208,8 @@ function nextHand() {
   void $('ftCards').offsetWidth;
   for (const id of ['ftMe', 'ftFoe']) $(id).style.transition = '';
   for (const id of ['ftHoleMe', 'ftHoleFoe']) $(id).classList.remove('full');
+  // In attack the pile takes the slots' room: they are out of the way from now, not seen empty while it comes.
+  $('fight').classList.toggle('pile', b.att === 'p');
   $('ftMsg').textContent = '';
   $('ftMsg').className = 'ft-msg';
   $('ftAct').className = 'ft-act';
@@ -211,7 +217,102 @@ function nextHand() {
   // The hand as it is now, with the card drawn at its end (still down: it comes up with the hand).
   hand.values(null);
   hand.set($('ftAct'), keysOf(b.hand.p));
+  if (cfg.pvp) {
+    // Undo goes back to the turn before; on a result, "Rifai il turno" does it for the turn just played.
+    $('ftUndo').hidden = !cfg.pvp.moves.length;
+    return later(wait, b.att === 'p' ? choosePile : foeMarks);
+  }
   later(wait, () => b.att === 'p' ? coach(tipsFor('p'), choosePile) : cpuHand());
+}
+
+/* ---- between two phones: the marks ---- */
+// Each card in a hand has a mark (pvp.js): drawn on your cards (in the pile and in the hand, at the end of the family's
+// line) and on the backs of the other's, which you tap when the other says it. Outlined, not filled: the check code's
+// symbols are filled, and none of its shapes.
+const MARK_D = {
+  circle: '<circle cx="12" cy="12" r="7.5"/>',
+  triangle: '<path d="M12 4.5 20 18.5H4z"/>',
+  square: '<rect x="5" y="5" width="14" height="14" rx="1.5"/>',
+};
+const markName = k => t('pvp.mark.' + MARKS[k]);
+const markHTML = k => `<i class="mk" role="img" aria-label="${markName(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true">${MARK_D[MARKS[k]]}</svg></i>`;
+/** A card's HTML with its mark, between two phones (unchanged otherwise, or for a card with none). */
+const marked = (html, id) => cfg?.pvp && b?.mark?.[id] !== undefined
+  ? html.replace(/(<div class="c-fam">[^<]*)<\/div>/, `$1${markHTML(b.mark[id])}</div>`) : html;
+
+/** The other's hand, face down, in the order of the marks: tap the one the other says. `on`: the one tapped. */
+function foeHandHTML(on = null, caption = '') {
+  const ks = b.hand.e.map(id => b.mark[id]).sort();
+  return `<div class="fh" role="group" aria-label="${esc(t('pvp.foeHand', { name: cfg.foe }))}">${caption ? `<p class="fh-t">${esc(caption)}</p>` : ''}<div class="fh-row">${ks.map(k =>
+    `<button class="fh-c${k === on ? ' on' : ''}" data-mark="${k}" aria-pressed="${k === on}"><i class="fl-back"></i>${markHTML(k)}</button>`).join('')}</div></div>`;
+}
+
+/** Defence: the other attacks. You tap the mark it says: its card comes face up into its slot. */
+function foeMarks() {
+  phase = 'mark';
+  move = {};
+  $('ftMsg').textContent = t('pvp.defend', { name: cfg.foe });
+  $('ftAct').innerHTML = foeHandHTML();
+}
+
+/** A mark tapped on the other's hand: in defence, the attacker's card (then its statistic); in attack, the card the
+ *  other defends with, and the turn is played. */
+function tapMark(k) {
+  if ((phase === 'mark' || phase === 'stat') && b.att === 'e') {
+    const id = cardOfMark(b, 'e', k);
+    if (id === undefined || (phase === 'stat' && id === move.a)) return;
+    buzz(12);
+    move = { a: id };
+    foeCard(id, true);
+    phase = 'stat';
+    $('ftMsg').textContent = t('pvp.defendStat', { name: cfg.foe });
+    const c = look(id);
+    $('ftAct').innerHTML = foeHandHTML(k) + `<div class="ft-bars">${options(c).map((s, i) => barHTML(s, c.stats[s] || 0, i)).join('')}</div>`;
+    return;
+  }
+  if (phase !== 'mark' || b.att !== 'p') return;
+  const id = cardOfMark(b, 'e', k);
+  if (id === undefined) return;
+  move.d = id;
+  commit();
+  buzz(20);
+  phase = 'reveal';
+  for (const el of $('ftAct').querySelectorAll('.fh-c')) el.classList.add(+el.dataset.mark === k ? 'on' : 'out');
+  foeCard(id);
+  later(850, () => reveal(move.stat));
+}
+
+/** Defence: the statistic the attacker said. The red bar, as against the computer (tap it to go back to the marks and
+ *  statistics), and your hand comes up with its values. */
+function defStat(k) {
+  if (phase !== 'stat') return;
+  phase = 'card';
+  buzz(20);
+  move.stat = k;
+  const v = look(move.a).stats[k] || 0;
+  $('ftAct').innerHTML = `<div class="ft-bars foe" data-act="restat" role="button" aria-label="${t('pvp.restat')}">${barHTML(k, v, 0, 'foe pick')}</div>`;
+  const bars = $('ftAct').querySelector('.ft-bars');
+  bars.style.marginTop = Math.max(0, (hand.top() - $('ftAct').getBoundingClientRect().top - bars.offsetHeight) / 2) + 'px';
+  hand.values(k, v);
+  $('ftMsg').textContent = t('pvp.play');
+  hand.show(true);
+}
+
+/** Back from your hand to the other's marks and the statistics (a wrong tap). */
+function restat() {
+  if (phase !== 'card' || !cfg.pvp || b.att !== 'e') return;
+  hand.show(false);
+  hand.values(null);
+  const k = b.mark[move.a];
+  phase = 'mark';
+  tapMark(k);
+}
+
+/** The move complete: saved (it survives a reload), and undo hidden until the next turn. */
+function commit() {
+  cfg.pvp.moves.push([b.mark[move.a], move.stat, b.mark[move.d]]);
+  savePvp(cfg.pvp);
+  $('ftUndo').hidden = true;
 }
 
 /* ---- the variant, in attack: the pile ---- */
@@ -220,7 +321,7 @@ function nextHand() {
 // to the pile. The cards are in the hand's order (the same in attack and defence), and can be reordered by dragging
 // them (ui/pile.js): the new order goes back to the hand. By key (the same card can be there twice: keysOf).
 function pileHTML(keys) {
-  return keys.map(k => `<div class="pl-c" data-k="${k}">${cardHTML(look(keyId(k)), { mode: 'flat' })}</div>`).join('');
+  return keys.map(k => `<div class="pl-c" data-k="${k}"><span class="pl-sh"></span>${marked(cardHTML(look(keyId(k)), { mode: 'flat' }), keyId(k))}</div>`).join('');
 }
 
 /** The statistics of a card of the pile (by key) as buttons: the same icon and bar as on the card, each in its button;
@@ -239,7 +340,7 @@ const PILE_IN = 460, PILE_FLY = 520, PILE_OUT = 420;
 
 function choosePile() {
   phase = 'card';
-  $('ftMsg').textContent = t('fight.pick');
+  $('ftMsg').textContent = t(cfg.pvp ? 'pvp.attack' : 'fight.pick');
   $('fight').classList.add('pile');
   const keys = [...hand.order];
   $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(keys)}</div>`;
@@ -283,7 +384,8 @@ function pickPile(key, k) {
   el.classList.add('go');
   for (const c of el.children) c.classList.add('go');
   move = { a: id, stat: k };
-  move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
+  if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
+  else $('ftUndo').hidden = true; // the card is on its way: undo comes back with the next turn, or "Rifai il turno"
   // At once (no wait: the flight starts with the tap).
   {
     // The pile's cards leave the layout where they are (over the battle, in the flights' layer), so that the slots
@@ -298,10 +400,17 @@ function pickPile(key, k) {
     $('fight').classList.remove('pile');
     $('ftMsg').textContent = '';
     $('ftAct').innerHTML = `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`;
-    pin($('ftAct').querySelector('.ft-bars'));
+    if (!cfg.pvp) pin($('ftAct').querySelector('.ft-bars'));
     const land = () => {
       put($('ftMe'), cardHTML(look(id)));
       $('ftHoleMe').classList.add('full');
+      // Between two phones: say it aloud, then tap the mark the other says.
+      if (cfg.pvp) {
+        phase = 'mark';
+        $('ftMsg').textContent = t('pvp.sayAtt', { mark: markName(b.mark[id]), stat: statName(k) });
+        $('ftAct').insertAdjacentHTML('beforeend', foeHandHTML(null, t('pvp.tapFoe', { name: cfg.foe })));
+        return;
+      }
       later(150, () => foeCard(move.d));
       later(850, () => reveal(k));
     };
@@ -318,12 +427,21 @@ function pickPile(key, k) {
       const dx = z.x - a.x, dy = z.y - a.y, side = Math.sign(dx) || 1;
       const bow = { x: -dy * .1 * side, y: dx * .1 * side };
       const path = [a, { x: a.x + dx * .33 + bow.x, y: a.y + dy * .33 + bow.y }, { x: a.x + dx * .7 + bow.x * .6, y: a.y + dy * .7 + bow.y * .6 }, z];
-      const s1 = to.width / c.r.width, frames = [];
+      const s1 = to.width / c.r.width, frames = [], shades = [];
+      // Its shadow flies with it (sun.js): from its height in the pile to the field's, higher in the middle, away from
+      // the sun where the card is; turned back into the card's axes and its size (it is inside the card, which turns
+      // and shrinks), so it lands where the slot's own shadow is. Its blur is the slot's once the card is as small.
+      const sh = c.el.querySelector('.pl-sh'), z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0, S = screen();
+      if (sh) sh.style.filter = `blur(${(7 / s1).toFixed(1)}px)`;
       for (let i = 0; i <= 24; i++) {
         const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
-        const sc = (1 + (s1 - 1) * e) * (1 + .04 * env);
-        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y).toFixed(1)}px) rotate(${(-6 * side * env).toFixed(1)}deg) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+        const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = -6 * side * env;
+        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+        const h = z0 + (FIELD_Z - z0) * e + FIELD_Z * env, l = ray(q, S.w, S.h), t = -rz * Math.PI / 180;
+        const ox = l.x * h / sc, oy = l.y * h / sc;
+        shades.push({ translate: `${(ox * Math.cos(t) - oy * Math.sin(t)).toFixed(2)}px ${(ox * Math.sin(t) + oy * Math.cos(t)).toFixed(2)}px`, scale: grow(h).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
       }
+      sh?.animate(shades, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
       // It lands when the animation ends, or at the latest a moment after its time (as fly() in flight.js); not in a
       // battle closed meanwhile.
       let done = false;
@@ -397,6 +515,12 @@ function onArrive(key) {
   $('ftHoleMe').classList.add('full');
   move.d = id;
   phase = 'reveal';
+  // Between two phones: say its mark aloud; the result comes when the other has had time to tap it.
+  if (cfg.pvp) {
+    commit();
+    $('ftMsg').textContent = t('pvp.sayDef', { mark: markName(b.mark[id]) });
+    return later(1400, () => reveal(move.stat));
+  }
   later(150, () => reveal(move.stat));
 }
 
@@ -423,6 +547,7 @@ function showDefence() {
 }
 
 function pickStat(k) {
+  if (cfg.hand) return defStat(k);
   if (phase !== 'pick') return;
   phase = 'reveal';
   buzz(20);
@@ -472,7 +597,7 @@ function reveal(k) {
   let res;
   const potBefore = b.pot.length * 2;
   if (cfg.hand) {
-    res = last = playHand(b, move, look);
+    res = last = cfg.pvp ? playMove(b, cfg.pvp.moves.at(-1), look) : playHand(b, move, look);
     res.plan = planOf(res, potBefore);
     // A card going to its own side's deck was counted all along; one going elsewhere still counts where it was until
     // it leaves the slot, and where it goes once it lands.
@@ -510,10 +635,11 @@ function reveal(k) {
 }
 
 /* ---- the check code: three coloured shapes, the same on both phones when they are in step ---- */
+// None of them is a mark of the cards in hand (circle, triangle, square: MARK_D, outlined).
 const SHAPE_D = {
-  circle: '<circle cx="12" cy="12" r="8.5"/>',
-  square: '<rect x="4" y="4" width="16" height="16" rx="2.5"/>',
-  triangle: '<path d="M12 3.5 20.5 19.5h-17z"/>',
+  heart: '<path d="M12 20.5C6.5 16.6 3.2 13.4 3.2 9.4A4.6 4.6 0 0 1 12 7.3a4.6 4.6 0 0 1 8.8 2.1c0 4-3.3 7.2-8.8 11.1Z"/>',
+  moon: '<path d="M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2Z"/>',
+  drop: '<path d="M12 2.8C8.2 8 5.5 11.4 5.5 14.6a6.5 6.5 0 0 0 13 0c0-3.2-2.7-6.6-6.5-11.8Z"/>',
   star: '<path d="M12 2.8 14.6 8.7 21 9.4 16.2 13.7 17.6 20 12 16.8 6.4 20 7.8 13.7 3 9.4 9.4 8.7Z"/>',
   diamond: '<path d="M12 2.5 21 12 12 21.5 3 12z"/>',
   cross: '<path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9z"/>',
@@ -615,13 +741,20 @@ function rewind() {
   savePvp(cfg.pvp);
   b = replay(cfg.pvp, look); // a new game object: the pauses still pending for the old one are dropped
   last = null;
+  move = null;
   calm();
+  // The hand and the pile as at the start of the turn: the cards again, with their marks.
+  pile?.stop();
+  pile = null;
+  $('fight').classList.remove('pile');
+  if (hand) { hand.show(false); hand.values(null); handKeys = []; }
   glow();
   nextTurn();
 }
 
+const UNDO_AT = ['pick', 'deal', 'card', 'mark', 'stat'];
 function askUndo() {
-  if (phase !== 'pick' && phase !== 'deal') return;
+  if (!UNDO_AT.includes(phase) || $('ftUndo').hidden) return;
   $('undoTxt').textContent = t('pvp.undoText', { n: cfg.pvp.moves.length });
   $('undoDlg').showModal();
 }
@@ -762,11 +895,14 @@ export function init(cat, opts) {
     if (Date.now() < swallow) return;
     const s = e.target.closest('[data-stat]');
     if (s?.dataset.card) return pickPile(s.dataset.card, s.dataset.stat);
+    const mk = e.target.closest('[data-mark]');
+    if (mk) return tapMark(+mk.dataset.mark);
     if (s && !s.classList.contains('foe') && !s.classList.contains('pick')) return pickStat(s.dataset.stat);
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'tip') return showTip();
     if (act === 'next') return next();
     if (act === 'change') return phase === 'next' && rewind();
+    if (act === 'restat') return restat();
     if (act === 'undo') return askUndo();
     if (act === 'quit') return askQuit();
     if (act === 'back') return close();
@@ -792,7 +928,7 @@ export function init(cat, opts) {
   $('fightDlg').addEventListener('cancel', e => { e.preventDefault(); if (phase === 'end') close(); else askQuit(); });
   $('quitYes').addEventListener('click', () => { $('quitDlg').close(); close(); });
   $('quitNo').addEventListener('click', () => $('quitDlg').close());
-  $('undoYes').addEventListener('click', () => { $('undoDlg').close(); if (phase === 'pick' || phase === 'deal') rewind(); });
+  $('undoYes').addEventListener('click', () => { $('undoDlg').close(); if (UNDO_AT.includes(phase) && !$('ftUndo').hidden) rewind(); });
   $('undoNo').addEventListener('click', () => $('undoDlg').close());
   $('fightDlg').addEventListener('close', () => {
     const done = cfg?.onClose;

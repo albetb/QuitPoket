@@ -125,7 +125,7 @@
    the object stands (--sx, --sy, on its box) times its height (--z, px, each shadow its own); a little larger than
    the object, as a point light makes it, so one right under the sun still shows all around it. Who moves an object
    every frame writes its shadow's translate itself (from sun.js ray()). */
-:is(.pk-shade,.rv-shade,.ft-shade,.cv-shade,.hd-sh){translate:calc(var(--sx) * var(--z) * 1px) calc(var(--sy) * var(--z) * 1px);scale:calc(1 + var(--z) / var(--sun-high))}
+:is(.pk-shade,.rv-shade,.ft-shade,.cv-shade,.hd-sh,.pl-sh){translate:calc(var(--sx) * var(--z) * 1px) calc(var(--sy) * var(--z) * 1px);scale:calc(1 + var(--z) / var(--sun-high))}
 /* Raised, the Legendary molecule may go past its box, over the card. */
 .r-4 .c-art{overflow:visible}
 /* Their own layers where they move: the carousel's cards (front shown: a layer inside a face turned away could show
@@ -177,22 +177,24 @@
 .glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--glow,transparent),transparent 55%);opacity:0;transition:opacity .4s}
 .glowing .glow{opacity:.45}
 
-/* The cards of a grid (the collection, a deck's) lie on the page a little raised, their shadows away from the sun
-   (sun.js) by where each card is on the screen. They are not on the cards (a card skips its painting off screen, and
-   with a layer each, 111 moving shadows made every card a layer of its own: 274 layers) but all in one layer under the
-   grid (.g-sh, sun.js shadeGrid(): a copy of the grid, a shape where a card casts a shadow). A point light makes that
-   copy larger about the point under the sun: scale 1 + K about the grid's middle sideways, and, as the grid scrolls,
-   the copy moves by K times the way the grid's top goes on the screen, a scroll-driven animation of its own translate
-   from where the grid comes in at the bottom of the screen to where it leaves at the top (100% is the copy's own
-   height): one layer, on the compositor, no work while scrolling. K = 70 / 2200: a card 70 px high, the sun 2200 px
-   high at 12% of the screen's height (sun.js SUN; tests/sun.test.js checks these numbers). A grid that scrolls in its
-   own box (a deck's) is seen as the whole screen through the insets aimAll() gives it (--vt-top, --vt-bot). Without
-   scroll-driven animations the shadows stay where a card in the middle has them. */
-:is(.agrid,.dkgrid){position:relative;isolation:isolate}
-.g-sh{position:absolute;top:0;left:0;right:0;z-index:-1;display:grid;grid-template-columns:inherit;gap:inherit;padding:inherit;pointer-events:none;transform-origin:50% 0;scale:1.0318;translate:0 8px}
+/* The cards of a deck's grid lie on the page a little raised, their shadows away from the sun (sun.js) by where each
+   card is on the screen (the collection's grid has none: its cards lie flat). They are not on the cards (a card skips
+   its painting off screen, and with a layer each, 111 moving shadows made every card a layer of its own: 274 layers)
+   but all in one layer under the grid (.g-sh, sun.js shadeGrid(): a copy of the grid, a shape where a card casts a
+   shadow). A point light makes that copy larger about the point under the sun: scale 1 + K about the grid's middle
+   sideways, and, as the grid scrolls, the copy moves by K times the way the grid's top goes on the screen, a
+   scroll-driven animation of its own translate from where the grid comes in at the bottom of the screen to where it
+   leaves at the top (100% is the copy's own height): one layer, on the compositor, no work while scrolling. The scale
+   is in the keyframes only: with the timeline off (no scroll-driven animations, or a scroller that stops being one)
+   the copy lies right under the grid, not grown about its top (shadows tens of px off at the bottom of the grid).
+   K = 70 / 2200: a card 70 px high, the sun 2200 px high at 12% of the screen's height (sun.js SUN;
+   tests/sun.test.js checks these numbers). The grid scrolls in its own box: seen as the whole screen through the
+   insets aimAll() gives it (--vt-top, --vt-bot). */
+.dkgrid{position:relative;isolation:isolate}
+.g-sh{position:absolute;top:0;left:0;right:0;z-index:-1;display:grid;grid-template-columns:inherit;gap:inherit;padding:inherit;pointer-events:none;transform-origin:50% 0;translate:0 8px}
 .g-sh>i{aspect-ratio:5/7}
 .g-sh>i.on{border-radius:6%/4.3%;background:var(--sh);box-shadow:0 0 14px 5px var(--sh);scale:.9}
 @supports (animation-timeline:view()){
   .g-sh{animation:sun-grid linear both;animation-timeline:view(block var(--vt-top,0px) var(--vt-bot,0px))}
 }
-@keyframes sun-grid{from{translate:0 calc(88dvh * .0318)}to{translate:0 calc((-100% - 12dvh) * .0318)}}
+@keyframes sun-grid{from{scale:1.0318;translate:0 calc(88dvh * .0318)}to{scale:1.0318;translate:0 calc((-100% - 12dvh) * .0318)}}

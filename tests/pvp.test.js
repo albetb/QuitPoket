@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { options } from '../js/battle.js';
-import { PROTO, FOE, b45encode, b45decode, makeOffer, encode, decode, pairError, newMatch, isA, matchCards, replay, checkCode, stateHash } from '../js/pvp.js';
+import { PROTO, FOE, MARKS, b45encode, b45decode, makeOffer, encode, decode, pairError, newMatch, isA, matchCards, replay, checkCode, stateHash, cardOfMark } from '../js/pvp.js';
+import { HAND_SIZE } from '../js/appsettings.js';
 import { DECK_SIZE, DECK_NAME_MAX } from '../js/appsettings.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url), 'utf8'));
@@ -17,10 +18,12 @@ function phones(nA = 10, nB = 20) {
   return [newMatch(a, b), newMatch(b, a)];
 }
 
-/** The statistic the attacker picks: its card's first option (the same card on both phones). */
+/** The move said aloud on A's phone: the attacker's first card in hand and its first option, the defender's last card
+ *  (the same move is then tapped on B's phone). */
 function pick(m) {
-  const b = replay(m), map = matchCards(m);
-  return options(map.get(b.att === 'p' ? b.p[0] : b.e[0]))[0];
+  const b = replay(m), map = matchCards(m), att = b.att, def = att === 'p' ? 'e' : 'p';
+  const a = b.hand[att][0], d = b.hand[def].at(-1);
+  return [b.mark[a], options(map.get(a))[0], b.mark[d]];
 }
 
 test('pvp: base45 round trip, and garbage refused', () => {
@@ -85,29 +88,31 @@ test('pvp: the two phones play the same game, each from its own side', () => {
     const flip = id => id >= FOE ? id - FOE : id + FOE;
     assert.deepEqual(ba.p, bb.e.map(flip));
     assert.deepEqual(ba.e, bb.p.map(flip));
+    assert.deepEqual(ba.hand.p, bb.hand.e.map(flip));
+    assert.deepEqual(ba.hand.e, bb.hand.p.map(flip));
+    for (const id of [...ba.hand.p, ...ba.hand.e]) assert.equal(ba.mark[id], bb.mark[flip(id)]);
     assert.equal(ba.att === 'p', bb.att === 'e');
     if (ba.over) { assert.equal(ba.over === 'p', bb.over === 'e'); break; }
     const k = pick(ma);
-    assert.equal(k, pick(mb));
     ma = { ...ma, moves: [...ma.moves, k] };
     mb = { ...mb, moves: [...mb.moves, k] };
     turns++;
   }
   assert.ok(turns > 0);
   // Both decks hold cards 7 and 33: each copy stays with its own side's id.
-  const all = [...replay(ma).p, ...replay(ma).e];
-  assert.equal(all.length + replay(ma).pot.length * 2, DECK_SIZE * 2);
+  const end = replay(ma), all = [...end.p, ...end.e, ...end.hand.p, ...end.hand.e];
+  assert.equal(all.length + end.pot.length * 2, DECK_SIZE * 2);
 });
 
 test('pvp: a different tap shows a different code; undo is replaying one move less', () => {
   const [ma, mb] = phones();
-  const STATS = ['cancer', 'lungs', 'heart', 'repro', 'addict'];
   const hash = (m, moves) => stateHash(replay({ ...m, moves }), true);
-  // The first turn where tapping another statistic changes the result (on some turns every one gives the same).
+  // The first turn where tapping another defender's card changes the game (the code covers the marks in hand too).
   let moves = [], wrong = null;
   while (!wrong) {
     const k = pick({ ...ma, moves });
-    wrong = STATS.find(s => hash(ma, [...moves, s]) !== hash(ma, [...moves, k]));
+    wrong = [0, 1, 2].filter(x => x !== k[2]).map(x => [k[0], k[1], x])
+      .find(w => { try { return hash(ma, [...moves, w]) !== hash(ma, [...moves, k]); } catch (e) { return false; } });
     if (wrong) {
       assert.notDeepEqual(checkCode(replay({ ...ma, moves: [...moves, k] }), true), checkCode(replay({ ...mb, moves: [...moves, wrong] }), false));
       // Undo: one move less is the game as it was before that turn.
@@ -134,4 +139,34 @@ test('pvp: the statistics of the offer count, not the local catalogue', () => {
   const card = matchCards(m).get(2 + FOE);
   assert.equal(card.stats.cancer, 6);
   assert.equal(matchCards(m).get(2), undefined); // card 2 is not in my deck
+});
+
+test('pvp: the marks of a hand are all different, and a card keeps its own until played', () => {
+  let [ma] = phones();
+  for (let turn = 0; turn < 12; turn++) {
+    const b = replay(ma);
+    if (b.over) break;
+    for (const side of ['p', 'e']) {
+      const ks = b.hand[side].map(id => b.mark[id]);
+      assert.equal(new Set(ks).size, ks.length);
+      assert.ok(ks.every(k => k >= 0 && k < MARKS.length));
+      if (b.hand[side].length === HAND_SIZE) assert.deepEqual([...ks].sort(), [0, 1, 2]);
+    }
+    const k = pick(ma), next = replay({ ...ma, moves: [...ma.moves, k] });
+    // The cards not played keep their marks; the attacker's card drawn takes the mark of the one played.
+    const played = cardOfMark(b, b.att, k[0]);
+    for (const id of b.hand[b.att]) if (id !== played && next.hand[b.att].includes(id)) assert.equal(next.mark[id], b.mark[id]);
+    const drawn = next.hand[b.att].filter(id => !b.hand[b.att].includes(id));
+    if (drawn.length === 1 && b.hand[b.att].length === HAND_SIZE) assert.equal(next.mark[drawn[0]], k[0]);
+    ma = { ...ma, moves: [...ma.moves, k] };
+  }
+});
+
+test('pvp: a move with a mark not in hand, or a statistic the card cannot play, does not replay', () => {
+  const [ma] = phones();
+  const b = replay(ma), map = matchCards(ma);
+  const a = b.hand[b.att][0], bad = ['cancer', 'lungs', 'heart', 'repro', 'addict'].find(k => !options(map.get(a)).includes(k));
+  assert.throws(() => replay({ ...ma, moves: [[3, options(map.get(a))[0], 0]] }));
+  if (bad) assert.throws(() => replay({ ...ma, moves: [[b.mark[a], bad, 0]] }));
+  assert.equal(newMatch(ma.mine, ma.theirs).proto, PROTO);
 });

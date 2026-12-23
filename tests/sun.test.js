@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SUN, ray, grow } from '../js/ui/sun.js';
+import { SUN, FIELD_Z, ray, grow } from '../js/ui/sun.js';
 
 const W = 390, H = 844, sun = { x: W * SUN.x, y: H * SUN.y };
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
@@ -38,5 +38,9 @@ test('sun: the CSS has the same sun (base.css, the grids in card.css)', () => {
   // the grid's shadows: K = 70 / high, from (100 - y)% of the screen to -(100% + y%)
   const K = (70 / SUN.high).toFixed(4).replace(/^0/, ''), y = Math.round(SUN.y * 100);
   assert.match(card, new RegExp(`scale:${(1 + 70 / SUN.high).toFixed(4)}`));
-  assert.ok(card.includes(`@keyframes sun-grid{from{translate:0 calc(${100 - y}dvh * ${K})}to{translate:0 calc((-100% - ${y}dvh) * ${K})}}`));
+  const S = (1 + 70 / SUN.high).toFixed(4);
+  assert.ok(card.includes(`@keyframes sun-grid{from{scale:${S};translate:0 calc(${100 - y}dvh * ${K})}to{scale:${S};translate:0 calc((-100% - ${y}dvh) * ${K})}}`));
+  // the field's height, as flight.js and fight.js fly a card to it
+  const duel = readFileSync(new URL('../css/duel.css', import.meta.url), 'utf8');
+  assert.match(duel, new RegExp(`\\.ft-shade\\{--z:${FIELD_Z};`));
 });

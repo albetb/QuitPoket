@@ -5,7 +5,7 @@ import { state, loadPvp, savePvp } from '../store.js';
 import { $, esc, buzz } from '../util.js';
 import { battleDeck } from '../duel.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
-import { makeOffer, encode, decode, pairError, newMatch, replay } from '../pvp.js';
+import { PROTO, makeOffer, encode, decode, pairError, newMatch, replay } from '../pvp.js';
 import { t } from '../i18n.js';
 import { ICONS } from './card.js';
 import * as fight from './fight.js';
@@ -161,13 +161,14 @@ function go() {
 }
 
 function play(m) {
-  fight.start({ pvp: m, foe: foeName(m.theirs), onClose });
+  fight.start({ pvp: m, hand: true, foe: foeName(m.theirs), onClose });
 }
 
-/** A saved game that this phone can still play: its cards are all in the catalogue and its moves replay. */
+/** A saved game that this phone can still play: made by this version of the rules (PROTO), its cards all in the
+ *  catalogue, its moves replay. */
 function playable(m) {
   try {
-    if (!m?.mine?.cards || !m.theirs?.cards || !Array.isArray(m.moves)) return false;
+    if (m?.proto !== PROTO || !m.mine?.cards || !m.theirs?.cards || !Array.isArray(m.moves)) return false;
     if ([...m.mine.cards, ...m.theirs.cards].some(c => !byId(c.id))) return false;
     replay(m);
     return true;
