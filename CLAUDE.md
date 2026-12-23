@@ -51,7 +51,7 @@ Leggendarie (`game.dry`, `pityDue`/`countDry`).
 La carta da girare (in un pacchetto e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
 (carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
 Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`.
-**Sfida (battaglie a carte)**: regole pure in `battle.js` (stesso seme e scelte = stessa partita), nemici e boss del
+**Sfida (battaglie a carte)**: regole pure in `hand.js` (stesso seme e scelte = stessa partita; i pezzi comuni, `rng`, `shuffle`, `options`, `winOdds`, in `battle.js`), nemici e boss del
 giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e
 `ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
 volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
@@ -62,8 +62,8 @@ la direzione sta in `--sx`/`--sy` sulla scatola dell'oggetto (scritta da `aim`, 
 del mazzo ha tutte le ombre in un solo livello (`shadeGrid`), come l'apertura dei pacchetti (`liftHTML` in `reveal.js`: due ombre che si incrociano restano una); quella della collezione non ha ombre. Dettagli in [docs/animazioni.md](docs/animazioni.md). La sfida tra due telefoni:
 `pvp.js` (puro: QR, partita ricalcolata dalle mosse, codice di controllo) e `ui/pvp.js` (QR e fotocamera, con le due
 librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modulepreload`, ma sì in `APP` di `sw.js`). Dettagli in
-[docs/modalita-sfida.md](docs/modalita-sfida.md). Contro il computer si gioca con la "Mano di 3" (mazzi da 8, 3 carte in mano):
-regole in `hand.js`, la mano della difesa in `ui/hand.js`, la pila dell'attacco in `ui/pile.js`, `cfg.hand` in `ui/fight.js`; tutto in [docs/variante-mano.md](docs/variante-mano.md).
+[docs/modalita-sfida.md](docs/modalita-sfida.md). Si gioca con la "Mano di 3" (mazzi da 8, 3 carte in mano; le regole di una carta alla volta sono state tolte):
+la mano della difesa in `ui/hand.js`, la pila dell'attacco in `ui/pile.js`; regole e schermata in [docs/variante-mano.md](docs/variante-mano.md).
 Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (cerchio, triangolo, quadrato) da dire a voce (`playMove` in `pvp.js`). Resta "Prossimamente", tranne per chi ha un mazzo chiamato "admin" (`tester` in `duel.js`), finché non è provata su due telefoni veri. **Cosa resta da fare**: sezione "Da fare" di [docs/variante-mano.md](docs/variante-mano.md). I test sono divisi per modulo
 (`tests/<modulo>.test.js`, con il mondo finto condiviso in `tests/world.js`).
 

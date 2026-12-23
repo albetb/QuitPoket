@@ -1,5 +1,5 @@
-// The "Mano di 3" variant of the card battle, pure, like battle.js: the same decks, seed and choices always give the
-// same game. On trial (docs/variante-mano.md): battle.js stays for the normal mode.
+// The card battle, "Mano di 3" (docs/variante-mano.md), pure: the same decks, seed and choices always give the same
+// game. The shared pieces (random numbers, shuffle, statistics, odds) are in battle.js.
 //
 // h = {
 //   p, e,          // card ids of the player's and the enemy's deck, top first
@@ -11,8 +11,7 @@
 // }
 // A turn: the attacker plays a card of its hand and one of its statistics; the defender, seeing that card, plays a card
 // of its own hand. The higher value wins: the winner puts its own card, then the other, then the pot, at the bottom of
-// its deck and attacks next. A tie puts both cards in the pot and passes the attack to the other side, as in the normal
-// mode (battle.js). Then both draw back up to HAND_SIZE. The game ends when a side has no cards left (deck and hand),
+// its deck and attacks next. A tie puts both cards in the pot and passes the attack to the other side. Then both draw back up to HAND_SIZE. The game ends when a side has no cards left (deck and hand),
 // or after HAND_TURNS turns with more cards in all (the pot does not count); with as many, the next won turn decides.
 import { STATS } from './cards.js';
 import { HAND_TURNS, HAND_SIZE } from './appsettings.js';

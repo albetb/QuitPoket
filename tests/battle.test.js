@@ -1,34 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { rng, shuffle, options, newBattle, playTurn, winOdds, cpuPick } from '../js/battle.js';
+import { rng, shuffle, options, winOdds } from '../js/battle.js';
 import { ENEMIES, BOSSES, BOSS, bossOf, enemyOf } from '../js/enemies.js';
-import { MAX_TURNS, DECK_SIZE } from '../js/appsettings.js';
+import { DECK_SIZE } from '../js/appsettings.js';
 import { deckPower } from '../js/duel.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url), 'utf8'));
 const byId = id => catalog.find(c => c.id === id);
-// Tiny made-up cards: card(id, cancer, lungs) for hand-written games.
-const zero = { cancer: 0, lungs: 0, heart: 0, repro: 0, addict: 0 };
-const card = (id, cancer = 0, lungs = 0) => ({ id, stats: { ...zero, cancer, lungs } });
-const fake = list => { const m = new Map(list.map(c => [c.id, c])); return id => m.get(id); };
-// A game with decks in the given order (no shuffle).
-const fixed = (p, e) => ({ p: [...p], e: [...e], pot: [], turn: 0, att: 'p', over: null });
-
-test('battle: same decks, seed and choices give the same game', () => {
-  const p = [1, 7, 21, 29, 31, 55, 56, 33], e = ENEMIES[5].cards;
-  const odds = winOdds(catalog);
-  const run = seed => {
-    const r = rng(seed), b = newBattle(p, e, r), log = [];
-    while (!b.over) {
-      const top = byId(b.att === 'p' ? b.p[0] : b.e[0]);
-      const res = playTurn(b, cpuPick(top, 'smart', r, odds), byId);
-      log.push(res.stat + res.win);
-    }
-    return { b, log };
-  };
-  assert.deepEqual(run(42), run(42));
-  assert.notDeepEqual(run(42).log, run(43).log);
+test('battle: the same seed gives the same random numbers', () => {
+  const draw = seed => { const r = rng(seed); return Array.from({ length: 20 }, r); };
+  assert.deepEqual(draw(42), draw(42));
+  assert.notDeepEqual(draw(42), draw(43));
+  assert.ok(draw(7).every(x => x >= 0 && x < 1));
 });
 
 test('battle: shuffle keeps the cards, the seed decides the order', () => {
@@ -38,131 +22,20 @@ test('battle: shuffle keeps the cards, the seed decides the order', () => {
   assert.deepEqual(a, Array.from({ length: 10 }, (_, i) => i)); // the original is untouched
 });
 
-test('battle: the winner takes both cards, its own first, and attacks next', () => {
-  const by = fake([card(1, 5), card(2, 1), card(3, 0, 4), card(4, 0, 6)]);
-  const b = fixed([1, 3], [2, 4]);
-  const r = playTurn(b, 'cancer', by);
-  assert.equal(r.win, 'p');
-  assert.deepEqual(b.p, [3, 1, 2]);
-  assert.deepEqual(b.e, [4]);
-  assert.equal(b.att, 'p');
-  const r2 = playTurn(b, 'lungs', by);
-  assert.equal(r2.win, 'e');
-  assert.equal(b.att, 'e');
-  assert.deepEqual(b.e, [4, 3]);
-});
-
-test('battle: a tie goes to the pot, the other side attacks, the next winner takes it all', () => {
-  const by = fake([card(1, 3), card(2, 3), card(3, 0, 2), card(4, 0, 5), card(5, 1), card(6, 1)]);
-  const b = fixed([1, 3, 5], [2, 4, 6]);
-  b.att = 'p';
-  const r = playTurn(b, 'cancer', by);
-  assert.equal(r.win, null);
-  assert.equal(r.att, 'p');                 // who picked this turn
-  assert.deepEqual(b.pot, [[1, 2]]);
-  assert.equal(b.att, 'e');
-  const r2 = playTurn(b, 'lungs', by);
-  assert.equal(r2.win, 'e');
-  assert.equal(r2.pot, 2);
-  assert.deepEqual(b.e, [6, 4, 3, 2, 1]); // its card, the player's, then the pot (enemy's card first)
-  assert.deepEqual(b.pot, []);
-});
-
-test('battle: taking every card ends the game', () => {
-  const by = fake([card(1, 5), card(2, 1)]);
-  const b = fixed([1], [2]);
-  playTurn(b, 'cancer', by);
-  assert.equal(b.over, 'p');
-  assert.throws(() => playTurn(b, 'cancer', by));
-});
-
-test('battle: a tie with the last cards gives each side its cards back', () => {
-  const by = fake([card(1, 2), card(2, 2)]);
-  const b = fixed([1], [2]);
-  playTurn(b, 'cancer', by);
-  assert.equal(b.over, null);
-  assert.deepEqual([b.p, b.e, b.pot], [[1], [2], []]);
-});
-
-test(`battle: after ${MAX_TURNS} turns the bigger deck wins, with equal decks the next point`, () => {
-  const by = fake([card(1, 5), card(3, 5), card(2), card(4), card(6), card(8)]);
-  const b = fixed([1, 3], [2, 4, 6, 8]);
-  b.turn = MAX_TURNS - 2;
-  playTurn(b, 'cancer', by);                // before the limit: nothing ends
-  assert.equal(b.over, null);
-  assert.equal(b.p.length, b.e.length);     // 3 and 3
-  b.turn = MAX_TURNS - 1;
-  playTurn(b, 'cancer', by);                // turn MAX_TURNS, won by the player: 4 against 2
-  assert.equal(b.over, 'p');
-});
-
-test(`battle: equal decks at turn ${MAX_TURNS}: the next point wins`, () => {
-  const by = fake([card(1, 5), card(3, 0, 1), card(2), card(4, 0, 3), card(6), card(8)]);
-  const b = fixed([1, 3], [2, 4, 6, 8]);
-  b.turn = MAX_TURNS - 1;
-  playTurn(b, 'cancer', by);                // turn MAX_TURNS: the player wins, 3 and 3
-  assert.equal(b.turn, MAX_TURNS);
-  assert.equal(b.over, null);
-  playTurn(b, 'lungs', by);                 // the enemy takes the next point
-  assert.equal(b.over, 'e');
-});
-
-test('battle: in the tie-break a tie does not end the game and passes the choice, as always', () => {
-  const by = fake([card(1, 5), card(2, 5), card(3, 4), card(4, 1), card(5, 1), card(6, 0)]);
-  const b = fixed([1, 3, 5], [2, 4, 6]);
-  b.turn = MAX_TURNS;
-  playTurn(b, 'cancer', by);                // tie: the pot waits for a winner
-  assert.equal(b.over, null);
-  assert.equal(b.att, 'e');
-  playTurn(b, 'cancer', by);
-  assert.equal(b.over, 'p');
-});
-
-test(`battle: a tie at turn ${MAX_TURNS} with different decks ends the game, the pot does not count`, () => {
-  const by = fake([card(1, 5), card(2, 5), card(3), card(4), card(5), card(6)]);
-  const b = fixed([1, 3, 5], [2, 4]);
-  b.turn = MAX_TURNS - 1;
-  playTurn(b, 'cancer', by);                // tie: 2 cards against 1, 2 in the pot
-  assert.equal(b.over, 'p');
-});
-
-test(`battle: a tie at turn ${MAX_TURNS} with equal decks starts the tie-break with the other side`, () => {
-  const by = fake([card(1, 5), card(2, 5), card(3), card(4)]);
-  const b = fixed([1, 3], [2, 4]);
-  b.turn = MAX_TURNS - 1;
-  playTurn(b, 'cancer', by);
-  assert.equal(b.over, null);
-  assert.equal(b.att, 'e');
-});
-
-test('battle: ties pass the choice back and forth', () => {
-  const by = fake([card(1, 2), card(2, 2), card(3, 1), card(4, 1), card(5, 4), card(6)]);
-  const b = fixed([1, 3, 5], [2, 4, 6]);
-  playTurn(b, 'cancer', by);
-  assert.equal(b.att, 'e');
-  playTurn(b, 'cancer', by);
-  assert.equal(b.att, 'p');
-  assert.equal(b.pot.length, 2);
-  playTurn(b, 'cancer', by);                // the player takes its card, the enemy's and the pot: everything
-  assert.equal(b.over, 'p');
-});
-
 test('battle: the attacker picks among statistics above 0; a card with none only has cancer', () => {
   assert.deepEqual(options(byId(80)), ['heart', 'repro', 'addict']); // nicotine
   assert.deepEqual(options(byId(39)), ['cancer']);                   // coumarin: all zero
   assert.deepEqual(options(byId(49)), ['cancer']);                   // diethylene glycol
 });
 
-test('battle: the computer picks at random, its highest, or the hardest to beat', () => {
+test('battle: winOdds is the share of the catalogue a value beats', () => {
   const odds = winOdds(catalog);
-  const co = byId(33); // carbon monoxide: heart 5, repro 6
-  assert.equal(cpuPick(co, 'high', rng(1), odds), 'repro');
-  const cobalt = byId(38); // cancer 4, heart 3, repro 2: heart 3 beats far more cards than cancer 4
-  assert.equal(cpuPick(cobalt, 'high', rng(1), odds), 'cancer');
-  assert.equal(cpuPick(cobalt, 'smart', rng(1), odds), 'heart');
-  const acrolein = byId(7); // cancer 4, lungs 6, heart 4
-  const picks = new Set(Array.from({ length: 50 }, (_, i) => cpuPick(acrolein, 'rand', rng(i), odds)));
-  assert.deepEqual([...picks].sort(), ['cancer', 'heart', 'lungs']);
+  for (const k of Object.keys(odds)) {
+    assert.equal(odds[k][0], 0);                          // a 0 beats nothing
+    for (let v = 1; v < 7; v++) assert.ok(odds[k][v] >= odds[k][v - 1], k);
+  }
+  // Almost every card has 0 in heart: a 3 there beats far more cards than a 4 in cancer (cobalt, 38).
+  assert.ok(odds.heart[3] > odds.cancer[4]);
 });
 
 test('enemies: every deck has 8 different real cards; the bosses 3 Legendary, 5 Epic or Rare', () => {

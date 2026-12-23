@@ -278,16 +278,14 @@
 .sb .sbar{flex:none;width:58px;height:7px}
 .sb-v{min-width:20px;text-align:right;font:900 24px Nunito,sans-serif}
 .sb:active{transform:skewX(var(--sk)) scale(.97)}
-/* the chosen bar (the others leave) goes back to the place of the first one before growing: the lower ones, further
+/* the chosen bar goes back to the place of the first one before growing: the lower ones, further
    left, would go past the edge of the screen */
 .sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--accent2),var(--accent-hi));color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px color-mix(in srgb,var(--accent2) 45%,transparent)}
 .sb.pick::before{background:#fff}
 .sb.pick svg{color:#fff}
 .sb.pick .sbar{--fill:#fff;background:rgba(255,255,255,.3)}
 .sb.pick .sbar::after{display:none}
-.sb.out{animation:sbout .3s ease-in forwards}
 @keyframes sbin{from{transform:translateX(115%) skewX(var(--sk));opacity:0}}
-@keyframes sbout{to{transform:translateX(125%) skewX(var(--sk));opacity:0}}
 /* the enemy's choice: one red bar from the other side */
 .ft-bars.foe{align-items:flex-start;padding:2px 0 0 6px}
 .sb.foe{--sk:12deg;margin-right:0;animation-name:sbinl;cursor:default}
@@ -297,9 +295,6 @@
 @keyframes sbinl{from{transform:translateX(-115%) skewX(var(--sk));opacity:0}}
 /* once the result is shown the chosen bar dashes off, a step back and then away (--go: yours left, the enemy's right) */
 .ft-bars.leave{pointer-events:none;z-index:1}
-/* moved back into the page, the bars restart their animations: those already gone stay hidden (and in place, so the
-   chosen one does not move) */
-.ft-bars.leave .sb.out{visibility:hidden;animation:none}
 .ft-bars.leave .sb.pick{animation:sbgo .4s forwards}
 @keyframes sbgo{
   0%{animation-timing-function:ease-out}
@@ -310,15 +305,8 @@
 .ft-tap:focus-visible{outline:none}
 .ft-act:has(.ft-tap:focus-visible) .ft-hint{color:var(--accent2)}
 
-/* between two phones: all five bars in defence (a bit lower), then the check code and "Cambia statistica" */
-.ft-bars.all{gap:6px}
-.ft-bars.all .sb,.ft-bars.all .sb-in{min-height:40px}
-.ft-bars.all .sb{--step:8px}
-@media (max-height:700px){
-  .ft-bars.all{gap:4px}
-  .ft-bars.all .sb,.ft-bars.all .sb-in{min-height:34px}
-  .ft-msg{font-size:17px}
-}
+@media (max-height:700px){.ft-msg{font-size:17px}}
+/* between two phones: the check code and "Rifai il turno" */
 .ft-act.check{justify-content:flex-start}
 .ft-act.check .ft-hint{margin:auto 0}
 .ft-check{position:relative;z-index:5;align-self:center;display:flex;align-items:center;gap:10px;margin-top:4px;padding:5px 5px 5px 16px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);animation:popin .25s ease-out}

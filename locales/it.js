@@ -367,7 +367,6 @@ export default {
   'pvp.err.version': 'I due telefoni hanno versioni diverse dell’app: aggiornatele tutte e due e riprovate.',
   'pvp.err.self': 'Questo è il tuo QR: inquadra quello del tuo amico.',
   'pvp.attack': 'Scegli una carta e una statistica',
-  'pvp.say': 'Dillo ad alta voce: {stat}!',
   'pvp.defend': '{name} attacca: tocca la forma che dice',
   'pvp.change': 'Rifai il turno',
   'pvp.sayAtt': 'Di’ ad alta voce: «{mark}, {stat}»',

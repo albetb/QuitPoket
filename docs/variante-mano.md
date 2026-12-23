@@ -1,16 +1,17 @@
-# Variante "Mano di 3"
+# La "Mano di 3"
 
-Documento di progetto per Claude Code. Descrive una variante della battaglia a carte ([modalita-sfida.md](modalita-sfida.md)):
+Documento di progetto per Claude Code. Descrive le regole della battaglia a carte ([modalita-sfida.md](modalita-sfida.md)):
 ogni giocatore ha **3 carte in mano** e sceglie quale giocare, in attacco e in difesa.
 
-Stato: **è la modalità di gioco contro il computer per tutti** (dal 23/12/2026: niente più interruttore "admin"; i
-mazzi sono di 8 carte; il passaggio, il tutorial nuovo e il pacchetto in più per chi aveva già vinto la prima
-battaglia sono in [modalita-sfida.md](modalita-sfida.md), in cima). La sfida tra due telefoni è ancora con le regole
-vecchie e "Prossimamente" (il mazzo "admin" la sblocca per provarla): il prossimo passo è rifarla con la mano (in fondo,
-"Sfida tra due telefoni con la variante"). Dove questo documento non dice niente, valgono le regole e le decisioni di
-[modalita-sfida.md](modalita-sfida.md). Le parti che parlano della prova (l'interruttore, i mazzi da 10 di cui si
-giocano le prime 8, i nemici `HAND_ENEMIES` accanto a quelli da 10) sono la storia: ora i mazzi sono di 8 e i nemici
-da 8 sono `ENEMIES` e `BOSSES`.
+Stato: **sono le regole di tutte le battaglie** (dal 23/12/2026). Contro il computer per tutti, con mazzi di 8 carte;
+tra due telefoni è costruita ma ancora "Prossimamente" (il mazzo "admin" la sblocca per provarla) finché non è provata su
+due telefoni veri. Le regole di prima (mazzi da 10, una carta alla volta, 40 turni) sono state tolte dal codice.
+Dove questo documento non dice niente, valgono le decisioni di [modalita-sfida.md](modalita-sfida.md).
+
+Il documento è nato come progetto di una **variante** da provare accanto alle regole di allora: dove parla di
+"modalità normale" o "modalità attuale" intende le regole di una carta alla volta, e le parti sulla prova
+(l'interruttore "admin", i mazzi da 10 di cui si giocano le prime 8, i nemici `HAND_ENEMIES` accanto a quelli da 10)
+sono la storia: ora i mazzi sono di 8 e i nemici da 8 sono `ENEMIES` e `BOSSES`.
 
 ## Perché
 
@@ -214,7 +215,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 - **Gli ultimi turni**: la scritta del turno diventa **arancione** nei 4 turni prima dell'ultimo e **rossa, con un
   leggero lampeggio**, nell'ultimo (anche nella modalità normale), perché la fine non arrivi di sorpresa.
   - In `js/ui/fight.js`: `choosePile`, `layPile`, `pickPile`; stili `.pl` in `css/duel.css`. La mano di `ui/hand.js`
-    resta per la difesa (le sue funzioni per riprendere una carta dallo slot, `pull`, ora non si usano).
+    resta per la difesa (le sue funzioni per riprendere una carta dallo slot sono state tolte).
 - **In difesa**: il computer ha già giocato la sua carta **scoperta** nello slot di destra, e sotto il messaggio
   ("Il Gruppo 1 sceglie", poi "Scegli una carta") arriva la sua **barra rossa** con la statistica e il valore, come
   nella modalità normale, in alto nello spazio dei pulsanti; la mano sta in fondo, sotto la barra. Scegli una carta: **appena arriva nello slot parte il confronto**,
@@ -268,7 +269,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   valore). In difesa il pareggio serve a prendersi l'attacco.
 
 - **Tutorial e spiegazioni** (*fatto*): durante la prova niente tutorial per la variante; ora i fumetti della prima
-  battaglia sono quelli della mano (vedi [modalita-sfida.md](modalita-sfida.md), in cima). La spiegazione del pareggio (`seen.tie`) vale
+  battaglia sono quelli della mano (vedi [modalita-sfida.md](modalita-sfida.md#primo-ingresso-e-spiegazioni)). La spiegazione del pareggio (`seen.tie`) vale
   già anche per la variante, e compare la prima volta che si pareggia.
 - **Testi**: anche quelli della prova vanno in `locales/it.js`, `en.js` ed `es.js` (lo richiede `npm run i18n`).
 - **Sfida tra due telefoni con la variante** (dopo la prova contro il computer):
@@ -282,8 +283,8 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   - la mossa diventa carta + statistica dell'attaccante e carta del difensore. Si alza `PROTO` in `pvp.js`, così un
     telefono con le regole vecchie rifiuta il QR. Il QR porta 8 carte invece di 10;
   - il codice di controllo e "Annulla ultimo turno" restano come ora.
-- **Se la variante sostituisce la modalità attuale** (*fatto* il 23/12/2026, tranne il codice della modalità vecchia,
-  che resta finché la sfida tra due telefoni non ha la mano): tolto l'interruttore "admin", i mazzi passano a 8 carte
+- **Se la variante sostituisce la modalità attuale** (*fatto* il 23/12/2026; il codice delle regole vecchie è stato tolto
+  dopo, quando anche la sfida tra due telefoni ha avuto la mano): tolto l'interruttore "admin", i mazzi passano a 8 carte
   (l'editor ne chiede 8), aggiornati [modalita-sfida.md](modalita-sfida.md), [decisioni.md](decisioni.md) e
   [CLAUDE.md](../CLAUDE.md).
 
@@ -296,7 +297,7 @@ Fatto il 23/12/2026 (non ancora in un commit al momento di scrivere):
 - il messaggio e il pacchetto in più per chi aveva già vinto la Griglia;
 - "Sfida un amico" mostra "Prossimamente", tranne per il mazzo "admin".
 
-I dettagli sono in [modalita-sfida.md](modalita-sfida.md), in cima.
+I dettagli sono in [modalita-sfida.md](modalita-sfida.md).
 
 Resta questo, in ordine.
 
@@ -331,36 +332,25 @@ Nel codice:
 
 - provarla su due telefoni veri, anche in lingue diverse;
 - poi togliere "Prossimamente": `tester` in `duel.js`, il suo test e `duel.pvpSoon` (nelle tre lingue). `pvpHTML` in
-  `ui/duel.js` torna bloccata solo finché non si vince la prima battaglia;
-- aggiornare la parte sulla sfida tra due giocatori in [modalita-sfida.md](modalita-sfida.md).
+  `ui/duel.js` torna bloccata solo finché non si vince la prima battaglia; aggiornare la riga "Sblocco" in
+  [modalita-sfida.md](modalita-sfida.md) e la riga della sfida in [decisioni.md](decisioni.md).
 
-### 2. Togliere le regole vecchie (dopo il punto 1)
+### 2. Togliere le regole vecchie (*fatto* il 23/12/2026)
 
-- `js/battle.js`:
-  - si tolgono `newBattle`, `playTurn` e `cpuPick`;
-  - restano `rng`, `shuffle`, `options` e `winOdds`, usati da `hand.js`, `ui/fight.js`, `tools/sim-hand.mjs` e dai test.
-  - Si può anche spostarli in `hand.js` e cancellare `battle.js`: in quel caso, aggiornare `sw.js` (`APP`) e i
-    `modulepreload` di `index.html`.
-- `MAX_TURNS` in `appsettings.js`.
-- `js/ui/fight.js`:
-  - il ramo vecchio: `nextTurn` senza la mano, `showBars`, `showDefence`, `pickStat`, `cpuTurn`, il ramo `else` di
-    `reveal`, `onField`;
-  - `maxTurns()`, che non si usa;
-  - le classi `.ft-bars` che servono solo a quello (non quelle della barra stile Persona e della barra rossa, che
-    restano).
-- `js/ui/hand.js`: le funzioni per riprendere una carta dallo slot (`pull`, `back`, `fromOf`), che non si usano più da
-  quando l'attacco è la pila.
-- `tests/battle.test.js`: i test delle regole vecchie (restano quelli di `rng`, `shuffle`, `options`, `winOdds`, dei
-  nemici e del boss del giorno).
-- I testi che non usa più nessuno: `npm run i18n` dice solo quelli che mancano, quindi vanno cercati a mano.
-- `seen.tutorial` resta nei dati salvati e non dà fastidio.
-- I documenti:
-  - [modalita-sfida.md](modalita-sfida.md): riscrivere le regole (10 carte, 40 turni, una carta alla volta, la
-    simulazione dei nemici da 10), mettendo dentro il riquadro in cima;
-  - [decisioni.md](decisioni.md): la riga della sfida tra due giocatori;
-  - [CLAUDE.md](../CLAUDE.md): la riga sulle regole vecchie;
-  - questo documento: "variante" non è più la parola giusta. Si può rinominare o fondere con modalita-sfida.md.
-- `sw.js`: alzare `CACHE` a ogni passo.
+- `js/battle.js` tiene solo `rng`, `shuffle`, `options` e `winOdds` (tolti `newBattle`, `playTurn`, `cpuPick`); è
+  rimasto un modulo a sé, senza spostarli in `hand.js`. Tolto `MAX_TURNS` da `appsettings.js`.
+- `js/ui/fight.js`: tolto il ramo di una carta alla volta (`showBars`, `showDefence`, `pickStat`, `cpuTurn`, il ramo
+  `else` di `reveal`, `onField`, `maxTurns()`) e `cfg.hand`, che ora è sempre vero (non si passa più a `start`).
+- `js/ui/hand.js`: tolte `pull`, `pullOut`, `fromOf` e il volo di ritorno nella mano.
+- `css/duel.css`: tolti `.ft-bars.all` e `.sb.out` (con `sbout`); le altre `.ft-bars` servono ancora (barra stile
+  Persona, barra rossa, statistiche in difesa tra due telefoni).
+- `tests/battle.test.js`: tolti i test delle regole vecchie; restano `rng`, `shuffle`, `options`, `winOdds`, i nemici
+  e il boss del giorno.
+- Testi: tolto `pvp.say`, l'unico che non usava più nessuno.
+- Documenti: [modalita-sfida.md](modalita-sfida.md) riscritto con le regole di adesso, aggiornati
+  [decisioni.md](decisioni.md) e [CLAUDE.md](../CLAUDE.md), e questo documento ha un titolo nuovo (il nome del file
+  resta, per non rompere i collegamenti).
+- `sw.js`: `CACHE` alzato.
 
 ### 3. Da tenere d'occhio provando
 
@@ -374,13 +364,14 @@ Nel codice:
 
 ## Dove sta nel codice
 
-- Regole: `js/hand.js` (puro: `newHand`, `playHand`, `cpuAttack`, `cpuDefend`, `cardsOf`), numeri in `js/appsettings.js`
+- Regole: `js/hand.js` (puro: `newHand`, `playHand`, `cpuAttack`, `cpuDefend`, `cardsOf`; i pezzi comuni `rng`,
+  `shuffle`, `options`, `winOdds` in `js/battle.js`), numeri in `js/appsettings.js`
   (`DECK_SIZE`, `HAND_TURNS`, `HAND_SIZE`).
 - La mano sullo schermo: `js/ui/hand.js` (la geometria pura è testata: `places`, `cardWidth`, `insertAt`). Le carte
   stanno in un livello sopra tutta la battaglia (`.hd`), e le loro posizioni vengono dallo spazio dei pulsanti
   (`#ftAct`), misurato a ogni turno.
-- La battaglia: `js/ui/fight.js` con `cfg.hand` (le funzioni `nextHand`, `chooseCard`, `cpuHand`, `onArrive`,
-  `onBack`); confronto, voli nei mazzi, fine partita e "tieni premuto" sono gli stessi della modalità normale.
+- La battaglia: `js/ui/fight.js` (le funzioni `nextHand`, `choosePile`, `pickPile`, `chooseCard`, `cpuHand`,
+  `onArrive`, `reveal`); confronto, voli nei mazzi, fine partita e "tieni premuto" erano gli stessi della modalità normale.
 - Il tutorial: `tipsFor` e `tipsAfter` in `fight.js` (testi `tut.*`), con `cfg.tutorial` dato da `ui/duel.js` per la
   prima battaglia finché `seen.learn` non c'è.
 

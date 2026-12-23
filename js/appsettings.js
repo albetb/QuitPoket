@@ -62,7 +62,6 @@ export const MAX_DECKS = 4;         // decks the player can save
 // strongest deck 106 (the tiers of the decks of 10, 30/50/75/100, cut in proportion).
 export const POWER_TIERS = [24, 40, 60, 80];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
-export const MAX_TURNS = 40;        // the old rules, still used between two phones: after this many turns the bigger deck wins
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
 // The rules of the battles against the computer, "Mano di 3" (hand.js, docs/variante-mano.md).
 export const HAND_TURNS = 20;       // after this many turns the side with more cards (deck and hand) wins

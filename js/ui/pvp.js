@@ -161,7 +161,7 @@ function go() {
 }
 
 function play(m) {
-  fight.start({ pvp: m, hand: true, foe: foeName(m.theirs), onClose });
+  fight.start({ pvp: m, foe: foeName(m.theirs), onClose });
 }
 
 /** A saved game that this phone can still play: made by this version of the rules (PROTO), its cards all in the

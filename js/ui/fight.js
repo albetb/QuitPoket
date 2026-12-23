@@ -1,17 +1,16 @@
 // A battle, full screen: your card and the other's (face down), the statistic bars sliding in, the comparison, the
-// cards going to the winner; the end screen. Against the computer (cfg.hand, "Mano di 3", docs/variante-mano.md): the
+// cards going to the winner; the end screen. Against the computer ("Mano di 3", docs/variante-mano.md): the
 // rules are in hand.js; in attack your hand is a pile of cards one over the other, and you tap a statistic on one of
 // them (card and statistic in one tap); in defence the hand of ui/hand.js, where you play a card; the tutorial
-// bubbles of the first battle, and the pack. Between two phones (cfg.pvp, with cfg.hand: pvp.js): every card in a hand
+// bubbles of the first battle, and the pack. Between two phones (cfg.pvp: pvp.js): every card in a hand
 // has a mark (circle, triangle, square); in attack you play from the pile and say mark and statistic aloud, then tap the
 // mark the other says; in defence you tap the other's mark and statistic (its card turns face up), play a card and say
 // its mark. Then the check code, "Rifai il turno", "Annulla ultimo turno" and the rematch. The rules are pure; this
-// module only draws and times them. (The classic rules of battle.js, a card at a time, are no longer played: to be
-// removed, docs/variante-mano.md, "Da fare".)
+// module only draws and times them.
 import { $, esc, buzz, key } from '../util.js';
-import { MAX_TURNS, HAND_TURNS, HAND_SIZE } from '../appsettings.js';
+import { HAND_TURNS, HAND_SIZE } from '../appsettings.js';
 import { STATS } from '../cards.js';
-import { rng, options, newBattle, playTurn, winOdds, cpuPick } from '../battle.js';
+import { rng, options, winOdds } from '../battle.js';
 import { newHand, playHand, cpuAttack, cpuDefend, cardsOf } from '../hand.js';
 import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark } from '../pvp.js';
 import { rewardState } from '../duel.js';
@@ -27,18 +26,18 @@ import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
-// The battle being played: its settings, the game (battle.js), the cards by their id in the game, the random numbers,
+// The battle being played: its settings, the game (hand.js), the cards by their id in the game, the random numbers,
 // the phase and the last turn.
-// phase: deal | pick (bars shown) | cpu (the computer picks) | reveal | next (waiting for a tap) | take | end
+// phase: deal | card (your choice: the pile or the hand) | cpu (the computer picks) | mark, stat (between two phones,
+// the other's card and statistic) | fly | reveal | next (waiting for a tap) | take | end
 let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = null, tips = {};
-// The counts on the boxes follow the cards on screen, not only the game: the card on the field has left its deck
-// (onField, until the turn is played), and the cards still flying into a box (inc) or not yet out of the pot (potOut)
-// are not counted where they go, or are still counted where they are. Each card that lands adds one.
-// With the variant the cards played still count where they were until they leave the slot (keep), and the one that
+// The counts on the boxes follow the cards on screen, not only the game: the cards still flying into a box (inc) or
+// not yet out of the pot (potOut) are not counted where they go, or are still counted where they are. Each card that
+// lands adds one. The cards played still count where they were until they leave the slot (keep), and the one that
 // goes back to its own deck is counted all along.
-let onField = false, inc = { p: 0, e: 0, pot: 0 }, potOut = 0, keep = { p: 0, e: 0 };
-const calm = () => { onField = false; inc = { p: 0, e: 0, pot: 0 }; potOut = 0; keep = { p: 0, e: 0 }; $('ftFly')?.replaceChildren(); };
-// The variant: the hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }
+let inc = { p: 0, e: 0, pot: 0 }, potOut = 0, keep = { p: 0, e: 0 };
+const calm = () => { inc = { p: 0, e: 0, pot: 0 }; potOut = 0; keep = { p: 0, e: 0 }; $('ftFly')?.replaceChildren(); };
+// The hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }
 // (between two phones each one known once tapped).
 let hand = null, pile = null, move = null;
 // The same card can be twice in a hand (a substance in both decks: you win the other's copy), so the hand on screen
@@ -50,7 +49,6 @@ function keysOf(ids) {
   handKeys = ids.map(id => { const i = pool.findIndex(k => keyId(k) === id); return i >= 0 ? pool.splice(i, 1)[0] : `${id}.${++keyN}`; });
   return handKeys;
 }
-const maxTurns = () => cfg.hand ? HAND_TURNS : MAX_TURNS;
 
 const svg = (d, w = 2.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const X = svg('<path d="M6 6l12 12M18 6 6 18"/>');
@@ -81,7 +79,7 @@ const later = (ms, fn) => { const mine = b; setTimeout(() => { if (b && b === mi
 const pin = el => el && Object.assign(el.style, { position: 'absolute', top: el.offsetTop + 'px', left: el.offsetLeft + 'px', width: el.offsetWidth + 'px' });
 
 /**
- * Start a battle. Against the computer: c = { index, enemy, deck, tutorial, hand (the variant), onAgain }. Between two phones:
+ * Start a battle. Against the computer: c = { index, enemy, deck, tutorial, onAgain }. Between two phones:
  * c = { pvp: match (pvp.js, saved after every move), foe: the other's name, onClose }.
  */
 export function start(c) {
@@ -97,7 +95,7 @@ export function start(c) {
   } else {
     look = byId;
     rnd = rng((Date.now() ^ Math.floor(Math.random() * 2 ** 32)) >>> 0);
-    b = c.hand ? newHand(c.deck, c.enemy.cards, rnd) : newBattle(c.deck, c.enemy.cards, rnd);
+    b = newHand(c.deck, c.enemy.cards, rnd);
   }
   hand?.clear();
   pile?.stop();
@@ -105,22 +103,22 @@ export function start(c) {
   hand = null;
   move = null;
   handKeys = [];
-  // The variant: an empty place under each slot, where its card will go (it stays while a card is dealt over it).
-  const holes = c.hand ? '<div class="ft-hole me" id="ftHoleMe"></div><div class="ft-hole foe" id="ftHoleFoe"></div>' : '';
+  // An empty place under each slot, where its card will go (it stays while a card is dealt over it).
+  const holes = '<div class="ft-hole me" id="ftHoleMe"></div><div class="ft-hole foe" id="ftHoleFoe"></div>';
   const right = c.pvp ? `<button class="icon ft-quit" id="ftUndo" data-act="undo" aria-label="${t('pvp.undo')}" hidden>${UNDO}</button>` : '';
   $('fight').innerHTML = `<div class="ft-top"><button class="icon ft-quit" data-act="quit" aria-label="${t(c.pvp ? 'pvp.quitTitle' : 'fight.quit')}">${X}</button><div class="ft-turn" id="ftTurn"></div><span class="ft-sp">${right}</span></div>
 <div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b><span id="ftFoeN">${foeName()}</span></div></div>
 <div class="ft-cards" id="ftCards">${holes}<div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
 <div class="ft-msg" id="ftMsg" aria-live="polite"></div>
 <div class="ft-act" id="ftAct"></div>
-<div class="ft-fly" id="ftFly" aria-hidden="true"></div>${c.hand ? '<div class="hd" id="ftHand"></div>' : ''}
+<div class="ft-fly" id="ftFly" aria-hidden="true"></div><div class="hd" id="ftHand"></div>
 <div class="coach" id="ftCoach" hidden><p id="ftCoachT"></p><button class="btn pri" data-act="tip">${t('tut.ok')}</button></div>`;
-  $('fight').classList.toggle('hand', !!c.hand);
+  $('fight').classList.add('hand');
   glow();
   // A rematch starts in the dialog already open.
   if (!$('fightDlg').open) $('fightDlg').showModal();
   fitFoe();
-  if (c.hand) hand = makeHand($('ftHand'), {
+  hand = makeHand($('ftHand'), {
     size: HAND_SIZE, card: k => look(keyId(k)), face: k => marked(cardHTML(look(keyId(k)), { mode: 'flat' }), keyId(k)),
     target: () => $('ftMe').getBoundingClientRect(),
     on: { play: onPlay, arrive: onArrive },
@@ -129,9 +127,8 @@ export function start(c) {
 }
 
 function counts() {
-  const f = onField ? 1 : 0;
-  // The variant: the cards in all, deck and hand (the other's hand is not seen, so its count says how many it holds).
-  const n = side => cfg.hand ? cardsOf(b, side) + keep[side] : b[side].length - f;
+  // The cards in all, deck and hand (the other's hand is not seen, so its count says how many it holds).
+  const n = side => cardsOf(b, side) + keep[side];
   const p = Math.max(0, n('p') - inc.p), e = Math.max(0, n('e') - inc.e);
   $('ftP').textContent = p;
   $('ftE').textContent = e;
@@ -160,40 +157,7 @@ const put = (slot, card, cls = '') => { slot.innerHTML = slotHTML(card); if (cls
 
 function nextTurn() {
   if (b.over) return end();
-  if (cfg.hand) return nextHand();
-  phase = 'deal';
-  glow();
-  // The top card of each deck comes out onto the field.
-  onField = true;
-  counts();
-  // The tie-break (battle.js): after MAX_TURNS turns with equal decks the next won turn wins. A red pulse around the
-  // screen while it lasts, and a banner when it starts.
-  const sd = b.turn >= MAX_TURNS;
-  $('ftSd')?.remove(); // the banner of a turn taken back (undo)
-  $('fightDlg').classList.toggle('sudden', sd);
-  turnLabel(sd, MAX_TURNS);
-  const wait = b.turn === MAX_TURNS ? (banner(), 2250) : still() ? 250 : 450;
-  const pc = look(b.p[0]), ec = look(b.e[0]);
-  // The slots back as they were, without fading back from the last result (win, lose, gone).
-  for (const [id, side] of [['ftMe', 'me'], ['ftFoe', 'foe']]) { $(id).style.transition = 'none'; $(id).className = 'ft-slot ' + side; }
-  put($('ftMe'), cardHTML(pc));
-  put($('ftFoe'), cardHTML(ec, { mode: 'deal' }));
-  void $('ftCards').offsetWidth;
-  for (const id of ['ftMe', 'ftFoe']) $(id).style.transition = '';
-  // Yours slides in from the left, the other's from the right, a moment later.
-  deal($('ftMe'), -1);
-  deal($('ftFoe'), 1, 110);
-  $('ftMsg').textContent = '';
-  $('ftMsg').className = 'ft-msg';
-  $('ftAct').className = 'ft-act';
-  $('ftAct').innerHTML = '';
-  if (cfg.pvp) {
-    // Undo goes back to the turn before; on a result, "Cambia statistica" does it for the turn just played.
-    $('ftUndo').hidden = !cfg.pvp.moves.length;
-    later(wait, b.att === 'p' ? showBars : showDefence);
-    return;
-  }
-  later(wait, b.att === 'p' ? showBars : cpuTurn);
+  nextHand();
 }
 
 function banner() {
@@ -202,10 +166,9 @@ function banner() {
   later(2200, () => $('ftSd')?.remove());
 }
 
-/* ---- the variant: a hand of cards ---- */
-// A turn: the slots empty; in attack your hand comes up, you play a card (it flies into your slot), the hand goes down
-// and the card's bars come in; tapping or dragging the card back (before a statistic) brings the hand up again. In
-// defence the computer plays its card face down and its statistic comes in as the red bar (at the top of the room, the
+/* ---- a turn: a hand of cards ---- */
+// A turn: the slots empty; in attack the pile comes up and you tap a statistic on one of its cards (it flies into your
+// slot). In defence the computer plays its card face up and its statistic comes in as the red bar (at the top of the room, the
 // hand under it); your hand comes up with each card's value over it, and the card you play is compared as soon as it
 // lands.
 function nextHand() {
@@ -328,7 +291,7 @@ function commit() {
   $('ftUndo').hidden = true;
 }
 
-/* ---- the variant, in attack: the pile ---- */
+/* ---- in attack: the pile ---- */
 // Your cards one over the other, the first in front and whole, each of the others showing below it its name and its
 // statistics; every statistic above 0 is a button. The slots are out of the way meanwhile (.pile), to leave the room
 // to the pile. The cards are in the hand's order (the same in attack and defence), and can be reordered by dragging
@@ -550,59 +513,6 @@ function onArrive(key) {
 // One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar.
 const barHTML = (k, v, i, cls = '') => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar" style="--v:${v / 6}"></b><b class="sb-v">${v}</b>`}</span></button>`;
 
-function showBars() {
-  phase = 'pick';
-  const pc = look(b.p[0]);
-  $('ftMsg').textContent = t(cfg.pvp ? 'pvp.attack' : 'fight.pick');
-  $('ftAct').innerHTML = `<div class="ft-bars">${options(pc).map((k, i) => barHTML(k, pc.stats[k] || 0, i)).join('')}</div>`;
-  $('ftAct').querySelector('.sb')?.focus({ preventScroll: true });
-}
-
-/** Between two phones, when the other attacks: all five bars, also those at 0 (the other may have said one of them;
- *  filtering by the other's card would tell its statistics). */
-function showDefence() {
-  phase = 'pick';
-  const pc = look(b.p[0]);
-  $('ftMsg').textContent = t('pvp.defend', { name: cfg.foe });
-  $('ftAct').innerHTML = `<div class="ft-bars all">${STATS.map((s, i) => barHTML(s.id, pc.stats[s.id] || 0, i)).join('')}</div>`;
-  $('ftAct').querySelector('.sb')?.focus({ preventScroll: true });
-}
-
-function pickStat(k) {
-  if (cfg.hand) return defStat(k);
-  if (phase !== 'pick') return;
-  phase = 'reveal';
-  buzz(20);
-  pin($('ftAct').querySelector('.ft-bars'));
-  for (const el of $('ftAct').querySelectorAll('.sb')) el.classList.add(el.dataset.stat === k ? 'pick' : 'out');
-  if (cfg.pvp) {
-    cfg.pvp.moves.push(k);
-    savePvp(cfg.pvp);
-    $('ftUndo').hidden = true;
-    // The attacker waits longer: the other taps after hearing it, so the result comes on both phones about together.
-    if (b.att === 'p') {
-      $('ftMsg').textContent = t('pvp.say', { stat: statName(k) });
-      return later(1400, () => reveal(k));
-    }
-  }
-  later(300, () => reveal(k));
-}
-
-function cpuTurn() {
-  phase = 'cpu';
-  $('ftMsg').textContent = t('fight.thinking', { name: t('enemy.' + cfg.enemy.id) });
-  $('ftMsg').classList.add('wait');
-  later(650, () => {
-    const k = cpuPick(look(b.e[0]), cfg.enemy.ai, rnd, odds);
-    $('ftMsg').classList.remove('wait');
-    $('ftMsg').textContent = t('fight.chose', { name: t('enemy.' + cfg.enemy.id) });
-    $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, null, 0, 'foe pick')}</div>`;
-    pin($('ftAct').querySelector('.ft-bars'));
-    buzz(20);
-    later(700, () => { phase = 'reveal'; reveal(k); });
-  });
-}
-
 /* ---- the comparison ---- */
 const valHTML = (v, k) => `<span class="ft-val">${ICONS[k]}<b>${v}</b></span>`;
 
@@ -618,23 +528,15 @@ function planOf(res, potBefore) {
 function reveal(k) {
   let res;
   const potBefore = b.pot.length * 2;
-  if (cfg.hand) {
-    res = last = cfg.pvp ? playMove(b, cfg.pvp.moves.at(-1), look) : playHand(b, move, look);
-    res.plan = planOf(res, potBefore);
-    // A card going to its own side's deck was counted all along; one going elsewhere still counts where it was until
-    // it leaves the slot, and where it goes once it lands.
-    res.plan.field.forEach((to, i) => { const side = i ? 'e' : 'p'; if (to !== side) { inc[to]++; keep[side] = 1; } });
-    for (const to of res.plan.pot) inc[to]++;
-  } else {
-    res = last = playTurn(b, k, look);
-    // The two cards are no longer in the decks, but the boxes show them only as they land (next).
-    onField = false;
-    res.plan = planOf(res, potBefore);
-    for (const to of [...res.plan.field, ...res.plan.pot]) inc[to]++;
-  }
+  res = last = cfg.pvp ? playMove(b, cfg.pvp.moves.at(-1), look) : playHand(b, move, look);
+  res.plan = planOf(res, potBefore);
+  // A card going to its own side's deck was counted all along; one going elsewhere still counts where it was until
+  // it leaves the slot, and where it goes once it lands.
+  res.plan.field.forEach((to, i) => { const side = i ? 'e' : 'p'; if (to !== side) { inc[to]++; keep[side] = 1; } });
+  for (const to of res.plan.pot) inc[to]++;
   potOut = res.plan.pot.length;
   counts();
-  // The other's card turns face up (with the variant, only the one that defended: the attacker's is already).
+  // The other's card turns face up (only the one that defended: the attacker's is already).
   if (!$('ftFoe').classList.contains('up')) {
     $('ftFoe').querySelector('.tcard').classList.add('flipped');
     hop($('ftFoe'));
@@ -646,7 +548,7 @@ function reveal(k) {
     const w = res.win;
     $('ftMe').classList.add(w === 'p' ? 'win' : w ? 'lose' : 'tie');
     $('ftFoe').classList.add(w === 'e' ? 'win' : w ? 'lose' : 'tie');
-    // A tie passes the choice to the other side (battle.js, hand.js): say who picks now.
+    // A tie passes the choice to the other side (hand.js): say who picks now.
     $('ftMsg').textContent = w ? t(w === 'p' ? 'fight.win' : 'fight.lose')
       : b.over ? t('fight.tie') : t(b.att === 'p' ? 'fight.tieYou' : 'fight.tieThem', { name: foeText() });
     $('ftMsg').className = 'ft-msg ' + (w === 'p' ? 'good' : w === 'e' ? 'bad' : 'even');
@@ -705,7 +607,7 @@ function next() {
  *  and face down, one after the other. Returns when the last one lands (ms). */
 function take(res) {
   const slots = { p: $('ftMe'), e: $('ftFoe') }, mine = b;
-  // With the variant a card going back to its own side's deck was counted all along: it lands without adding one.
+  // A card going back to its own side's deck was counted all along: it lands without adding one.
   $('ftHoleMe')?.classList.remove('full');
   $('ftHoleFoe')?.classList.remove('full');
   const land = (to, side, own) => { if (b !== mine) return; if (!own) inc[to] = Math.max(0, inc[to] - 1); counts(); pulse(box(to), side); buzz(8); };
@@ -724,7 +626,7 @@ function take(res) {
     const slot = slots[side], card = slot.querySelector('.tcard'), to = res.plan.field[side === 'p' ? 0 : 1];
     const cls = ['me', 'foe', 'win', 'lose', 'tie'].filter(c => slot.classList.contains(c)).join(' ');
     end = Math.max(end, fly(layer, card.cloneNode(true), card.getBoundingClientRect(), box(to).getBoundingClientRect(), {
-      delay: i * 80, cls, alpha: +getComputedStyle(slot).opacity, onLand: s => land(to, s, cfg.hand && to === side),
+      delay: i * 80, cls, alpha: +getComputedStyle(slot).opacity, onLand: s => land(to, s, to === side),
     }));
     slot.classList.add('gone');
   });
@@ -748,7 +650,7 @@ function take(res) {
 const HOLD_MS = 350, HOLD_READ = 700;
 let holdT = null, held = false, nextAt = 0, swallow = 0;
 function holdTick() {
-  if (!b || phase === 'pick' || phase === 'card' || phase === 'end' || phase === 'idle' || tipThen) return stopHold();
+  if (!b || phase === 'card' || phase === 'end' || phase === 'idle' || tipThen) return stopHold();
   if (phase !== 'next') nextAt = 0;
   else if (!nextAt) nextAt = Date.now() + HOLD_READ;
   else if (Date.now() >= nextAt) { nextAt = 0; next(); }
@@ -774,7 +676,7 @@ function rewind() {
   nextTurn();
 }
 
-const UNDO_AT = ['pick', 'deal', 'card', 'mark', 'stat'];
+const UNDO_AT = ['deal', 'card', 'mark', 'stat'];
 function askUndo() {
   if (!UNDO_AT.includes(phase) || $('ftUndo').hidden) return;
   $('undoTxt').textContent = t('pvp.undoText', { n: cfg.pvp.moves.length });
@@ -858,7 +760,7 @@ function end() {
   glow();
   const title = t(won ? 'end.win' : b.over === 'e' ? 'end.lose' : 'end.draw');
   const text = t(won ? 'end.winText' : b.over === 'e' ? loseText : 'end.drawText', { name: `<b>${name}</b>` });
-  const p = cfg.hand ? cardsOf(b, 'p') : b.p.length, e = cfg.hand ? cardsOf(b, 'e') : b.e.length;
+  const p = cardsOf(b, 'p'), e = cardsOf(b, 'e');
   hand?.clear();
   hand = null;
   pile?.stop();
@@ -919,7 +821,7 @@ export function init(cat, opts) {
     if (s?.dataset.card) return pickPile(s.dataset.card, s.dataset.stat);
     const mk = e.target.closest('[data-mark]');
     if (mk) return tapMark(+mk.dataset.mark);
-    if (s && !s.classList.contains('foe') && !s.classList.contains('pick')) return pickStat(s.dataset.stat);
+    if (s && !s.classList.contains('foe') && !s.classList.contains('pick')) return defStat(s.dataset.stat);
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'tip') return showTip();
     if (act === 'next') return next();
@@ -934,7 +836,7 @@ export function init(cat, opts) {
   $('fight').addEventListener('pointerdown', e => {
     held = false;
     stopHold();
-    if (!e.isPrimary || cfg?.pvp || !b || phase === 'pick' || phase === 'card' || phase === 'end' || phase === 'idle') return;
+    if (!e.isPrimary || cfg?.pvp || !b || phase === 'card' || phase === 'end' || phase === 'idle') return;
     // Anywhere on the screen, also while the opponent is playing; only the other buttons keep their own tap.
     const btn = e.target.closest('[data-act]');
     if (btn && btn.dataset.act !== 'next') return;

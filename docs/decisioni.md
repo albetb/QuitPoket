@@ -216,8 +216,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   pacchetto della Griglia torna disponibile per loro una volta sola, che accettino o no; chi non l'aveva mai vinta
   ha solo il suo pacchetto della prima vittoria, come sempre.
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
-  nessun premio, sbloccata dalla prima vittoria contro il computer. **Per ora "Prossimamente"** per tutti: va rifatta
-  con la Mano di 3. Chi ha un mazzo chiamato "admin" la può già provare (ancora con le regole vecchie, a 8 carte).
+  nessun premio, sbloccata dalla prima vittoria contro il computer. Ha le regole della Mano di 3: ogni carta in mano ha
+  una forma (cerchio, triangolo, quadrato) che si dice a voce. **Per ora "Prossimamente"** per tutti, finché non è
+  provata su due telefoni veri; chi ha un mazzo chiamato "admin" la può già provare.
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
 - **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
   (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova.

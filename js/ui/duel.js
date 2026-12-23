@@ -306,7 +306,7 @@ function go() {
   $('preDlg').close();
   // The first battle is the tutorial, until it has been played to the end once.
   const i = chosen, en = enemyOf(i, today());
-  fight.start({ index: i, enemy: en, deck: ids, hand: true, tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
+  fight.start({ index: i, enemy: en, deck: ids, tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
 }
 
 export function init(cat, { goPacks }) {

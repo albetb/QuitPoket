@@ -367,7 +367,6 @@ export default {
   'pvp.err.version': 'The two phones have different versions of the app: update both and try again.',
   'pvp.err.self': 'This is your own QR code: scan your friend’s.',
   'pvp.attack': 'Pick a card and a statistic',
-  'pvp.say': 'Say it out loud: {stat}!',
   'pvp.defend': '{name} attacks: tap the shape they say',
   'pvp.change': 'Redo the turn',
   'pvp.sayAtt': 'Say it out loud: “{mark}, {stat}”',
