@@ -49,7 +49,7 @@ function renderPill() {
   const p = $('basePill'), m = state.cfg.base;
   p.hidden = !state.setup.done;
   if (p.hidden) return;
-  p.textContent = m;
+  p.innerHTML = `<span>${m}</span>`;
   p.setAttribute('aria-label', t('tracker.basePillLabel', { n: m }));
   p.style.setProperty('--rc', tierColor(m));
 }
