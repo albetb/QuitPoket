@@ -5,7 +5,7 @@
 export const BASE_H = 6;          // hours per pack without smoking (4 a day)
 export const MAX_PENDING = 4;     // timer packs waiting at most: then the clock stops
 export const DAY_PENALTY_H = 12;  // penalty curve: a day at the average costs this (before MAX_CIG_H)
-export const MAX_CIG_H = 3;       // one cigarette never costs more than this
+export const MAX_CIG_H = 12;      // one cigarette never costs more than this
 export const MAX_TIMER_H = 12;    // one pack never takes longer than this, penalty included
 
 // ---- Welcome (packs.js, actions.js) ----

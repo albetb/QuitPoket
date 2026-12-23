@@ -24,14 +24,12 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 
 ## Timer e pacchetti
 
-- Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno (con media 6 o più; con una
-  media più bassa di più, vedi il tetto di 3 h).
+- Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
 - Ogni sigaretta allunga il timer, e **ogni sigaretta del giorno costa un po' più della precedente**: la i-esima
-  costa 12 h / media × (½ + (i − ½) / media), ma **mai più di 3 h** (dal 21/12/2026). Con media 10 la 1ª costa
-  40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6. Il tetto serve a chi ha una media
-  bassa: con media 1 una sigaretta costava 12 h, ora 3 h. Una giornata alla media costa 12 h con media 6 o più
-  (lì il tetto tocca solo le sigarette oltre la media), meno sotto: media 1 → 3 h, 2 → 6 h, 3 → 8 h 40,
-  4 → 10 h 30, 5 → 11 h 38.
+  costa 12 h / media × (½ + (i − ½) / media), ma **mai più di 12 h** (dal 23/12/2026; dal 21/12/2026 il tetto era 3 h). Con media 10 la 1ª costa
+  40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6. Una giornata alla media costa 12 h
+  con qualunque media: il tetto tocca solo sigarette ben oltre la media (con media 1 ogni sigaretta costa 12 h, con
+  media 6 dalla 34ª). Le sigarette già registrate col tetto di 3 h restano addebitate com'erano.
   Così fumare meno rende di più e fumare di più pesa di più. Il costo dipende solo da quante sigarette ha il giorno,
   quindi vale anche per quelle aggiunte dal calendario: registrarle dopo, o tutte insieme, non fa risparmiare niente.
   La curva vale dal 20/12/2026: i giorni già addebitati non sono stati ricalcolati.

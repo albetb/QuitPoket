@@ -63,7 +63,7 @@ Si adatta quasi senza toccare il motore dei pacchetti:
 
 - i tocchi si salvano come oggi le sigarette (`smokes: [{id, t}]`, tutti i tocchi, anche quelli gratis);
 - `recount()` in `js/stats.js` conta per ogni giorno le finestre invece dei tocchi;
-- la curva delle penalità, il tetto di 3 h, il tetto di 12 h per pacchetto, i 4 pacchetti e il rimborso restano
+- la curva delle penalità, il tetto di 12 h a sigaretta, il tetto di 12 h per pacchetto, i 4 pacchetti e il rimborso restano
   uguali, misurati in finestre;
 - la media diventa "finestre al giorno"; la scelta della domenica resta identica;
 - la durata della finestra va in `js/appsettings.js`, da tarare (20, 30 o 45 minuti).

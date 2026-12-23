@@ -3,8 +3,8 @@
 // Rules (see "Tracker collezione di carte.md"):
 //  - without smoking a pack arrives every BASE_H hours (4 a day);
 //  - each cigarette pushes the timer back by cigPenalty(i): each one of the day costs a little more
-//    than the one before, but never more than MAX_CIG_H (3 h); a day at the average costs at most
-//    DAY_PENALTY_H (12 h), less with a low average;
+//    than the one before, but never more than MAX_CIG_H (12 h); a day at the average costs
+//    DAY_PENALTY_H (12 h);
 //  - a day with nothing recorded counts as zero cigarettes (no estimate);
 //  - penalties are charged when they are recorded and never rewrite the past;
 //  - the timer of one pack never exceeds MAX_TIMER_H in total (BASE_H + its penalty): time

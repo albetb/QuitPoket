@@ -15,18 +15,19 @@ test('one pending pack, then a pack every 6 hours', () => {
   close(hoursToNext(g), 5.5);
 });
 
-test('each cigarette of the day costs more than the one before, up to 3h; the average costs at most 12h', () => {
+test('each cigarette of the day costs more than the one before, up to 12h; the average costs 12h', () => {
   close(dayPenalty(10, 10), 12);
   close(dayPenalty(1, 10) * 60, 39.6);                       // the 1st: 40 min (72 flat)
   close((dayPenalty(10, 10) - dayPenalty(9, 10)) * 60, 104.4); // the 10th: 1h44
-  close(dayPenalty(6, 6), 12);                               // the cap starts after the average
+  close(dayPenalty(6, 6), 12);
   for (let i = 1; i < 30; i++) {
     const a = cost(i + 1) - cost(i), b = cost(i) - cost(i - 1);
     assert.ok(a > b || a === MAX_CIG_H); assert.ok(a <= MAX_CIG_H);
   }
-  close(cigPenalty(7, 6), MAX_CIG_H);                        // 3h10 by the curve
-  close(dayPenalty(1, 1), 3); close(dayPenalty(2, 2), 6);    // a low average: 3h a cigarette, not 12h
-  close(dayPenalty(5, 5), 11.64);
+  close(cigPenalty(7, 6), 2 * (1 / 2 + 6.5 / 6));             // 3h10 by the curve, not capped
+  close(cigPenalty(34, 6), MAX_CIG_H);                       // 12h10 by the curve
+  close(dayPenalty(1, 1), 12); close(dayPenalty(2, 2), 12);  // a low average: a day at it still costs 12h
+  close(dayPenalty(2, 1), 24); close(dayPenalty(5, 5), 12);
   close(dayPenalty(3, 0), dayPenalty(3, 1));                 // no average: like 1
 });
 
@@ -35,11 +36,11 @@ test('a deleted cigarette gives back what it cost when recorded, even after the 
   tick(g, at(1), w.ctx);
   w.smokes.push(at(1), at(1)); tick(g, at(1), w.ctx);
   close(owed(g), cost(2));
-  w.ctx.media = 1;                                           // now each would cost 3h
+  w.ctx.media = 1;                                           // now each would cost MAX_CIG_H
   w.smokes.push(at(1)); tick(g, at(1), w.ctx);
-  close(owed(g), cost(2) + 3);
+  close(owed(g), cost(2) + MAX_CIG_H);
   w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), cost(2));
-  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), cost(1));   // its own price, not 3h
+  w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), cost(1));   // its own price, not MAX_CIG_H
   w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 0);
   close(hoursToNext(g), BASE_H - 1);
 });
@@ -56,7 +57,7 @@ test('days charged before the per-cigarette history: each cigarette gives back i
   w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 12);
   w.smokes.pop(); tick(g, at(1), w.ctx); close(owed(g), 0);
   close(hoursToNext(g), BASE_H - 1);
-  w.smokes.push(at(1)); tick(g, at(1), w.ctx); close(owed(g), 3);    // a new one costs 3h
+  w.smokes.push(at(1)); tick(g, at(1), w.ctx); close(owed(g), MAX_CIG_H);    // a new one costs MAX_CIG_H
 });
 
 test('a cigarette pushes the timer back and can create debt', () => {
