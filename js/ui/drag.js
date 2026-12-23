@@ -24,8 +24,13 @@ export const TUNE = {
   damping: .5,      // under 1: it goes a little past home and back
 };
 
-const share = (k, dt) => 1 - Math.exp(-k * dt);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Shared by everything moved by hand (hand.js, pile.js, rail.js) and by the flights (flight.js, reveal.js).
+/** The share of the way closed in a frame of dt seconds, at k per second: the same motion on a slow phone. */
+export const share = (k, dt) => 1 - Math.exp(-k * dt);
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** The phone asks for less motion. */
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const MOVE = 8; // px the finger moves before it is a drag and not a tap
 
 /** Where it was taken, from its centre, as a share of its half size (-1..1). */
 export const leverOf = (off, w, h) => ({ x: clamp(off.x / (w / 2), -1, 1), y: clamp(off.y / (h / 2), -1, 1) });
@@ -77,9 +82,6 @@ export function back(st, dt, t = TUNE) {
 export const settled = st => Math.hypot(st.x, st.y) < .3 && Math.hypot(st.vx, st.vy) < 5 && Math.abs(st.r) < .05 && Math.abs(st.rx) + Math.abs(st.ry) < .1 && st.lift < .01;
 
 /* ---- in the page ---- */
-
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const MOVE = 8; // px the finger moves before it is a drag and not a tap
 
 /** How much higher than at rest a thing is at the top of its lift, for its shadow (sun.js): 1 + RISE times its height. */
 export const RISE = 1.8;

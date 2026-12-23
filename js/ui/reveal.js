@@ -5,9 +5,9 @@ import { buzz } from '../util.js';
 import { t } from '../i18n.js';
 import { cardHTML, rarityName } from './card.js';
 import { rise, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE } from './flight.js';
+import { still } from './drag.js';
 
 export const EPIC = 3, LEGEND = 4;
-export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const fx = (cls, color, items) => `<span class="fx ${cls}" style="--c:${color}" aria-hidden="true">${items.join('')}</span>`;
 

@@ -7,18 +7,15 @@
 // As the hand of the defence (hand.js): every card has a place and closes on it by a share of the way each frame (a
 // lerp), the dragged card follows the finger with drag.js's physics. The place is the CSS `translate` (the coming up
 // and the flights of fight.js use `transform`), the lean of the dragged card is the `transform`. Only these move.
-import { held, leverOf, TUNE } from './drag.js';
+import { held, leverOf, TUNE, still, share, clamp, MOVE } from './drag.js';
 import { aim } from './sun.js';
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPEED = 12;  // the pile closing on its places (per second, as the hand)
 const DRAG = 18;   // the dragged card closing on the finger
-const MOVE = 8;    // px the finger moves before it is a drag and not a tap
-const share = (k, dt) => 1 - Math.exp(-k * dt);
 
 /** The place among n a card dragged with its top at `top` would take, in a pile whose first card's top is top0 and
  *  whose cards are `step` apart: the nearest. */
-export const slotAt = (n, top0, step, top) => Math.max(0, Math.min(n - 1, Math.round((top - top0) / step)));
+export const slotAt = (n, top0, step, top) => clamp(Math.round((top - top0) / step), 0, n - 1);
 
 /* A card of the pile is as tall as `hk` times its width, and shows under the one in front of it a strip of `sk` times
    its width (its name, its family and its statistics). The card's insides are in cqw, so these are the same at any

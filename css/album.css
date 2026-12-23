@@ -61,9 +61,11 @@
    from a card you have to a missing one in the carousel the symbol stays put */
 .miss.rar .c-rar{position:absolute;top:11.2cqw;right:11.4cqw;opacity:.4}
 /* always takes its place (hidden on owned cards), so the carousel doesn't move while you scroll */
-.cv-craft{width:100%;margin-bottom:0}
-.dchip{display:inline-flex;align-items:center;gap:3px;margin:0 2px;padding:1px 9px 1px 6px;border-radius:99px;background:#fff;color:var(--dust);font-weight:900;line-height:1.3;vertical-align:1px}
-.dchip svg{width:15px;height:15px}
+/* the dust's button: the card's colour tinted with dust's violet, a violet shadow and edge */
+.cv-craft{width:100%;margin-bottom:0;color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--dust) 6%,var(--card)),color-mix(in srgb,var(--dust) 16%,var(--card)));box-shadow:0 5px 14px color-mix(in srgb,var(--dust) 28%,transparent),inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,var(--dust) 22%,transparent)}
+/* the dust in the button: its symbol and number in its colour, in the line of the text (no pill) */
+.dchip{color:var(--dust);font-weight:900;white-space:nowrap}
+.dchip svg{width:15px;height:15px;margin-right:2px;vertical-align:-2px}
 .cv-craft.off{visibility:hidden}
 .cv-hint{color:var(--mute);font-size:14px;font-weight:700;text-align:center;min-height:20px}
 @media(prefers-reduced-motion:reduce){.cv-slide{transition:none}}

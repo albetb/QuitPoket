@@ -161,7 +161,11 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   andrà. *Cambiato dopo una prova*: prima il varco restava aperto anche con la carta in alto.
 - **Lasciata fuori dalla mano e lontana dallo slot**: torna al suo posto con il lerp.
 - Si muovono solo `transform` e `opacity` (regola di [CLAUDE.md](../CLAUDE.md) e [animazioni.md](animazioni.md)).
-  Le misure si leggono prima di scrivere gli stili, non a ogni fotogramma dopo averli scritti.
+  Le misure si leggono prima di scrivere gli stili, non a ogni fotogramma dopo averli scritti. Il rettangolo del
+  livello della mano si misura quando la mano si mostra (`set()` in `hand.js`), quello dello slot la prima volta che
+  serve (`slotNow`), poi restano in memoria fino alla mano successiva; prima si rileggevano a ogni fotogramma.
+  Misurato con CPU 4×, trascinando una carta: i ricalcoli forzati dello stile da 121 a 0 ogni 2 s, il JS dei
+  fotogrammi dimezzato.
 - Mentre si trascina, la tab non deve scorrere né far scorrere niente: lo schermo della battaglia è già fisso.
 - **Riduci movimento**: niente inclinazione né sollevamento (come nel carosello), gli spostamenti restano ma brevi.
 
@@ -203,6 +207,13 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     Le carte della pila hanno un livello loro (`will-change` su `.pl-c`, come le carte della mano): senza, ogni
     fotogramma del trascinamento ridisegnava le carte intere con la loro ombra (`drop-shadow`), e sul telefono il
     movimento era lento e pesante. Misurato su 2,5 s di trascinamento: il disegno è passato da 150 a 6 ms.
+    **La pila nasce già a misura** (dal 23/12/2026): `makePile` misura lo spazio vuoto e scrive le carte una volta
+    sola, con larghezza e posto; le proporzioni della carta (altezza e striscia visibile, in rapporto alla larghezza)
+    si misurano una volta per sessione su una carta di 100 px (`ratios` in `pile.js`). Prima ogni pila era impaginata
+    tre volte mentre saliva. Al tocco su una statistica `pickPile` misura tutto prima di scrivere e lascia la pila
+    fissata dov'è, invece di spostarla nel livello dei voli (che la ricostruiva). Le carte scoperte sugli slot sono
+    piatte (solo il fronte, `faceUp` in `fight.js`): il retro non si vede mai. Misurato con CPU 4×: la pila che sale
+    da un compito di 223 ms a 40, il tocco su una statistica da 83 a circa 50 ms.
   - **L'ordine resta**: la pila mostra le carte nell'ordine della mano, e il nuovo ordine torna alla mano
     (`hand.reorder`): vale anche in difesa e nei turni dopo; la carta pescata arriva in fondo. Il motore non cambia.
     Mentre sale, una carta non si prende (un tocco su una statistica sì).

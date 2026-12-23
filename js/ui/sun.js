@@ -21,7 +21,7 @@
  *  high: its height (px); far: the distance (px) past which a shadow grows no longer (softly), so a wide screen does
  *  not stretch them. The same numbers are in base.css (--sun-high) and in the grids' keyframes (card.css):
  *  tests/sun.test.js checks them. */
-export const SUN = { x: .5, y: .12, album: .35, pack: .38, reveal: .25, high: 2200, far: 700 };
+export const SUN = { x: .5, y: .12, album: .44, pack: .415, reveal: .33, high: 2200, far: 700 };
 
 /** The height (px) of a card on the battle field: .ft-shade's --z (duel.css), for the cards flown to it. */
 export const FIELD_Z = 120;

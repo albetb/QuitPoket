@@ -7,7 +7,8 @@ import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, rarityName, statName, watchShine, rarGem } from './card.js';
 import { infoSheetHTML } from './cardinfo.js';
-import { deal, glowIn, still, liftHTML } from './reveal.js';
+import { deal, glowIn, liftHTML } from './reveal.js';
+import { still } from './drag.js';
 import { rail } from './rail.js';
 import { turnShade, leave } from './flight.js';
 import { aimAll } from './sun.js';
@@ -175,7 +176,7 @@ function renderCard() {
   }
 }
 
-/** An amount of dust in a button: its symbol and the number, in a small light pill (dust's colour on any button). */
+/** An amount of dust in a button: its symbol and the number, in dust's colour, in the line of the text. */
 const dustChip = n => `<span class="dchip" aria-hidden="true">${ICONS.dust}${n}</span>`;
 
 /* ---- crafting with dust: a full screen like opening a pack ---- */

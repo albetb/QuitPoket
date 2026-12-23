@@ -9,11 +9,10 @@
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
 // and opacity move.
 import { cardHTML, ICONS, lean } from './card.js';
-import { held, leverOf, TUNE } from './drag.js';
+import { held, leverOf, TUNE, still, share, MOVE } from './drag.js';
 import { aim, ray, screen, FIELD_Z } from './sun.js';
 import { point, tangent } from './flight.js';
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // At rest the cards are held as a light fan: each over the one on its left by the coloured border only (3.2cqw,
 // card.css .front), so the values on them (.hd-val) stay clear; turned by TILT degrees a place from the middle, and
 // lower by DROP (share of the card's width) times the square of the places from the middle.
@@ -26,8 +25,6 @@ const SPEED = 12;        // the hand closing on its places (per second, as in lo
 const DRAG = 18;         // the dragged card closing on the finger
 const FLY_MS = 460;      // a tapped card flying into the slot
 const SLIDE_MS = 420;    // the hand sliding down off the screen, or back up
-const MOVE = 8;          // px the finger moves before it is a drag and not a tap
-const share = (k, dt) => 1 - Math.exp(-k * dt);
 // How much higher a card of the hand is at the top of its lift, for its shadow (sun.js): less than a pack (drag.js
 // RISE), so the shadow of a card dragged stays near it.
 const HAND_RISE = .8;

@@ -12,18 +12,15 @@
 // shadow falls away from the sun (sun.js), so it turns as its card goes along the row: written every frame on the
 // shadows near the middle while the row moves, and given to the CSS (aim) when it stops. The collection's sun is
 // lower (SUN.album).
-import { held, back, rest, settled, leverOf, TUNE, RISE } from './drag.js';
+import { held, back, rest, settled, leverOf, TUNE, RISE, still, share, clamp, MOVE } from './drag.js';
 import { lean } from './card.js';
 import { aim, ray, grow, screen, restRect, SUN } from './sun.js';
 
-const MOVE = 8;          // px before a press is a swipe and not a tap
 const NEXT = .22;        // share of a slide's step that moves on to the next one
 const FLING = 500;       // px/s that move on whatever the distance
 const ROW = { ...TUNE, spring: 260, damping: .85 }; // the row's spring: no bounce to speak of
 // The carried card's lag (its turn, lean and rise, its up and down): quicker than the pack's.
 const CARRY = { ...TUNE, follow: 30 };
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /**
  * track: the row of slides (.cv-slide, data-i). carry(i): whether the card of slide i may be carried (yours).
@@ -125,7 +122,7 @@ export function rail(track, { carry, onChange, onHold }) {
       }
       pos = edge(base - dx);
       // The finger's speed, smoothed (pointer events do not come every frame).
-      fvx += ((finger.x - prev.x) / dt - fvx) * (1 - Math.exp(-20 * dt));
+      fvx += ((finger.x - prev.x) / dt - fvx) * share(20, dt);
       prev = { ...finger };
     } else if (mode === 'settle') {
       const target = idx * step();

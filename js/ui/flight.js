@@ -8,6 +8,7 @@
 // it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
 import { leanStyle } from './card.js';
 import { aim, ray, screen, FIELD_Z } from './sun.js';
+import { still, clamp } from './drag.js';
 
 /** How long a card takes to fly into a deck, and a small one from the pot (ms). */
 export const FLY_MS = 640, MINI_MS = 480;
@@ -17,7 +18,7 @@ const FL_Z = FIELD_Z;
 const PERSP = 700;
 
 const norm = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
-const turnOf = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y)));
+const turnOf = (a, b) => Math.acos(clamp(a.x * b.x + a.y * b.y, -1, 1));
 const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
 
 /** The four points of a flight from `from` leaving along `out`, to `to` arriving along `into`, the handles `reach` long. */
@@ -88,7 +89,6 @@ export function samples(p, { n = 36, small = .25, pop = .08 } = {}) {
 
 /* ---- in the page ---- */
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 const tf = (x, y, r, s, rx = 0, ry = 0) =>
   `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)}) perspective(${PERSP}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;

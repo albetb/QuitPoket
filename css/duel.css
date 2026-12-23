@@ -302,7 +302,10 @@
   0%{animation-timing-function:ease-out}
   30%{transform:skewX(var(--sk)) translateX(calc(var(--px) - var(--go) * 16px)) scale(1.08);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
   100%{transform:skewX(calc(var(--sk) * 1.8)) translateX(calc(var(--px) + var(--go) * 130vw)) scale(1.05)}}
-.ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:16px;color:var(--mute);animation:popin .25s ease-out,breathe 1.6s .25s ease-in-out infinite}
+.ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:16px;color:var(--mute);animation:popin .25s ease-out}
+/* the breathing on the text inside, not on the hint: two animations of opacity on one element (popin and breathe) are
+   not run by the compositor, and the breathing redrew the battle at every frame on the main thread */
+.ft-hint>span{display:block;animation:breathe 1.6s .25s ease-in-out infinite}
 .ft-tap{position:absolute;inset:0;z-index:4;-webkit-tap-highlight-color:transparent}
 .ft-tap:focus-visible{outline:none}
 .ft-act:has(.ft-tap:focus-visible) .ft-hint{color:var(--accent2)}

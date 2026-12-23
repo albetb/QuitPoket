@@ -57,7 +57,8 @@ giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato a
 volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
 opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).
 **Ombre degli oggetti di gioco (`ui/sun.js`)**: le proietta un sole sopra lo schermo, lontano dal punto sotto di lui;
-la direzione sta in `--sx`/`--sy` sulla scatola dell'oggetto (scritta da `aim`, mai a ogni fotogramma), l'altezza in
+la direzione sta in `--sx`/`--sy` sugli elementi che la usano, le ombre e la molecola Leggendaria (`USERS`; scritta
+da `aim`, mai a ogni fotogramma; non ereditate, `@property` in `base.css`), l'altezza in
 `--z` di ogni ombra; chi muove un oggetto a ogni fotogramma scrive il `translate` dell'ombra da `ray()`. La griglia
 del mazzo ha tutte le ombre in un solo livello (`shadeGrid`), come l'apertura dei pacchetti (`liftHTML` in `reveal.js`: due ombre che si incrociano restano una); quella della collezione non ha ombre. Dettagli in [docs/animazioni.md](docs/animazioni.md). La sfida tra due telefoni:
 `pvp.js` (puro: QR, partita ricalcolata dalle mosse, codice di controllo) e `ui/pvp.js` (QR e fotocamera, con le due
@@ -107,6 +108,18 @@ Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (ce
   un'immagine SVG di sfondo su un livello che si muove e cambia scala si ridisegna a ogni fotogramma: lì serve una
   bitmap (gli esagoni sono una PNG fatta da un canvas in `card.js`).
   Nel JS che muove qualcosa a ogni fotogramma non leggere misure (`offsetLeft`…) dopo aver scritto stili: misura prima.
+  Anche `innerHeight` e `document.documentElement.clientWidth` forzano l'impaginazione: la misura dello schermo è
+  `screen()` in `sun.js`, tenuta fino al ridimensionamento. In un gesto (un tocco che fa partire dei voli) prima leggi
+  tutto, poi scrivi tutto: ogni lettura dopo una scrittura impagina di nuovo la battaglia.
+- **Lo stile ricalcolato da una classe o da una variabile su un contenitore pesa quanto quello che contiene**: una
+  regola `html.x .views *` ricalcola tutto il documento quando cambia la classe; cambiare `overflow` di un pannello
+  ricalcola tutto il pannello; una variabile scritta su una griglia (o sulla scatola di una carta) passa a tutti i suoi
+  elementi. Scrivi le variabili sull'elemento che le usa, registrate con `@property` e `inherits: false` (come
+  `--sx`/`--sy` in `base.css`), e nascondi con `visibility` sul contenitore invece che con regole sui discendenti.
+- **Due animazioni della stessa proprietà sullo stesso elemento** (un'entrata con `opacity` e un respiro infinito con
+  `opacity`): Chrome non le dà al compositor e le fa sul thread principale per sempre. La seconda va su un elemento
+  dentro (`.ft-hint>span`). Una transizione di opacità su molte carte insieme (l'editor del mazzo) ricalcola lo stile
+  di tutte a ogni fotogramma: lì il cambio è immediato.
 - **Animazioni infinite sulle carte di una griglia** (il riflesso): Chrome non le mette sul compositor sulle carte
   impaginate fuori dallo schermo, e lì girano sul thread principale ridisegnando la pagina a ogni fotogramma. Nelle
   griglie il riflesso gira solo sulle carte visibili (`.lit`, `watchShine()` in `card.js`, da chiamare dopo ogni

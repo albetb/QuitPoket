@@ -19,7 +19,8 @@ import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName, leanStyle } from './card.js';
-import { still, glowIn } from './reveal.js';
+import { glowIn } from './reveal.js';
+import { still } from './drag.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
 import { aim, restRect, ray, grow, screen, FIELD_Z } from './sun.js';
 import { makeHand } from './hand.js';
@@ -596,7 +597,7 @@ function showNext() {
   // No button: the whole screen (except the quit button, and between two phones the check pill) is one transparent
   // button, with a hint where the bars were.
   $('ftAct').classList.toggle('check', !!cfg.pvp);
-  $('ftAct').innerHTML = `${cfg.pvp ? codeHTML() : ''}<p class="ft-hint" aria-hidden="true">${t('fight.tap')}</p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
+  $('ftAct').innerHTML = `${cfg.pvp ? codeHTML() : ''}<p class="ft-hint" aria-hidden="true"><span>${t('fight.tap')}</span></p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
   if (bars) {
     bars.classList.add('leave');
     $('ftAct').prepend(bars);
