@@ -416,7 +416,8 @@
 @media (max-height:640px){
   .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:32px}.es{padding:10px 16px}.ep{padding:10px 14px}.ep-pack .pack{--pw:56px}
 }
-.confetti{position:absolute;inset:-40px -18px 0;overflow:hidden;pointer-events:none}
+/* z-index: in front of everything of the end (the title, the prize and the foe's score make their own layers) */
+.confetti{position:absolute;z-index:2;inset:-40px -18px 0;overflow:hidden;pointer-events:none}
 .confetti i{position:absolute;top:-20px;left:var(--x);width:9px;height:14px;border-radius:2px;background:var(--c);transform:rotate(var(--r));animation:fall var(--d) var(--t) ease-in forwards}
 @keyframes fall{to{transform:translateY(105dvh) rotate(calc(var(--r) + 600deg));opacity:.2}}
 

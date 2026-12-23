@@ -204,6 +204,10 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     Portata via dalla pila (in alto o di lato), le altre si richiudono in basso; lasciata lì, torna al suo posto.
     Lasciata nel varco, prende subito la sua altezza nell'ordine della pila (è vicina al suo posto: si vede appena).
     Non si gioca trascinandola: in attacco serve anche la statistica, e la sceglie solo il tocco.
+    Mentre una carta si muove (trascinata o verso il suo posto) la sua ombra e quella della molecola Leggendaria
+    seguono il sole da dove sta la carta, come nella mano (`draw` in `pile.js`, da `ray()`; l'ombra si allontana e
+    si schiarisce mentre la carta è sollevata); ferme, tornano al CSS (`light`). Fino al 23/12/2026 restavano come
+    a riposo durante il trascinamento e scattavano al loro posto quando la carta si fermava.
     Le carte della pila hanno un livello loro (`will-change` su `.pl-c`, come le carte della mano): senza, ogni
     fotogramma del trascinamento ridisegnava le carte intere con la loro ombra (`drop-shadow`), e sul telefono il
     movimento era lento e pesante. Misurato su 2,5 s di trascinamento: il disegno è passato da 150 a 6 ms.

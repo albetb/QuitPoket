@@ -66,7 +66,7 @@
 .dchip{color:var(--dust);font-weight:900;white-space:nowrap}
 .dchip svg{width:15px;height:15px;margin-right:2px;vertical-align:-2px}
 .cv-craft.off{visibility:hidden}
-.cv-hint{color:var(--mute);font-size:14px;font-weight:700;text-align:center;min-height:20px}
+.cv-hint{margin-top:4px;color:var(--mute);font-size:14px;font-weight:700;text-align:center;min-height:20px}
 @media(prefers-reduced-motion:reduce){.cv-slide{transition:none}}
 
 /* Card detail: "i" button and the statistics & sources sheet */

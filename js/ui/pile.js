@@ -8,10 +8,13 @@
 // lerp), the dragged card follows the finger with drag.js's physics. The place is the CSS `translate` (the coming up
 // and the flights of fight.js use `transform`), the lean of the dragged card is the `transform`. Only these move.
 import { held, leverOf, TUNE, still, share, clamp, MOVE } from './drag.js';
-import { aim } from './sun.js';
+import { aim, ray, screen } from './sun.js';
+import { lean } from './card.js';
 
 const SPEED = 12;  // the pile closing on its places (per second, as the hand)
 const DRAG = 18;   // the dragged card closing on the finger
+// How much higher a card of the pile is at the top of its lift, for its shadow: as the hand's (hand.js HAND_RISE).
+const PILE_RISE = .8;
 
 /** The place among n a card dragged with its top at `top` would take, in a pile whose first card's top is top0 and
  *  whose cards are `step` apart: the nearest. */
@@ -47,8 +50,16 @@ export function makePile(el, keys, { html, onOrder }) {
   /* As large as the room allows (the whole first card and a strip of each other), at the bottom. */
   // The pile's box on the screen, read in lay() (empty): where each card stands, for its shadow (sun.js).
   let R = null;
-  /** The cards' shadows (their drop-shadow, and the Legendary molecule's) from where they stand: when they stop. */
-  const light = () => { for (const c of cards.values()) aim(c.el, { x: R.left + R.width / 2 + c.x, y: R.top + c.y + h / 2 }); };
+  // The shadows' height at rest (.pl-sh --z) and the screen, read at the first frame that moves a card.
+  let Z = null, S = null;
+  /** The cards' shadows (their shadow, and the Legendary molecule's) from where they stand: when they stop. The
+   *  styles written while they moved are taken away, the CSS (from --sx, --sy) is the same there. */
+  const light = () => {
+    for (const c of cards.values()) {
+      aim(c.el, { x: R.left + R.width / 2 + c.x, y: R.top + c.y + h / 2 });
+      if (c.lit) { c.sh.style.translate = c.sh.style.opacity = ''; if (c.art) lean(c.art, 0, 0); c.lit = false; }
+    }
+  };
 
   function lay() {
     R = el.getBoundingClientRect();
@@ -62,7 +73,7 @@ export function makePile(el, keys, { html, onOrder }) {
     // Each card at its width and in its place from the start: one layout, when the page is drawn.
     const at = aims(n);
     el.innerHTML = keys.map(k => { const a = at.get(k); return `<div class="pl-c" data-k="${k}" style="width:${w}px;translate:calc(-50% + 0px) ${a.y.toFixed(2)}px;z-index:${a.z}">${html(k)}</div>`; }).join('');
-    for (const e of el.children) { const a = at.get(e.dataset.k); cards.set(e.dataset.k, { el: e, x: 0, y: a.y, z: a.z, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0 }); }
+    for (const e of el.children) { const a = at.get(e.dataset.k); cards.set(e.dataset.k, { el: e, sh: e.querySelector('.pl-sh'), art: e.querySelector('.r-4 .c-art'), lit: false, x: 0, y: a.y, z: a.z, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0 }); }
   }
 
   /** Where each card should be (its top) and how high it is drawn: the places of the pile with the dragged card's gap;
@@ -83,6 +94,17 @@ export function makePile(el, keys, { html, onOrder }) {
     c.el.style.translate = `calc(-50% + ${c.x.toFixed(2)}px) ${c.y.toFixed(2)}px`;
     c.el.style.transform = c.r || c.rx || c.ry || c.s !== 1
       ? `perspective(700px) rotate(${c.r.toFixed(3)}deg) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg) scale(${c.s.toFixed(4)})` : '';
+    // Moving, the shadow falls away from the sun where the card is now, from higher as it is lifted (sun.js), turned
+    // back into the card's own axes and size (it is inside the card); the Legendary molecule's by the same light
+    // (written only when it changes). Before, both stayed as they were at rest and jumped when the card stopped.
+    if (!c.sh) return;
+    if (Z == null) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
+    const l = ray({ x: R.left + R.width / 2 + c.x, y: R.top + c.y + h / 2 }, S.w, S.h), z = Z * (1 + PILE_RISE * c.lift), a = -c.r * Math.PI / 180;
+    const ox = l.x * z / c.s, oy = l.y * z / c.s;
+    c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
+    c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
+    if (c.art) lean(c.art, 0, 0, l);
+    c.lit = true;
   }
 
   function frame(now) {
