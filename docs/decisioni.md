@@ -101,7 +101,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - I premi vanno nei **pacchetti extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e
   battaglie: oltre si perdono). La polvere arriva al massimo a 99999 (`MAX_DUST`). Nessun avviso: al massimo il
   numero (riquadro degli extra nella tab Pacchetti, polvere nella Collezione) diventa rosso. Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
-  tab Pacchetti e mostra "+N pacchetti extra!": i pacchetti appena ricevuti sono subito lì da aprire. Lo stesso per
+  tab Pacchetti, senza messaggi: i pacchetti appena ricevuti sono subito lì da aprire. Lo stesso per
   il "Grazie!" delle feste (`gotPacks` in `main.js`). Alzare la media non dà pacchetti e non sposta.
 - I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
 - Se la media dichiarata all'inizio è 0 non c'è una spesa da confrontare: il risparmio è una **simulazione** di chi
@@ -132,7 +132,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   popup appare appena la condizione è vera, entro i giorni dell'evento. Senza `need` vale per tutti.
 - Il popup ha il titolo e il testo dell'evento e, sopra, un disegno per ogni premio (pacchetti, polvere) con la
   quantità. Resta finché non si preme "Grazie!", che dà i premi. Con dei pacchetti porta alla tab Pacchetti e
-  mostra "+N pacchetti extra!", come le feste; con solo polvere resta dov'è e mostra "+N polvere!".
+  non mostra messaggi, come le feste; con solo polvere resta dov'è.
 - Ordine: gli eventi non appaiono prima della fine del primo avvio (spiegazione della tab Pacchetti vista) e
   aspettano la festa e la scelta della domenica. Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
 - Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, a mezzanotte).
@@ -246,6 +246,11 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   compilare invece sì.
 - **Tracker**: riga sottile con il timer; pacchetto piccolo grigio se non ce ne sono, verde se ce ne sono,
   numero sopra solo da 2 in su (teal come il badge della tab). Al tocco del pulsante grande appare "+x min" rosso (senza pill, solo ombra).
+  Sotto il pulsante, una riga centrata (si sposta a sinistra solo se non ci sta accanto al pulsante Annulla, che
+  resta al suo posto): vuota finché non c'è nessuna sigaretta, poi "Ultima: 5 min fa" (minuti senza zero davanti).
+  Per 2,6 s mostra solo i messaggi del tracker: "Registrata alle 14:32" e "Annullata". **Mai la parola
+  "sigaretta" nei testi visibili sullo schermo principale**: chi sta smettendo non deve leggerla, e chi è
+  vicino nemmeno (privacy). Nessun messaggio per impostazioni salvate, pacchetti o polvere ricevuti.
 - **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
   orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono pacchetti extra, un piccolo riquadro
   arancione con il loro numero a sinistra dei quadratini.

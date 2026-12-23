@@ -56,7 +56,7 @@ async function appVersion() {
   } catch (e) { return ''; }
 }
 
-export function init({ toast, onFirstSave }) {
+export function init({ onFirstSave }) {
   const dlg = $('setDlg');
   $('openSet').addEventListener('click', () => open());
   $('cancelSet').addEventListener('click', () => dlg.close());
@@ -82,7 +82,7 @@ export function init({ toast, onFirstSave }) {
     });
     dlg.dataset.locked = '';
     dlg.close();
-    if (first) onFirstSave(); else toast(t('settings.saved'));
+    if (first) onFirstSave();
   });
 
   $('theme').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) applyTheme(b.dataset.m); });

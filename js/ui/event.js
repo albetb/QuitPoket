@@ -25,7 +25,7 @@ export function maybeShow(canShow) {
   dlg.showModal();
 }
 
-export function init({ onPacks, toast }) {
+export function init({ onPacks }) {
   const dlg = $('evDlg');
   dlg.dataset.locked = '1';                                   // no closing without taking the gift
   dlg.addEventListener('cancel', e => e.preventDefault());    // Esc
@@ -33,6 +33,5 @@ export function init({ onPacks, toast }) {
     const got = claimEventGift();
     dlg.close();
     if (got?.packs) onPacks(got.packs);
-    else if (got?.dust) toast(t('event.gotDust', { n: got.dust }));
   });
 }

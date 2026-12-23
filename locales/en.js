@@ -15,7 +15,6 @@ export default {
   'tab.tracker': 'Tracker',
   'tab.packs': 'Packs',
   'tab.album': 'Collection',
-  'error.catalog': 'Cards unavailable: reload the page',
 
   // ---- Formats ----
   'fmt.money': '€{v}',
@@ -31,7 +30,6 @@ export default {
 
   // ---- Tracker ----
   'tracker.smoke': 'Log a cigarette',
-  'tracker.hint': 'Tap the button every time you smoke',
   'tracker.undo': 'Undo the last cigarette',
   'tracker.undoTitle': 'Undo last',
   'tracker.last': 'Last: {ago}',
@@ -40,7 +38,7 @@ export default {
   'tracker.agoHours': '{h} h {m} min ago',
   'tracker.agoDays': { one: '{n} day ago', other: '{n} days ago' },
   'tracker.recorded': 'Logged at {time}',
-  'tracker.undone': 'Last cigarette undone',
+  'tracker.undone': 'Undone',
   'tracker.saved': 'Saved so far',
   'tracker.savedSim': 'Saved vs {n} a day',
   'tracker.avg': 'Average',
@@ -94,7 +92,6 @@ export default {
   'week.up': 'Raise the average to {n}',
   'week.packs': { one: '+{n} extra pack', other: '+{n} extra packs' },
   'week.noPacks': 'no packs',
-  'week.got': { one: '+{n} extra pack!', other: '+{n} extra packs!' },
   'week.sure': 'Are you sure?',
   'week.sure.down': { one: 'Your average goes down to {n} cigarette a day: from now on each cigarette slows your packs down more. You can change it again only next Sunday.', other: 'Your average goes down to {n} cigarettes a day: from now on each cigarette slows your packs down more. You can change it again only next Sunday.' },
   'week.sure.up': 'Your average goes up to {n} cigarettes a day: no extra packs this week, and with a higher average the Sunday rewards can be smaller.',
@@ -131,7 +128,6 @@ export default {
   'event.ok': 'Thank you!',
   'event.gift.packs': { one: 'pack', other: 'packs' },
   'event.gift.dust': 'dust',
-  'event.gotDust': '+{n} dust!',
   'event.update-sorry.title': 'We are updating the app',
   'event.update-sorry.text': 'We are updating QuitPoket, and we are sorry if you run into any trouble. To make up for it, here is a pack as a gift.',
   'event.test-thanks.title': 'Thanks for testing!',
@@ -474,7 +470,6 @@ export default {
   'settings.dataHelp': 'Erase cigarettes, settings, cards and packs from this phone.',
   'settings.wipe': 'Delete all data',
   'settings.version': 'Version {v}',
-  'settings.saved': 'Settings saved',
 
   // ---- Dialogs ----
   'welcome.title': 'Welcome to QuitPoket',

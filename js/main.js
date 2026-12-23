@@ -86,7 +86,6 @@ function showWeek() {
 /** Extra packs given by a pop-up: go open them, then show the next pop-up, if any. */
 function gotPacks(n) {
   location.hash = '#pacchetti';
-  tracker.toast(t('week.got', { n }));
   showWeek();
 }
 
@@ -121,13 +120,13 @@ async function boot() {
   onChange(renderAll);
   watchSun();
   tracker.init();
-  settings.init({ toast: tracker.toast, onFirstSave: () => { location.hash = '#pacchetti'; keepData(); } });
+  settings.init({ onFirstSave: () => { location.hash = '#pacchetti'; keepData(); } });
   // The tracker needs no cards: draw it now instead of after the catalogue (125 kB) has arrived.
   // The other tabs are hidden until route(); their first drawing without cards is redone below.
   if (!HASH[location.hash]) { $('title').textContent = t(VIEWS.tracker); update(); }
   let catalog = [];
   try { catalog = await loadCatalog(lang); }
-  catch (e) { tracker.toast(t('error.catalog')); }
+  catch (e) { /* no cards: the tracker works anyway */ }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
   odds.init();
@@ -135,7 +134,7 @@ async function boot() {
   duel.init(catalog, { goPacks: () => { location.hash = '#pacchetti'; } });
   weekly.init({ onPacks: gotPacks });
   holiday.init({ onPacks: gotPacks });
-  event.init({ onPacks: gotPacks, toast: tracker.toast });
+  event.init({ onPacks: gotPacks });
   // A pop-up closed without packs (raising the average, a gift of dust only): the next one now, not in 30 s.
   for (const id of ['holDlg', 'weekDlg', 'evDlg']) $(id).addEventListener('close', () => setTimeout(showWeek));
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });

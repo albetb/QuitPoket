@@ -20,11 +20,11 @@ export function toast(m) {
 
 function renderSub() {
   const last = state.smokes[state.smokes.length - 1];
-  if (!last) { $('sub').textContent = t('tracker.hint'); return; }
+  if (!last) { $('sub').textContent = ''; return; }
   const mins = Math.round((Date.now() - last.t) / 60000);
   const ago = mins < 1 ? t('tracker.agoNow')
     : mins < 60 ? t('tracker.agoMin', { m: mins })
-    : mins < 1440 ? t('tracker.agoHours', { h: Math.floor(mins / 60), m: pad(mins % 60) })
+    : mins < 1440 ? t('tracker.agoHours', { h: Math.floor(mins / 60), m: mins % 60 })
     : t('tracker.agoDays', { n: Math.floor(mins / 1440) });
   $('sub').textContent = t('tracker.last', { ago });
 }

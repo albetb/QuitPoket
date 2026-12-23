@@ -15,7 +15,6 @@ export default {
   'tab.tracker': 'Registro',
   'tab.packs': 'Sobres',
   'tab.album': 'Colección',
-  'error.catalog': 'Cartas no disponibles: recarga la página',
 
   // ---- Formatos ----
   'fmt.money': '{v} €',
@@ -31,7 +30,6 @@ export default {
 
   // ---- Registro ----
   'tracker.smoke': 'Registrar un cigarrillo',
-  'tracker.hint': 'Toca el botón cada vez que fumes',
   'tracker.undo': 'Deshacer el último cigarrillo',
   'tracker.undoTitle': 'Deshacer el último',
   'tracker.last': 'Último: {ago}',
@@ -40,7 +38,7 @@ export default {
   'tracker.agoHours': 'hace {h} h {m} min',
   'tracker.agoDays': { one: 'hace {n} día', other: 'hace {n} días' },
   'tracker.recorded': 'Registrado a las {time}',
-  'tracker.undone': 'Último cigarrillo deshecho',
+  'tracker.undone': 'Anulado',
   'tracker.saved': 'Ahorrado hasta ahora',
   'tracker.savedSim': 'Ahorro frente a {n} al día',
   'tracker.avg': 'Media',
@@ -94,7 +92,6 @@ export default {
   'week.up': 'Subir la media a {n}',
   'week.packs': { one: '+{n} sobre extra', other: '+{n} sobres extra' },
   'week.noPacks': 'ningún sobre',
-  'week.got': { one: '¡+{n} sobre extra!', other: '¡+{n} sobres extra!' },
   'week.sure': '¿Seguro?',
   'week.sure.down': { one: 'Tu media baja a {n} cigarrillo al día: desde ahora cada cigarrillo retrasa más la llegada de los sobres. Podrás cambiarla solo el domingo que viene.', other: 'Tu media baja a {n} cigarrillos al día: desde ahora cada cigarrillo retrasa más la llegada de los sobres. Podrás cambiarla solo el domingo que viene.' },
   'week.sure.up': 'Tu media sube a {n} cigarrillos al día: esta semana no hay sobres extra y, con una media más alta, los premios del domingo pueden ser más pequeños.',
@@ -131,7 +128,6 @@ export default {
   'event.ok': '¡Gracias!',
   'event.gift.packs': { one: 'sobre', other: 'sobres' },
   'event.gift.dust': 'polvo',
-  'event.gotDust': '¡+{n} de polvo!',
   'event.update-sorry.title': 'Estamos actualizando la app',
   'event.update-sorry.text': 'Estamos actualizando QuitPoket y sentimos si notas alguna molestia. Para compensarlo, aquí tienes un sobre de regalo.',
   'event.test-thanks.title': '¡Gracias por tus pruebas!',
@@ -474,7 +470,6 @@ export default {
   'settings.dataHelp': 'Borra de este teléfono los cigarrillos, los ajustes, las cartas y los sobres.',
   'settings.wipe': 'Eliminar todos los datos',
   'settings.version': 'Versión {v}',
-  'settings.saved': 'Ajustes guardados',
 
   // ---- Ventanas ----
   'welcome.title': 'Te damos la bienvenida a QuitPoket',

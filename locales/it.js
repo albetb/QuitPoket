@@ -15,7 +15,6 @@ export default {
   'tab.tracker': 'Tracker',
   'tab.packs': 'Pacchetti',
   'tab.album': 'Collezione',
-  'error.catalog': 'Carte non disponibili: ricarica la pagina',
 
   // ---- Formati ----
   'fmt.money': '€{v}',
@@ -31,7 +30,6 @@ export default {
 
   // ---- Tracker ----
   'tracker.smoke': 'Registra una sigaretta',
-  'tracker.hint': 'Tocca il pulsante ogni volta che fumi',
   'tracker.undo': 'Annulla l’ultima sigaretta',
   'tracker.undoTitle': 'Annulla l’ultima',
   'tracker.last': 'Ultima: {ago}',
@@ -40,7 +38,7 @@ export default {
   'tracker.agoHours': '{h} h {m} min fa',
   'tracker.agoDays': { one: '{n} giorno fa', other: '{n} giorni fa' },
   'tracker.recorded': 'Registrata alle {time}',
-  'tracker.undone': 'Ultima sigaretta annullata',
+  'tracker.undone': 'Annullata',
   'tracker.saved': 'Risparmiati finora',
   'tracker.savedSim': 'Risparmio su {n} al giorno',
   'tracker.avg': 'Media',
@@ -94,7 +92,6 @@ export default {
   'week.up': 'Alza la media a {n}',
   'week.packs': { one: '+{n} pacchetto extra', other: '+{n} pacchetti extra' },
   'week.noPacks': 'nessun pacchetto',
-  'week.got': { one: '+{n} pacchetto extra!', other: '+{n} pacchetti extra!' },
   'week.sure': 'Sei sicuro?',
   'week.sure.down': { one: 'La tua media scende a {n} sigaretta al giorno: da adesso ogni sigaretta rallenta di più l\'arrivo dei pacchetti. Potrai cambiarla solo domenica prossima.', other: 'La tua media scende a {n} sigarette al giorno: da adesso ogni sigaretta rallenta di più l\'arrivo dei pacchetti. Potrai cambiarla solo domenica prossima.' },
   'week.sure.up': 'La tua media sale a {n} sigarette al giorno: questa settimana niente pacchetti extra, e con una media più alta i premi della domenica possono essere più piccoli.',
@@ -131,7 +128,6 @@ export default {
   'event.ok': 'Grazie!',
   'event.gift.packs': { one: 'pacchetto', other: 'pacchetti' },
   'event.gift.dust': 'polvere',
-  'event.gotDust': '+{n} polvere!',
   'event.update-sorry.title': 'Stiamo aggiornando l\'app',
   'event.update-sorry.text': 'Stiamo aggiornando QuitPoket e ci dispiace se noti qualche disagio. Per scusarci, ecco un pacchetto in regalo.',
   'event.test-thanks.title': 'Grazie per i tuoi test!',
@@ -474,7 +470,6 @@ export default {
   'settings.dataHelp': 'Cancella da questo telefono sigarette, impostazioni, carte e pacchetti.',
   'settings.wipe': 'Elimina tutti i dati',
   'settings.version': 'Versione {v}',
-  'settings.saved': 'Impostazioni salvate',
 
   // ---- Finestre ----
   'welcome.title': 'Benvenuto in QuitPoket',
