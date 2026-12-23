@@ -129,6 +129,9 @@
 .ft-quit{position:relative;z-index:5;width:42px;height:42px;background:var(--card);box-shadow:0 4px 12px var(--sh)}
 .ft-quit svg{width:18px;height:18px}
 .ft-turn{font:900 14px Nunito,sans-serif;color:var(--mute);letter-spacing:.3px}
+/* the last turns: orange in the 5 before the end, red and blinking softly in the last one (fight.js, turnLabel) */
+.ft-turn.late{color:var(--warn)}
+.ft-turn.last{color:var(--bad);animation:breathe 1.2s ease-in-out infinite}
 .ft-sp{width:42px}
 /* the tie-break: "Spareggio" in a red pill, a red pulse around the screen, the decks beating like a heart */
 .ft-turn.sd{padding:4px 14px;border-radius:99px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font-size:13px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 4px 14px rgba(229,83,75,.45);animation:beat 1.1s ease-in-out infinite}
@@ -142,7 +145,7 @@
 .ft-sd span{padding:8px 16px;border-radius:12px;background:var(--card);font-weight:900;font-size:17px;box-shadow:0 8px 22px var(--sh)}
 @keyframes sdin{0%{opacity:0;scale:2.2}14%{opacity:1;scale:1}86%{opacity:1;scale:1}100%{opacity:0;scale:.9}}
 @media (prefers-reduced-motion:reduce){
-  .ft-turn.sd,#fightDlg.sudden .ft-side b>span{animation:none}
+  .ft-turn.sd,.ft-turn.last,#fightDlg.sudden .ft-side b>span{animation:none}
   #fightDlg.sudden::before{animation:none;opacity:.8}
   .ft-sd{animation-name:sdfade}
   @keyframes sdfade{0%,100%{opacity:0}10%,90%{opacity:1}}

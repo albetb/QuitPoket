@@ -171,9 +171,20 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   gli slot sono nascosti e la pila prende tutto lo spazio sotto il messaggio ("Scegli una statistica").
   - Ogni statistica è un **pulsante**, con l'icona e la barra della carta come sono: **un tocco sceglie carta e
     statistica insieme**. Le statistiche a 0 sono spente, senza riquadro (una carta tutta a 0 gioca Cancro, come ora).
-  - Toccata una statistica, il pulsante si accende, le altre carte svaniscono, gli slot tornano e la carta entra nel
-    tuo slot con sotto la **barra stile Persona** della statistica scelta; il computer difende vedendola.
-  - Non si torna indietro, come contro il computer nella modalità normale. Animazioni ancora da rifinire.
+  - La pila **sale dal basso**, una carta dopo l'altra. Toccata una statistica, il pulsante si accende per un attimo;
+    poi la carta **vola nello slot rimpicciolendosi** (la stessa curva e la stessa inclinazione del volo dalla mano),
+    mentre le altre **scendono sotto lo schermo**. Ognuna resta al suo posto nell'ordine della pila: quelle davanti
+    alla carta scelta le passano davanti mentre cadono (portarla davanti di colpo sembrava un salto). Gli slot tornano
+    e sotto c'è la **barra stile Persona** della statistica scelta, fissata dov'è: "Tocca per continuare" compare sotto
+    di lei e si scopre quando la barra esce. Il computer difende vedendo la tua carta.
+  - Non si torna indietro, come contro il computer nella modalità normale.
+- **La stessa carta due volte in mano**: una sostanza può stare in tutti e due i mazzi, e vincendo la copia
+  dell'avversario ne hai due. Il motore lo regge (cerca le carte per posizione); l'interfaccia no, finché le
+  riconosceva per numero: la mano della difesa ne mostrava una sola (una mano di 2 con il mazzo pieno) e la pila
+  faceva volare tutte e due le copie, con il confronto giocato due volte. Ora la mano dà a ogni copia una chiave sua
+  (`keysOf` in `fight.js`) e la pila le riconosce per posizione.
+- **Gli ultimi turni**: la scritta del turno diventa **arancione** nei 4 turni prima dell'ultimo e **rossa, con un
+  leggero lampeggio**, nell'ultimo (anche nella modalità normale), perché la fine non arrivi di sorpresa.
   - In `js/ui/fight.js`: `choosePile`, `layPile`, `pickPile`; stili `.pl` in `css/duel.css`. La mano di `ui/hand.js`
     resta per la difesa (le sue funzioni per riprendere una carta dallo slot, `pull`, ora non si usano).
 - **In difesa**: il computer ha già giocato la sua carta **scoperta** nello slot di destra, e sotto il messaggio

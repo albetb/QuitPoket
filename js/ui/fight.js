@@ -35,6 +35,15 @@ let onField = false, inc = { p: 0, e: 0, pot: 0 }, potOut = 0, keep = { p: 0, e:
 const calm = () => { onField = false; inc = { p: 0, e: 0, pot: 0 }; potOut = 0; keep = { p: 0, e: 0 }; $('ftFly')?.replaceChildren(); };
 // The variant: the hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }.
 let hand = null, move = null;
+// The same card can be twice in a hand (a substance in both decks: you win the other's copy), so the hand on screen
+// knows its cards by a key of their own, "id.n", kept from a turn to the next for the cards still there.
+let handKeys = [], keyN = 0;
+const keyId = k => parseInt(k, 10);
+function keysOf(ids) {
+  const pool = [...handKeys];
+  handKeys = ids.map(id => { const i = pool.findIndex(k => keyId(k) === id); return i >= 0 ? pool.splice(i, 1)[0] : `${id}.${++keyN}`; });
+  return handKeys;
+}
 const maxTurns = () => cfg.hand ? HAND_TURNS : MAX_TURNS;
 
 const svg = (d, w = 2.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -75,6 +84,7 @@ export function start(c) {
   hand?.clear();
   hand = null;
   move = null;
+  handKeys = [];
   // The variant: an empty place under each slot, where its card will go (it stays while a card is dealt over it).
   const holes = c.hand ? '<div class="ft-hole me" id="ftHoleMe"></div><div class="ft-hole foe" id="ftHoleFoe"></div>' : '';
   const right = c.pvp ? `<button class="icon ft-quit" id="ftUndo" data-act="undo" aria-label="${t('pvp.undo')}" hidden>${UNDO}</button>` : '';
@@ -90,7 +100,7 @@ export function start(c) {
   // A rematch starts in the dialog already open.
   if (!$('fightDlg').open) $('fightDlg').showModal();
   if (c.hand) hand = makeHand($('ftHand'), {
-    size: HAND_SIZE, card: look, target: () => $('ftMe').getBoundingClientRect(),
+    size: HAND_SIZE, card: k => look(keyId(k)), target: () => $('ftMe').getBoundingClientRect(),
     on: { play: onPlay, arrive: onArrive },
   });
   nextTurn();
@@ -106,6 +116,16 @@ function counts() {
   $('ftPot').textContent = Math.max(0, b.pot.length * 2 + potOut - inc.pot);
   $('ftP').setAttribute('aria-label', t('fight.cards', { n: p }));
   $('ftE').setAttribute('aria-label', t('fight.cards', { n: e }));
+}
+
+/** The turn at the top: "Turno n/max", orange in the last 5 turns but one and red, blinking softly, in the last
+ *  (the game ends after it: it should not come as a surprise); the tie-break's own label after max. */
+function turnLabel(sd, max) {
+  const n = b.turn + 1, el = $('ftTurn');
+  el.classList.toggle('sd', sd);
+  el.classList.toggle('late', !sd && n > max - 5 && n < max);
+  el.classList.toggle('last', !sd && n === max);
+  el.textContent = sd ? t('fight.sudden') : t('fight.turn', { n, max });
 }
 
 /** The box a card goes into: a deck ('p', 'e') or the pot. */
@@ -127,8 +147,7 @@ function nextTurn() {
   const sd = b.turn >= MAX_TURNS;
   $('ftSd')?.remove(); // the banner of a turn taken back (undo)
   $('fightDlg').classList.toggle('sudden', sd);
-  $('ftTurn').classList.toggle('sd', sd);
-  $('ftTurn').textContent = sd ? t('fight.sudden') : t('fight.turn', { n: b.turn + 1, max: MAX_TURNS });
+  turnLabel(sd, MAX_TURNS);
   const wait = b.turn === MAX_TURNS ? (banner(), 2250) : still() ? 250 : 450;
   const pc = look(b.p[0]), ec = look(b.e[0]);
   // The slots back as they were, without fading back from the last result (win, lose, gone).
@@ -172,8 +191,7 @@ function nextHand() {
   counts();
   const sd = b.turn >= HAND_TURNS;
   $('fightDlg').classList.toggle('sudden', sd);
-  $('ftTurn').classList.toggle('sd', sd);
-  $('ftTurn').textContent = sd ? t('fight.sudden') : t('fight.turn', { n: b.turn + 1, max: HAND_TURNS });
+  turnLabel(sd, HAND_TURNS);
   const wait = b.turn === HAND_TURNS ? (banner(), 2250) : still() ? 150 : 300;
   for (const [id, side] of [['ftMe', 'me'], ['ftFoe', 'foe']]) { $(id).style.transition = 'none'; $(id).className = 'ft-slot ' + side; $(id).innerHTML = ''; }
   void $('ftCards').offsetWidth;
@@ -185,7 +203,7 @@ function nextHand() {
   $('ftAct').innerHTML = '';
   // The hand as it is now, with the card drawn at its end (still down: it comes up with the hand).
   hand.values(null);
-  hand.set($('ftAct'), b.hand.p);
+  hand.set($('ftAct'), keysOf(b.hand.p));
   later(wait, b.att === 'p' ? choosePile : cpuHand);
 }
 
@@ -194,16 +212,17 @@ function nextHand() {
 // statistics; every statistic above 0 is a button. The slots are out of the way meanwhile (.pile), to leave the room
 // to the pile.
 function pileHTML(ids) {
-  return ids.map((id, i) => `<div class="pl-c" data-id="${id}" style="z-index:${ids.length - i}">${cardHTML(look(id), { mode: 'flat' })}</div>`).join('');
+  return ids.map((id, i) => `<div class="pl-c" data-i="${i}" style="z-index:${ids.length - i}">${cardHTML(look(id), { mode: 'flat' })}</div>`).join('');
 }
 
-/** A card's statistics as buttons: the same icon and bar as on the card, each in its button; those that cannot be
- *  played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro to a card all at 0). */
-function statButtons(id) {
-  const c = look(id), can = options(c);
+/** The statistics of the card at place i of the pile as buttons (by place: the same card can be there twice): the same
+ *  icon and bar as on the card, each in its button; those that cannot be played are disabled (at 0, as in the normal
+ *  mode: options() of battle.js, which leaves Cancro to a card all at 0). */
+function statButtons(i) {
+  const c = look(b.hand.p[i]), can = options(c);
   return STATS.map(s => {
     const v = c.stats[s.id] || 0;
-    return `<button class="pl-s" data-card="${id}" data-stat="${s.id}"${can.includes(s.id) ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${v}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b></button>`;
+    return `<button class="pl-s" data-card="${i}" data-stat="${s.id}"${can.includes(s.id) ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${v}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b></button>`;
   }).join('');
 }
 
@@ -231,7 +250,7 @@ function choosePile() {
   $('ftMsg').textContent = t('fight.pick');
   $('fight').classList.add('pile');
   $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(b.hand.p)}</div>`;
-  for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(+c.dataset.id);
+  for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(+c.dataset.i);
   layPile();
   // The cards come up from under the screen, one after the other (the first, in front, first).
   if (still()) return;
@@ -242,28 +261,30 @@ function choosePile() {
   });
 }
 
-/** A statistic tapped on a card of the pile: the button lights up; the card flies into your slot getting smaller
- *  (the way the hand's cards fly: one bend, turned along its way in the middle, straight as it lands) while the
- *  others slide down off the screen; the slots are back meanwhile, and under them the bar of the statistic, as in the
+/** A statistic tapped on a card of the pile: the button lights up a moment; the card flies into your slot getting
+ *  smaller (the way the hand's cards fly: one bend, turned along its way in the middle, straight as it lands) while the
+ *  others slide down off the screen, each keeping its place in the pile's order (those in front of it pass in front); the slots are back meanwhile, and under them the bar of the statistic, as in the
  *  normal mode. The computer defends seeing your card. */
-function pickPile(id, k) {
+function pickPile(i, k) {
   if (phase !== 'card' || b.att !== 'p') return;
+  const id = b.hand.p[i];
   phase = 'reveal';
   buzz(20);
   const pile = $('ftPile');
-  pile.querySelector(`[data-card="${id}"][data-stat="${k}"]`)?.classList.add('pick');
+  pile.querySelector(`[data-card="${i}"][data-stat="${k}"]`)?.classList.add('pick');
   pile.classList.add('go');
   move = { a: id, stat: k };
   move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
   later(still() ? 0 : 160, () => {
     // The pile's cards leave the layout where they are (over the battle, in the flights' layer), so that the slots
     // coming back do not move them.
+    pile.querySelector('.pick')?.classList.remove('pick');
     const layer = $('ftFly'), L = layer.getBoundingClientRect();
     const cards = [...pile.children].map(c => {
       const r = c.getBoundingClientRect();
       Object.assign(c.style, { left: r.left - L.left + 'px', top: r.top - L.top + 'px', width: r.width + 'px', translate: 'none' });
       layer.append(c);
-      return { el: c, r, mine: +c.dataset.id === id };
+      return { el: c, r, mine: +c.dataset.i === i };
     });
     $('fight').classList.remove('pile');
     $('ftMsg').textContent = '';
@@ -283,7 +304,6 @@ function pickPile(id, k) {
           { duration: PILE_OUT, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).onfinish = () => c.el.remove();
         continue;
       }
-      c.el.style.zIndex = 9; // over the others, which slide down across its way
       const a = { x: c.r.left + c.r.width / 2, y: c.r.top + c.r.height / 2 }, z = { x: to.left + to.width / 2, y: to.top + to.height / 2 };
       const dx = z.x - a.x, dy = z.y - a.y, side = Math.sign(dx) || 1;
       const path = [a, { x: a.x, y: a.y + dy * .45 }, { x: z.x - dx * .3, y: z.y - dy * .3 }, z];
@@ -353,7 +373,9 @@ function onPlay() {
 }
 
 /** It landed in the slot: drawn there, and the comparison starts. */
-function onArrive(id) {
+function onArrive(key) {
+  handKeys = handKeys.filter(k => k !== key);
+  const id = keyId(key);
   $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
   $('ftHoleMe').classList.add('full');
   move.d = id;
@@ -430,7 +452,6 @@ function planOf(res, potBefore) {
 }
 
 function reveal(k) {
-  (window.__rv ||= []).push([b.turn, phase, JSON.stringify(move), new Error().stack.split('\n').slice(2, 6).join(' | ')]); // DEBUG
   let res;
   const potBefore = b.pot.length * 2;
   if (cfg.hand) {
