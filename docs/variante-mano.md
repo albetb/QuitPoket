@@ -21,7 +21,7 @@ in quella statistica. Con la mano di 3:
 | | Modalità attuale | Variante |
 |---|---|---|
 | Carte nel mazzo | 10 | **8** (le prime 8 del mazzo scelto, vedi sotto) |
-| Turni massimi | 40 | **30** |
+| Turni massimi | 40 | **20** |
 | Carte in mano | 1 (quella in cima) | **3** |
 | Attacco | sceglie la statistica della carta in cima | sceglie **una delle 3 carte** e poi una sua statistica (solo quelle maggiori di 0, come ora) |
 | Difesa | nessuna scelta | sceglie **una delle 3 carte**, **vedendo** la carta dell'attaccante (scoperta), quindi la statistica e il valore |
@@ -36,11 +36,11 @@ in quella statistica. Con la mano di 3:
 - **Meno di 3 carte**: chi ha il mazzo vuoto gioca con le carte che ha in mano (2 o 1).
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario (mazzo e mano vuoti);
-  - altrimenti dopo 30 turni vince chi ha **più carte in tutto** (mazzo più mano; il piatto non conta);
+  - altrimenti dopo 20 turni vince chi ha **più carte in tutto** (mazzo più mano; il piatto non conta);
   - a pari carte si va allo spareggio: vince chi vince il turno successivo (i pareggi lo allungano, come ora).
 - **Le due carte tutte a zero** (Cumarina, Glicole dietilenico): in attacco mostrano solo Cancro con valore 0, come ora.
   Attaccarci perde il turno, o lo pareggia contro un altro 0.
-- I numeri (8, 30, 3) vanno in `js/appsettings.js`, accanto a `DECK_SIZE` e `MAX_TURNS`.
+- I numeri (8, 20, 3) vanno in `js/appsettings.js`, accanto a `DECK_SIZE` e `MAX_TURNS`.
 
 ### Il pareggio: com'era nella prima prova
 
@@ -99,18 +99,19 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
   cosa sta contrastando, quindi la carta dell'attaccante è scoperta.
 - **Mazzi dei nemici da 8** (`HAND_ENEMIES`, `HAND_BOSSES` in `js/enemies.js`, accanto a quelli da 10), scelti con il
   simulatore (`node tools/sim-hand.mjs`; `cuts` prova tutti i modi di togliere 2 carte): a ogni nemico si tolgono le
-  **2 carte con il totale più basso**, tranne La Nube (senza Acroleina e Anabasina, così resta più facile dei boss) e i
+  **2 carte con il totale più basso**, tranne La Nube (senza Acroleina e Anabasina, così resta più facile dei boss), i Metalli (senza
+  36 e 17: con 20 turni erano diventati più facili della Fabbrica) e i
   boss (senza le 2 che li rendono più duri: restano 3 Leggendarie e 5 tra Epiche e Rare). L'ordine delle battaglie
   resta quello della modalità normale, quindi anche la strategia per posto. Il test in `tests/hand.test.js` lo
-  controlla. Vittorie del giocatore, con le regole attuali (carta scoperta, piatto; media di tre mazzi da 8: Non
+  controlla. Vittorie del giocatore, con le regole attuali (carta scoperta, piatto, 20 turni; media di tre mazzi da 8: Non
   comuni, fino alle Rare, i migliori del gioco):
 
   | Battaglia | 1–3 | 4 Nitro | 5 Aldeidi | 6 Gruppo 1 | 7 Fabbrica | 8 Metalli | 9 Nube | Boss |
   |---|---|---|---|---|---|---|---|---|
-  | Vittorie | ~100% | 91% | 73% | 49% | 42% | 43% | 36% | 16–29% |
+  | Vittorie | ~100% | 90% | 69% | 49% | 43% | 41% | 36% | 17–28% |
 
-  Con il mazzo di sole Non comuni la salita è ripida: 73% alla 4ª, 10% alla 6ª, 0 dalla 7ª. Con le Rare: 25–38% a
-  metà, 1–8% contro i boss. Da tenere d'occhio provando.
+  Con il mazzo di sole Non comuni la salita è ripida: 69% alla 4ª, 11% alla 6ª, 0 dalla 7ª. Con le Rare: 15–38% a
+  metà, 1–3% contro i boss. Da tenere d'occhio provando.
 
 ## La schermata
 
@@ -123,7 +124,7 @@ Parte da quella di adesso (`js/ui/fight.js`, `css/duel.css`): in alto la X e i t
   La carta giocata nello slot conta finché il turno non è finito, e le carte in volo contano solo quando atterrano,
   come ora.
 - **La mano dell'avversario non si vede**: si vede solo la sua carta coperta nello slot quando la gioca, come ora.
-- **Turni**: su 30.
+- **Turni**: su 20.
 
 ### La mano
 
@@ -163,12 +164,18 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   - **Trascinata**: lasciata sopra lo slot (o abbastanza vicino), ci entra con il lerp, ingrandendosi alla misura dello
     slot.
 - Appena una carta lascia la mano, le altre si **ricompattano centrate** con il lerp.
-- **In attacco**: quando la carta è arrivata nello slot, le carte rimaste **scivolano in basso** fuori dallo schermo,
-  e al loro posto entrano le **barre delle statistiche** della carta (solo quelle maggiori di 0), come ora.
-  - **Ripensarci**: finché non si sceglie la statistica, si può **toccare la carta nello slot** o **trascinarla di
-    nuovo nella mano**. Le barre escono, la mano risale e la carta ci torna: toccata, al posto da cui era partita;
-    trascinata, nel posto in cui la si lascia, con il varco che si apre. Poi se ne può giocare un'altra.
-  - Scelta la statistica non si torna indietro (contro il computer non c'è "Cambia statistica", come ora).
+- **In attacco: la pila** (*cambiato dopo la prima prova*: con la mano le barre delle statistiche erano troppo piccole
+  da leggere, e scegliere carta e poi statistica erano due passi). Le tue carte stanno **una sopra l'altra in
+  verticale**, la prima davanti e intera, e delle altre si vedono sotto di lei il nome, la famiglia e le statistiche.
+  Le carte sono grandi quanto lo spazio permette (a 390×844 larghe circa 265 px, a 320×568 circa 155 px): mentre scegli
+  gli slot sono nascosti e la pila prende tutto lo spazio sotto il messaggio ("Scegli una statistica").
+  - Ogni statistica è un **pulsante**, con l'icona e la barra della carta come sono: **un tocco sceglie carta e
+    statistica insieme**. Le statistiche a 0 sono spente, senza riquadro (una carta tutta a 0 gioca Cancro, come ora).
+  - Toccata una statistica, il pulsante si accende, le altre carte svaniscono, gli slot tornano e la carta entra nel
+    tuo slot con sotto la **barra stile Persona** della statistica scelta; il computer difende vedendola.
+  - Non si torna indietro, come contro il computer nella modalità normale. Animazioni ancora da rifinire.
+  - In `js/ui/fight.js`: `choosePile`, `layPile`, `pickPile`; stili `.pl` in `css/duel.css`. La mano di `ui/hand.js`
+    resta per la difesa (le sue funzioni per riprendere una carta dallo slot, `pull`, ora non si usano).
 - **In difesa**: il computer ha già giocato la sua carta **scoperta** nello slot di destra, e sotto il messaggio
   ("Il Gruppo 1 sceglie", poi "Scegli una carta") arriva la sua **barra rossa** con la statistica e il valore, come
   nella modalità normale, in alto nello spazio dei pulsanti; la mano sta in fondo, sotto la barra. Scegli una carta: **appena arriva nello slot parte il confronto**,
@@ -179,11 +186,10 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     non cambia l'HTML della carta. Compare quando arriva la statistica, va via quando la carta parte, e si sposta con
     la carta se la trascini. È la pillola dei valori sotto le carte giocate: **verde** se la carta vince il turno
     (valore più alto di quello dell'attaccante), **grigia** se lo pareggia (il piatto) e **rossa** se lo perde.
-  - In attacco non serve: scelta la carta, le barre mostrano già i suoi valori.
 - **Confronto e carte al vincitore**: come ora (`flight.js`). Le due carte volano nel mazzo di chi vince; i conteggi
   contano le carte in volo solo quando atterrano.
-- **Il turno dopo**: quando tocca di nuovo a te scegliere una carta, la mano **risale dal basso già con la carta
-  nuova** (la terza), senza un'animazione di pesca a parte.
+- **Il turno dopo**: quando tocca di nuovo a te difendere, la mano **risale dal basso già con la carta nuova** (la
+  terza), senza un'animazione di pesca a parte; in attacco la pila ha già la carta nuova.
 - **Tenere premuto** contro il computer (i turni vanno avanti da soli): si ferma a ogni scelta, quindi a ogni turno,
   perché nella variante scegli anche in difesa.
 
@@ -193,7 +199,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   la mano (con la barra rossa sopra) chiede meno spazio delle cinque barre.
 - Il volo dalla mano allo slot e ritorno è come quello nei mazzi: su un arco, la carta si gira lungo la sua strada e
   si inclina in 3D, poi si raddrizza arrivando. Le carte rimaste scivolano giù (in un tempo fisso, non con il lerp:
-  partirebbe troppo veloce) mentre la carta vola, e in attacco le barre entrano nello stesso momento.
+  partirebbe troppo veloce) mentre la carta vola.
 - In difesa la barra rossa sta a metà tra il messaggio e le carte della mano.
 - Da provare a **390×844** e **320×568**. A 320 una carta della mano è larga circa 95 px: il nome e le icone delle
   statistiche devono restare leggibili (eventualmente con una versione più semplice della carta, come `mode: 'flat'`).
@@ -251,7 +257,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 ## Ordine di lavoro (fatto)
 
 1. **Motore puro della variante, con i test** (accanto a `js/battle.js`, che resta per la modalità normale): mani,
-   pesca, scelta di carta e statistica, pareggio a chi difende, fine partita a 30 turni con le carte in tutto,
+   pesca, scelta di carta e statistica, pareggio a chi difende, fine partita a 20 turni con le carte in tutto,
    difesa del computer. Stesso seme e stesse scelte = stessa partita.
 2. **Simulatore in `tools/`** e **mazzi dei nemici da 8**: scelti, ordinati per difficoltà, con il test.
 3. **Interruttore "admin"** in `js/duel.js` (puro, con test), e le prime 8 carte del mazzo.

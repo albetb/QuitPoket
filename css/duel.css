@@ -222,6 +222,23 @@
 .ft.hand .ft-act{padding-bottom:0}
 /* defence: the red bar of the statistic attacked at the top of the room, the hand under it */
 .ft.hand .ft-bars.foe{margin-bottom:auto}
+/* attack: the pile (fight.js, layPile). The slots leave it their room while you choose; the cards one over the other,
+   the first in front, and from each other its name and statistics. Each statistic is a button around the card's own
+   icon and bar (the card is in cqw: so are the buttons); at 0 it is off and has no frame. */
+.ft.pile .ft-cards{display:none}
+.pl{position:relative;flex:1;min-height:0}
+.pl-c{position:absolute;left:50%;top:0;translate:-50% 0;filter:drop-shadow(0 6px 10px var(--sh));transition:opacity .2s}
+.pl-c .tcard{--w:100%}
+.pl .c-stats{padding-top:1.8cqw;gap:1.6cqw}
+.pl-s{position:relative;display:block;padding:12.4cqw 2cqw 3cqw;border:0;border-radius:3cqw;font:inherit;color:inherit;cursor:pointer;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--ink) 10%,transparent);transition:transform .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.pl-s:active,.pl-s.pick{transform:scale(1.08)}
+.pl-s.pick{background:linear-gradient(180deg,var(--accent-hi),var(--accent2));box-shadow:0 1.4cqw 3cqw color-mix(in srgb,var(--accent2) 50%,transparent)}
+.pl-s.pick .st::before{background:#fff}
+.pl-s:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+.pl-s:disabled{background:none;box-shadow:none;cursor:default}
+/* a statistic chosen: the other cards fade, the chosen one a moment later (then the slot takes it) */
+.pl.go{pointer-events:none}
+.pl.go .pl-c:not(:has(.pick)){opacity:0}
 .hd{position:absolute;inset:0;z-index:4;pointer-events:none}
 .hd-c{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;transform-origin:50% 50%;will-change:transform;-webkit-tap-highlight-color:transparent}
 .hd-c.going{pointer-events:none}

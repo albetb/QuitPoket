@@ -57,7 +57,7 @@ export const HAND_ENEMIES = [
   { id: 'aldehydes', ai: 'high', cards: [56, 1, 98, 30, 58, 43, 57, 14] },
   { id: 'group1', ai: 'high', cards: [11, 13, 25, 35, 52, 62, 9, 21] },
   { id: 'factory', ai: 'smart', cards: [105, 94, 54, 100, 110, 111, 8, 81] },
-  { id: 'metals', ai: 'smart', cards: [36, 70, 79, 38, 72, 17, 28, 109] },
+  { id: 'metals', ai: 'smart', cards: [70, 79, 38, 72, 102, 28, 96, 109] },
   { id: 'cloud', ai: 'smart', cards: [33, 64, 55, 29, 69, 63, 108, 83] },
 ];
 export const HAND_BOSSES = [

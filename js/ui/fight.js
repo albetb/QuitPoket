@@ -3,7 +3,8 @@
 // pack. Between two phones (cfg.pvp): attack (you pick and say it aloud) or defence (you tap what the other said), the
 // check code, "Cambia statistica", "Annulla ultimo turno" and the rematch. The rules are in battle.js and pvp.js
 // (pure); this module only draws and times them. With the "Mano di 3" variant (cfg.hand, docs/variante-mano.md) the
-// rules are in hand.js and the hand in ui/hand.js: you play a card of your hand, in attack and in defence.
+// rules are in hand.js: in attack your hand is a pile of cards one over the other, and you tap a statistic on one of
+// them (card and statistic in one tap); in defence the hand of ui/hand.js, where you play a card.
 import { $, esc, buzz, key } from '../util.js';
 import { MAX_TURNS, HAND_TURNS, HAND_SIZE } from '../appsettings.js';
 import { STATS } from '../cards.js';
@@ -90,7 +91,7 @@ export function start(c) {
   if (!$('fightDlg').open) $('fightDlg').showModal();
   if (c.hand) hand = makeHand($('ftHand'), {
     size: HAND_SIZE, card: look, target: () => $('ftMe').getBoundingClientRect(),
-    on: { play: onPlay, arrive: onArrive, back: onBack },
+    on: { play: onPlay, arrive: onArrive },
   });
   nextTurn();
 }
@@ -185,7 +186,72 @@ function nextHand() {
   // The hand as it is now, with the card drawn at its end (still down: it comes up with the hand).
   hand.values(null);
   hand.set($('ftAct'), b.hand.p);
-  later(wait, b.att === 'p' ? chooseCard : cpuHand);
+  later(wait, b.att === 'p' ? choosePile : cpuHand);
+}
+
+/* ---- the variant, in attack: the pile ---- */
+// Your cards one over the other, the first in front and whole, each of the others showing below it its name and its
+// statistics; every statistic above 0 is a button. The slots are out of the way meanwhile (.pile), to leave the room
+// to the pile.
+function pileHTML(ids) {
+  return ids.map((id, i) => `<div class="pl-c" data-id="${id}" style="z-index:${ids.length - i}">${cardHTML(look(id), { mode: 'flat' })}</div>`).join('');
+}
+
+/** A card's statistics as buttons: the same icon and bar as on the card, each in its button; those that cannot be
+ *  played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro to a card all at 0). */
+function statButtons(id) {
+  const c = look(id), can = options(c);
+  return STATS.map(s => {
+    const v = c.stats[s.id] || 0;
+    return `<button class="pl-s" data-card="${id}" data-stat="${s.id}"${can.includes(s.id) ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${v}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b></button>`;
+  }).join('');
+}
+
+/** The pile laid out in its room: as large as the room allows (the whole first card and a strip of each other), at
+ *  the bottom. The card's insides are in cqw, so the strip is a fixed share of the card's width: measured once. */
+function layPile() {
+  const pile = $('ftPile');
+  if (!pile) return;
+  const cards = [...pile.children], room = pile.getBoundingClientRect();
+  if (!cards.length) return;
+  const one = cards[0];
+  one.style.width = '100px';
+  const cr = one.getBoundingClientRect(), nr = one.querySelector('.c-name').getBoundingClientRect();
+  const hk = cr.height / 100, sk = (cr.bottom - nr.top) / 100 + .03;
+  const n = cards.length, w = Math.max(90, Math.min(room.width - 36, 330, (room.height - 12) / (hk + (n - 1) * sk)));
+  const top = Math.max(0, room.height - 12 - w * (hk + (n - 1) * sk));
+  cards.forEach((c, i) => { c.style.width = w + 'px'; c.style.top = top + i * w * sk + 'px'; });
+}
+
+function choosePile() {
+  phase = 'card';
+  $('ftMsg').textContent = t('fight.pick');
+  $('fight').classList.add('pile');
+  $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(b.hand.p)}</div>`;
+  for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(+c.dataset.id);
+  layPile();
+}
+
+/** A statistic tapped on a card of the pile: the button lights up, the pile goes, the card comes into your slot with
+ *  its statistic as the bar of the normal mode; the computer defends seeing it. */
+function pickPile(id, k) {
+  if (phase !== 'card' || b.att !== 'p') return;
+  phase = 'reveal';
+  buzz(20);
+  $('ftPile').querySelector(`[data-card="${id}"][data-stat="${k}"]`)?.classList.add('pick');
+  $('ftPile').classList.add('go');
+  move = { a: id, stat: k };
+  later(still() ? 0 : 220, () => {
+    $('fight').classList.remove('pile');
+    $('ftMsg').textContent = '';
+    $('ftAct').innerHTML = `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`;
+    $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
+    deal($('ftMe'), -1);
+    later(still() ? 0 : 600, () => $('ftHoleMe').classList.add('full'));
+    move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
+    later(450, () => foeCard(move.d));
+    later(1150, () => reveal(k));
+  });
 }
 
 function chooseCard() {
@@ -227,39 +293,20 @@ function foeCard(id, up = false) {
   later(still() ? 0 : 600, () => $('ftHoleFoe').classList.add('full'));
 }
 
-/** A card left the hand toward the slot: the others slide down off the screen meanwhile; in attack its bars come in
- *  while it flies (a statistic picked before it lands waits for it: the comparison comes later). */
-function onPlay(id) {
+/** A card left the hand toward the slot (defence): the others slide down off the screen meanwhile. */
+function onPlay() {
   hand.show(false);
   buzz(12);
-  if (b.att === 'p') {
-    move = { a: id };
-    return showBars();
-  }
   phase = 'fly';
 }
 
-/** It landed in the slot: drawn there. In defence the comparison starts. */
+/** It landed in the slot: drawn there, and the comparison starts. */
 function onArrive(id) {
   $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
   $('ftHoleMe').classList.add('full');
-  if (b.att === 'p') return;
   move.d = id;
   phase = 'reveal';
   later(150, () => reveal(move.stat));
-}
-
-/** The card in the slot taken back (attack, before a statistic): the bars leave, the hand comes up. */
-function onBack() {
-  $('ftMe').innerHTML = '';
-  $('ftHoleMe').classList.remove('full');
-  const bars = $('ftAct').querySelector('.ft-bars');
-  if (bars) {
-    for (const el of bars.querySelectorAll('.sb')) el.classList.add('out');
-    setTimeout(() => bars.remove(), 320);
-  }
-  move = null;
-  chooseCard();
 }
 
 /* ---- the statistic bars ---- */
@@ -268,7 +315,7 @@ const barHTML = (k, v, i, cls = '') => `<button class="sb ${cls}" data-stat="${k
 
 function showBars() {
   phase = 'pick';
-  const pc = look(cfg.hand ? move.a : b.p[0]);
+  const pc = look(b.p[0]);
   $('ftMsg').textContent = t(cfg.pvp ? 'pvp.attack' : 'fight.pick');
   $('ftAct').innerHTML = `<div class="ft-bars">${options(pc).map((k, i) => barHTML(k, pc.stats[k] || 0, i)).join('')}</div>`;
   $('ftAct').querySelector('.sb')?.focus({ preventScroll: true });
@@ -290,13 +337,6 @@ function pickStat(k) {
   buzz(20);
   pin($('ftAct').querySelector('.ft-bars'));
   for (const el of $('ftAct').querySelectorAll('.sb')) el.classList.add(el.dataset.stat === k ? 'pick' : 'out');
-  if (cfg.hand) {
-    // The computer defends seeing your card: its own face down, then the comparison.
-    move.stat = k;
-    move.d = cpuDefend(b.hand.e, k, look(move.a).stats[k] || 0, cfg.enemy.ai, rnd, look);
-    later(250, () => foeCard(move.d));
-    return later(950, () => reveal(k));
-  }
   if (cfg.pvp) {
     cfg.pvp.moves.push(k);
     savePvp(cfg.pvp);
@@ -574,7 +614,7 @@ function end() {
   const p = cfg.hand ? cardsOf(b, 'p') : b.p.length, e = cfg.hand ? cardsOf(b, 'e') : b.e.length;
   hand?.clear();
   hand = null;
-  $('fight').classList.remove('hand');
+  $('fight').classList.remove('hand', 'pile');
   $('fight').innerHTML = `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
 <h2 class="end-t">${title}</h2>
 <p class="end-p">${text}</p>
@@ -617,7 +657,8 @@ export function init(cat, opts) {
   $('fight').addEventListener('click', e => {
     if (Date.now() < swallow) return;
     const s = e.target.closest('[data-stat]');
-    if (s && !s.classList.contains('foe')) return pickStat(s.dataset.stat);
+    if (s?.dataset.card) return pickPile(+s.dataset.card, s.dataset.stat);
+    if (s && !s.classList.contains('foe') && !s.classList.contains('pick')) return pickStat(s.dataset.stat);
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'tip') return showTip();
     if (act === 'next') return next();
@@ -631,8 +672,6 @@ export function init(cat, opts) {
   $('fight').addEventListener('pointerdown', e => {
     held = false;
     stopHold();
-    // The variant: the card in your slot, before a statistic, can be taken back (tapped or dragged into the hand).
-    if (cfg?.hand && phase === 'pick' && b.att === 'p' && e.target.closest('#ftMe .tcard')) return hand.pull(e, move.a, $('ftMe').getBoundingClientRect());
     if (!e.isPrimary || cfg?.pvp || !b || phase === 'pick' || phase === 'card' || phase === 'end' || phase === 'idle') return;
     // Anywhere on the screen, also while the opponent is playing; only the other buttons keep their own tap.
     const btn = e.target.closest('[data-act]');
@@ -655,7 +694,7 @@ export function init(cat, opts) {
     const done = cfg?.onClose;
     stopHold();
     hand?.clear(); hand = null; move = null;
-    b = null; phase = 'idle'; tipQueue = []; tipThen = null; calm(); glow(); $('fight').innerHTML = ''; $('fight').classList.remove('hand');
+    b = null; phase = 'idle'; tipQueue = []; tipThen = null; calm(); glow(); $('fight').innerHTML = ''; $('fight').classList.remove('hand', 'pile');
     done?.();
   });
 }
