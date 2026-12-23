@@ -321,8 +321,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Le copie di una carta non hanno un contatore sulla griglia: si leggono solo sotto la carta aperta ("Ne hai 3").
   Il pulsante "Crea con [polvere N]" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
   possedute), così scorrendo la carta non si sposta. La polvere nel pulsante è come altrove: il suo simbolo e il
-  numero, viola, in linea con il resto del testo, senza pillola, su un pulsante chiaro sfumato di viola (niente parola, quindi niente singolare e plurale); senza polvere a sufficienza:
-  "Servono [polvere 40], ne hai [polvere 10]". A parole solo nell'aria-label (`craft.*Label`).
+  numero, viola, in linea con il resto del testo, senza pillola, su un pulsante chiaro sfumato di viola (`.btn.forge` in `base.css`, lo stesso del pulsante "Crea" della schermata di creazione) (niente parola, quindi niente singolare e plurale); senza polvere a sufficienza:
+  "Servono [polvere 40]" (senza "ne hai": o ne manca tanta, o ce l'hai). A parole solo nell'aria-label (`craft.*Label`).
   **Creazione**: premendo Crea la carta coperta della conferma resta e diventa la carta da girare, scendendo al suo
   nuovo posto con un piccolo salto (`deal(..., { from: 'here' })`, `settle()` in `flight.js`); prima usciva a destra
   ed entrava un'altra carta coperta identica.

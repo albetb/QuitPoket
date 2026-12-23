@@ -49,6 +49,8 @@
 #view-pacchetti main>.stage{margin-bottom:-12px} /* over main.wrap>:last-child (tracker.css) */
 .stage::-webkit-scrollbar{display:none}
 .stage .hint{color:var(--mute);font-weight:800;font-size:15px;min-height:22px;text-align:center}
+/* "Tocca per aprire" under the pack: a little lower, drawn there only (the layout does not move) */
+.stage .pk-tap{translate:0 3px}
 .stage .step{font:800 14px Nunito,sans-serif;color:var(--mute)}
 .bigpack .pack{--pw:min(42vw,clamp(120px,28dvh,200px))}
 /* A pack to open is 20% bigger than the empty one, but never taller than the stage (the tab must not scroll). */

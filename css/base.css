@@ -61,6 +61,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .btn{min-height:48px;padding:0 20px;border-radius:99px;font-weight:800;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .btn.ok{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff;width:100%;box-shadow:0 6px 16px rgba(34,178,106,.3),inset 0 2px 0 rgba(255,255,255,.4)}
+/* crafting with dust (the collection's "Crea con" and the crafting screen's "Crea"): the card's colour tinted with
+   dust's violet, a violet shadow and edge */
+.btn.forge{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--dust) 9%,var(--card)),color-mix(in srgb,var(--dust) 20%,var(--card)));box-shadow:0 5px 14px color-mix(in srgb,var(--dust) 28%,transparent),inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,var(--dust) 22%,transparent)}
 .btn.ghost{width:100%;margin-top:10px}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.danger{background:linear-gradient(180deg,#f07a6f,var(--bad));color:#fff;box-shadow:0 6px 16px rgba(229,83,75,.3),inset 0 2px 0 rgba(255,255,255,.35)}

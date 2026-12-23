@@ -103,7 +103,7 @@ function showIdle() {
   stage().classList.toggle('many', n >= OPEN_MANY);
   const html = n
     ? `${bigPackHTML(t('packs.band', { n: CARDS_PER_PACK }))}
-<div class="hint">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
+<div class="hint pk-tap">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
     : `${bigPackHTML()}
 <div class="hint"></div>`;
   if (html === idleHTML) return;

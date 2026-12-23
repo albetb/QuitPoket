@@ -169,10 +169,10 @@ function renderCard() {
   if (!n) {
     // The dust as everywhere else: its symbol and the number, in its colour (no word, so no singular and plural);
     // in words only for who does not see it.
-    const key = g.dust < cost ? 'craft.need' : 'craft.button', html = t(key, { cost: dustChip(cost), dust: dustChip(g.dust) });
+    const key = g.dust < cost ? 'craft.need' : 'craft.button', html = t(key, { cost: dustChip(cost) });
     b.disabled = g.dust < cost;
     if (b.innerHTML !== html) b.innerHTML = html;
-    b.setAttribute('aria-label', t(key + 'Label', { cost, dust: g.dust }));
+    b.setAttribute('aria-label', t(key + 'Label', { cost }));
   }
 }
 
@@ -194,7 +194,7 @@ function forgeAsk(c) {
   $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: pad3(c.id) })}</div>
 ${liftHTML(cardHTML(c, { mode: 'deal' }))}
 <div class="cost"><div><span>${t('craft.have')}</span><b>${d}${g.dust}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${d}${g.dust - cost}</b></div></div>
-<div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn pri" data-act="craft">${t('craft.do')}</button></div>`;
+<div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn forge" data-act="craft">${t('craft.do')}</button></div>`;
   forgeGlow();
   $('forgeDlg').showModal();
   aimAll($('forgeStage')); // its shadow, from where it stands (sun.js)

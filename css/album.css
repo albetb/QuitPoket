@@ -61,8 +61,7 @@
    from a card you have to a missing one in the carousel the symbol stays put */
 .miss.rar .c-rar{position:absolute;top:11.2cqw;right:11.4cqw;opacity:.4}
 /* always takes its place (hidden on owned cards), so the carousel doesn't move while you scroll */
-/* the dust's button: the card's colour tinted with dust's violet, a violet shadow and edge */
-.cv-craft{width:100%;margin-bottom:0;color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--dust) 6%,var(--card)),color-mix(in srgb,var(--dust) 16%,var(--card)));box-shadow:0 5px 14px color-mix(in srgb,var(--dust) 28%,transparent),inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,var(--dust) 22%,transparent)}
+.cv-craft{width:100%;margin-bottom:0}
 /* the dust in the button: its symbol and number in its colour, in the line of the text (no pill) */
 .dchip{color:var(--dust);font-weight:900;white-space:nowrap}
 .dchip svg{width:15px;height:15px;margin-right:2px;vertical-align:-2px}
