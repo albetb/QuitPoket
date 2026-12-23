@@ -11,7 +11,7 @@
 // and opacity move.
 import { cardHTML, ICONS, lean } from './card.js';
 import { held, leverOf, TUNE } from './drag.js';
-import { aim, ray, screen } from './sun.js';
+import { aim, ray, screen, FIELD_Z } from './sun.js';
 import { point, tangent } from './flight.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,6 +32,8 @@ const share = (k, dt) => 1 - Math.exp(-k * dt);
 // How much higher a card of the hand is at the top of its lift, for its shadow (sun.js): less than a pack (drag.js
 // RISE), so the shadow of a card dragged stays near it.
 const HAND_RISE = .8;
+// A card's shadow comes from its height (c.h): the hand's (.hd-sh --z, low: the cards held overlap, so their shadows
+// stay near them) in the hand and while dragged, the field's (FIELD_Z) in the slot; it rises on its way there.
 
 /** Where the n cards of a hand stand in a room { x, y, w, h } (its centre and size), cards w wide: their centres and
  *  turns (r, degrees), as a light fan. At the bottom of the room, so that above them there is room for the statistic
@@ -120,7 +122,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     // Away from the sun where the card is, from higher as it rises; turned back into the card's own axes and size (the
     // shadow is inside the turned, grown card): its height is the field's, so it lands where the slot's own shadow is.
     if (!S) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
-    const l = ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), z = Z * (1 + HAND_RISE * c.lift), a = -c.r * Math.PI / 180;
+    const l = ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), z = (c.h ?? Z) * (1 + HAND_RISE * c.lift), a = -c.r * Math.PI / 180;
     const ox = l.x * z / c.s, oy = l.y * z / c.s; // in the card's size: on the screen as the slot's, once there
     c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
     c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
@@ -138,10 +140,12 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     for (const c of cards.values()) {
       if (c.mode === 'drag') {
         Object.assign(c, held(c, { x: drag.finger.x - drag.off.x, y: drag.finger.y - drag.off.y }, drag.lever, dt, tune));
+        c.h = (c.h ?? Z) + (Z - (c.h ?? Z)) * a;
         moving = true;
       } else if (c.mode === 'fly') {
         const f = c.fly, u = Math.min(1, (now - f.t0) / (reduce ? FLY_MS / 2 : FLY_MS));
         Object.assign(c, flyAt(f, ease(u)));
+        c.h = f.h0 + (f.h1 - f.h0) * ease(u);
         if (u >= 1) {
           if (f.done === 'slot') { arrive(c); continue; }
           c.mode = 'hand'; // back in the hand: the lerp takes it the last bit, to where its place is now
@@ -153,13 +157,15 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
         if (!to) continue;
         c.x += (to.x - c.x) * a; c.y += (to.y - c.y) * a; c.s += (to.s - c.s) * a;
         const r = to.r ?? 0;
+        const hz = c.mode === 'slot' ? FIELD_Z : Z;
+        c.h = (c.h ?? Z) + (hz - (c.h ?? Z)) * a;
         c.r += (r - c.r) * b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
         // Over the one on its left, under the one on its right: at once when it is let go (waiting until it was in its
         // place showed it over the next card a moment, then under it).
         if (to.z && c.el.style.zIndex != to.z) c.el.style.zIndex = to.z;
         const near = Math.hypot(to.x - c.x, to.y - c.y) < .4 && Math.abs(to.s - c.s) < .002 && Math.abs(c.r - r) + Math.abs(c.rx) + Math.abs(c.ry) < .05;
         if (near) {
-          c.x = to.x; c.y = to.y; c.s = to.s; c.r = r; c.rx = c.ry = c.lift = 0;
+          c.x = to.x; c.y = to.y; c.s = to.s; c.r = r; c.h = hz; c.rx = c.ry = c.lift = 0;
           if (c.mode === 'slot') { arrive(c); continue; }
         }
         else moving = true;
@@ -189,7 +195,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
       : [a, { x: a.x + dx * .3, y: a.y + dy * .3 }, { x: to.x, y: to.y - dy * .45 }, to];
     c.mode = 'fly';
     c.el.style.zIndex = LIFTED;
-    c.fly = { path: p, s0: c.s, s1: to.s, r0: c.r, r1: to.r ?? 0, side, dirY, done, t0: performance.now() };
+    c.fly = { path: p, s0: c.s, s1: to.s, r0: c.r, r1: to.r ?? 0, h0: c.h ?? Z, h1: done === 'slot' ? FIELD_Z : Z, side, dirY, done, t0: performance.now() };
   }
   function flyAt(f, e) {
     // Its turn in the fan (from the one it leaves to the one it goes to, none in the slot) under the turn of the flight.
@@ -296,7 +302,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   /** The card in the slot taken back: drawn where the slot is, at its size. */
   function pullOut(p) {
     const c = make(p.id), s = local(p.rect);
-    Object.assign(c, { x: s.x, y: s.y, s: s.w / w });
+    Object.assign(c, { x: s.x, y: s.y, s: s.w / w, h: FIELD_Z });
     draw(c);
     on.back(p.id);
     return c;

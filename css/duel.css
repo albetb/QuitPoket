@@ -258,7 +258,7 @@
 .hd-c .tcard{--w:100%}
 .hd-c .tcard:not(.r-4) .front{box-shadow:var(--fin)}
 .hd-tilt{position:relative}
-.hd-sh{--z:120;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
+.hd-sh{--z:40;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
 /* defence: the card's value in the statistic attacked, over the top of the card (not part of it): green if it wins the
    turn, grey if it ties (the pot), red if it loses; the same pill as the values under the cards played (.ft-val) */
 .hd-val{position:absolute;left:50%;top:-14px;z-index:2;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;color:#fff;box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both;pointer-events:none}

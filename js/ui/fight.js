@@ -61,6 +61,18 @@ const UNLOCK = svg('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d=
 const foeText = () => cfg.pvp ? cfg.foe : t('enemy.' + cfg.enemy.id);
 const foeName = () => esc(foeText());
 const glow = c => glowIn($('fightDlg'))(c);
+/** The enemy's name by its score: whole if it fits, else its short form (the title of a boss, the name of a family
+ *  without its article: enemy.<id>.short), smaller if needed, not cut with dots. Elsewhere (messages, the end) it stays whole. */
+function fitFoe() {
+  const el = $('ftFoeN');
+  if (!el || cfg.pvp) return;
+  el.textContent = t('enemy.' + cfg.enemy.id);
+  el.style.fontSize = '';
+  if (el.scrollWidth > el.clientWidth) el.textContent = t('enemy.' + cfg.enemy.id + '.short');
+  // Not even that (a narrow phone): a smaller letter, down to 11 px.
+  if (el.scrollWidth > el.clientWidth) el.style.fontSize = Math.max(11, Math.floor(parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth)) + 'px';
+}
+addEventListener('resize', () => { if ($('fightDlg')?.open) fitFoe(); });
 // The pauses give time to read what happens (the same with reduced motion); dropped if the battle was closed or
 // rebuilt (undo) meanwhile.
 const later = (ms, fn) => { const mine = b; setTimeout(() => { if (b && b === mine) fn(); }, ms); };
@@ -97,7 +109,7 @@ export function start(c) {
   const holes = c.hand ? '<div class="ft-hole me" id="ftHoleMe"></div><div class="ft-hole foe" id="ftHoleFoe"></div>' : '';
   const right = c.pvp ? `<button class="icon ft-quit" id="ftUndo" data-act="undo" aria-label="${t('pvp.undo')}" hidden>${UNDO}</button>` : '';
   $('fight').innerHTML = `<div class="ft-top"><button class="icon ft-quit" data-act="quit" aria-label="${t(c.pvp ? 'pvp.quitTitle' : 'fight.quit')}">${X}</button><div class="ft-turn" id="ftTurn"></div><span class="ft-sp">${right}</span></div>
-<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b><span>${foeName()}</span></div></div>
+<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b><span id="ftFoeN">${foeName()}</span></div></div>
 <div class="ft-cards" id="ftCards">${holes}<div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
 <div class="ft-msg" id="ftMsg" aria-live="polite"></div>
 <div class="ft-act" id="ftAct"></div>
@@ -107,6 +119,7 @@ export function start(c) {
   glow();
   // A rematch starts in the dialog already open.
   if (!$('fightDlg').open) $('fightDlg').showModal();
+  fitFoe();
   if (c.hand) hand = makeHand($('ftHand'), {
     size: HAND_SIZE, card: k => look(keyId(k)), face: k => marked(cardHTML(look(keyId(k)), { mode: 'flat' }), keyId(k)),
     target: () => $('ftMe').getBoundingClientRect(),

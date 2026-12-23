@@ -104,6 +104,7 @@ Stesse regole della sfida tra due giocatori (mazzo di 10, 40 turni, piatto), ma 
 - **Prima di combattere il boss, con il premio di oggi già preso**: nel riquadro del premio c'è il tempo che manca a mezzanotte, solo nell'unità più grande e arrotondato per difetto: "5H" da un'ora in su, "59M" sotto l'ora, "59S" sotto il minuto (`leftUnit` in `util.js`). Conta alla rovescia ogni secondo finché il riquadro è aperto; a mezzanotte torna il pacchetto.
 - **Senza mazzi**, nello stesso riquadro a sinistra c'è comunque il riquadro del mazzo, grigio, con "Nessun mazzo"; il pulsante a destra è "Crea mazzo" (corto, per stare su una riga anche a 320px).
 - Il **nome del nemico** in quel riquadro sta sempre su una riga: se non ci sta, il carattere si rimpicciolisce (fino a 15px).
+- In battaglia, **accanto al punteggio**, il nome del nemico non si taglia con i puntini: se intero non ci sta, si usa la sua forma corta (`enemy.<id>.short`: il titolo per i boss, "Lord"; il nome della famiglia senza articolo e senza aggettivo, "Metalli", "Famiglia N"), e se non ci sta neanche quella il carattere si rimpicciolisce (fino a 11px). Nei messaggi e altrove resta intero.
 
 ### Mazzi dei nemici
 
