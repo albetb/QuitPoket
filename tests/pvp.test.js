@@ -8,8 +8,8 @@ import { DECK_SIZE, DECK_NAME_MAX } from '../js/appsettings.js';
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url), 'utf8'));
 const byId = id => catalog.find(c => c.id === id);
 const deck = ids => ids.map(byId);
-const DA = [1, 7, 21, 29, 31, 55, 56, 9, 17, 33];
-const DB = [2, 7, 22, 30, 40, 50, 60, 70, 80, 33]; // 7 and 33 are in both decks
+const DA = [1, 7, 21, 29, 31, 55, 56, 33];
+const DB = [2, 7, 22, 30, 40, 50, 60, 33]; // 7 and 33 are in both decks
 
 /** The two phones: each has its own offer as "mine". */
 function phones(nA = 10, nB = 20) {

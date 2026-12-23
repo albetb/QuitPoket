@@ -4,7 +4,7 @@ import { state } from '../store.js';
 import { $, key, esc, nextMidnight, startOfDay, HOUR, leftUnit } from '../util.js';
 import { RARITIES, STATS } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, handMode, playedCards } from '../duel.js';
+import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, tester } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -30,13 +30,13 @@ export const locked = () => !state.game || !canPlay(state.game);
 /** A deck's name: the one given, else "Mazzo N". */
 const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
-/** Ten diamonds (a star for the Legendary) in the colours of the deck's rarities, rarest first (five a row). */
+/** Eight diamonds (a star for the Legendary) in the colours of the deck's rarities, rarest first (four a row). */
 const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
   .map(c => rarGem(c.rarity)).join('');
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
  *  deck editor, larger; three digits
- *  (the most is 128, the 10 strongest cards) a little smaller, to keep their room from the sides. */
+ *  (the most is 106, the 8 strongest cards) a little smaller, to keep their room from the sides. */
 const HEX = '<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z"/></svg>';
 const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `<span class="dk-pw${big ? ' big' : ''}${n > 99 ? ' w3' : ''}" style="--rc:${RARITIES[powerTier(n)].color}" role="img" aria-label="${label}" title="${label}">${HEX}<b>${n}</b></span>`;
 
@@ -44,7 +44,7 @@ const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `
  *  button); in the sheet before a battle it is only shown; on the QR screen it selects, without the edit button. */
 function deckCard(d, i, { pick = true, edit = true } = {}) {
   const name = esc(deckName(d, i)), on = i === d.sel;
-  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(playedCards(d.decks[i], handMode(state.game)), byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
+  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
   return pick
     ? `<div class="dk${on ? ' on' : ''}${edit ? '' : ' dk-noedit'}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button>${edit ? `<button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button>` : ''}</div>`
     : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;
@@ -61,9 +61,11 @@ function decksHTML(d) {
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
 }
 
-/** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
+/** "Sfida un amico": coming soon, but for a tester (a deck named "admin"); for a tester locked until the first battle
+ *  is won (the reason inside the button), then ready, or resuming. */
 function pvpHTML(d) {
   const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span><small>${small}</small></button>`;
+  if (!tester(state.game)) return btn(t('duel.pvpSoon'), { lock: true });
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game)) return btn(t('duel.pvpNoDeck'));
@@ -87,7 +89,7 @@ function markHTML(r) {
 function battlesHTML(d) {
   const day = today();
   const row = i => {
-    const en = enemyOf(i, day, handMode(state.game)), r = rewardState(d, i, day), boss = i === BOSS;
+    const en = enemyOf(i, day), r = rewardState(d, i, day), boss = i === BOSS;
     const sub = boss ? t('duel.bossToday') : t('enemy.' + en.id + '.family');
     return `<button class="bt${boss ? ' boss' : ''}${r === 'locked' ? ' locked' : ''}" data-b="${i}"${r === 'locked' ? ' aria-disabled="true"' : ''}>
 <span class="bt-n"><span>${i + 1}</span></span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
@@ -116,12 +118,16 @@ export function render() {
   if (out !== html) $('duelMain').innerHTML = html = out;
 }
 
-/** The tab was opened: the first time, explain it. */
+/** The tab was opened: the first time, explain it. Whoever had won the first battle with the old rules, the first
+ *  time after the change: the rules changed, and the first battle (the tutorial) gives its pack once more. */
 export function enter() {
   const g = state.game;
-  if (!g || duel().seen.tab || $('duelIntroDlg').open) return;
-  $('duelIntroOk').textContent = t(!duel().decks.length ? 'duel.introMake' : 'duel.introOk');
-  $('duelIntroDlg').showModal();
+  if (!g || $('duelIntroDlg').open || $('redoDlg').open) return;
+  const d = duel();
+  if (!d.seen.tab) {
+    $('duelIntroOk').textContent = t(!d.decks.length ? 'duel.introMake' : 'duel.introOk');
+    $('duelIntroDlg').showModal();
+  } else if (d.redo && !d.seen.redo) $('redoDlg').showModal();
 }
 
 /* ---- deck editor ---- */
@@ -250,7 +256,7 @@ function fitTitle() {
 }
 
 function openPre(i) {
-  const d = duel(), day = today(), en = enemyOf(i, day, handMode(state.game)), r = rewardState(d, i, day);
+  const d = duel(), day = today(), en = enemyOf(i, day), r = rewardState(d, i, day);
   if (r === 'locked') return;
   chosen = i;
   const ready = d.decks[d.sel];
@@ -290,9 +296,9 @@ function go() {
   const g = state.game, d = duel(), ids = d.decks[d.sel];
   if (!ids || !validDeck(g, ids)) return;
   $('preDlg').close();
-  // The "Mano di 3" variant (a deck named "admin"): the enemy's 8-card deck, the first 8 of yours, no tutorial.
-  const i = chosen, hand = handMode(g), en = enemyOf(i, today(), hand);
-  fight.start({ index: i, enemy: en, deck: playedCards(ids, hand), hand, tutorial: !hand && !d.seen.tutorial, onAgain: () => openPre(i) });
+  // The first battle is the tutorial, until it has been played to the end once.
+  const i = chosen, en = enemyOf(i, today());
+  fight.start({ index: i, enemy: en, deck: ids, hand: true, tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
 }
 
 export function init(cat, { goPacks }) {
@@ -315,6 +321,11 @@ export function init(cat, { goPacks }) {
     duelSeen('tab');
     if (!duel().decks.length) openDeck(null);
   });
+  // The rules changed: "Gioca" opens the first battle (its sheet: with no deck, it asks for one), "Più tardi" only
+  // closes; either way the message is not shown again, and the pack stays there.
+  $('redoGo').addEventListener('click', () => { $('redoDlg').close(); openPre(0); });
+  $('redoLater').addEventListener('click', () => $('redoDlg').close());
+  $('redoDlg').addEventListener('close', () => duelSeen('redo'));
   $('deckIntroOk').addEventListener('click', () => $('deckIntroDlg').close());
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
   // deck editor

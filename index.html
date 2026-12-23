@@ -399,6 +399,17 @@
  </div>
 </dialog>
 
+<!-- the battles changed ("Mano di 3"): once, for whoever had won the first battle with the old rules -->
+<dialog id="redoDlg" class="pop" aria-labelledby="redoT">
+ <div class="popin">
+  <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#art-sh)"><rect x="20" y="13" width="24" height="34" rx="4" fill="url(#art-red)" transform="rotate(-20 32 54)"/><rect x="20" y="13" width="24" height="34" rx="4" fill="url(#art-gold)" transform="rotate(20 32 54)"/><rect x="20" y="10" width="24" height="34" rx="4" fill="url(#art-accent)"/></g><path d="M25 15h9" stroke="#fff" stroke-opacity=".7" stroke-width="2.6" stroke-linecap="round"/><path d="M32 22v14M25 29h14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><use href="#art-spark" x="48" y="4" width="10" height="10"/><use href="#art-spark" x="5" y="6" width="8" height="8"/></svg></div>
+  <h3 id="redoT" data-i18n="redo.title"></h3>
+  <p data-i18n="redo.p1"></p>
+  <p data-i18n="redo.p2"></p>
+  <div class="row"><button class="btn" id="redoLater" data-i18n="redo.later"></button><button class="btn pri" id="redoGo" autofocus data-i18n="redo.go"></button></div>
+ </div>
+</dialog>
+
 <dialog id="deckIntroDlg" class="pop" aria-labelledby="deckIntroT">
  <div class="popin">
   <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#art-sh)"><rect x="14" y="16" width="26" height="36" rx="4" fill="url(#art-accentl)" transform="rotate(-12 27 34)"/><rect x="20" y="13" width="26" height="36" rx="4" fill="url(#art-accent)"/><rect x="26" y="10" width="26" height="36" rx="4" fill="url(#art-green)" transform="rotate(10 39 28)"/></g><use href="#art-spark" x="50" y="40" width="10" height="10"/></svg></div>

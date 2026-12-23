@@ -31,7 +31,7 @@
 .pre-pw{position:absolute;top:22px;right:18px}
 .pre-step,#preBody h3{padding:0 40px}
 #preBody h3{white-space:nowrap;overflow:hidden}
-.dk-gems{--rm:10px;display:grid;grid-template-columns:repeat(5,10px);gap:5px 6px;padding:2px 0 0 2px}
+.dk-gems{--rm:10px;display:grid;grid-template-columns:repeat(4,10px);gap:5px 6px;padding:2px 0 0 2px}
 .dk-use{font-size:12px;font-weight:900;color:var(--accent2);text-transform:uppercase;letter-spacing:.4px}
 .dk-edit{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .dk-edit svg{width:19px;height:19px}

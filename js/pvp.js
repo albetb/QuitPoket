@@ -15,7 +15,8 @@ import { rng, shuffle, playTurn } from './battle.js';
 import { STATS } from './cards.js';
 import { DECK_SIZE, DECK_NAME_MAX } from './appsettings.js';
 
-export const PROTO = 4;          // the layout of the QR and the rules: a phone refuses a QR of another version
+export const PROTO = 5;          // the layout of the QR and the rules: a phone refuses a QR of another version
+                                 // (5: decks of 8 cards)
 export const FOE = 1000;         // added to the ids of the other's cards
 const PREFIX = 'QP';             // first letters of the QR text: tells a QuitPoket code from any other
 const IDS = STATS.map(s => s.id);

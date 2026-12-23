@@ -2,6 +2,29 @@
 
 Documento di progetto per Claude Code. Descrive la tab **Sfida**: battaglie a carte contro il computer e, più avanti, una sfida tra due giocatori nella stessa stanza, senza server.
 
+> **Dal 23/12/2026 le battaglie contro il computer hanno le regole della "Mano di 3"**: mazzi di 8 carte, 3 in mano,
+> si sceglie la carta anche in difesa, 20 turni. Le regole, la schermata e i nemici da 8 sono in
+> [variante-mano.md](variante-mano.md), che vale dove questo documento dice altro (10 carte, 40 turni, una carta alla
+> volta, la simulazione dei nemici da 10). Le regole vecchie restano solo nella sfida tra due telefoni, finché non
+> viene rifatta con la mano (vedi "Sbloccata solo per chi prova" più sotto); per ora è "Prossimamente" per tutti.
+>
+> - **Mazzi da 8**: ai mazzi già salvati si tolgono le ultime 2 carte (`duelOf` in `duel.js`, una volta sola:
+>   `duel.v = 2`). La potenza è sulle 8 carte, con le fasce `POWER_TIERS` 24/40/60/80.
+> - **Il tutorial nuovo è la prima battaglia** (la Griglia): i fumetti (`seen.learn`) compaiono finché non la si
+>   gioca fino alla fine una volta. Prima del primo attacco: le 3 carte in mano e la pila (tocca una statistica,
+>   trascina per riordinare); prima della prima difesa: la carta scoperta dell'avversario e i valori sopra le tue
+>   carte; dopo il primo turno vinto: chi vince attacca; poi lo scopo (le carte in tutto dopo 20 turni); il consiglio
+>   sulle statistiche rare dal 4° turno; il pareggio la prima volta che capita (`seen.tie`, come prima).
+> - **Chi aveva già vinto la prima battaglia** (`duel.won` > 0 nei giochi di prima) ha `duel.redo`: la Griglia
+>   torna a dare il suo pacchetto, una volta sola (`rewardState` la dà come `'first'`, `winBattle` toglie `redo`
+>   senza toccare `won`). La prima volta che apre la tab dopo il cambio, un messaggio (`redoDlg`, `seen.redo`, una
+>   volta sola) spiega che le regole sono cambiate e che rigiocando la prima battaglia riceve un altro pacchetto:
+>   "Gioca" apre il foglio della Griglia (senza mazzo, quello chiede di crearne uno), "Più tardi" chiude e il
+>   pacchetto resta lì. Alla fine della battaglia rivinta non compare "sbloccato" (non si apre niente di nuovo).
+> - **Sbloccata solo per chi prova**: "Sfida un amico" è disattivata con "Prossimamente", tranne per chi ha un
+>   mazzo chiamato "admin" (maiuscole o minuscole non contano: `tester` in `duel.js`), per cui vale come prima
+>   (sbloccata dalla prima vittoria). Con i mazzi da 8 il QR porta 8 carte: `PROTO` è passato a 5.
+
 **Prima versione: solo battaglie contro il computer.** Il pulsante della sfida tra due giocatori c'è già, ma è disattivato con la scritta **"Prossimamente"**. Tutto quello che riguarda il QR e i due telefoni (da "Sfida tra due giocatori: decisioni" in poi) è la seconda versione.
 
 Stato: **prima versione costruita** (battaglie contro il computer); **seconda versione (sfida tra due giocatori) costruita, da provare su due telefoni veri**.

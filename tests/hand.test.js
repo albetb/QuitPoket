@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { rng, winOdds } from '../js/battle.js';
 import { newHand, playHand, cpuAttack, cpuDefend, cardsOf, total } from '../js/hand.js';
-import { HAND_TURNS, HAND_SIZE, HAND_DECK } from '../js/appsettings.js';
-import { ENEMIES, BOSSES, HAND_ENEMIES, HAND_BOSSES } from '../js/enemies.js';
+import { HAND_TURNS, HAND_SIZE, DECK_SIZE } from '../js/appsettings.js';
+import { ENEMIES, BOSSES } from '../js/enemies.js';
 import { rate, PLAYERS as players } from '../tools/sim-hand.mjs';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url), 'utf8'));
@@ -38,10 +38,10 @@ test('hand: same decks, seed and choices give the same game', () => {
 test('hand: each side starts with a full hand from the top of its shuffled deck', () => {
   const h = newHand(P8, E8, rng(1));
   assert.equal(h.hand.p.length, HAND_SIZE);
-  assert.equal(h.p.length, HAND_DECK - HAND_SIZE);
+  assert.equal(h.p.length, DECK_SIZE - HAND_SIZE);
   assert.deepEqual([...h.hand.p, ...h.p].sort((a, b) => a - b), [...P8].sort((a, b) => a - b));
   assert.equal(h.att, 'p');
-  assert.equal(cardsOf(h, 'e'), HAND_DECK);
+  assert.equal(cardsOf(h, 'e'), DECK_SIZE);
 });
 
 test('hand: the higher value wins both cards, its own first, attacks next; both draw back to the hand size', () => {
@@ -170,27 +170,13 @@ test('hand: the computer defends at random, with its highest value, or with the 
   assert.equal(total(by(1)), 7);
 });
 
-test('hand enemies: the same enemies and strategies, each with 8 of its own cards; the bosses 3 Legendary, 5 Epic or Rare', () => {
-  assert.deepEqual(HAND_ENEMIES.map(en => [en.id, en.ai]), ENEMIES.map(en => [en.id, en.ai]));
-  assert.deepEqual(HAND_BOSSES.map(en => en.id), BOSSES.map(en => en.id));
-  const full = new Map([...ENEMIES, ...BOSSES].map(en => [en.id, en.cards]));
-  for (const en of [...HAND_ENEMIES, ...HAND_BOSSES]) {
-    assert.equal(new Set(en.cards).size, HAND_DECK, en.id);
-    assert.ok(en.cards.every(id => full.get(en.id).includes(id)), en.id);
-  }
-  for (const bo of HAND_BOSSES) {
-    const n = r => bo.cards.filter(id => byId(id).rarity === r).length;
-    assert.deepEqual([n(4), n(3) + n(2)], [3, 5], bo.id);
-  }
-});
-
 test('hand enemies: the battles get harder in order, the bosses are the hardest', () => {
   // The player's winning rate, on average over three decks (tools/sim-hand.mjs: the 8 best Commons and Uncommons, up
   // to the Rares, of the game), never rises from one battle to the next by more than a few points.
   const avg = en => ['uncommon', 'rare', 'all'].reduce((s, k) => s + rate(players[k], en.cards, en.ai, 150), 0) / 3;
-  const rates = HAND_ENEMIES.map(avg);
-  for (let i = 1; i < rates.length; i++) assert.ok(rates[i] <= rates[i - 1] + 0.05, HAND_ENEMIES[i].id + ' ' + rates.map(r => r.toFixed(2)).join());
-  for (const bo of HAND_BOSSES) assert.ok(avg(bo) <= rates.at(-1) + 0.05, bo.id);
+  const rates = ENEMIES.map(avg);
+  for (let i = 1; i < rates.length; i++) assert.ok(rates[i] <= rates[i - 1] + 0.05, ENEMIES[i].id + ' ' + rates.map(r => r.toFixed(2)).join());
+  for (const bo of BOSSES) assert.ok(avg(bo) <= rates.at(-1) + 0.05, bo.id);
   assert.ok(rates[0] > 0.9);
 });
 

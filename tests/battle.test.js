@@ -16,7 +16,7 @@ const fake = list => { const m = new Map(list.map(c => [c.id, c])); return id =>
 const fixed = (p, e) => ({ p: [...p], e: [...e], pot: [], turn: 0, att: 'p', over: null });
 
 test('battle: same decks, seed and choices give the same game', () => {
-  const p = [1, 7, 21, 29, 31, 55, 56, 9, 17, 33], e = ENEMIES[5].cards;
+  const p = [1, 7, 21, 29, 31, 55, 56, 33], e = ENEMIES[5].cards;
   const odds = winOdds(catalog);
   const run = seed => {
     const r = rng(seed), b = newBattle(p, e, r), log = [];
@@ -165,7 +165,7 @@ test('battle: the computer picks at random, its highest, or the hardest to beat'
   assert.deepEqual([...picks].sort(), ['cancer', 'heart', 'lungs']);
 });
 
-test('enemies: every deck has 10 different real cards; the bosses 3 Legendary, 5 Epic, 2 Rare', () => {
+test('enemies: every deck has 8 different real cards; the bosses 3 Legendary, 5 Epic or Rare', () => {
   for (const en of [...ENEMIES, ...BOSSES]) {
     assert.equal(en.cards.length, DECK_SIZE, en.id);
     assert.equal(new Set(en.cards).size, DECK_SIZE, en.id);
@@ -173,28 +173,10 @@ test('enemies: every deck has 10 different real cards; the bosses 3 Legendary, 5
   }
   for (const bo of BOSSES) {
     const n = r => bo.cards.filter(id => byId(id).rarity === r).length;
-    assert.deepEqual([n(4), n(3), n(2)], [3, 5, 2], bo.id);
+    assert.deepEqual([n(4), n(3) + n(2)], [3, 5], bo.id);
   }
-});
-
-test('enemies: the battles get harder in order, the strategy goes by the place', () => {
+  // The strategy goes by the place (how hard the battles are is checked in hand.test.js, with the simulator).
   assert.deepEqual(ENEMIES.map(en => en.ai), ['rand', 'rand', 'rand', 'high', 'high', 'high', 'smart', 'smart', 'smart']);
-  // The player's winning rate, on average over three decks (the 10 best Commons and Uncommons, up to the Rares,
-  // of the game), never rises from one battle to the next by more than a few points (two can be about as hard).
-  const odds = winOdds(catalog);
-  const best = f => catalog.filter(f).sort((a, b) => b.score - a.score).slice(0, 10).map(c => c.id);
-  const decks = [best(c => c.rarity <= 1), best(c => c.rarity <= 2), best(() => true)];
-  const rate = (p, en, n = 200) => {
-    let w = 0;
-    for (let s = 0; s < n; s++) {
-      const r = rng(s), b = newBattle(p, en.cards, r);
-      while (!b.over) { const mine = b.att === 'p', top = byId(mine ? b.p[0] : b.e[0]); playTurn(b, cpuPick(top, mine ? 'smart' : en.ai, r, odds), byId); }
-      w += b.over === 'p';
-    }
-    return w / n;
-  };
-  const rates = ENEMIES.map(en => decks.reduce((s, p) => s + rate(p, en), 0) / decks.length);
-  for (let i = 1; i < rates.length; i++) assert.ok(rates[i] <= rates[i - 1] + 0.05, ENEMIES[i].id + ' ' + rates.map(r => r.toFixed(2)).join());
   for (const bo of BOSSES) assert.ok(deckPower(bo.cards, byId) >= Math.max(...ENEMIES.map(en => deckPower(en.cards, byId))), bo.id);
 });
 
@@ -206,25 +188,4 @@ test('enemies: the boss changes every day, in turn, the same for everyone on tha
   assert.equal(bossOf('2025-12-31'), BOSSES.length - 1);
   assert.equal(enemyOf(BOSS, '2026-01-02'), BOSSES[1]);
   assert.equal(enemyOf(0, '2026-01-02'), ENEMIES[0]);
-});
-
-test('enemies: the first battle is easy with weak cards, the boss is hard even with the best', () => {
-  const odds = winOdds(catalog);
-  const play = (p, en, n = 400) => {
-    let w = 0;
-    for (let s = 0; s < n; s++) {
-      const r = rng(s), b = newBattle(p, en.cards, r);
-      while (!b.over) {
-        const mine = b.att === 'p', top = byId(mine ? b.p[0] : b.e[0]);
-        playTurn(b, cpuPick(top, mine ? 'smart' : en.ai, r, odds), byId);
-      }
-      w += b.over === 'p';
-    }
-    return w / n;
-  };
-  // Ten Commons and Uncommons, like the first packs.
-  const weak = catalog.filter(c => c.rarity <= 1).sort((a, b) => b.score - a.score).slice(0, 10).map(c => c.id);
-  const best = [...catalog].sort((a, b) => b.score - a.score).slice(0, 10).map(c => c.id);
-  assert.ok(play(weak, ENEMIES[0]) > 0.9);
-  for (const bo of BOSSES) assert.ok(play(best, bo) < 0.88, bo.id);
 });

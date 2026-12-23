@@ -1,10 +1,11 @@
 // A battle, full screen: your card and the other's (face down), the statistic bars sliding in, the comparison, the
-// cards going to the winner; the end screen. Against the computer: the tutorial bubbles of the first battle and the
-// pack. Between two phones (cfg.pvp): attack (you pick and say it aloud) or defence (you tap what the other said), the
-// check code, "Cambia statistica", "Annulla ultimo turno" and the rematch. The rules are in battle.js and pvp.js
-// (pure); this module only draws and times them. With the "Mano di 3" variant (cfg.hand, docs/variante-mano.md) the
-// rules are in hand.js: in attack your hand is a pile of cards one over the other, and you tap a statistic on one of
-// them (card and statistic in one tap); in defence the hand of ui/hand.js, where you play a card.
+// cards going to the winner; the end screen. Against the computer (cfg.hand, "Mano di 3", docs/variante-mano.md): the
+// rules are in hand.js; in attack your hand is a pile of cards one over the other, and you tap a statistic on one of
+// them (card and statistic in one tap); in defence the hand of ui/hand.js, where you play a card; the tutorial
+// bubbles of the first battle, and the pack. Between two phones (cfg.pvp), still with the old rules (battle.js and
+// pvp.js, a card at a time, until it gets the hand too): attack (you pick and say it aloud) or defence (you tap what
+// the other said), the check code, "Cambia statistica", "Annulla ultimo turno" and the rematch. The rules are pure;
+// this module only draws and times them.
 import { $, esc, buzz, key } from '../util.js';
 import { MAX_TURNS, HAND_TURNS, HAND_SIZE } from '../appsettings.js';
 import { STATS } from '../cards.js';
@@ -172,7 +173,7 @@ function nextTurn() {
     later(wait, b.att === 'p' ? showBars : showDefence);
     return;
   }
-  later(wait, () => b.att === 'p' ? coach(tipsFor('p'), showBars) : coach(tipsFor('e'), cpuTurn));
+  later(wait, b.att === 'p' ? showBars : cpuTurn);
 }
 
 function banner() {
@@ -207,7 +208,7 @@ function nextHand() {
   // The hand as it is now, with the card drawn at its end (still down: it comes up with the hand).
   hand.values(null);
   hand.set($('ftAct'), keysOf(b.hand.p));
-  later(wait, b.att === 'p' ? choosePile : cpuHand);
+  later(wait, () => b.att === 'p' ? coach(tipsFor('p'), choosePile) : cpuHand());
 }
 
 /* ---- the variant, in attack: the pile ---- */
@@ -364,7 +365,7 @@ function cpuHand() {
     pin(bars);
     bars.style.marginTop = '0'; // pinned where the margin put it
     buzz(20);
-    later(700, () => { hand.values(move.stat, look(move.a).stats[move.stat] || 0); chooseCard(); });
+    later(700, () => { hand.values(move.stat, look(move.a).stats[move.stat] || 0); coach(tipsFor('e'), chooseCard); });
   });
 }
 
@@ -628,14 +629,14 @@ function askQuit() {
   $('quitDlg').showModal();
 }
 
-/* ---- tutorial: bubbles shown once, during the first battle (the tie: the first time it happens) ---- */
+/* ---- tutorial: bubbles shown during the first battle, until it is played to the end once (the tie: the first time
+   it happens). Before your first attack, the hand and the pile; before your first defence, the hand and its values;
+   after your first won turn, who attacks next; then the goal. ---- */
 function tipsFor(side) {
   if (!cfg.tutorial) return [];
-  if (side === 'e') return tips.cpu ? [] : ['cpu'];
-  const out = [];
-  if (!tips.cards) out.push('cards', 'pick');
-  else if (b.turn >= 3 && !tips.rare) out.push('rare');
-  return out;
+  if (side === 'e') return ['defend'];
+  if (!tips.hand) return ['hand', 'pick'];
+  return b.turn >= 3 ? ['rare'] : [];
 }
 
 function tipsAfter(res) {
@@ -658,7 +659,7 @@ function showTip() {
   if (!k) { $('ftCoach').hidden = true; $('fight').classList.remove('coaching'); const f = tipThen; tipThen = null; return f?.(); }
   tips[k] = true;
   if (k === 'tie') duelSeen('tie');
-  $('ftCoachT').textContent = t('tut.' + k);
+  $('ftCoachT').textContent = t('tut.' + k, { n: HAND_TURNS });
   $('ftCoach').hidden = false;
   $('fight').classList.add('coaching');
   $('ftCoach').querySelector('button').focus({ preventScroll: true });
@@ -681,10 +682,11 @@ function end() {
     prize = `<p class="end-note">${t('pvp.noReward')}</p>`;
     buttons = `<button class="btn pri end-wide" data-act="again">${t('pvp.again')}</button><p class="end-note small">${t('pvp.againHint')}</p><button class="btn" data-act="back">${t('pvp.exit')}</button>`;
   } else {
-    const i = cfg.index, before = rewardState(duel(), i, key(Date.now()));
+    const i = cfg.index, before = rewardState(duel(), i, key(Date.now())), had = duel().won;
     const packs = won ? winBattle(i) : 0;
-    if (cfg.tutorial) duelSeen('tutorial');
-    unlocked = won && before === 'first' && i < BOSS ? (i + 1 < BOSS ? t('enemy.' + ENEMIES[i + 1].id) : t('duel.bossToday')) : '';
+    if (cfg.tutorial) duelSeen('learn');
+    // A new battle open (not the first battle won once more for its pack: duel.redo).
+    unlocked = duel().won > had && i < BOSS ? (i + 1 < BOSS ? t('enemy.' + ENEMIES[i + 1].id) : t('duel.bossToday')) : '';
     if (packs) prize = prizeHTML('', t('end.prize'), t('end.reward', { n: packs }));
     // No pack: the boss gives one a day (come back tomorrow); the other battles only on the first win, said nowhere.
     else if (won) prize = before === 'done'

@@ -53,16 +53,16 @@ export const EVENTS = [
 ];
 
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
-export const DECK_SIZE = 10;        // cards in a deck, the player's and every enemy's
+export const DECK_SIZE = 8;         // cards in a deck, the player's and every enemy's (10 before the "Mano di 3")
 export const MAX_DECKS = 4;         // decks the player can save
 // A deck's power (the sum of its cards' statistics) takes a rarity's colour: from this power on, the next one up.
-// About the power of a deck made all of that rarity: Uncommon 30, Rare 50, Epic 75, Legendary 100 (the bosses).
-export const POWER_TIERS = [30, 50, 75, 100];
+// About the power of a deck of 8 made all of that rarity: Uncommon 25, Rare 42, Epic 77; the bosses 81-85, the
+// strongest deck 106 (the tiers of the decks of 10, 30/50/75/100, cut in proportion).
+export const POWER_TIERS = [24, 40, 60, 80];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
-export const MAX_TURNS = 40;        // after this many turns the bigger deck wins (the next point, if they are equal)
+export const MAX_TURNS = 40;        // the old rules, still used between two phones: after this many turns the bigger deck wins
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
-// The "Mano di 3" variant (hand.js; on trial, for whoever has a deck named "admin": docs/variante-mano.md).
-export const HAND_DECK = 8;         // cards played of each deck (the first ones of the player's, in its order)
+// The rules of the battles against the computer, "Mano di 3" (hand.js, docs/variante-mano.md).
 export const HAND_TURNS = 20;       // after this many turns the side with more cards (deck and hand) wins
 export const HAND_SIZE = 3;         // cards in hand
 

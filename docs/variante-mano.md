@@ -3,9 +3,14 @@
 Documento di progetto per Claude Code. Descrive una variante della battaglia a carte ([modalita-sfida.md](modalita-sfida.md)):
 ogni giocatore ha **3 carte in mano** e sceglie quale giocare, in attacco e in difesa.
 
-Stato: **costruita, in prova** (contro il computer). Per ora la vede solo chi ha un mazzo chiamato "admin". Se convince,
-**sostituisce** la modalità attuale per tutti; se no si toglie. Dove questo documento non dice niente, valgono le
-regole e le decisioni di [modalita-sfida.md](modalita-sfida.md).
+Stato: **è la modalità di gioco contro il computer per tutti** (dal 23/12/2026: niente più interruttore "admin"; i
+mazzi sono di 8 carte; il passaggio, il tutorial nuovo e il pacchetto in più per chi aveva già vinto la prima
+battaglia sono in [modalita-sfida.md](modalita-sfida.md), in cima). La sfida tra due telefoni è ancora con le regole
+vecchie e "Prossimamente" (il mazzo "admin" la sblocca per provarla): il prossimo passo è rifarla con la mano (in fondo,
+"Sfida tra due telefoni con la variante"). Dove questo documento non dice niente, valgono le regole e le decisioni di
+[modalita-sfida.md](modalita-sfida.md). Le parti che parlano della prova (l'interruttore, i mazzi da 10 di cui si
+giocano le prime 8, i nemici `HAND_ENEMIES` accanto a quelli da 10) sono la storia: ora i mazzi sono di 8 e i nemici
+da 8 sono `ENEMIES` e `BOSSES`.
 
 ## Perché
 
@@ -257,8 +262,8 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   Scelta quest'ultima: una regola sola per tutto il gioco, e una regola fissa (il pareggio non vince mai, a qualunque
   valore). In difesa il pareggio serve a prendersi l'attacco.
 
-- **Tutorial e spiegazioni**: durante la prova niente tutorial per la variante. Se sostituirà la modalità attuale,
-  vanno riscritti i fumetti della prima battaglia (la mano, la difesa). La spiegazione del pareggio (`seen.tie`) vale
+- **Tutorial e spiegazioni** (*fatto*): durante la prova niente tutorial per la variante; ora i fumetti della prima
+  battaglia sono quelli della mano (vedi [modalita-sfida.md](modalita-sfida.md), in cima). La spiegazione del pareggio (`seen.tie`) vale
   già anche per la variante, e compare la prima volta che si pareggia.
 - **Testi**: anche quelli della prova vanno in `locales/it.js`, `en.js` ed `es.js` (lo richiede `npm run i18n`).
 - **Sfida tra due telefoni con la variante** (dopo la prova contro il computer):
@@ -272,20 +277,22 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   - la mossa diventa carta + statistica dell'attaccante e carta del difensore. Si alza `PROTO` in `pvp.js`, così un
     telefono con le regole vecchie rifiuta il QR. Il QR porta 8 carte invece di 10;
   - il codice di controllo e "Annulla ultimo turno" restano come ora.
-- **Se la variante sostituisce la modalità attuale**: si toglie l'interruttore "admin" e il codice della modalità
-  vecchia, i mazzi passano a 8 carte (l'editor ne chiede 8), si aggiornano [modalita-sfida.md](modalita-sfida.md),
-  [decisioni.md](decisioni.md) e [CLAUDE.md](../CLAUDE.md).
+- **Se la variante sostituisce la modalità attuale** (*fatto* il 23/12/2026, tranne il codice della modalità vecchia,
+  che resta finché la sfida tra due telefoni non ha la mano): tolto l'interruttore "admin", i mazzi passano a 8 carte
+  (l'editor ne chiede 8), aggiornati [modalita-sfida.md](modalita-sfida.md), [decisioni.md](decisioni.md) e
+  [CLAUDE.md](../CLAUDE.md).
 
 ## Dove sta nel codice
 
 - Regole: `js/hand.js` (puro: `newHand`, `playHand`, `cpuAttack`, `cpuDefend`, `cardsOf`), numeri in `js/appsettings.js`
-  (`HAND_DECK`, `HAND_TURNS`, `HAND_SIZE`), interruttore `handMode` e `playedCards` in `js/duel.js`.
+  (`DECK_SIZE`, `HAND_TURNS`, `HAND_SIZE`).
 - La mano sullo schermo: `js/ui/hand.js` (la geometria pura è testata: `places`, `cardWidth`, `insertAt`). Le carte
   stanno in un livello sopra tutta la battaglia (`.hd`), e le loro posizioni vengono dallo spazio dei pulsanti
   (`#ftAct`), misurato a ogni turno.
 - La battaglia: `js/ui/fight.js` con `cfg.hand` (le funzioni `nextHand`, `chooseCard`, `cpuHand`, `onArrive`,
   `onBack`); confronto, voli nei mazzi, fine partita e "tieni premuto" sono gli stessi della modalità normale.
-- In prova la variante non ha tutorial: con il mazzo "admin" la prima battaglia non mostra i fumetti.
+- Il tutorial: `tipsFor` e `tipsAfter` in `fight.js` (testi `tut.*`), con `cfg.tutorial` dato da `ui/duel.js` per la
+  prima battaglia finché `seen.learn` non c'è.
 
 ## Ordine di lavoro (fatto)
 

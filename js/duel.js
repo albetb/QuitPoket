@@ -7,15 +7,25 @@
 //   sel,     // index of the deck used in battle
 //   won,     // battles won so far (they are won in order: battle i is open when i <= won)
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
-//   seen,    // { tab, deck, tutorial, pvp, tie }: explanations already shown
+//   seen,    // { tab, deck, learn, redo, pvp, tie }: explanations already shown ('tutorial': the old rules' one)
+//   v,       // 2: the decks are of the "Mano di 3" (8 cards); missing in games from before
+//   redo,    // true: the first battle gives its pack once more (whoever had won it with the old rules)
 // }
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, HAND_DECK } from './appsettings.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 
 export function duelOf(g) {
-  g.duel ??= { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {} };
-  g.duel.names ??= [];
-  return g.duel;
+  g.duel ??= { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {}, v: 2 };
+  const d = g.duel;
+  d.names ??= [];
+  // A game from before the "Mano di 3": its decks of 10 lose their last 2 cards, and whoever had won the first
+  // battle can win it again for a pack, with the new tutorial (docs/modalita-sfida.md).
+  if (!d.v) {
+    d.decks = d.decks.map(ids => ids.slice(0, DECK_SIZE));
+    if (d.won) d.redo = true;
+    d.v = 2;
+  }
+  return d;
 }
 
 /** Distinct cards owned: a deck needs DECK_SIZE. */
@@ -64,13 +74,10 @@ export function battleDeck(g) {
 }
 
 /**
- * The "Mano di 3" variant is on (docs/variante-mano.md): on trial, for whoever has a deck named "admin" (any case).
- * Then every battle against the computer is played with it; renaming or deleting the deck turns it off.
+ * A tester: whoever has a deck named "admin" (any case) can play "Sfida un amico", still coming for everyone else
+ * (docs/modalita-sfida.md). Renaming or deleting the deck locks it again.
  */
-export const handMode = g => duelOf(g).names.some(n => n.toLowerCase() === 'admin');
-
-/** The cards of a deck that are played: all, or with the variant the first HAND_DECK, in the deck's order. */
-export const playedCards = (ids, hand) => hand ? ids.slice(0, HAND_DECK) : ids;
+export const tester = g => duelOf(g).names.some(n => n.toLowerCase() === 'admin');
 
 /** Battle i can be played. */
 export const isOpen = (d, i) => i <= d.won && i < BATTLES;
@@ -79,12 +86,13 @@ export const isOpen = (d, i) => i <= d.won && i < BATTLES;
 export const allWon = d => d.won >= BATTLES;
 
 /**
- * What winning battle i today would give: 'first' (first win), 'daily' (the boss, once a day after its first win),
- * 'done' (the boss, today's pack taken), 'none' (an earlier battle already won), 'locked'.
+ * What winning battle i today would give: 'first' (first win; the first battle once more with redo), 'daily' (the
+ * boss, once a day after its first win), 'done' (the boss, today's pack taken), 'none' (an earlier battle already
+ * won), 'locked'.
  */
 export function rewardState(d, i, dayKey) {
   if (!isOpen(d, i)) return 'locked';
-  if (i === d.won) return 'first';
+  if (i === d.won || (i === 0 && d.redo)) return 'first';
   if (i !== BOSS) return 'none';
   return d.daily === dayKey ? 'done' : 'daily';
 }
@@ -92,7 +100,8 @@ export function rewardState(d, i, dayKey) {
 /** Record a win of battle i on dayKey. Returns the extra packs given (added to game.extra). */
 export function winBattle(g, i, dayKey) {
   const d = duelOf(g), r = rewardState(d, i, dayKey);
-  if (r === 'first') d.won++;
+  if (r === 'first' && i === d.won) d.won++;
+  else if (r === 'first') d.redo = false;
   if (r !== 'first' && r !== 'daily') return 0;
   if (i === BOSS) d.daily = dayKey;
   g.extra = Math.min(MAX_EXTRA, (g.extra || 0) + BATTLE_PACKS);

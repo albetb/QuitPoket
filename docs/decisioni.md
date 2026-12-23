@@ -189,20 +189,32 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 
 Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md). In breve:
 
-- Battaglie a carte contro il computer (regole del Top Quartetto): mazzo di 10 carte diverse della collezione, fino a
-  4 mazzi salvati, mazzi mescolati, massimo 40 turni (poi vince il mazzo più grande; a mazzi uguali lo spareggio: vince la mano dopo). A ogni pareggio la scelta della statistica passa all'altro.
+- Battaglie a carte contro il computer, con le regole della **"Mano di 3"** (dal 23/12/2026, dettagli in
+  [variante-mano.md](variante-mano.md)): mazzo di **8 carte** diverse della collezione, fino a 4 mazzi salvati, mazzi
+  mescolati, 3 carte in mano, si sceglie la carta anche in difesa, massimo 20 turni (poi vince chi ha più carte, mazzo
+  e mano; a pari carte lo spareggio: vince il turno dopo). A ogni pareggio le carte vanno nel piatto e attacca l'altro.
+  - Prima i mazzi erano di 10 carte, con una carta alla volta e 40 turni. Ai mazzi già salvati sono state tolte le
+    ultime 2 carte, senza doverli rifare.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
-  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 29, verde da 30, teal da 50, viola da 75, arancione da 100.
+  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 23, verde da 24, teal da 40, viola da 60, arancione
+  da 80 (i boss). Con 10 carte erano 30/50/75/100: ridotte in proporzione.
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
 - 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
   l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
-- **La tab Sfida è disattivata (grigia) finché non si hanno 10 carte diverse**, così non ci si entra prima di aver
+- **La tab Sfida è disattivata (grigia) finché non si hanno 8 carte diverse**, così non ci si entra prima di aver
   aperto i pacchetti di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
-- Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia.
+- Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia (la Griglia: i
+  fumetti compaiono finché non la si gioca fino alla fine una volta).
+- **Il cambio di regole** (Mano di 3): chi aveva già vinto la prima battaglia, la prima volta che torna nella tab
+  Sfida, trova un messaggio (una volta sola) che spiega che le regole sono cambiate e propone di rigiocare la prima
+  battaglia, il tutorial nuovo, per **un pacchetto in più** ("Gioca" apre la Griglia, "Più tardi" chiude). Il
+  pacchetto della Griglia torna disponibile per loro una volta sola, che accettino o no; chi non l'aveva mai vinta
+  ha solo il suo pacchetto della prima vittoria, come sempre.
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
-  nessun premio, sbloccata dalla prima vittoria contro il computer.
+  nessun premio, sbloccata dalla prima vittoria contro il computer. **Per ora "Prossimamente"** per tutti: va rifatta
+  con la Mano di 3. Chi ha un mazzo chiamato "admin" la può già provare (ancora con le regole vecchie, a 8 carte).
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
 - **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
   (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova.
@@ -212,14 +224,14 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   il risultato volano nel mazzo di chi vince (o nel piatto) lungo un arco, con la testa della carta nella direzione
   del volo, rimpicciolendo, come nel volo delle carte di lootislife-rpg; le carte del piatto ci volano dopo, piccole e
   coperte. Ogni carta che arriva fa pulsare il riquadro e aggiunge 1 al numero. Il numero sul riquadro sono le carte
-  nel mazzo: **la carta sul campo non c'è** (esce dal mazzo quando entra), quindi la prima mano mostra 9 e non 10.
+  nel mazzo (con la Mano di 3: mazzo più mano; la carta nello slot conta finché il turno non è finito).
   Le carte nuove entrano quando quelle in volo sono arrivate. Con "riduci animazioni" niente voli né galleggiamento.
 
 ## Interfaccia
 
 - **Quattro tab**: Tracker, Pacchetti (badge teal con i pacchetti da aprire: non rosso, tenere pacchetti da parte non è un allarme), Collezione (punto per le carte nuove), Sfida.
 - **Tab disattivate finché sono vuote** (grigie; toccandole non succede niente, senza avvisi, e un link diretto riporta al Tracker):
-  la **Collezione** fino alla prima carta, la **Sfida** fino a 10 carte diverse (vedi sopra).
+  la **Collezione** fino alla prima carta, la **Sfida** fino a 8 carte diverse (vedi sopra).
 - L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
   che la tab è stata vista (non a ogni apertura: registrare una sigaretta deve restare immediato).
 - Ingranaggio delle impostazioni **solo nella tab Tracker**.

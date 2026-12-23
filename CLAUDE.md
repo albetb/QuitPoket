@@ -58,8 +58,9 @@ volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazi
 opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano). La sfida tra due telefoni:
 `pvp.js` (puro: QR, partita ricalcolata dalle mosse, codice di controllo) e `ui/pvp.js` (QR e fotocamera, con le due
 librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modulepreload`, ma sì in `APP` di `sw.js`). Dettagli in
-[docs/modalita-sfida.md](docs/modalita-sfida.md). In prova, la variante "Mano di 3" (con un mazzo chiamato "admin"):
-regole in `hand.js`, la mano della difesa in `ui/hand.js`, la pila dell'attacco in `ui/pile.js`, `cfg.hand` in `ui/fight.js`; tutto in [docs/variante-mano.md](docs/variante-mano.md). I test sono divisi per modulo
+[docs/modalita-sfida.md](docs/modalita-sfida.md). Contro il computer si gioca con la "Mano di 3" (mazzi da 8, 3 carte in mano):
+regole in `hand.js`, la mano della difesa in `ui/hand.js`, la pila dell'attacco in `ui/pile.js`, `cfg.hand` in `ui/fight.js`; tutto in [docs/variante-mano.md](docs/variante-mano.md).
+La sfida tra due telefoni è ancora sulle regole vecchie (`battle.js`), "Prossimamente" tranne per chi ha un mazzo chiamato "admin" (`tester` in `duel.js`), finché non viene rifatta con la mano. I test sono divisi per modulo
 (`tests/<modulo>.test.js`, con il mondo finto condiviso in `tests/world.js`).
 
 ## Trappole
