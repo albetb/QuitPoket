@@ -237,7 +237,7 @@
 .pl-c.held .pl-s{transform:none}
 .pl-c .tcard{--w:100%}
 /* its shadow, like the field's (the card picked flies to the slot with it: fight.js pickPile) */
-.pl-sh{--z:60;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
+.pl-sh{--z:90;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
 /* .plain: the statistics as on the card again (in flight, fight.js) */
 .pl-c:not(.plain) .c-stats{padding-top:1.8cqw;gap:1.6cqw}
 .pl-s{position:relative;display:block;padding:12.4cqw 2cqw 3cqw;border:0;border-radius:3cqw;font:inherit;color:inherit;cursor:pointer;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--ink) 10%,transparent);transition:transform .15s,background-color .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}

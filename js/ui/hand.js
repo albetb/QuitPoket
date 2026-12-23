@@ -10,7 +10,7 @@
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
 // and opacity move.
 import { cardHTML, ICONS } from './card.js';
-import { held, leverOf, TUNE, RISE } from './drag.js';
+import { held, leverOf, TUNE } from './drag.js';
 import { aim, ray, screen } from './sun.js';
 import { point, tangent } from './flight.js';
 
@@ -23,6 +23,9 @@ const FLY_MS = 460;      // a tapped card flying into the slot, or back into the
 const SLIDE_MS = 420;    // the hand sliding down off the screen, or back up
 const MOVE = 8;          // px the finger moves before it is a drag and not a tap
 const share = (k, dt) => 1 - Math.exp(-k * dt);
+// How much higher a card of the hand is at the top of its lift, for its shadow (sun.js): less than a pack (drag.js
+// RISE), so the shadow of a card dragged stays near it.
+const HAND_RISE = .8;
 
 /** Where the n cards of a hand stand in a room { x, y, w, h } (its centre and size), cards w wide: their centres. At
  *  the bottom of the room, so that above them there is room for the statistic attacked (the red bar). */
@@ -106,7 +109,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     // Away from the sun where the card is, from higher as it rises; turned back into the card's own axes and size (the
     // shadow is inside the turned, grown card): its height is the field's, so it lands where the slot's own shadow is.
     if (!S) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
-    const l = ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), z = Z * (1 + RISE * c.lift), a = -c.r * Math.PI / 180;
+    const l = ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), z = Z * (1 + HAND_RISE * c.lift), a = -c.r * Math.PI / 180;
     const ox = l.x * z / c.s, oy = l.y * z / c.s; // in the card's size: on the screen as the slot's, once there
     c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
     c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);

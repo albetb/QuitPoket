@@ -14,7 +14,7 @@
 // lower (SUN.album).
 import { held, back, rest, settled, leverOf, TUNE, RISE } from './drag.js';
 import { lean } from './card.js';
-import { aim, ray, grow, screen, SUN } from './sun.js';
+import { aim, ray, grow, screen, restRect, SUN } from './sun.js';
 
 const MOVE = 8;          // px before a press is a swipe and not a tap
 const NEXT = .22;        // share of a slide's step that moves on to the next one
@@ -48,7 +48,7 @@ export function rail(track, { carry, onChange, onHold }) {
   // --z), for the light (sun.js).
   let gap = 0, mid = null, Z = 0;
   const measure = () => {
-    const s = slides(), n = s.length, c = track.parentElement.getBoundingClientRect(), r = s[0]?.getBoundingClientRect();
+    const s = slides(), n = s.length, c = restRect(track.parentElement), r = s[0] && restRect(s[0]);
     mid = { x: c.left + c.width / 2, y: r ? r.top + r.height / 2 : c.top + c.height / 2 };
     return gap = n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1;
   };

@@ -42,15 +42,36 @@ export const screen = () => ({ w: document.documentElement.clientWidth, h: inner
  *  (pile.js) and the hand (hand.js) move theirs and aim them themselves. */
 export const AIMED = '.bigpack,.ft-lift,.rv-lift';
 
+/**
+ * Where `el` will be once what moves its boxes around it has stopped: its rect, less the way an ancestor is moved now
+ * by an animation that ends (a sheet coming up from under the screen, a tab sliding in). Measured while the sheet was
+ * coming up, a shadow was aimed from far below and moved to its place when the sheet stopped.
+ */
+export function restRect(el) {
+  const r = el.getBoundingClientRect();
+  let dx = 0, dy = 0;
+  for (let a = el.parentElement; a; a = a.parentElement) {
+    if (!a.getAnimations().some(n => n.playState === 'running' && isFinite(n.effect?.getComputedTiming().endTime))) continue;
+    const t = getComputedStyle(a).transform;
+    if (t && t !== 'none') { const m = new DOMMatrix(t); dx += m.m41; dy += m.m42; }
+  }
+  return dx || dy ? new DOMRect(r.x - dx, r.y - dy, r.width, r.height) : r;
+}
+
 const n4 = v => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4);
-/** Give `el` the direction of the light where it stands (its box, or `at` when given: a rect or a centre; `sy` as
- *  for ray()). Writes only what changed. Returns the direction. */
-export function aim(el, at = el.getBoundingClientRect(), sy = SUN.y) {
+/**
+ * Give `el` the direction of the light where it stands (its box, or `at` when given: a rect or a centre; `sy` as for
+ * ray()). Writes only what changed. Returns the direction. The first time, a shadow with a transition (the field's,
+ * which moves in 0.3 s when the card wins or loses: .ft-lift) takes it at once, without it (.sun-new, card.css):
+ * measuring the box drew it once with no direction, and it slid from there to its place as the card landed.
+ */
+export function aim(el, at = restRect(el), sy = SUN.y) {
   if ('width' in at && !at.width && !at.height) return null; // not shown (a hidden tab): aimed when it is
   const s = screen(), p = 'x' in at && !('width' in at) ? at : { x: at.left + at.width / 2, y: at.top + at.height / 2 };
-  const r = ray(p, s.w, s.h, sy), x = n4(r.x), y = n4(r.y), st = el.style;
+  const r = ray(p, s.w, s.h, sy), x = n4(r.x), y = n4(r.y), st = el.style, first = !st.getPropertyValue('--sx');
   if (st.getPropertyValue('--sx') !== x) st.setProperty('--sx', x);
   if (st.getPropertyValue('--sy') !== y) st.setProperty('--sy', y);
+  if (first && el.matches('.ft-lift')) { el.classList.add('sun-new'); void el.offsetWidth; el.classList.remove('sun-new'); }
   return r;
 }
 
@@ -59,7 +80,7 @@ export function aim(el, at = el.getBoundingClientRect(), sy = SUN.y) {
 export function aimAll(root = document) {
   for (const el of root.querySelectorAll(AIMED)) if (!el.closest('.held')) aim(el);
   for (const g of root.querySelectorAll('.dkgrid')) {
-    const r = g.getBoundingClientRect();
+    const r = restRect(g);
     if (!r.height) continue;
     const top = `${Math.round(-r.top)}px`, bot = `${Math.round(r.bottom - innerHeight)}px`;
     if (g.style.getPropertyValue('--vt-top') !== top) g.style.setProperty('--vt-top', top);

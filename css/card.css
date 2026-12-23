@@ -125,6 +125,7 @@
    the object stands (--sx, --sy, on its box) times its height (--z, px, each shadow its own); a little larger than
    the object, as a point light makes it, so one right under the sun still shows all around it. Who moves an object
    every frame writes its shadow's translate itself (from sun.js ray()). */
+.sun-new *{transition:none!important}
 :is(.pk-shade,.rv-shade,.ft-shade,.cv-shade,.hd-sh,.pl-sh){translate:calc(var(--sx) * var(--z) * 1px) calc(var(--sy) * var(--z) * 1px);scale:calc(1 + var(--z) / var(--sun-high))}
 /* Raised, the Legendary molecule may go past its box, over the card. */
 .r-4 .c-art{overflow:visible}
