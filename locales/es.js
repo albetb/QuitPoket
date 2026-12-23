@@ -150,6 +150,8 @@ export default {
   'album.filterRarity': 'Filtrar por rareza',
   'album.filterStat': 'Filtrar por estadística',
   'album.owned': 'Tuyas',
+  'filter.rarity': 'Rareza',
+  'filter.stat': 'Efectos',
   'album.missing': 'Falta la carta {num}',
   'album.empty': 'Ninguna carta con estos filtros',
   'album.copies': 'Tienes {n}',

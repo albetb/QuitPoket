@@ -150,6 +150,8 @@ export default {
   'album.filterRarity': 'Filtra per rarità',
   'album.filterStat': 'Filtra per statistica',
   'album.owned': 'Ottenute',
+  'filter.rarity': 'Rarità',
+  'filter.stat': 'Effetti',
   'album.missing': 'Carta {num} mancante',
   'album.empty': 'Nessuna carta con questi filtri',
   'album.copies': 'Ne hai {n}',

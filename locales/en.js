@@ -150,6 +150,8 @@ export default {
   'album.filterRarity': 'Filter by rarity',
   'album.filterStat': 'Filter by stat',
   'album.owned': 'Owned',
+  'filter.rarity': 'Rarity',
+  'filter.stat': 'Effects',
   'album.missing': 'Card {num} missing',
   'album.empty': 'No cards match these filters',
   'album.copies': 'You have {n}',

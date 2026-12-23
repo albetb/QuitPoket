@@ -2,13 +2,14 @@
 // The battle itself is in fight.js. Rules in docs/modalita-sfida.md.
 import { state } from '../store.js';
 import { $, key, esc, nextMidnight, startOfDay, HOUR, leftUnit } from '../util.js';
-import { RARITIES, STATS } from '../cards.js';
+import { RARITIES } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
 import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, tester } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, ICONS, rarityName, statName, watchShine, rarGem } from './card.js';
+import { cardHTML, packHTML, ICONS, watchShine, rarGem } from './card.js';
+import { filterBar } from './filters.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 import { shadeGrid } from './sun.js';
@@ -133,20 +134,18 @@ export function enter() {
 
 /* ---- deck editor ---- */
 // The deck being edited: its index (null = new), the cards picked, its name ('' = the default) and the filters
-// (as in the collection: within a row the buttons add up, the rows combine; "Nel mazzo" keeps the picked cards).
-let editing = null, pick = new Set(), wname = '', fIn = false, gridKey = '';
+// (filters.js, as in the collection; the tick, "Nel mazzo", keeps the picked cards).
+let editing = null, pick = new Set(), wname = '', gridKey = '', bar = null;
 // When the editor opened: the second tap of a quick double tap on "Nuovo mazzo" lands on the card under it.
 let openedAt = 0;
 const SETTLE = 400; // ms after opening in which a tap on a card is not taken
-const fRar = new Set(), fStat = new Set();
-const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
 
 function openDeck(i) {
   const g = state.game, d = duel();
   editing = i;
   pick = new Set(i === null ? [] : d.decks[i]);
   wname = i === null ? '' : d.names[i] || '';
-  fIn = false; fRar.clear(); fStat.clear();
+  bar.reset();
   showName();
   $('dkDel').hidden = i === null;
   // Owned cards, rarest and strongest first. The grid is built again only when they change (it is the costly
@@ -160,7 +159,6 @@ function openDeck(i) {
   } else {
     for (const b of $('dkGrid').querySelectorAll(':scope>.tile')) { b.setAttribute('aria-pressed', pick.has(+b.dataset.id)); b.hidden = false; }
   }
-  chips();
   deckState();
   shade();
   $('deckDlg').showModal();
@@ -194,18 +192,11 @@ function renameEnd() {
   showName();
 }
 
-function chips() {
-  $('dkRar').innerHTML = `<button data-r="in" aria-pressed="${fIn}" aria-label="${t('deck.inDeck')}">${ICONS.owned}</button>` +
-    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}" aria-label="${rarityName(i)}">${rarGem(i)}</button>`).join('');
-  $('dkStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}" aria-label="${statName(s.id)}">${ICONS[s.id]}</button>`).join('');
-}
-
 /** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */
 function filter() {
   for (const b of $('dkGrid').querySelectorAll(':scope>.tile')) {
     const c = byId(+b.dataset.id);
-    b.hidden = !((!fIn || pick.has(c.id)) && (!fRar.size || fRar.has(c.rarity)) &&
-      (!fStat.size || [...fStat].some(s => (c.stats[s] || 0) > 0)));
+    b.hidden = !bar.match(c, pick.has(c.id));
   }
   shade();
 }
@@ -338,15 +329,8 @@ export function init(cat, { goPacks }) {
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
   // deck editor
   $('dkGrid').addEventListener('click', e => { if (performance.now() - openedAt < SETTLE) return; const b = e.target.closest('[data-id]'); if (b) toggleCard(b); });
-  $('dkRar').addEventListener('click', e => {
-    const b = e.target.closest('[data-r]'); if (!b) return;
-    if (b.dataset.r === 'in') fIn = !fIn; else toggle(fRar, +b.dataset.r);
-    chips(); filter();
-  });
-  $('dkStat').addEventListener('click', e => {
-    const b = e.target.closest('[data-s]'); if (!b) return;
-    toggle(fStat, b.dataset.s); chips(); filter();
-  });
+  bar = filterBar($('dkBar'), { tick: t('deck.inDeck'), change: filter });
+  $('deckDlg').addEventListener('close', () => bar.close());
   // The pencil opens the name field; tapping it again (or Enter, or leaving the field) closes it.
   $('dkRen').addEventListener('pointerdown', e => { if (!$('dkName').hidden) e.preventDefault(); });
   $('dkRen').addEventListener('click', () => $('dkName').hidden ? renameStart() : renameEnd());

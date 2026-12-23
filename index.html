@@ -44,6 +44,7 @@
 <link rel="modulepreload" href="js/ui/tracker.js">
 <link rel="modulepreload" href="js/ui/packs.js">
 <link rel="modulepreload" href="js/ui/album.js">
+<link rel="modulepreload" href="js/ui/filters.js">
 <link rel="modulepreload" href="js/ui/card.js">
 <link rel="modulepreload" href="js/ui/molecule.js">
 <link rel="modulepreload" href="js/ui/cardinfo.js">
@@ -70,8 +71,8 @@
 <header class="banner"><div class="wrap top">
  <h1><span id="title"></span></h1>
  <div class="topbtns">
- <button class="icon soft" id="openRates" hidden data-i18n-attr="aria-label:rates.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></svg></button>
- <button class="icon soft" id="openSet" data-i18n-attr="aria-label:settings.title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ <button class="icon" id="openRates" hidden data-i18n-attr="aria-label:rates.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></svg></button>
+ <button class="icon" id="openSet" data-i18n-attr="aria-label:settings.title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
 </div></header>
 
@@ -83,7 +84,7 @@
    <svg viewBox="0 0 100 100"><circle id="ringBg" cx="50" cy="50" r="45"/><circle id="ring" cx="50" cy="50" r="45" stroke="#22b26a" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>
    <button class="smoke" id="smoke" data-i18n-attr="aria-label:tracker.smoke"><div class="num" id="todayN">0</div></button>
   </div>
-  <div class="subrow"><span class="sub" id="sub" aria-live="polite" data-i18n="tracker.hint"></span><button class="pill soft" id="undo" disabled data-i18n-attr="aria-label:tracker.undo;title:tracker.undoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
+  <div class="subrow"><span class="sub" id="sub" aria-live="polite" data-i18n="tracker.hint"></span><button class="icon undo" id="undo" disabled data-i18n-attr="aria-label:tracker.undo;title:tracker.undoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
  </div>
 
  <main class="wrap">
@@ -105,7 +106,7 @@
 
   <section class="card soft">
    <div class="calhead"><h2 id="monthTitle"></h2>
-    <div class="nav"><button class="soft" id="prev" data-i18n-attr="aria-label:tracker.prevMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="soft" id="next" data-i18n-attr="aria-label:tracker.nextMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="nav"><button class="icon" id="prev" data-i18n-attr="aria-label:tracker.prevMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="icon" id="next" data-i18n-attr="aria-label:tracker.nextMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
    </div>
    <div class="grid" id="dows"></div>
    <div class="grid" id="grid"></div>
@@ -139,8 +140,7 @@
    <div class="dust" id="alDust" data-i18n-attr="title:album.dust"></div>
    <div class="pk-bar"><i id="alBar"></i></div>
   </section>
-  <div class="chips" id="fRar" role="group" data-i18n-attr="aria-label:album.filterRarity"></div>
-  <div class="chips" id="fStat" role="group" data-i18n-attr="aria-label:album.filterStat"></div>
+  <div class="fbar" id="fBar"></div>
   <div class="agrid" id="agrid"></div>
  </main>
 </div>
@@ -337,8 +337,7 @@
    <input id="dkName" type="text" autocomplete="off" enterkeyhint="done" hidden data-i18n-attr="aria-label:deck.name">
    <span id="dkPower"></span><span class="dk-count" id="dkCount" aria-live="polite"></span>
   </div>
-  <div class="chips" id="dkRar" role="group" data-i18n-attr="aria-label:album.filterRarity"></div>
-  <div class="chips" id="dkStat" role="group" data-i18n-attr="aria-label:album.filterStat"></div>
+  <div class="fbar" id="dkBar"></div>
   <div class="dkgrid" id="dkGrid"></div>
   <div class="row dk-foot"><button class="btn danger" id="dkDel" data-i18n="deck.delete"></button><button class="btn" id="dkCancel" data-i18n="common.cancel"></button><button class="btn pri" id="dkSave" data-i18n="deck.save"></button></div>
  </div>

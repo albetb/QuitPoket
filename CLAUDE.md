@@ -75,7 +75,8 @@ Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (ce
   con le carte disegnate solo vicino a quella corrente, `NEAR`; poi si ridisegna solo la carta la cui firma è
   cambiata, conservando il lato girato e la posizione, e mai la carta trascinata: `rail.js`) e la sequenza di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
   `openPack`) e il pacchetto da aprire (`showIdle` lo riscrive solo se l'HTML cambia, mai mentre è trascinato:
-  `drag.js`). Una nuova vista con stato temporaneo deve fare lo stesso.
+  `drag.js`) e la barra dei filtri con il suo menu aperto (`filters.js`, collezione ed editor del mazzo: costruita
+  una volta, il render non la tocca). Una nuova vista con stato temporaneo deve fare lo stesso.
 - **Il costo delle carte è nello stile e nell'impaginazione, non nel JS**: 111 carte impaginate insieme rallentano
   ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
   ridisegna quando la apri), con le stesse carte riscrive solo le caselle cambiate (chiave per casella: carta,

@@ -55,7 +55,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 @media (min-width:561px){.top h1{border-radius:14px}}
 /* The name slides in inside the tag when the tab changes (main.js): the tag clips it, its shadow is outside. */
 .top h1{overflow:clip}.top h1>span{display:inline-block}
-.icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+/* Round icon button: everywhere the same (settings, pull rates, undo, the calendar arrows, leave the battle, rename the
+   deck): the card colour, the shadow and the light of .btn, the icon in --ink. A place sets only its size. */
+.icon{flex:none;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.icon:disabled{opacity:.35;cursor:default}
 
 /* Buttons */
 .btn{min-height:48px;padding:0 20px;border-radius:99px;font-weight:800;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}

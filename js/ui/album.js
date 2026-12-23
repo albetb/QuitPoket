@@ -1,11 +1,12 @@
 // Album: numbered grid of the collection, filters, card detail with flip, crafting with dust.
 import { state } from '../store.js';
 import { $, esc } from '../util.js';
-import { RARITIES, STATS, craftCost, ownedCount } from '../cards.js';
+import { craftCost, ownedCount } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
 import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
-import { cardHTML, missingHTML, ICONS, rarityName, statName, watchShine, rarGem } from './card.js';
+import { cardHTML, missingHTML, ICONS, watchShine } from './card.js';
+import { filterBar } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { deal, glowIn, liftHTML } from './reveal.js';
 import { still } from './drag.js';
@@ -14,29 +15,16 @@ import { turnShade, leave } from './flight.js';
 import { aimAll } from './sun.js';
 
 let catalog = [];
-// Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
-// "Possedute" sits in the rarity row and keeps only the cards you have.
-let fOwned = false, open = null, gridKeys = [];
-const fRar = new Set(), fStat = new Set();
-const toggle = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
+// The filters (filters.js): the tick keeps only the cards you have.
+let bar = null, open = null, gridKeys = [];
 
 const pad3 = n => String(n).padStart(3, '0');
-const hasStat = (c, s) => (c.stats[s] || 0) > 0;
 
 /** Number of cards obtained and not yet looked at, for the tab badge. */
 export const newCount = () => Object.keys(state.game?.seen || {}).length;
 
-function chips() {
-  $('fRar').innerHTML = `<button data-r="own" aria-pressed="${fOwned}" aria-label="${t('album.owned')}">${ICONS.owned}</button>` +
-    RARITIES.map((R, i) => `<button data-r="${i}" aria-pressed="${fRar.has(i)}" aria-label="${rarityName(i)}">${rarGem(i)}</button>`).join('');
-  $('fStat').innerHTML = STATS.map(s => `<button data-s="${s.id}" aria-pressed="${fStat.has(s.id)}" aria-label="${statName(s.id)}">${ICONS[s.id]}</button>`).join('');
-}
-
 /** The cards the filters let through, in catalogue order (the grid and the detail carousel). */
-const visible = () => catalog.filter(c =>
-  (!fOwned || (state.game.coll[c.id] || 0) > 0) &&
-  (!fRar.size || fRar.has(c.rarity)) &&
-  (!fStat.size || [...fStat].some(s => hasStat(c, s))));
+const visible = () => catalog.filter(c => bar.match(c, (state.game.coll[c.id] || 0) > 0));
 
 export function render() {
   const g = state.game; if (!g || !catalog.length) return;
@@ -48,7 +36,6 @@ export function render() {
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;
-  chips();
   const list = visible(), keys = list.map(c => tileKey(g, c)), grid = $('agrid');
   // Rebuilding 111 cards costs a full style and layout pass: skip it when nothing in the grid changed (the 30 s
   // re-render, saves that don't touch the collection), and when the same cards are shown, redo only the tiles that
@@ -221,15 +208,7 @@ function forgeTap() {
 export function init(cat) {
   catalog = cat;
   $('alDust').innerHTML = ICONS.dust + '<span> 0</span>';
-  $('fRar').addEventListener('click', e => {
-    const b = e.target.closest('[data-r]'); if (!b) return;
-    if (b.dataset.r === 'own') fOwned = !fOwned; else toggle(fRar, +b.dataset.r);
-    render();
-  });
-  $('fStat').addEventListener('click', e => {
-    const b = e.target.closest('[data-s]'); if (!b) return;
-    toggle(fStat, b.dataset.s); render();
-  });
+  bar = filterBar($('fBar'), { tick: t('album.owned'), change: render });
   const dlg = $('cardDlg');
   $('agrid').addEventListener('click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;

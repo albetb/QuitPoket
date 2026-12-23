@@ -8,14 +8,32 @@
 .dust{display:flex;align-items:center;gap:6px;font:900 20px Nunito,sans-serif;color:#8b5cf6}
 .dust svg{width:22px;height:22px}
 .dust.max span{color:var(--bad)}
-/* Filters: two rows that never scroll, every button only a symbol and as wide as the others: the tick ("Ottenute",
-   "Nel mazzo") and the rarities (their symbol, in their colour) in the first, the five statistics in the second. */
-.chips{display:flex;gap:8px;padding:2px 0 10px}
-.chips button{flex:1 1 0;min-width:0;min-height:38px;padding:0;border-radius:99px;background:var(--card);box-shadow:0 3px 8px var(--sh);font-weight:800;font-size:14px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
-.chips .rgem,.chips .rm-star{--rm:11px}
-.chips button svg{width:20px;height:20px}
-.chips button .rm-star{width:calc(var(--rm) * 1.58);height:calc(var(--rm) * 1.58);filter:none}
-.chips button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff}
+/* Filters (ui/filters.js), in the collection and in the deck editor: one row, the tick ("Ottenute", "Nel mazzo") and
+   the Rarità and Effetti buttons, raised as .btn. Chosen: the accent's ring on its tint (as a chosen deck). A button
+   with something chosen shows the symbols, side by side 2px apart; when they do not fit they come closer, the right
+   one over the left, each with a thin edge in the button's colour (--fbg) that parts it from the one under it. */
+.fbar{position:relative;z-index:2;display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px;--rm:11px}
+.fb{display:flex;align-items:center;justify-content:center;min-width:0;height:44px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap;transition:background-color .2s,box-shadow .2s}
+.fb.on{--fbg:color-mix(in srgb,var(--accent) 11%,var(--card));background:var(--fbg);color:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 22%,transparent)}
+.fb svg{flex:none;width:20px;height:20px}
+.fbar .rm-star{filter:none}
+.flabel{overflow:hidden;text-overflow:ellipsis}
+.fsyms{display:flex;min-width:0}
+.fsym{position:relative;flex:0 1 22px;width:22px;min-width:6px;height:20px}
+.fsym:last-child{flex:0 0 20px;width:20px}
+.fsym>b{position:absolute;left:0;top:0;width:20px;height:20px;display:grid;place-items:center;filter:drop-shadow(1.5px 0 0 var(--fbg)) drop-shadow(-1.5px 0 0 var(--fbg)) drop-shadow(0 1.5px 0 var(--fbg)) drop-shadow(0 -1.5px 0 var(--fbg))}
+/* The menu under its button: Rarità's from its left edge, Effetti's from the right; it stays open while you pick. */
+.fmenu{position:absolute;top:52px;width:min(224px,calc(100% - 64px));padding:6px 0;border-radius:20px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:30% 0;animation:fmenu .22s cubic-bezier(.3,.7,.3,1.2)}
+.fmenu.rar{left:64px}
+.fmenu.stat{right:0;transform-origin:70% 0}
+@keyframes fmenu{from{opacity:0;transform:translateY(-6px) scale(.94)}}
+.fmi{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 16px;font-weight:800;font-size:15px;color:var(--ink);text-align:left}
+.fmi:active{background:var(--inset)}
+.fic{flex:none;width:24px;display:grid;place-items:center}
+.fic svg{width:20px;height:20px}
+.fnm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmi>svg{flex:none;width:18px;height:18px;color:var(--accent2);stroke-width:2.6;visibility:hidden}
+.fmi[aria-checked=true]>svg{visibility:visible}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
 .agrid .empty{grid-column:1/-1;text-align:center;color:var(--mute);font-weight:700;padding:30px 0}
 .miss{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);display:grid;place-items:center;color:var(--mute);container-type:inline-size}
@@ -71,7 +89,7 @@
 
 /* Card detail: "i" button and the statistics & sources sheet */
 .cvrow{width:100%;margin-top:10px}
-.cvrow .ibtn{flex:none;width:48px;padding:0;font:italic 900 22px/1 Georgia,serif;color:var(--accent2)}
+.cvrow .ibtn{flex:none;width:48px;padding:0;font:italic 900 22px/1 Georgia,serif}
 #infoDlg h3.if-t{text-transform:none}
 .stinfo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .stinfo>li{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px var(--sh)}

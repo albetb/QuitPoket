@@ -85,7 +85,7 @@ disegnato in più posti con regole e misure separate:
 | Fronte della carta | `front()` in `ui/card.js`, `<span class="c-rar">${rarMark(r)}</span>` | `.c-rar` in `card.css` (cqw: rombo 4, spazio 1,2, stella 8) |
 | Sagoma della carta mancante | `missingHTML()` in `ui/card.js`, stesso `.c-rar` | `.c-rar` + `.miss.rar .c-rar` in `album.css` |
 | Tabelle delle probabilità | `mark()` in `ui/odds.js`, `<span class="rmark" style="--rc:…">${rarMark(r)}</span>` | `.rmark`, `.bonus .rmark` in `base.css` (px: rombo 11, spazio 5, stella 20) |
-| Filtri della Collezione | `chips()` in `ui/album.js`, un `<i>` col colore | `.chips button i` in `album.css` |
+| Filtri (collezione e mazzo) | `filterBar()` in `ui/filters.js`, `rarGem()` nel pulsante e nel menu | `.fbar` (`--rm: 11px`), `.fsym`, `.fic` in `album.css` |
 | Gemme del mazzo (Sfida) | `gems()` in `ui/duel.js`, un `<i>` per carta, la stella copiata a mano | `.dk-gems` in `duel.css` |
 
 La stella è scritta due volte (`STAR` in `card.js` e `gems()` in `duel.js`). Proposta: una funzione che restituisce

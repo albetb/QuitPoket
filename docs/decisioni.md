@@ -297,6 +297,11 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Colore d'accento**: turchese (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; non deve somigliare a
   nessun colore di rarità (per questo la Rara è blu: prima era dello stesso turchese). Il verde dei pacchetti resta il suo.
+- **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
+  sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, rinomina il mazzo, "i"
+  del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;
+  ogni posto sceglie solo la misura. I badge e i pulsanti turchesi usano la stessa sfumatura (`--accent-hi`,
+  `--accent` al 45%, `--accent2`).
 - **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
   Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
   "i" del dettaglio.
@@ -304,14 +309,16 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
   (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).
-- **Filtri della collezione**: due righe di pulsanti. Prima riga: **Ottenute** (solo le carte che hai) e le
-  rarità; seconda riga: le statistiche. Niente pulsante "Tutte": senza nulla selezionato si vede tutto. Si possono
-  selezionare più pulsanti; un secondo tocco li deseleziona. Dentro una riga i pulsanti si sommano (Comune o Rara;
-  Cancro o Cuore), tra le righe si combinano (Ottenute e Rare e con Cancro). Le rarità mostrano solo il loro
-  simbolo nel loro colore (un rombo, la stella per la Leggendaria), le statistiche solo l'icona (il nome resta
-  per i lettori di schermo); i pulsanti di una riga hanno la stessa larghezza e la riempiono, senza scorrere
-  ("Ottenute", e "Nel mazzo" nell'editor del mazzo, è solo la spunta). Premuti, i simboli restano come sono (niente
-  bordo né alone). Gli stessi filtri sono nell'editor del mazzo.
+- **Filtri della collezione**: una sola riga di tre pulsanti (`ui/filters.js`): la spunta **Ottenute** (solo le
+  carte che hai; "Nel mazzo" nell'editor del mazzo), **Rarità** ed **Effetti** (le statistiche). Rarità ed Effetti
+  aprono sotto di sé un menu con simbolo e nome di ogni voce e la spunta su quelle scelte; niente voce "Tutte" (senza
+  nulla scelto si vede tutto) e niente freccia sul pulsante. Il menu resta aperto mentre scegli più voci di fila, e
+  la griglia si aggiorna subito; si chiude toccando di nuovo il pulsante o fuori dal menu (quel tocco chiude e basta:
+  non apre una carta né cambia tab). Dentro un menu le voci si sommano (Comune o Rara; Cancro o Cuore), i tre filtri
+  si combinano (Ottenute e Rare e con Cancro). Un pulsante attivo ha l'anello d'accento sulla sua tinta (come il mazzo
+  scelto) e al posto del nome mostra i simboli scelti (rarità nel loro colore, icone delle statistiche), uno a fianco
+  all'altro a 2 px; se non ci stanno si avvicinano, quello di destra sopra quello di sinistra, senza pillole. Gli
+  stessi filtri sono nell'editor del mazzo.
 - **Dettaglio della carta (collezione)**: è un carosello. Ai lati si vedono i bordi delle carte vicine (più piccole
   e sbiadite); scorrendo a destra o sinistra si passa alla carta successiva o precedente, toccando un bordo la si
   porta al centro. Il carosello contiene **solo le carte dei filtri attivi**, nello stesso ordine della griglia;
