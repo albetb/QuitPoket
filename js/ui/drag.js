@@ -87,10 +87,10 @@ export const RISE = 1.8;
 /**
  * Make `el` something to hold. `tilt`: the element inside it that leans in 3D (its own transform); `shade`: its
  * shadow (translate and opacity: away from the sun where the thing is, sun.js, from its height at rest, the shade's
- * --z, it falls further and fades as it rises). onSettle: when it is back home after a drag. While it is held or going
+ * --z, it falls further and fades as it rises; `sun`: the sun's y, as for ray(); `rise`: as RISE). onSettle: when it is back home after a drag. While it is held or going
  * home, el has the class "held". Returns { active() }: true while held or going home (a redraw must not replace it then).
  */
-export function grab(el, { tilt = null, shade = null, onSettle } = {}) {
+export function grab(el, { tilt = null, shade = null, sun, rise = RISE, onSettle } = {}) {
   let st = rest(), down = null, holding = false, raf = 0, last = 0, home = null, lever = { x: 0, y: 0 }, off = null, finger = null;
   let z = 0, S = null; // the shade's height at rest and the screen, read when it is taken
   const t = still() ? { ...TUNE, maxTilt: 0, lean: 0, swing: 0, lift: 0, damping: 1 } : TUNE;
@@ -102,7 +102,7 @@ export function grab(el, { tilt = null, shade = null, onSettle } = {}) {
     el.style.scale = st.s.toFixed(4);
     if (tilt) tilt.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
     if (shade) {
-      const h = z * (1 + RISE * st.lift), r = ray({ x: home.x + st.x, y: home.y + st.y }, S.w, S.h);
+      const h = z * (1 + rise * st.lift), r = ray({ x: home.x + st.x, y: home.y + st.y }, S.w, S.h, sun);
       shade.style.translate = `${(r.x * h).toFixed(2)}px ${(r.y * h).toFixed(2)}px`;
       shade.style.opacity = (1 - .45 * st.lift).toFixed(3);
     }

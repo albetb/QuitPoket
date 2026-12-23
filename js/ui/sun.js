@@ -13,11 +13,12 @@
 // shadow from ray() and writes the translate itself. A grid's cards have their shadows in one layer (shadeGrid()).
 
 /** x, y: where the sun stands over the screen (shares of its width and height); album: its y in the collection's
- *  card detail, lower, so the shadows there are shorter and do not cover the text under the card;
+ *  card detail, lower, so the shadows there are shorter and do not cover the text under the card; pack: its y for
+ *  the pack to open (Pacchetti), lower too, so the pack at rest has a short shadow;
  *  high: its height (px); far: the distance (px) past which a shadow grows no longer (softly), so a wide screen does
  *  not stretch them. The same numbers are in base.css (--sun-high) and in the grids' keyframes (card.css):
  *  tests/sun.test.js checks them. */
-export const SUN = { x: .5, y: .12, album: .35, high: 2200, far: 700 };
+export const SUN = { x: .5, y: .12, album: .35, pack: .38, high: 2200, far: 700 };
 
 /** The height (px) of a card on the battle field: .ft-shade's --z (duel.css), for the cards flown to it. */
 export const FIELD_Z = 120;
@@ -65,7 +66,7 @@ const n4 = v => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4);
  * which moves in 0.3 s when the card wins or loses: .ft-lift) takes it at once, without it (.sun-new, card.css):
  * measuring the box drew it once with no direction, and it slid from there to its place as the card landed.
  */
-export function aim(el, at = restRect(el), sy = SUN.y) {
+export function aim(el, at = restRect(el), sy = el.matches('.bigpack') ? SUN.pack : SUN.y) {
   if ('width' in at && !at.width && !at.height) return null; // not shown (a hidden tab): aimed when it is
   const s = screen(), p = 'x' in at && !('width' in at) ? at : { x: at.left + at.width / 2, y: at.top + at.height / 2 };
   const r = ray(p, s.w, s.h, sy), x = n4(r.x), y = n4(r.y), st = el.style, first = !st.getPropertyValue('--sx');

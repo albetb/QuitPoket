@@ -65,7 +65,7 @@
 .bigpack.empty :is(.pk-float,.pk-shade){animation:none}
 .bigpack.tear{animation:tear .45s ease-in forwards}
 @keyframes float{50%{transform:translateY(-8px) rotate(1.5deg)}}
-@keyframes pkshade{50%{transform:translate(calc(var(--sx) * var(--z) * .45px),calc(var(--sy) * var(--z) * .45px)) scale(.92)}}
+@keyframes pkshade{50%{transform:translate(calc(var(--sx) * var(--z) * .45px),calc(var(--sy) * var(--z) * .45px)) rotate(1.5deg) scale(.92)}}
 /* while the pack is held the stage does not scroll nor clip it, and the tab sits over the bar at the bottom */
 .stage:has(.bigpack.held){overflow:visible}
 #view-pacchetti main:has(.bigpack.held){z-index:6}

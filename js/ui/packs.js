@@ -9,7 +9,10 @@ import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal, swap, glowIn } from './reveal.js';
 import { grab } from './drag.js';
-import { aim } from './sun.js';
+import { aim, SUN } from './sun.js';
+
+// The pack held rises less than the default (drag.js RISE): with 1.8 its shadow, larger than a card's, came off too far.
+const PACK_RISE = 1.1;
 
 let catalog = null;
 
@@ -109,7 +112,7 @@ function showIdle() {
   // Pressed and moved, the pack follows the finger and goes back when let go, without opening.
   const p = stage().querySelector('.bigpack');
   if (p) aim(p); // its shadow, from where it stands (sun.js)
-  packGrab = p?.id ? grab(p, { tilt: p.querySelector('.pack'), shade: p.querySelector('.pk-shade'), onSettle: () => { if (!res) showIdle(); } }) : null;
+  packGrab = p?.id ? grab(p, { tilt: p.querySelector('.pack'), shade: p.querySelector('.pk-shade'), sun: SUN.pack, rise: PACK_RISE, onSettle: () => { if (!res) showIdle(); } }) : null;
 }
 
 /** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */

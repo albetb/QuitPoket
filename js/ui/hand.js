@@ -154,13 +154,13 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
         c.x += (to.x - c.x) * a; c.y += (to.y - c.y) * a; c.s += (to.s - c.s) * a;
         const r = to.r ?? 0;
         c.r += (r - c.r) * b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
-        // Over the one on its left, under the one on its right (not while it is still coming back over them).
-        if (to.z && c.el.style.zIndex != LIFTED && c.el.style.zIndex != to.z) c.el.style.zIndex = to.z;
+        // Over the one on its left, under the one on its right: at once when it is let go (waiting until it was in its
+        // place showed it over the next card a moment, then under it).
+        if (to.z && c.el.style.zIndex != to.z) c.el.style.zIndex = to.z;
         const near = Math.hypot(to.x - c.x, to.y - c.y) < .4 && Math.abs(to.s - c.s) < .002 && Math.abs(c.r - r) + Math.abs(c.rx) + Math.abs(c.ry) < .05;
         if (near) {
           c.x = to.x; c.y = to.y; c.s = to.s; c.r = r; c.rx = c.ry = c.lift = 0;
           if (c.mode === 'slot') { arrive(c); continue; }
-          c.el.style.zIndex = to.z; // back in its place: no longer over the others
         }
         else moving = true;
       }
@@ -242,7 +242,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   function startDrag(c, f, from) {
     c.mode = 'drag';
     c.el.classList.add('held');
-    // Over the other cards while held, and until it is back in its place.
+    // Over the other cards while held (let go in the hand, it goes back to its own level at once).
     c.el.style.zIndex = LIFTED;
     const off = { x: f.x - c.x, y: f.y - c.y };
     drag = { c, from, off, lever: leverOf(off, w * c.s, w * 7 / 5 * c.s), finger: f, gap: from };
