@@ -34,7 +34,7 @@ export default {
   'tracker.hint': 'Tap the button every time you smoke',
   'tracker.undo': 'Undo the last cigarette',
   'tracker.undoTitle': 'Undo last',
-  'tracker.last': 'Last cigarette: {ago}',
+  'tracker.last': 'Last: {ago}',
   'tracker.agoNow': 'just now',
   'tracker.agoMin': '{m} min ago',
   'tracker.agoHours': '{h} h {m} min ago',

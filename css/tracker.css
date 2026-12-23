@@ -48,6 +48,7 @@ main.wrap>:last-child{margin-bottom:0}
 .top2 .lbl{font-size:16px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden}
 /* Square from its column alone: what it holds never changes its size (nor the row's, so the savings box's). */
 .avg{aspect-ratio:1;align-self:start;min-width:0;min-height:0;padding-right:12px}
+.avg .num.over{color:var(--bad)}
 .avg-head{display:flex;align-items:center;gap:4px}
 .avg-head .lbl{flex:1;min-width:0}
 

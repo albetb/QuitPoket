@@ -34,7 +34,7 @@ export default {
   'tracker.hint': 'Tocca il pulsante ogni volta che fumi',
   'tracker.undo': 'Annulla l’ultima sigaretta',
   'tracker.undoTitle': 'Annulla l’ultima',
-  'tracker.last': 'Ultima sigaretta: {ago}',
+  'tracker.last': 'Ultima: {ago}',
   'tracker.agoNow': 'adesso',
   'tracker.agoMin': '{m} min fa',
   'tracker.agoHours': '{h} h {m} min fa',

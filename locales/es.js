@@ -34,7 +34,7 @@ export default {
   'tracker.hint': 'Toca el botón cada vez que fumes',
   'tracker.undo': 'Deshacer el último cigarrillo',
   'tracker.undoTitle': 'Deshacer el último',
-  'tracker.last': 'Último cigarrillo: {ago}',
+  'tracker.last': 'Último: {ago}',
   'tracker.agoNow': 'ahora',
   'tracker.agoMin': 'hace {m} min',
   'tracker.agoHours': 'hace {h} h {m} min',

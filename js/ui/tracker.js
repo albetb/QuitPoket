@@ -29,6 +29,19 @@ function renderSub() {
   $('sub').textContent = t('tracker.last', { ago });
 }
 
+// "Undo" only for a cigarette logged within the last minute (older ones go from the day sheet).
+const UNDO_MS = 60000;
+let ut;
+function renderUndo() {
+  clearTimeout(ut);
+  const last = state.smokes[state.smokes.length - 1];
+  const left = last ? UNDO_MS - (Date.now() - last.t) : 0;
+  const on = left > 0;
+  $('undo').disabled = !on;
+  $('undo').style.visibility = on ? '' : 'hidden';
+  if (on) ut = setTimeout(renderUndo, left + 50);
+}
+
 // The average's colour: a rarity, from Legendary (0) down to Common (21 and more).
 const tierColor = m => RARITIES[BASE_TIERS.find(([top]) => top === null || m <= top)[1]].color;
 
@@ -67,7 +80,7 @@ export function render() {
   $('ring').style.strokeDashoffset = C * (1 - ratio);
   $('ring').style.stroke = color(nT);
   if (!tt) renderSub();
-  $('undo').disabled = !state.smokes.length;
+  renderUndo();
 
   // From 100 € on no cents (€123, not €123,45): the number must fit its card.
   const money = savings().money;
@@ -79,6 +92,7 @@ export function render() {
   // From two digits on no decimals (12, not 12,4): the number must fit its small box.
   const avg = weekAvg();
   $('sAvg').textContent = fmt1(Math.round(avg * 10) / 10 >= 10 ? Math.round(avg) : avg);
+  $('sAvg').classList.toggle('over', !!cfg.base && avg > cfg.base);
   fitTop();
 
   const wk = Array.from({ length: 7 }, (_, i) => {
