@@ -7,6 +7,10 @@
 // animates. While it goes, the dialog has data-closing, is inert and does not count as open (.open is false and
 // showModal() on it keeps it); it is really closed, and its "close" event fires, at the end. Esc and the phone's
 // back gesture (the "cancel" event, when nobody else stops it) go the same way.
+//
+// A full-screen dialog (a battle, the deck editor, crafting) covers the page: once it is up, the page under it is
+// neither drawn nor animated (html.covered, base.css) until it starts going away. Under a battle the page went on
+// being drawn, blurred by the veil, and its packs went on rocking, at every frame of the battle.
 
 const CLOSE_AT = 0.3;   // share of the sheet's height past which letting go closes it
 const FLICK = 0.6;      // px/ms downwards that close it whatever the distance
@@ -21,6 +25,23 @@ const nativeClose = proto.close, nativeShow = proto.showModal;
 const openProp = Object.getOwnPropertyDescriptor(proto, 'open');
 const going = new WeakMap();                    // dialog -> { anims, timer }
 
+const IN = 280;                                // ms of a full-screen dialog's way in (packs.css fadein), and a little more
+const risen = new WeakSet();                   // full-screen dialogs that are up
+const rising = new WeakMap();                  // full-screen dialog -> the timer of its way in
+/** html.covered while a full-screen dialog is up and not on its way out. */
+function cover() {
+  const on = [...document.querySelectorAll('dialog.full[open]')].some(d => risen.has(d) && !going.has(d));
+  document.documentElement.classList.toggle('covered', on);
+}
+/** A full-screen dialog is up once its way in is over (at once with reduced motion); `false`: it starts going. */
+function rise(d, on = true) {
+  if (!d.classList.contains('full')) return;
+  clearTimeout(rising.get(d));
+  if (!on) { risen.delete(d); return cover(); }
+  const now = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  rising.set(d, setTimeout(() => { if (openProp.get.call(d) && !going.has(d)) { risen.add(d); cover(); } }, now ? 0 : IN));
+}
+
 function stopGoing(d) {
   const g = going.get(d);
   if (!g) return;
@@ -31,7 +52,7 @@ function stopGoing(d) {
   going.delete(d);
 }
 /** Closed at once, without the way out (the sheet dragged away has already gone). */
-export function closeNow(d, v) { stopGoing(d); nativeClose.call(d, v); }
+export function closeNow(d, v) { stopGoing(d); rise(d, false); nativeClose.call(d, v); }
 
 function away(d) {
   if (d.classList.contains('full')) return [{ opacity: 1 }, { opacity: 0 }];
@@ -41,6 +62,7 @@ function away(d) {
 
 function close(v) {
   if (!openProp.get.call(this) || going.has(this)) return;
+  rise(this, false);
   if (document.hidden || !this.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return nativeClose.call(this, v);
   const opt = { duration: OUT, easing: EASE, fill: 'forwards' };
   const anims = [this.animate(away(this), opt)];
@@ -51,8 +73,9 @@ function close(v) {
   going.set(this, { anims, timer: setTimeout(() => closeNow(this, v), OUT) });
 }
 function showModal() {
-  if (going.has(this)) return stopGoing(this); // opened again on its way out: it stays
-  return nativeShow.call(this);
+  if (going.has(this)) { stopGoing(this); return rise(this); } // opened again on its way out: it stays
+  nativeShow.call(this);
+  rise(this);
 }
 
 function set(d, dy, anim) {

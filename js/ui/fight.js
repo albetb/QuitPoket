@@ -21,7 +21,7 @@ import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName, leanStyle } from './card.js';
 import { still, glowIn } from './reveal.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
-import { aimAll, ray, grow, screen, FIELD_Z } from './sun.js';
+import { aim, restRect, ray, grow, screen, FIELD_Z } from './sun.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
 
@@ -152,8 +152,20 @@ const box = to => to === 'pot' ? $('ftPot') : $(to === 'p' ? 'ftP' : 'ftE').pare
 
 /** A card on the field: the shadow under it, and the card floating over it. */
 const slotHTML = card => `<div class="ft-lift"><span class="ft-shade"></span><div class="ft-float">${card}</div></div>`;
-/** Put a card on the field in `slot`, its shadow away from the sun where it stands (sun.js). `cls`: of its lift. */
-const put = (slot, card, cls = '') => { slot.innerHTML = slotHTML(card); if (cls) slot.firstElementChild.classList.add(cls); aimAll(slot); };
+/** A card face up on the field: its front only (it never turns: its back, the description, was laid out and given
+ *  layers of its own for nothing, and copied with it into every flight). */
+const faceUp = id => cardHTML(look(id), { mode: 'flat' });
+/**
+ * Put a card on the field in `slot`, its shadow away from the sun where it stands (sun.js). `cls`: of its lift. The
+ * slot is measured before the card is in it (it does not change size), so the shadow has its direction before it is
+ * first drawn, and the new card is not laid out at once to measure it.
+ */
+const put = (slot, card, cls = '') => {
+  const at = restRect(slot);
+  slot.innerHTML = slotHTML(card);
+  if (cls) slot.firstElementChild.classList.add(cls);
+  aim(slot.firstElementChild, at);
+};
 
 function nextTurn() {
   if (b.over) return end();
@@ -296,9 +308,8 @@ function commit() {
 // statistics; every statistic above 0 is a button. The slots are out of the way meanwhile (.pile), to leave the room
 // to the pile. The cards are in the hand's order (the same in attack and defence), and can be reordered by dragging
 // them (ui/pile.js): the new order goes back to the hand. By key (the same card can be there twice: keysOf).
-function pileHTML(keys) {
-  return keys.map(k => `<div class="pl-c" data-k="${k}"><span class="pl-sh"></span>${marked(cardHTML(look(keyId(k)), { mode: 'flat' }), keyId(k))}</div>`).join('');
-}
+/** The insides of a card of the pile (by key): its shadow and the card, its statistics as buttons. */
+const pileCard = k => `<span class="pl-sh"></span>${marked(cardHTML(look(keyId(k)), { mode: 'flat', stats: statButtons(k) }), keyId(k))}`;
 
 /** The statistics of a card of the pile (by key) as buttons: the same icon and bar as on the card, each in its button;
  *  those that cannot be played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro
@@ -319,15 +330,16 @@ function choosePile() {
   $('ftMsg').textContent = t(cfg.pvp ? 'pvp.attack' : 'fight.pick');
   $('fight').classList.add('pile');
   const keys = [...hand.order];
-  $('ftAct').innerHTML = `<div class="pl" id="ftPile">${pileHTML(keys)}</div>`;
-  for (const c of $('ftPile').children) c.querySelector('.c-stats').innerHTML = statButtons(c.dataset.k);
-  pile = makePile($('ftPile'), keys, { onOrder: ks => hand.reorder(ks) });
+  // The pile, empty, then its cards made at their size and place by makePile (laid out once).
+  $('ftAct').innerHTML = '<div class="pl" id="ftPile"></div>';
+  pile = makePile($('ftPile'), keys, { html: pileCard, onOrder: ks => hand.reorder(ks) });
   // The cards come up from under the screen, one after the other (the first, in front, first). They wait under the
   // screen for two frames: the first one, with the new pile to lay out and draw, is long, and an animation already
-  // running would skip its start.
+  // running would skip its start. Where each one is and the screen's height come from the pile and from sun.js
+  // (measuring the card, or reading innerHeight, laid the new pile out at once).
   if (still()) return;
   const mine = b, cards = [...$('ftPile').children].map(c => {
-    const off = `translateY(${Math.round(innerHeight - c.getBoundingClientRect().top + 20)}px)`;
+    const off = `translateY(${Math.round(screen().h - pile.top(c.dataset.k) + 20)}px)`;
     c.style.transform = off;
     return { c, off };
   });
@@ -356,29 +368,32 @@ function pickPile(key, k) {
   handKeys = handKeys.filter(x => x !== key);
   buzz(20);
   const el = $('ftPile');
+  // First everything read (where the cards are, where the pile is in the battle, the chosen card's shadow height and
+  // its molecule's light), then everything written: reading after writing laid the battle out again for each card.
+  const cards = [...el.children].map(c => ({ el: c, r: c.getBoundingClientRect(), mine: c.dataset.k === key }));
+  const where = { top: el.offsetTop + 'px', left: el.offsetLeft + 'px', width: el.offsetWidth + 'px', height: el.offsetHeight + 'px' };
+  const fl = cards.find(c => c.mine), sh = fl?.el.querySelector('.pl-sh'), mol = fl?.el.querySelector('.r-4 .c-art>svg');
+  const z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0, ms = mol && getComputedStyle(mol);
+  const sun0 = { x: ms ? parseFloat(ms.getPropertyValue('--sx')) || 0 : 0, y: ms ? parseFloat(ms.getPropertyValue('--sy')) || 0 : 0 };
   // The statistics stop being buttons at once, on every card.
   el.classList.add('go');
-  for (const c of el.children) c.classList.add('go');
+  for (const c of cards) c.el.classList.add('go');
   move = { a: id, stat: k };
   if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
   else $('ftUndo').hidden = true; // the card is on its way: undo comes back with the next turn, or "Rifai il turno"
   // At once (no wait: the flight starts with the tap).
   {
-    // The pile's cards leave the layout where they are (over the battle, in the flights' layer), so that the slots
-    // coming back do not move them.
-    const layer = $('ftFly'), L = layer.getBoundingClientRect();
-    const cards = [...el.children].map(c => {
-      const r = c.getBoundingClientRect();
-      Object.assign(c.style, { left: r.left - L.left + 'px', top: r.top - L.top + 'px', width: r.width + 'px', translate: 'none', transform: '' });
-      layer.append(c);
-      return { el: c, r, mine: c.dataset.k === key };
-    });
+    // The pile stays where it is, pinned (out of the layout, over the field as the flights' layer), so that the slots
+    // coming back and the bar do not move its cards. Moved into the flights' layer, as before, they were all built
+    // again (styled and laid out) at the tap.
+    Object.assign(el.style, { position: 'absolute', margin: '0', zIndex: '2', ...where });
     $('fight').classList.remove('pile');
     $('ftMsg').textContent = '';
-    $('ftAct').innerHTML = `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`;
+    el.insertAdjacentHTML('beforebegin', `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`);
     if (!cfg.pvp) pin($('ftAct').querySelector('.ft-bars'));
     const land = () => {
-      put($('ftMe'), cardHTML(look(id)), 'landed');
+      el.remove();
+      put($('ftMe'), faceUp(id), 'landed');
       $('ftHoleMe').classList.add('full');
       // Between two phones: say it aloud, then tap the mark the other says.
       if (cfg.pvp) {
@@ -390,11 +405,11 @@ function pickPile(key, k) {
       later(150, () => foeCard(move.d));
       later(850, () => reveal(k));
     };
-    if (still()) { for (const c of cards) c.el.remove(); return land(); }
-    const to = $('ftMe').getBoundingClientRect();
+    if (still()) return land();
+    const to = $('ftMe').getBoundingClientRect(), S = screen();
     for (const c of cards) {
       if (!c.mine) {
-        c.el.animate([{ transform: 'none' }, { transform: `translateY(${innerHeight - c.r.top + 20}px)` }],
+        c.el.animate([{ transform: 'none' }, { transform: `translateY(${S.h - c.r.top + 20}px)` }],
           { duration: PILE_OUT, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).onfinish = () => c.el.remove();
         continue;
       }
@@ -407,13 +422,10 @@ function pickPile(key, k) {
       // Its shadow flies with it (sun.js): from its height in the pile to the field's, higher in the middle, away from
       // the sun where the card is; turned back into the card's axes and its size (it is inside the card, which turns
       // and shrinks), so it lands where the slot's own shadow is. Its blur is the slot's once the card is as small.
-      const sh = c.el.querySelector('.pl-sh'), z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0, S = screen();
       if (sh) sh.style.filter = `blur(${(7 / s1).toFixed(1)}px)`;
       // A Legendary's molecule casts its shadow by the same light on the way: from the pile's (its --sx, --sy) to the
       // slot's, so it does not change as the card lands.
-      const mol = c.el.querySelector('.r-4 .c-art>svg'), mols = [], cs = getComputedStyle(c.el);
-      const l0 = ray(a, S.w, S.h);
-      const d0 = { x: (parseFloat(cs.getPropertyValue('--sx')) || 0) - l0.x, y: (parseFloat(cs.getPropertyValue('--sy')) || 0) - l0.y };
+      const mols = [], l0 = ray(a, S.w, S.h), d0 = { x: sun0.x - l0.x, y: sun0.y - l0.y };
       for (let i = 0; i <= 24; i++) {
         const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
         const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = -6 * side * env;
@@ -440,7 +452,7 @@ function pickPile(key, k) {
         const h0 = c.el.offsetHeight;
         for (const s of c.el.querySelectorAll('.pl-s')) s.replaceWith(s.firstElementChild);
         c.el.classList.add('plain');
-        c.el.style.top = parseFloat(c.el.style.top) + (h0 - c.el.offsetHeight) / 2 + 'px';
+        c.el.style.top = (parseFloat(c.el.style.top) || 0) + (h0 - c.el.offsetHeight) / 2 + 'px';
       });
     }
   }
@@ -478,7 +490,7 @@ function cpuHand() {
 /** The other's card dealt into its slot: face up when it attacks, face down when it defends (turned at the
  *  comparison). */
 function foeCard(id, up = false) {
-  put($('ftFoe'), cardHTML(look(id), { mode: up ? 'album' : 'deal' }));
+  put($('ftFoe'), up ? faceUp(id) : cardHTML(look(id), { mode: 'deal' }));
   $('ftFoe').classList.toggle('up', up);
   deal($('ftFoe'), 1);
   // Its empty place goes once the card has slid in over it.
@@ -496,7 +508,7 @@ function onPlay() {
 function onArrive(key) {
   handKeys = handKeys.filter(k => k !== key);
   const id = keyId(key);
-  put($('ftMe'), cardHTML(look(id)));
+  put($('ftMe'), faceUp(id));
   $('ftHoleMe').classList.add('full');
   move.d = id;
   phase = 'reveal';
@@ -619,24 +631,30 @@ function take(res) {
     for (const s of Object.values(slots)) s.classList.add('gone');
     return 0;
   }
-  const layer = $('ftFly');
+  // First every rect (the cards, the boxes, the pot, the flights' layer), then the flights: each flight put in the
+  // layer and read after it laid the battle out again.
+  const layer = $('ftFly'), L = layer.getBoundingClientRect();
   const order = res.win === 'e' ? ['e', 'p'] : ['p', 'e'];
-  let end = 0;
-  order.forEach((side, i) => {
+  const field = order.map(side => {
     const slot = slots[side], card = slot.querySelector('.tcard'), to = res.plan.field[side === 'p' ? 0 : 1];
-    const cls = ['me', 'foe', 'win', 'lose', 'tie'].filter(c => slot.classList.contains(c)).join(' ');
-    end = Math.max(end, fly(layer, card.cloneNode(true), card.getBoundingClientRect(), box(to).getBoundingClientRect(), {
-      delay: i * 80, cls, alpha: +getComputedStyle(slot).opacity, onLand: s => land(to, s, to === side),
-    }));
-    slot.classList.add('gone');
+    return { side, slot, card, to, from: card.getBoundingClientRect(), into: box(to).getBoundingClientRect(), alpha: +getComputedStyle(slot).opacity,
+      cls: ['me', 'foe', 'win', 'lose', 'tie'].filter(c => slot.classList.contains(c)).join(' ') };
   });
   const from = $('ftPot').getBoundingClientRect(), w = 26;
+  const pots = res.plan.pot.map(to => ({ to, into: box(to).getBoundingClientRect() }));
+  let end = 0;
+  field.forEach((f, i) => {
+    end = Math.max(end, fly(layer, f.card.cloneNode(true), f.from, f.into, {
+      L, delay: i * 80, cls: f.cls, alpha: f.alpha, onLand: s => land(f.to, s, f.to === f.side),
+    }));
+    f.slot.classList.add('gone');
+  });
   const mini = { left: from.left + from.width / 2 - w / 2, top: from.top + from.height / 2 - w * .7, width: w, height: w * 1.4 };
-  res.plan.pot.forEach((to, i) => {
+  pots.forEach(({ to, into }, i) => {
     const back = document.createElement('i');
     back.className = 'fl-back';
-    end = Math.max(end, fly(layer, back, mini, box(to).getBoundingClientRect(), {
-      kind: 'lob', delay: 160 + i * 70, cls: 'mini',
+    end = Math.max(end, fly(layer, back, mini, into, {
+      L, kind: 'lob', delay: 160 + i * 70, cls: 'mini',
       onStart: () => { if (b === mine) { potOut = Math.max(0, potOut - 1); counts(); } },
       onLand: s => land(to, s),
     }));

@@ -88,13 +88,14 @@ function statsRow(c) {
 }
 
 /** Front: the molecule from the top, with the rarity in its upper corner and the formula in the lower one; name,
- *  family; statistics. No serial number (docs/decisioni.md): the collection is followed in the binder. */
-export function front(c) {
+ *  family; statistics (`stats`: their HTML, if not the card's own bars: the buttons of a battle's pile). No serial
+ *  number (docs/decisioni.md): the collection is followed in the binder. */
+export function front(c, stats = statsRow(c)) {
   const len = [...c.name].length;
   return `<div class="face front">
 <div class="c-art">${c.rarity === 2 || c.rarity === 3 ? '<i class="c-wall"></i>' : ''}${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span>${rarMark(c.rarity, { cls: 'c-rar', own: false })}</div>
 <div class="c-name" style="--len:${len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
-<div class="c-stats">${statsRow(c)}</div></div>`;
+<div class="c-stats">${stats}</div></div>`;
 }
 
 export function info(c) {
@@ -106,11 +107,12 @@ export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
 
 /**
  * Full card. mode 'album': front + info back. mode 'deal': cover first, front on flip.
- * mode 'flat': the front only, with no 3D turn, for grids of cards that never turn (no compositing layer each).
+ * mode 'flat': the front only, with no 3D turn, for cards that never turn (a grid's, the hand's, the pile's, a card
+ * face up on a battle's field: no back to lay out, no compositing layer for each face). `stats`: as for front(), flat only.
  */
-export function cardHTML(c, { mode = 'album', tag = 'div', attrs = '' } = {}) {
+export function cardHTML(c, { mode = 'album', tag = 'div', attrs = '', stats } = {}) {
   const R = RARITIES[c.rarity];
-  if (mode === 'flat') return `<${tag} class="tcard flat r-${c.rarity}" style="--rc:${R.color}" ${attrs}>${front(c)}</${tag}>`;
+  if (mode === 'flat') return `<${tag} class="tcard flat r-${c.rarity}" style="--rc:${R.color}" ${attrs}>${front(c, stats)}</${tag}>`;
   const faces = mode === 'deal'
     ? front(c).replace('face front', 'face b front') + cover().replace('face b cover', 'face cover')
     : front(c) + info(c);
@@ -136,9 +138,9 @@ const n3 = v => +v.toFixed(3);
 /**
  * The inline styles that set the parallax for the angles: { mol: {translate, filter?}, wall: {translate} }. The
  * Legendary's molecule also casts its shadow on the card, which stays on the card's plane: the light's direction where
- * the card is (`light`, sun.js ray(); without it the card's own --sx, --sy) less the molecule's own move. Written as
- * plain values from JS, never as custom properties that change: a change of custom property repaints an element with
- * an image (the wall), even on its own layer.
+ * the card is (`light`, sun.js ray(); without it the molecule's own --sx, --sy, from sun.js aim()) less the molecule's
+ * own move. Written as plain values from JS, never as custom properties that change: a change of custom property
+ * repaints an element with an image (the wall), even on its own layer.
  */
 export function leanStyle(legend, ax, ay, light = null) {
   const tx = tanOf(ax), ty = tanOf(ay);
@@ -151,10 +153,12 @@ export function leanStyle(legend, ax, ay, light = null) {
 }
 
 /** Lean the molecule (and wall) of a card's panel `art` (.c-art of an Epic or Legendary card); 0, 0 puts it back.
- *  `light`: as for leanStyle(). */
+ *  `light`: as for leanStyle(). The light counts only by hundredths (the shadow moves by a third of a pixel): it
+ *  changes a little with every pixel a card moves, and each change paints the molecule again (its filter). */
 const leaning = new WeakMap(); // panel -> the angles' key it was last set to (nothing written when unchanged)
+const n2 = v => Math.round(v * 100);
 export function lean(art, ax, ay, light = null) {
-  const key = `${n3(tanOf(ax))},${n3(tanOf(ay))}${light ? `,${n3(light.x)},${n3(light.y)}` : ''}`;
+  const key = `${n3(tanOf(ax))},${n3(tanOf(ay))}${light ? `,${n2(light.x)},${n2(light.y)}` : ''}`;
   if ((leaning.get(art) ?? '0,0') === key) return;
   leaning.set(art, key);
   const L = leanStyle(!!art.closest('.r-4'), ax, ay, light), mol = art.querySelector(':scope>svg'), wall = art.querySelector('.c-wall');

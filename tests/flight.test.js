@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { point, intoDeck, lob, samples } from '../js/ui/flight.js';
+import { point, intoDeck, lob, samples, bezier } from '../js/ui/flight.js';
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 // A card on the field and the two decks' boxes above it (a phone screen, in px).
@@ -37,4 +37,17 @@ test('flight: a lob from the pot rises above the straight line', () => {
   const k = samples(lob(pot, mine));
   assert.ok(Math.min(...k.map(s => s.y)) < -20);
   assert.ok(k[1].r < 0, 'going left, its head leans left');
+});
+
+test('flight: the CSS cubic-bezier, worked out for the shadow of a card turning (turnShade)', () => {
+  const linear = bezier(0, 0, 1, 1), turn = bezier(.3, .7, .3, 1.2), ease = bezier(.25, .1, .25, 1);
+  for (const f of [linear, turn, ease]) { assert.equal(f(0), 0); assert.equal(f(1), 1); }
+  for (const u of [.1, .5, .9]) assert.ok(near(linear(u), u, 1e-4));
+  // CSS "ease" at half the time is about 0.8024 of the way
+  assert.ok(near(ease(.5), .8024, 1e-3));
+  // the card's turn goes past its end (1.2) and comes back
+  const top = Math.max(...Array.from({ length: 101 }, (_, i) => turn(i / 100)));
+  assert.ok(top > 1.02 && top < 1.2);
+  // it only goes forward in time
+  for (let i = 1; i <= 100; i++) assert.ok(turn(i / 100) >= turn((i - 1) / 100) - .05);
 });

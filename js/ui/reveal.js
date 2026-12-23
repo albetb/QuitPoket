@@ -105,9 +105,10 @@ function cast(shade, spot) {
   const box = float.lastElementChild, sh = box.firstElementChild, w = box.offsetWidth;
   const frame = () => {
     if (!shade.isConnected || !box.isConnected) return box.remove();
-    const o = shade.getBoundingClientRect(), b = box.getBoundingClientRect(), k = b.width ? w / b.width : 1;
+    // All read, then written (the opacity read after the transform was written restyled the page again each frame).
+    const o = shade.getBoundingClientRect(), b = box.getBoundingClientRect(), k = b.width ? w / b.width : 1, op = getComputedStyle(shade).opacity;
     sh.style.transform = `translate(${((o.left - b.left) * k).toFixed(1)}px,${((o.top - b.top) * k).toFixed(1)}px) scale(${(o.width / (b.width || 1)).toFixed(4)},${(o.height / (b.height || 1)).toFixed(4)})`;
-    sh.style.opacity = getComputedStyle(shade).opacity;
+    sh.style.opacity = op;
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

@@ -5,12 +5,14 @@
 // a halo all around (the shadow is a little larger than the object, as a point light makes it: 1 + z / high).
 // Only the game's objects (cards, packs, the Legendary molecule): the interface keeps its straight drop shadows.
 //
-// The geometry is pure (tests/sun.test.js). In the page, the box holding an object and its shadow gets the direction
-// as two custom properties, --sx and --sy (px of shadow per px of height), written once when it is placed and again
-// after a resize or an opening, never at every frame (a custom property changed on a card restyles all of it). The CSS
-// turns them into the shadow's translate with each object's own height (--z), and the Legendary molecule into its
-// shadow on the card (card.css). What moves every frame (a card carried, flying, in the hand) computes its own
-// shadow from ray() and writes the translate itself. A grid's cards have their shadows in one layer (shadeGrid()).
+// The geometry is pure (tests/sun.test.js). In the page, the direction where the box holding an object stands is
+// given as two custom properties, --sx and --sy (px of shadow per px of height), written once when it is placed and
+// again after a resize or an opening, never at every frame. They are written on the elements that use them only (its
+// shadow, a Legendary molecule: USERS), not on the box: a custom property changed on a card's box restyled all of the
+// card (some 45 elements; five cards at a time when the carousel stopped). The CSS turns them into the shadow's
+// translate with each object's own height (--z), and the Legendary molecule into its shadow on the card (card.css).
+// What moves every frame (a card carried, flying, in the hand) computes its own shadow from ray() and writes the
+// translate itself. A grid's cards have their shadows in one layer (shadeGrid()).
 
 /** x, y: where the sun stands over the screen (shares of its width and height); album: its y in the collection's
  *  card detail, lower, so the shadows there are shorter and do not cover the text under the card; pack: its y for
@@ -37,8 +39,17 @@ export const grow = z => 1 + z / SUN.high;
 
 /* ---- in the page ---- */
 
-/** The screen, as the shadows see it. */
-export const screen = () => ({ w: document.documentElement.clientWidth, h: innerHeight });
+/** The screen, as the shadows see it: read once and kept until the next resize. Read at every call, clientWidth made
+ *  the browser lay the page out again in the middle of whatever was being built or moved (the pile coming up, every
+ *  frame of the carousel and of the hand), once for every shadow aimed. */
+let scr = null;
+export function screen() {
+  if (!scr) {
+    scr = { w: document.documentElement.clientWidth, h: innerHeight };
+    addEventListener('resize', () => { scr = null; }, { once: true });
+  }
+  return scr;
+}
 
 /** The boxes that hold an object standing still and its shadow, aimed by aimAll(). The carousel (rail.js), the pile
  *  (pile.js) and the hand (hand.js) move theirs and aim them themselves. */
@@ -63,54 +74,71 @@ export function restRect(el) {
 /** The sun's y for a box: lower for the pack to open and the card taken out of it. */
 const sunOf = el => el.matches('.bigpack') ? SUN.pack : el.matches('.rv-lift,.rv-gm') ? SUN.reveal : SUN.y;
 const n4 = v => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4);
+/** The elements that use the light's direction (--sx, --sy): the shadows, and a Legendary's molecule (card.css). */
+export const USERS = '.pk-shade,.rv-shade,.ft-shade,.cv-shade,.hd-sh,.pl-sh,.r-4 .c-art>svg';
 /**
- * Give `el` the direction of the light where it stands (its box, or `at` when given: a rect or a centre; `sy` as for
- * ray()). Writes only what changed. Returns the direction. The first time, a shadow with a transition (the field's,
- * which moves in 0.3 s when the card wins or loses: .ft-lift) takes it at once, without it (.sun-new, card.css):
- * measuring the box drew it once with no direction, and it slid from there to its place as the card landed.
+ * Give the object in `el` the direction of the light where it stands (its box, or `at` when given: a rect or a
+ * centre; `sy` as for ray()): on its USERS (or on el, if it is one), writing only what changed. Returns the direction.
+ * A shadow just put on the page (the field's, which moves in 0.3 s when the card wins or loses) must be aimed before
+ * the page is drawn, from a rect measured before it was put there (fight.js put()): measured after, it was drawn once
+ * with no direction, and slid from there to its place.
  */
 export function aim(el, at = restRect(el), sy = sunOf(el)) {
   if ('width' in at && !at.width && !at.height) return null; // not shown (a hidden tab): aimed when it is
   const s = screen(), p = 'x' in at && !('width' in at) ? at : { x: at.left + at.width / 2, y: at.top + at.height / 2 };
-  const r = ray(p, s.w, s.h, sy), x = n4(r.x), y = n4(r.y), st = el.style, first = !st.getPropertyValue('--sx');
-  if (st.getPropertyValue('--sx') !== x) st.setProperty('--sx', x);
-  if (st.getPropertyValue('--sy') !== y) st.setProperty('--sy', y);
-  if (first && el.matches('.ft-lift')) { el.classList.add('sun-new'); void el.offsetWidth; el.classList.remove('sun-new'); }
+  const r = ray(p, s.w, s.h, sy), x = n4(r.x), y = n4(r.y);
+  for (const u of el.matches(USERS) ? [el] : el.querySelectorAll(USERS)) {
+    const st = u.style;
+    if (st.getPropertyValue('--sx') !== x) st.setProperty('--sx', x);
+    if (st.getPropertyValue('--sy') !== y) st.setProperty('--sy', y);
+  }
   return r;
 }
 
 /** Aim every box in `root` that stands still (not carried: who carries it writes its shadow), and give a grid that
- *  scrolls in its own box (a deck's) where that box is on the screen, so its shadows see the whole screen (card.css). */
+ *  scrolls in its own box (a deck's) where that box is on the screen, so its shadows see the whole screen (card.css):
+ *  on its shadows' layer (.g-sh, shadeGrid()), the one element that uses it. */
 export function aimAll(root = document) {
   for (const el of root.querySelectorAll(AIMED)) if (!el.closest('.held')) aim(el);
   for (const g of root.querySelectorAll('.dkgrid')) {
-    const r = restRect(g);
-    if (!r.height) continue;
-    const top = `${Math.round(-r.top)}px`, bot = `${Math.round(r.bottom - innerHeight)}px`;
-    if (g.style.getPropertyValue('--vt-top') !== top) g.style.setProperty('--vt-top', top);
-    if (g.style.getPropertyValue('--vt-bot') !== bot) g.style.setProperty('--vt-bot', bot);
+    const sh = g.querySelector(':scope>.g-sh'), r = sh && restRect(g);
+    if (!r?.height) continue;
+    const top = `${Math.round(-r.top)}px`, bot = `${Math.round(r.bottom - screen().h)}px`;
+    if (sh.style.getPropertyValue('--vt-top') !== top) sh.style.setProperty('--vt-top', top);
+    if (sh.style.getPropertyValue('--vt-bot') !== bot) sh.style.setProperty('--vt-bot', bot);
   }
 }
 
 /**
- * The shadows of a grid's cards (card.css .g-sh): a copy of the grid as its last child, under it, a shape where a tile
- * shows a card that casts one (`casts(tile)`), nothing where it shows none, and no cell for a hidden tile. Call it
- * after every change of the grid's tiles; it writes only what changed.
+ * The shadows of a grid's cards (card.css .g-sh): a copy of the grid as its last child, under it, one cell for each
+ * tile, in the same order: a shape where the tile shows a card that casts one (`casts(tile)`), nothing where it shows
+ * none, hidden with a hidden tile (so the cells are laid out as the tiles). Call it after every change of the grid's
+ * tiles; it changes only the cells that changed. Rewriting all the cells, as it did, made every card picked in the
+ * deck editor restyle and lay out 111 cells and paint all their blurred shadows again.
  */
 export function shadeGrid(grid, casts) {
   let sh = grid.lastElementChild;
   if (!sh?.classList.contains('g-sh')) { sh = document.createElement('div'); sh.className = 'g-sh'; sh.ariaHidden = 'true'; grid.append(sh); }
-  let html = '';
-  for (const t of grid.children) if (t !== sh && !t.hidden && t.matches('.tile')) html += casts(t) ? '<i class="on"></i>' : '<i></i>';
-  if (sh.innerHTML !== html) sh.innerHTML = html;
+  const tiles = [...grid.children].filter(t => t !== sh && t.matches('.tile'));
+  if (sh.childElementCount !== tiles.length) sh.innerHTML = '<i></i>'.repeat(tiles.length);
+  tiles.forEach((t, i) => {
+    const c = sh.children[i], on = !t.hidden && casts(t);
+    if (c.hidden !== t.hidden) c.hidden = t.hidden;
+    if (c.classList.contains('on') !== on) c.classList.toggle('on', on);
+  });
 }
 
-/** Keep the light right: after a resize or a turn of the phone, and after any CSS animation ends (a sheet or a
- *  dialog that came up moved what is in it). Once a frame at most. */
-let queued = 0;
+/** Keep the light right: after a resize or a turn of the phone, and after a dialog came up (its opening animation
+ *  moved what is in it). Once a frame at most; after a dialog, only what is in it. Any CSS animation ending anywhere
+ *  (a bar sliding in, a value popping up, each piece of confetti) used to aim every box of the page again, laying it
+ *  out in the middle of a battle. */
+let queued = 0, scope = null;
 export function watchSun() {
-  const soon = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; aimAll(); }); };
-  addEventListener('resize', soon);
-  document.addEventListener('animationend', soon);
-  soon();
+  const soon = root => {
+    scope = queued && scope !== root ? document : root;
+    if (!queued) queued = requestAnimationFrame(() => { queued = 0; aimAll(scope); });
+  };
+  addEventListener('resize', () => soon(document));
+  document.addEventListener('animationend', e => { if (e.target.localName === 'dialog') soon(e.target); });
+  soon(document);
 }

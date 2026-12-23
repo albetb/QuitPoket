@@ -97,10 +97,12 @@ const tf = (x, y, r, s, rx = 0, ry = 0) =>
  * Fly `node` (a card's copy, or a small back) from the rectangle `from` into the box `to` (both from
  * getBoundingClientRect), in `layer`: it is placed where it stands, flies, and is removed as it lands, calling
  * `onLand`. kind 'deck' (from the field) or 'lob' (from the pot). `alpha`: its opacity at the start (a losing card is
- * faded), back to full on the way. `cls`: classes of the flying card. Returns the time it lands, from now (ms).
+ * faded), back to full on the way. `cls`: classes of the flying card. `L`: the layer's rect, when already measured
+ * (several flights at once: read after the first was put in the layer, it laid the page out again). Returns the time
+ * it lands, from now (ms).
  */
-export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '', alpha = 1, onStart, onLand } = {}) {
-  const L = layer.getBoundingClientRect(), a = center(from), b = center(to);
+export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '', alpha = 1, L = layer.getBoundingClientRect(), onStart, onLand } = {}) {
+  const a = center(from), b = center(to);
   const el = document.createElement('div');
   el.className = 'fl ' + cls;
   Object.assign(el.style, { left: from.left - L.left + 'px', top: from.top - L.top + 'px', width: from.width + 'px', height: from.height + 'px' });
@@ -186,7 +188,7 @@ const along = (at, k) => (at === 'none' ? '0px' : at).split(' ').map(v => `${(pa
 export function deal(slot, dir, delay = 0) {
   const p = parts(slot, true);
   if (!p) return;
-  const r = p.lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
+  const r = p.lift.getBoundingClientRect(), w = screen().w;
   const off = dir < 0 ? -(r.right + 40) : w - r.left + 40;
   const v = -dir; // the way it moves
   const k = (x, y, rr, s, rx, ry, offset, easing) => ({ transform: tf(x, y, rr, s, rx, ry), offset, easing });
@@ -217,7 +219,7 @@ export function leave(box, dir = 1, then = () => {}) {
   if (!p) return then();
   const from = getComputedStyle(p.lift).transform, shFrom = getComputedStyle(p.shade);
   for (const a of [p.lift, p.mover, p.shade].flatMap(e => e?.getAnimations() ?? [])) if (!(a instanceof CSSAnimation)) a.cancel();
-  const r = p.lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
+  const r = p.lift.getBoundingClientRect(), w = screen().w;
   const off = dir > 0 ? w - r.left + 40 : -(r.right + 40);
   const anim = move(p, [
     { transform: from === 'none' ? tf(0, 0, 0, 1) : from, easing: 'ease-out' },
@@ -288,33 +290,59 @@ export function hop(box) {
   p.shade.animate([{ translate: p.at }, { translate: along(p.at, 2.5), opacity: .55, offset: .4 }, { translate: p.at }], { duration: 460, easing: 'ease-out' });
 }
 
+/** The CSS cubic-bezier(x1, y1, x2, y2) timing function, as a function of the time's share u (0..1). */
+export function bezier(x1, y1, x2, y2) {
+  const at = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return u => {
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    let t = u;
+    for (let i = 0; i < 8; i++) { // the curve's t where its x is u (Newton, then halving if it strays)
+      const x = at(x1, x2, t) - u, d = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t;
+      if (Math.abs(x) < 1e-5) break;
+      t = Math.abs(d) > 1e-6 ? t - x / d : t;
+      if (t < 0 || t > 1) { t = u; break; }
+    }
+    return at(y1, y2, t);
+  };
+}
+/** The turn of a card (.tcard .in in card.css: transform .55s cubic-bezier(.3,.7,.3,1.2)). */
+const TURN_MS = 550, turnEase = bezier(.3, .7, .3, 1.2);
+
 /**
  * While a card turns over (its .in, in the CSS transition of .flipped), its shadow turns with it: as wide as the card
- * is seen from the front (|cos| of the angle, read at each frame, overshoot included) and lighter when thin. On the
- * shadow's own `scale` and `opacity`: its CSS animations move `transform`, hop() moves `translate` (and `opacity`,
- * which wins while it runs, dimming it about when the card is edge-on anyway). The shadow's own opacity transition
- * is off meanwhile, or it would trail behind each frame.
+ * is seen from the front (|cos| of the angle, overshoot included) and lighter when thin. The angle is worked out from
+ * the transition's own duration and curve (from where it was, if it turns back halfway): read from the card's
+ * computed style at each frame, it restyled the page in the middle of every frame of the turn. On the shadow's own
+ * `scale` and `opacity`: its CSS animations move `transform`, hop() moves `translate` (and `opacity`, which wins while
+ * it runs, dimming it about when the card is edge-on anyway). The shadow's own opacity transition is off meanwhile, or
+ * it would trail behind each frame.
  */
-const turning = new WeakMap();
-export function turnShade(card, shade, ms = 750) {
+const turning = new WeakMap(); // shade -> { raf, deg (where the card is now) }
+export function turnShade(card, shade) {
   const turn = card?.querySelector('.in');
   if (!turn || !shade || still()) return;
-  cancelAnimationFrame(turning.get(shade));
+  const was = turning.get(shade), to = card.classList.contains('flipped') ? 180 : 0, from = was ? was.deg : 180 - to;
+  if (was) cancelAnimationFrame(was.raf);
   const s = shade.style;
   const clear = () => { s.scale = s.opacity = s.transitionProperty = ''; turning.delete(shade); };
-  clear();
-  const cs = getComputedStyle(shade).scale;
+  if (!was) clear();
+  const cs = was ? was.base : getComputedStyle(shade).scale;
   const [bx, by = bx] = (cs === 'none' ? '1' : cs).split(' ').map(Number);
   s.transitionProperty = 'translate';
-  const t0 = performance.now();
+  // Turned back halfway, the CSS transition takes as much shorter as it has less way to go.
+  const ms = TURN_MS * Math.min(1, Math.abs(to - from) / 180), t0 = performance.now(), st = { raf: 0, deg: from, base: cs };
   const frame = now => {
-    if (!shade.isConnected || now - t0 >= ms) return clear();
-    const c = Math.abs(new DOMMatrix(getComputedStyle(turn).transform).m11);
+    const u = ms ? (now - t0) / ms : 1;
+    if (!shade.isConnected || u >= 1.15) return clear();
+    st.deg = from + (to - from) * turnEase(Math.min(1, u));
+    const c = Math.abs(Math.cos(st.deg * Math.PI / 180));
     s.scale = `${(bx * Math.max(.12, c)).toFixed(3)} ${by}`;
     s.opacity = (.45 + .55 * c).toFixed(3);
-    turning.set(shade, requestAnimationFrame(frame));
+    st.raf = requestAnimationFrame(frame);
   };
-  turning.set(shade, requestAnimationFrame(frame));
+  st.raf = requestAnimationFrame(frame);
+  turning.set(shade, st);
 }
 
 /** A box takes a card: a quick pulse, leaning away from where the card came (`side`: the way it was going). Each

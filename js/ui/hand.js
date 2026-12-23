@@ -66,9 +66,11 @@ export function insertAt(n, room, w, fx) {
  */
 export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { mode: 'flat' }), target, on }) {
   let cards = new Map(), order = [], room = null, w = 0, down = true, enabled = false, raf = 0, last = 0, dirty = false;
-  // For the shadows (sun.js): where the layer is on the screen, the screen, and the shadows' height at rest (--z);
-  // read with the room, not at every frame.
-  let org = { left: 0, top: 0 }, S = null, Z = 0;
+  // Where the layer is on the screen (`org`), the screen and the shadows' height at rest (--z), for the shadows
+  // (sun.js), and the slot (`slot`, in the layer): read with the room or when first needed in a turn, never at every
+  // frame. Read at the start of every frame, the slot's rect made the browser restyle the battle in the middle of it
+  // (its animations had just moved on).
+  let org = { left: 0, top: 0, width: 0, height: 0 }, S = null, Z = 0, slot = null;
   // The hand going down or up: how far below its places (px), eased in time (a lerp of that length would start
   // too fast, as if the cards vanished).
   let slide = { from: 0, to: 0, t0: 0 };
@@ -78,10 +80,10 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   const tune = reduce ? { ...TUNE, follow: DRAG * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : { ...TUNE, follow: DRAG };
   const speed = reduce ? SPEED * 2 : SPEED;
 
-  const L = () => layer.getBoundingClientRect();
-  const local = r => { const l = L(); return { x: r.left - l.left + r.width / 2, y: r.top - l.top + r.height / 2, w: r.width, h: r.height }; };
+  const local = r => ({ x: r.left - org.left + r.width / 2, y: r.top - org.top + r.height / 2, w: r.width, h: r.height });
+  const slotNow = () => slot ??= local(target());
   // Down off the screen, glow and shadow too (the layer does not clip: the battle's dialog does).
-  const hideBy = () => L().height - room.y + w * 7 / 5 + 40;
+  const hideBy = () => org.height - room.y + w * 7 / 5 + 40;
   const ease = u => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
   const slideAt = now => slide.from + (slide.to - slide.from) * ease((now - slide.t0) / (reduce ? SLIDE_MS / 2 : SLIDE_MS));
   const sliding = now => now - slide.t0 < (reduce ? SLIDE_MS / 2 : SLIDE_MS);
@@ -132,7 +134,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     const dt = Math.min(1 / 20, Math.max(1 / 240, (now - last) / 1000));
     last = now;
     dirty = false;
-    const a = share(speed, dt), b = share(TUNE.turn, dt), at = aims(now), T = target();
+    const a = share(speed, dt), b = share(TUNE.turn, dt), at = aims(now);
     let moving = sliding(now);
     for (const c of cards.values()) {
       if (c.mode === 'drag') {
@@ -147,7 +149,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
         moving = true;
       } else {
         // In the hand, or going into the slot (let go over it): a lerp to its place.
-        const to = c.mode === 'slot' ? slotAim(T) : at.get(c.id);
+        const to = c.mode === 'slot' ? slotAim() : at.get(c.id);
         if (!to) continue;
         c.x += (to.x - c.x) * a; c.y += (to.y - c.y) * a; c.s += (to.s - c.s) * a;
         const r = to.r ?? 0;
@@ -173,7 +175,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   }
   const run = () => { dirty = true; if (!raf && room) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
-  const slotAim = T => { const s = local(T); return { x: s.x, y: s.y, s: s.w / w }; };
+  const slotAim = () => { const s = slotNow(); return { x: s.x, y: s.y, s: s.w / w }; };
 
   /**
    * A flight from where card c is to `to` ({ x, y, s }), as the cards flying into a deck (flight.js) do it: the card
@@ -213,7 +215,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     order = order.filter(id => id !== c.id);
     c.val.hidden = true;
     c.el.classList.add('going');
-    if (how === 'fly') flight(c, slotAim(target()));
+    if (how === 'fly') flight(c, slotAim());
     else c.mode = 'slot';
     on.play(c.id);
     run();
@@ -228,11 +230,11 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   }
   const listen = () => { addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); };
   const unlisten = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
-  const fingerAt = e => { const l = L(); return { x: e.clientX - l.left, y: e.clientY - l.top }; };
+  const fingerAt = e => ({ x: e.clientX - org.left, y: e.clientY - org.top });
   // Near the hand: the dragged card (where the finger holds it) still over the row of the cards, by about a third.
   const inRoom = f => Math.abs(f.y - drag.off.y - places(1, room, w)[0].y) < w * 7 / 5 * .7 && Math.abs(f.x - room.x) < room.w / 2 + w * .3;
   const overSlot = (c, f) => {
-    const s = local(target());
+    const s = slotNow();
     return (Math.abs(f.x - s.x) < s.w * .6 && Math.abs(f.y - s.y) < s.h * .6) || Math.hypot(c.x - s.x, c.y - s.y) < s.w * .55;
   };
 
@@ -289,8 +291,8 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   return {
     /** Measure the room (an element of the battle screen) and lay out `ids` (the hand: kept, new ones at the end). */
     set(roomEl, ids) {
+      org = layer.getBoundingClientRect(); S = null; slot = null;
       room = local(roomEl.getBoundingClientRect());
-      org = L(); S = null;
       w = cardWidth(room, size);
       // Down and still: down by as much as this room needs.
       if (down && !sliding(performance.now())) slide = { from: hideBy(), to: hideBy(), t0: 0 };
@@ -316,7 +318,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
       run();
     },
     /** The top of the hand's cards when up (in the page), the values over them included. */
-    top() { return L().top + places(1, room, w)[0].y - w * 7 / 10 - 16; },
+    top() { return org.top + places(1, room, w)[0].y - w * 7 / 10 - 16; },
     enable(on) { enabled = on; },
     /** The big value over each card (defence): of statistic k, against the attacker's value av: green if the card
      *  would win the turn, grey if it would tie (the pot), red if it would lose. k null: none. */

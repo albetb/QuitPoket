@@ -81,7 +81,7 @@ function tileHTML(g, c) {
 // being carried. sigs[k] is null for a slide not drawn yet.
 const NEAR = 3;
 const OPENING = 380; // ms: the sheet's way in (base.css, 0.34 s), and a little more
-let deck = [], cur = -1, sigs = [], seenT = 0, fillT = 0, row = null;
+let deck = [], cur = -1, sigs = [], row = null;
 
 const slideSig = c => String(state.game.coll[c.id] || 0);
 
@@ -100,9 +100,7 @@ function buildTrack(i) {
   // Opening, only the card and its two neighbours (what is seen): the others near it once the sheet is up, so their
   // layout does not slow the opening; not while the row is moving (they are drawn as it reaches them).
   setCur(i, 1);
-  clearTimeout(fillT);
-  const later = () => { if (!open) return; if (row.active()) fillT = setTimeout(later, 200); else fill(cur, NEAR); };
-  fillT = setTimeout(later, OPENING);
+  whenStill('fill', () => fill(cur, NEAR), OPENING);
 }
 
 /** Draw the slides not drawn yet within r of slide i. */
@@ -113,17 +111,39 @@ function fill(i, r) {
   }
 }
 
+/** In `ms`, once the row has stopped (rail.js active() false): `fn`, if the detail is still open; one wait per `name`
+ *  (a new one replaces it). While the row moves, the work of drawing slides or of saving made it stop short. */
+const waits = {};
+function whenStill(name, fn, ms) {
+  clearTimeout(waits[name]);
+  const t = () => { if (!open) return; if (row.active()) waits[name] = setTimeout(t, 150); else fn(); };
+  waits[name] = setTimeout(t, ms);
+}
+
 function setCur(i, near = NEAR) {
   if (i === cur) return;
   const s = $('cvBody').children;
   s[cur]?.classList.remove('cur');
   cur = i; open = deck[i];
   s[i].classList.add('cur');
-  fill(i, near);
+  // Its neighbours at once (they are seen), the others near it once the row has stopped.
+  fill(i, 1);
+  if (near > 1) whenStill('fill', () => fill(cur, near), 0);
   renderCard();
   // Mark as seen once the carousel settles on it (markSeen saves and re-renders everything).
-  clearTimeout(seenT);
-  seenT = setTimeout(() => { if (open) markSeen(open.id); }, 300);
+  whenStill('seen', () => markSeen(open.id), 300);
+}
+
+/**
+ * The carried card may leave the sheet (#cardDlg.loose: no overflow), unless the sheet scrolls (uncut, it would jump
+ * to the top). Measured when the sheet is up and before a card is first carried, and kept: toggled at every card taken
+ * and let go, the sheet's overflow restyled everything in it, twice a swipe.
+ */
+function fitSheet() {
+  const dlg = $('cardDlg');
+  if (!open) return;
+  const fits = dlg.scrollHeight <= dlg.clientHeight + 1;
+  if (dlg.classList.contains('loose') !== fits) dlg.classList.toggle('loose', fits);
 }
 
 function renderCard() {
@@ -221,8 +241,10 @@ export function init(cat) {
   });
   const track = $('cvBody');
   row = rail(track, { carry: k => !!(deck[k] && state.game.coll[deck[k].id]), onChange: i => { if (open) setCur(i); },
-    // The carried card may leave the sheet, unless the sheet scrolls (uncut, it would jump to the top).
-    onHold: on => dlg.classList.toggle('loose', on && dlg.scrollHeight <= dlg.clientHeight + 1) });
+    onHold: on => { if (on) fitSheet(); } });
+  // The sheet is up: whether it scrolls (fitSheet); measured again after a resize.
+  dlg.addEventListener('animationend', e => { if (e.target === dlg) fitSheet(); });
+  addEventListener('resize', () => dlg.classList.remove('loose'));
   track.addEventListener('click', e => {
     const sl = e.target.closest('.cv-slide'); if (!sl) return;
     const i = +sl.dataset.i;
@@ -257,9 +279,9 @@ export function init(cat) {
   $('ifClose').addEventListener('click', () => info.close());
   dlg.addEventListener('close', () => {
     if (dlg.open) return; // already reopened on another card
-    clearTimeout(seenT);
-    clearTimeout(fillT);
+    for (const w of Object.values(waits)) clearTimeout(w);
     if (open) markSeen(open.id);
     open = null; deck = []; cur = -1; $('cvBody').innerHTML = '';
+    dlg.classList.remove('loose');
   });
 }

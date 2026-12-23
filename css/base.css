@@ -10,9 +10,17 @@
   --hand-a:light-dark(#ffe08a,var(--pack-a));--hand-b:light-dark(#ffc85a,var(--pack-b));--hand-c:light-dark(#ffb43a,var(--pack-c));--hand-line:light-dark(rgba(170,90,0,.3),rgba(10,90,100,.28));
   /* the light on the element tile of the cards (js/ui/molecule.js): soft on the dark theme, not to cover the number */
   --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
-  /* The sun of the game's objects (js/ui/sun.js): its height (SUN.high, px), and the light's direction where nothing
-     was aimed yet (--sx, --sy: px of shadow per px of height; sun.js aim() writes them on each object's box) */
-  --sun-high:2200;--sx:0;--sy:.12}
+  /* The sun of the game's objects (js/ui/sun.js): its height (SUN.high, px) */
+  --sun-high:2200}
+/* The light's direction where an object stands (--sx, --sy: px of shadow per px of height; sun.js aim() writes them
+   on each shadow and Legendary molecule; the initial values where nothing was aimed yet) and the insets of a deck's
+   grid (--vt-top, --vt-bot: sun.js aimAll(), on its shadows' layer .g-sh). Not inherited: written on the element that
+   uses them, they restyle that element only. Inherited, as before, the grid's insets restyled all its 111 cards each
+   time the deck editor opened, and the light written on a card's box all of the card. */
+@property --sx{syntax:'<number>';inherits:false;initial-value:0}
+@property --sy{syntax:'<number>';inherits:false;initial-value:.12}
+@property --vt-top{syntax:'<length>';inherits:false;initial-value:0px}
+@property --vt-bot{syntax:'<length>';inherits:false;initial-value:0px}
 /* Rarity colours (Comune … Leggendaria): defined only here; RARITIES in cards.js points to them. They are not the
    interface colours: --r2 has the value of --good, but each changes on its own; --r3 (blue) must not look like --accent. */
 :root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#3b82f6;--r4:#8b5cf6;--r5:#e0a92a}
@@ -121,6 +129,14 @@ dialog[open]::backdrop{animation:veil .34s ease-out}@keyframes veil{from{opacity
 @media(min-width:640px){dialog{margin:auto;border-radius:28px}dialog[open]:not(.pop,.full){animation:popin .25s ease-out}}
 dialog::backdrop{background:light-dark(rgba(200,215,230,.6),rgba(0,0,0,.55));backdrop-filter:blur(4px);opacity:calc(1 - var(--drag,0))}
 dialog::-webkit-scrollbar{display:none}
+/* A full-screen dialog (a battle, the deck editor, crafting) covers the page: its veil needs no blur (blurring the
+   whole screen under an opaque dialog, again whenever something under it moved), and once it is up (sheet.js,
+   html.covered) the page under it is not drawn (the packs rocking in the list of battles, the tabs' own blur: their
+   animations go on, on the compositor, with nothing to draw). Only while it fades in and out is the page seen
+   through it. No rule here may reach every element of the page (as `.views *`): toggling the class would restyle
+   the whole document, the open dialog included. */
+dialog.full::backdrop{backdrop-filter:none}
+html.covered :is(.banner,.views,.tabs){visibility:hidden}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .sheet{padding:10px 18px 22px}
 .sheet h3:focus{outline:none}

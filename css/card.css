@@ -122,10 +122,10 @@
 .r-4 .c-art>svg{--mol-glow:light-dark(color-mix(in srgb,var(--rc) 30%,transparent),color-mix(in srgb,var(--rc) 45%,transparent));--mol-shade:light-dark(rgba(90,60,0,.32),rgba(0,0,0,.6));
   filter:drop-shadow(0 0 2cqw var(--mol-glow)) drop-shadow(calc(var(--mol-z) * var(--sx)) calc(var(--mol-z) * var(--sy)) 1.4cqw var(--mol-shade))}
 /* The shadows of the game's objects (js/ui/sun.js): away from the point under the sun, by the light's direction where
-   the object stands (--sx, --sy, on its box) times its height (--z, px, each shadow its own); a little larger than
+   the object stands (--sx, --sy, written by sun.js aim() on the shadow itself and on a Legendary's molecule, never on
+   the card: there they restyled all of it) times its height (--z, px, each shadow its own); a little larger than
    the object, as a point light makes it, so one right under the sun still shows all around it. Who moves an object
    every frame writes its shadow's translate itself (from sun.js ray()). */
-.sun-new *{transition:none!important}
 :is(.pk-shade,.rv-shade,.ft-shade,.cv-shade,.hd-sh,.pl-sh){translate:calc(var(--sx) * var(--z) * 1px) calc(var(--sy) * var(--z) * 1px);scale:calc(1 + var(--z) / var(--sun-high))}
 /* Raised, the Legendary molecule may go past its box, over the card. */
 .r-4 .c-art{overflow:visible}

@@ -95,7 +95,9 @@
 @keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:12px 10px;margin:-4px -10px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .dkgrid::-webkit-scrollbar{display:none}
-.dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;transition:transform .15s,opacity .2s}
+/* only the card pressed moves (transform); the others dim at once when the deck is full: a fade of their opacity
+   restyled and laid out every card of the grid at every frame of it, as the deck filled up or stopped being full */
+.dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;transition:transform .15s}
 .dkgrid .tile .front{box-shadow:var(--fin)}
 .dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 80%,transparent);transform:scale(.95)}
 .dkgrid.full .tile[aria-pressed=false]>.tcard{opacity:.35}

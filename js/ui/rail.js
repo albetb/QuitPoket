@@ -28,7 +28,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /**
  * track: the row of slides (.cv-slide, data-i). carry(i): whether the card of slide i may be carried (yours).
  * onChange(i): the slide in the middle changes (on letting go, toward where it goes; with go()).
- * onHold(on): a card is carried (true) or back in its slide (false).
+ * onHold(on): a card is carried (true: called before anything is written, so it may measure) or back in its slide
+ * (false; taking a card while another one still springs back, true comes before the other's false).
  * Returns { go(i, smooth), active() }.
  */
 export function rail(track, { carry, onChange, onHold }) {
@@ -141,21 +142,24 @@ export function rail(track, { carry, onChange, onHold }) {
   const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   // Your card in the middle: taken at once, in any direction, from where it stands (maybe still springing back).
+  // Everything read first (where it is, its shadow's height, and in onHold whether the sheet scrolls), then written:
+  // read after the class that lifts it, each of them restyled and laid out the sheet again.
   const take = c => {
-    if (card && card !== c) dropCard();
+    const r = c.getBoundingClientRect(), ow = c.offsetWidth, oh = c.offsetHeight;
     if (card === c) st = { ...st, x: 0, vx: 0 };
     else {
+      const sh = c.parentElement.querySelector('.cv-shade');
+      if (sh) Z ||= parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0;
+      onHold?.(true);
+      if (card) dropCard();
       card = c;
-      shade = c.parentElement.querySelector('.cv-shade');
+      shade = sh;
       ci = +c.closest('.cv-slide').dataset.i;
-      if (shade) Z ||= parseFloat(getComputedStyle(shade).getPropertyValue('--z')) || 0;
       art = artOf(c.parentElement);
       card.closest('.cv-slide').classList.add('held');
-      onHold?.(true);
       st = rest();
     }
-    const r = c.getBoundingClientRect();
-    lever = leverOf({ x: down.x - (r.left + r.width / 2), y: down.y - (r.top + r.height / 2) }, c.offsetWidth, c.offsetHeight);
+    lever = leverOf({ x: down.x - (r.left + r.width / 2), y: down.y - (r.top + r.height / 2) }, ow, oh);
     mode = 'carry';
   };
   const move = e => {
