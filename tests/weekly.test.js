@@ -86,7 +86,9 @@ test('sunday bonus: going up from 0 is starting only if the average was never ab
   g.maxBase = 0;
   const wk = { base: 0, startK: '2026-12-22', countOn: () => 0 };
   assert.equal(settleWeeks(g, SUN, wk).smoked, false);
-  choose(g, offer(SUN, 0, 0, 0), 'up');
+  assert.equal(offer(SUN, 0, 0, 0).up, null);
+  assert.equal(offer(SUN, 0, 0, 0.5).up, 1);
+  choose(g, offer(SUN, 0, 0, 0.5), 'up');
   assert.equal(g.maxBase, 1);
   assert.equal(settleWeeks(g, '2027-01-03', wk).smoked, true);
 });

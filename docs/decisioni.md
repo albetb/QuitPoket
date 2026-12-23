@@ -81,7 +81,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
     (`DOWN2_GAP`): con media 10 serve meno di 8, quindi solo da media 3 in su. Sta sopra "Abbassa di 1", che
     resta, e con due frecce giù. Quando c'è, "Alza di 1" non c'è: con una settimana così non avrebbe senso.
   - **Alza di 1**: nessun premio. Offerta se la media non è già 99, il massimo (`MAX_BASE`), e se non c'è
-    "Abbassa di 2".
+    "Abbassa di 2". Con media 0 serve anche una settimana con almeno una sigaretta: a chi non ha fumato non si
+    propone di iniziare (o ricominciare) a fumare.
 - La settimana va da **lunedì a sabato** (o dalla data "Conta a partire dal", se è dopo lunedì: basta un giorno);
   i giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
 - Premio piccolo per media: 0 → 14, 1 → 10, 2 → 8, 3 → 7, 4 → 6, 5 → 5, 6–10 → 4, 11–20 → 3, 21 e oltre → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.

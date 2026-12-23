@@ -5,7 +5,8 @@
 //           Saturday, averaged less than the average + 1, and the average is not 0 yet);
 //  - down2: the average goes down by 2, the bonuses of both steps (offered only if the week averaged less than
 //           the average - DOWN2_GAP, so from an average of 3 on);
-//  - up:    the average goes up by 1, no bonus (offered unless the average is MAX_BASE, or down2 is).
+//  - up:    the average goes up by 1, no bonus (offered unless the average is MAX_BASE, or down2 is, or the
+//           average is 0 and the week too: nobody is offered to start smoking after a week without).
 // The lower the average, the bigger the bonus. The big bonus is paid only for an average never
 // reached before: going up and down again gives the small one. A Sunday that passes without a
 // choice gives the keep bonus, which follows the week actually smoked when that is higher; Sundays passed in a
@@ -51,7 +52,7 @@ export function offer(sunday, base, minBase, avg, smoked = base > 0) {
   const down = base > 0 && avg < base + 1 ? { to: base - 1, packs: step(base - 1) } : null;
   // Both steps at once, each paid as if taken on its own Sunday.
   const down2 = base >= DOWN2_GAP && avg < base - DOWN2_GAP ? { to: base - 2, packs: step(base - 1) + step(base - 2) } : null;
-  const up = base < MAX_BASE && !down2 ? base + 1 : null;
+  const up = base < MAX_BASE && !down2 && (base > 0 || avg > 0) ? base + 1 : null;
   return { day: sunday, avg, base, keep: keepBonus(base, avg), down, down2, up, smoked: smoked || base > 0 };
 }
 
