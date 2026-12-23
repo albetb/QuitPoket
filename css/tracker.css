@@ -41,7 +41,8 @@ main.wrap>:last-child{margin-bottom:0}
 .save::before{content:"";position:absolute;right:-30px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(34,178,106,.16),transparent 70%)}
 .save .num{color:var(--good)}
 .save .lbl{margin-right:30px}
-.sim-help{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}
+/* top: its centre at the height of the centre of the average's pill (.basepill), in the card next to it */
+.sim-help{position:absolute;top:17px;right:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}
 .sim-help svg{width:22px;height:22px}
 /* The simulation's cigarettes: the label on the left, the number in a small box on the right, in one inset row. */
 .sim-row{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:8px 8px 8px 16px;border-radius:20px;background:var(--inset);box-shadow:inset 0 2px 5px var(--sh)}

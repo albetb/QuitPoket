@@ -124,7 +124,7 @@
 .sum-many::-webkit-scrollbar{display:none}
 .sum-pack{animation:deal .35s backwards}
 .sum-pack h3{display:flex;justify-content:space-between;gap:10px;margin:0 2px 6px;font:900 14px Nunito,sans-serif;color:var(--mute)}
-.sum-pack h3 span{color:var(--bad)}
+.sum-pack h3 span{color:var(--accent2)}
 .summary.five{flex-wrap:nowrap;gap:6px}
 .summary.five .tile{width:calc((100% - 24px) / 5);animation:none}
 .summary.five .new-dot{font-size:8px;height:16px;line-height:16px;padding:0 4px}
