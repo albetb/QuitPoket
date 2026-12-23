@@ -78,8 +78,8 @@ main.wrap>:last-child{margin-bottom:0}
 .day.today .d{font-weight:900;text-decoration:underline}
 
 .times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 14px;padding:0}
-.times li{display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--card);border-radius:99px;padding:2px 2px 2px 14px;font-weight:800;box-shadow:0 3px 8px var(--sh)}
+.times li{display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--card);border-radius:99px;padding:2px 2px 2px 19px;font-weight:800;box-shadow:0 3px 8px var(--sh)}
 .times button{width:40px;height:40px;border-radius:50%;color:var(--mute);display:grid;place-items:center}
 .times button svg{width:14px;height:14px}
 #dayDlg .f{gap:14px}
-@media (max-width:360px){.times{gap:6px}.times li{padding-left:10px}.times button{width:32px}}
+@media (max-width:360px){.times{gap:6px}.times li{padding-left:15px}.times button{width:32px}}
