@@ -58,14 +58,14 @@
 .bigpack{position:relative;display:grid;-webkit-tap-highlight-color:transparent}
 .bigpack>.pk-shade,.bigpack>.pk-float{grid-area:1/1}
 .pk-float{display:block;animation:float 2.6s ease-in-out infinite}
-.pk-shade{display:block;border-radius:12%/9%;background:var(--float-sh);filter:blur(9px);translate:6px 14px;scale:.94;animation:pkshade 2.6s ease-in-out infinite;pointer-events:none}
+.pk-shade{display:block;border-radius:12%/9%;background:var(--float-sh);filter:blur(9px);--z:150;animation:pkshade 2.6s ease-in-out infinite;pointer-events:none}
 .bigpack .pack{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
 .bigpack.held{z-index:3}
 .bigpack.empty{filter:grayscale(1);opacity:.35}
 .bigpack.empty :is(.pk-float,.pk-shade){animation:none}
 .bigpack.tear{animation:tear .45s ease-in forwards}
 @keyframes float{50%{transform:translateY(-8px) rotate(1.5deg)}}
-@keyframes pkshade{50%{transform:translate(3px,6px) scale(.92)}}
+@keyframes pkshade{50%{transform:translate(calc(var(--sx) * var(--z) * .45px),calc(var(--sy) * var(--z) * .45px)) scale(.92)}}
 /* while the pack is held the stage does not scroll nor clip it, and the tab sits over the bar at the bottom */
 .stage:has(.bigpack.held){overflow:visible}
 #view-pacchetti main:has(.bigpack.held){z-index:6}
@@ -78,7 +78,7 @@
 .rv-gone{z-index:2;pointer-events:none} /* the card leaving to the right (reveal.js swap), picked up over the next one */
 .rv-lift>*{grid-area:1/1}
 .rv-float{animation:ftfloat 4.4s ease-in-out infinite}
-.rv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);translate:8px 18px;scale:.95;animation:ftshade 4.4s ease-in-out infinite;pointer-events:none}
+.rv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);--z:170;animation:ftshade 4.4s ease-in-out infinite;pointer-events:none}
 .rv-lift .tcard:not(.r-4) .front{box-shadow:var(--fin)}
 .rv-lift .cover{box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85)}
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}

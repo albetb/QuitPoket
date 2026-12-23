@@ -73,7 +73,6 @@ export default {
   'packs.band': '{n} cartas',
   'packs.tapOpen': 'Toca para abrir',
   'packs.openMany': 'Abrir {n} sobres',
-  'packs.none': 'No hay sobres por abrir.',
   'packs.step': 'Carta {i} de {n}',
   'packs.stepMany': 'Sobre {p} de {np} · Carta {i} de {n}',
   'packs.nextCard': 'Carta siguiente',

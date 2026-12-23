@@ -9,7 +9,10 @@
   /* the welcome hand: yellow in light mode, green-teal (like a pack) in dark mode */
   --hand-a:light-dark(#ffe08a,var(--pack-a));--hand-b:light-dark(#ffc85a,var(--pack-b));--hand-c:light-dark(#ffb43a,var(--pack-c));--hand-line:light-dark(rgba(170,90,0,.3),rgba(10,90,100,.28));
   /* the light on the element tile of the cards (js/ui/molecule.js): soft on the dark theme, not to cover the number */
-  --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1))}
+  --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
+  /* The sun of the game's objects (js/ui/sun.js): its height (SUN.high, px), and the light's direction where nothing
+     was aimed yet (--sx, --sy: px of shadow per px of height; sun.js aim() writes them on each object's box) */
+  --sun-high:2200;--sx:0;--sy:.12}
 /* Rarity colours (Comune … Leggendaria): defined only here; RARITIES in cards.js points to them. They are not the
    interface colours: --r2 has the value of --good, but each changes on its own; --r3 (blue) must not look like --accent. */
 :root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#3b82f6;--r4:#8b5cf6;--r5:#e0a92a}

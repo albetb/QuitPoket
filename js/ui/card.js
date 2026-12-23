@@ -135,24 +135,29 @@ const n3 = v => +v.toFixed(3);
 
 /**
  * The inline styles that set the parallax for the angles: { mol: {translate, filter?}, wall: {translate} }. The
- * Legendary's molecule also casts its shadow on the card, which stays on the card's plane: the light's offset (.1, .14)
- * less the molecule's own move. Written as plain values from JS, never as custom properties that change: a change of
- * custom property repaints an element with an image (the wall), even on its own layer.
+ * Legendary's molecule also casts its shadow on the card, which stays on the card's plane: the light's direction where
+ * the card is (`light`, sun.js ray(); without it the card's own --sx, --sy) less the molecule's own move. Written as
+ * plain values from JS, never as custom properties that change: a change of custom property repaints an element with
+ * an image (the wall), even on its own layer.
  */
-export function leanStyle(legend, ax, ay) {
+export function leanStyle(legend, ax, ay, light = null) {
   const tx = tanOf(ax), ty = tanOf(ay);
   const mol = { translate: `calc(var(--mol-z) * ${n3(ty)}) calc(var(--mol-z) * ${n3(-tx)})` };
-  if (legend) mol.filter = `drop-shadow(0 0 2cqw var(--mol-glow)) drop-shadow(calc(var(--mol-z) * ${n3(.1 - ty)}) calc(var(--mol-z) * ${n3(.14 + tx)}) 1.4cqw var(--mol-shade))`;
+  if (legend) {
+    const lx = light ? n3(light.x - ty) : `(var(--sx) + ${n3(-ty)})`, ly = light ? n3(light.y + tx) : `(var(--sy) + ${n3(tx)})`;
+    mol.filter = `drop-shadow(0 0 2cqw var(--mol-glow)) drop-shadow(calc(var(--mol-z) * ${lx}) calc(var(--mol-z) * ${ly}) 1.4cqw var(--mol-shade))`;
+  }
   return { mol, wall: { translate: `calc(var(--wall-z) * ${n3(ty)}) calc(var(--wall-z) * ${n3(-tx)})` } };
 }
 
-/** Lean the molecule (and wall) of a card's panel `art` (.c-art of an Epic or Legendary card); 0, 0 puts it back. */
+/** Lean the molecule (and wall) of a card's panel `art` (.c-art of an Epic or Legendary card); 0, 0 puts it back.
+ *  `light`: as for leanStyle(). */
 const leaning = new WeakMap(); // panel -> the angles' key it was last set to (nothing written when unchanged)
-export function lean(art, ax, ay) {
-  const key = `${n3(tanOf(ax))},${n3(tanOf(ay))}`;
+export function lean(art, ax, ay, light = null) {
+  const key = `${n3(tanOf(ax))},${n3(tanOf(ay))}${light ? `,${n3(light.x)},${n3(light.y)}` : ''}`;
   if ((leaning.get(art) ?? '0,0') === key) return;
   leaning.set(art, key);
-  const L = leanStyle(!!art.closest('.r-4'), ax, ay), mol = art.querySelector(':scope>svg'), wall = art.querySelector('.c-wall');
+  const L = leanStyle(!!art.closest('.r-4'), ax, ay, light), mol = art.querySelector(':scope>svg'), wall = art.querySelector('.c-wall');
   if (mol) Object.assign(mol.style, L.mol);
   if (wall) Object.assign(wall.style, L.wall);
 }

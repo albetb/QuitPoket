@@ -10,7 +10,8 @@
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
 // and opacity move.
 import { cardHTML, ICONS } from './card.js';
-import { held, leverOf, TUNE } from './drag.js';
+import { held, leverOf, TUNE, RISE } from './drag.js';
+import { aim, ray, screen } from './sun.js';
 import { point, tangent } from './flight.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,6 +51,9 @@ export function insertAt(n, room, w, fx) {
  */
 export function makeHand(layer, { size, card, target, on }) {
   let cards = new Map(), order = [], room = null, w = 0, down = true, enabled = false, raf = 0, last = 0, dirty = false;
+  // For the shadows (sun.js): where the layer is on the screen, the screen, and the shadows' height at rest (--z);
+  // read with the room, not at every frame.
+  let org = { left: 0, top: 0 }, S = null, Z = 0;
   // The hand going down or up: how far below its places (px), eased in time (a lerp of that length would start
   // too fast, as if the cards vanished).
   let slide = { from: 0, to: 0, t0: 0 };
@@ -98,7 +102,12 @@ export function makeHand(layer, { size, card, target, on }) {
     const h = w * 7 / 5;
     c.el.style.transform = `translate(${(c.x - w / 2).toFixed(2)}px,${(c.y - h / 2).toFixed(2)}px) rotate(${c.r.toFixed(3)}deg) scale(${c.s.toFixed(4)})`;
     c.tilt.style.transform = c.rx || c.ry ? `perspective(700px) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg)` : '';
-    c.sh.style.translate = `${(6 + 16 * c.lift).toFixed(2)}px ${(14 + 26 * c.lift).toFixed(2)}px`;
+    // Away from the sun where the card is, from higher as it rises; turned back into the card's own axes (the shadow
+    // is inside the turned card).
+    if (!S) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
+    const l = ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), z = Z * (1 + RISE * c.lift), a = -c.r * Math.PI / 180;
+    const ox = l.x * z, oy = l.y * z;
+    c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
     c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
   }
 
@@ -138,6 +147,8 @@ export function makeHand(layer, { size, card, target, on }) {
     }
     // Something changed during the frame (a card landed and the hand goes down): one more.
     raf = moving || dirty ? requestAnimationFrame(frame) : 0;
+    // All still: the Legendary molecules' shadows from where each card stands (once, not while they move).
+    if (!raf) for (const c of cards.values()) aim(c.el, { x: org.left + c.x, y: org.top + c.y });
   }
   const run = () => { dirty = true; if (!raf && room) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
@@ -272,6 +283,7 @@ export function makeHand(layer, { size, card, target, on }) {
     /** Measure the room (an element of the battle screen) and lay out `ids` (the hand: kept, new ones at the end). */
     set(roomEl, ids) {
       room = local(roomEl.getBoundingClientRect());
+      org = L(); S = null;
       w = cardWidth(room, size);
       // Down and still: down by as much as this room needs.
       if (down && !sliding(performance.now())) slide = { from: hideBy(), to: hideBy(), t0: 0 };

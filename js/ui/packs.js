@@ -9,6 +9,7 @@ import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal, swap, glowIn } from './reveal.js';
 import { grab } from './drag.js';
+import { aim } from './sun.js';
 
 let catalog = null;
 
@@ -101,13 +102,14 @@ function showIdle() {
     ? `${bigPackHTML(t('packs.band', { n: CARDS_PER_PACK }))}
 <div class="hint">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
     : `${bigPackHTML()}
-<div class="hint">${t('packs.none')}</div>`;
+<div class="hint"></div>`;
   if (html === idleHTML) return;
   idleHTML = html;
   stage().innerHTML = html;
   // Pressed and moved, the pack follows the finger and goes back when let go, without opening.
-  const p = $('bigPack');
-  packGrab = p && grab(p, { tilt: p.querySelector('.pack'), shade: p.querySelector('.pk-shade'), onSettle: () => { if (!res) showIdle(); } });
+  const p = stage().querySelector('.bigpack');
+  if (p) aim(p); // its shadow, from where it stands (sun.js)
+  packGrab = p?.id ? grab(p, { tilt: p.querySelector('.pack'), shade: p.querySelector('.pk-shade'), onSettle: () => { if (!res) showIdle(); } }) : null;
 }
 
 /** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */

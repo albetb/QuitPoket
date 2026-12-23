@@ -10,6 +10,7 @@ import { infoSheetHTML } from './cardinfo.js';
 import { deal, glowIn, still } from './reveal.js';
 import { rail } from './rail.js';
 import { turnShade, leave } from './flight.js';
+import { aimAll, shadeGrid } from './sun.js';
 
 let catalog = [];
 // Filters: within a row the selected buttons add up (OR), no button selected = no filter; the rows combine (AND).
@@ -56,7 +57,7 @@ export function render() {
   } else if (keys.length || gridKeys.length || !grid.firstChild) {
     grid.innerHTML = list.length ? list.map(c => tileHTML(g, c)).join('') : `<p class="empty">${t('album.empty')}</p>`;
   }
-  if (keys.join() !== gridKeys.join()) watchShine(grid);
+  if (keys.join() !== gridKeys.join()) { watchShine(grid); shadeGrid(grid, t => t.classList.contains('own')); }
   gridKeys = keys;
   if (open) renderCard();
 }
@@ -70,7 +71,7 @@ function tileHTML(g, c) {
   const n = g.coll[c.id] || 0;
   const inner = n ? cardHTML(c, { mode: 'flat' }) : missingHTML(c);
   const isNew = g.seen && c.id in g.seen;
-  return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${inner}</button>`;
+  return `<button class="tile${n ? ' own' : ''}" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${inner}</button>`;
 }
 
 // Card detail: a carousel over the cards the filters show (frozen while it is open), moved by hand (rail.js: your
@@ -168,6 +169,7 @@ function forgeAsk(c) {
 <div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn pri" data-act="craft">${t('craft.do')}</button></div>`;
   forgeGlow();
   $('forgeDlg').showModal();
+  aimAll($('forgeStage')); // its shadow, from where it stands (sun.js)
 }
 
 function forgeDo() {

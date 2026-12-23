@@ -9,6 +9,8 @@
 // (tests/drag.test.js); grab() runs it on an element, on its own translate, rotate and scale (they add to the
 // element's transform, so a CSS animation on transform keeps running).
 
+import { ray, screen } from './sun.js';
+
 export const TUNE = {
   follow: 26,       // how fast it closes on the finger (per second; lootislife: 18, here quicker under the finger)
   turn: 10,         // how fast the turn and the 3D lean reach their aim (per second)
@@ -79,14 +81,18 @@ export const settled = st => Math.hypot(st.x, st.y) < .3 && Math.hypot(st.vx, st
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOVE = 8; // px the finger moves before it is a drag and not a tap
 
+/** How much higher than at rest a thing is at the top of its lift, for its shadow (sun.js): 1 + RISE times its height. */
+export const RISE = 1.8;
+
 /**
  * Make `el` something to hold. `tilt`: the element inside it that leans in 3D (its own transform); `shade`: its
- * shadow (translate and opacity: from `base`, in px, it falls further and fades as it rises). onSettle: when it is
- * back home after a drag. While it is held or going home, el has the class "held". Returns { active() }: true while
- * held or going home (a redraw must not replace it then).
+ * shadow (translate and opacity: away from the sun where the thing is, sun.js, from its height at rest, the shade's
+ * --z, it falls further and fades as it rises). onSettle: when it is back home after a drag. While it is held or going
+ * home, el has the class "held". Returns { active() }: true while held or going home (a redraw must not replace it then).
  */
-export function grab(el, { tilt = null, shade = null, base = [6, 14], onSettle } = {}) {
+export function grab(el, { tilt = null, shade = null, onSettle } = {}) {
   let st = rest(), down = null, holding = false, raf = 0, last = 0, home = null, lever = { x: 0, y: 0 }, off = null, finger = null;
+  let z = 0, S = null; // the shade's height at rest and the screen, read when it is taken
   const t = still() ? { ...TUNE, maxTilt: 0, lean: 0, swing: 0, lift: 0, damping: 1 } : TUNE;
   el.style.touchAction = 'none';
 
@@ -96,7 +102,8 @@ export function grab(el, { tilt = null, shade = null, base = [6, 14], onSettle }
     el.style.scale = st.s.toFixed(4);
     if (tilt) tilt.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
     if (shade) {
-      shade.style.translate = `${(base[0] + 16 * st.lift).toFixed(2)}px ${(base[1] + 26 * st.lift).toFixed(2)}px`;
+      const h = z * (1 + RISE * st.lift), r = ray({ x: home.x + st.x, y: home.y + st.y }, S.w, S.h);
+      shade.style.translate = `${(r.x * h).toFixed(2)}px ${(r.y * h).toFixed(2)}px`;
       shade.style.opacity = (1 - .45 * st.lift).toFixed(3);
     }
   };
@@ -124,6 +131,7 @@ export function grab(el, { tilt = null, shade = null, base = [6, 14], onSettle }
     holding = true;
     const r = el.getBoundingClientRect();
     home = { x: r.left + r.width / 2 - st.x, y: r.top + r.height / 2 - st.y };
+    if (shade) { z = parseFloat(getComputedStyle(shade).getPropertyValue('--z')) || 0; S = screen(); }
     off = { x: down.x - (home.x + st.x), y: down.y - (home.y + st.y) };
     lever = leverOf(off, el.offsetWidth, el.offsetHeight);
     el.classList.add('held');

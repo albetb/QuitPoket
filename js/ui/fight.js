@@ -20,6 +20,7 @@ import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, statName } from './card.js';
 import { still, glowIn } from './reveal.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
+import { aimAll } from './sun.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
 
@@ -137,6 +138,8 @@ const box = to => to === 'pot' ? $('ftPot') : $(to === 'p' ? 'ftP' : 'ftE').pare
 
 /** A card on the field: the shadow under it, and the card floating over it. */
 const slotHTML = card => `<div class="ft-lift"><span class="ft-shade"></span><div class="ft-float">${card}</div></div>`;
+/** Put a card on the field in `slot`, its shadow away from the sun where it stands (sun.js). */
+const put = (slot, card) => { slot.innerHTML = slotHTML(card); aimAll(slot); };
 
 function nextTurn() {
   if (b.over) return end();
@@ -156,8 +159,8 @@ function nextTurn() {
   const pc = look(b.p[0]), ec = look(b.e[0]);
   // The slots back as they were, without fading back from the last result (win, lose, gone).
   for (const [id, side] of [['ftMe', 'me'], ['ftFoe', 'foe']]) { $(id).style.transition = 'none'; $(id).className = 'ft-slot ' + side; }
-  $('ftMe').innerHTML = slotHTML(cardHTML(pc));
-  $('ftFoe').innerHTML = slotHTML(cardHTML(ec, { mode: 'deal' }));
+  put($('ftMe'), cardHTML(pc));
+  put($('ftFoe'), cardHTML(ec, { mode: 'deal' }));
   void $('ftCards').offsetWidth;
   for (const id of ['ftMe', 'ftFoe']) $(id).style.transition = '';
   // Yours slides in from the left, the other's from the right, a moment later.
@@ -297,7 +300,7 @@ function pickPile(key, k) {
     $('ftAct').innerHTML = `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`;
     pin($('ftAct').querySelector('.ft-bars'));
     const land = () => {
-      $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
+      put($('ftMe'), cardHTML(look(id)));
       $('ftHoleMe').classList.add('full');
       later(150, () => foeCard(move.d));
       later(850, () => reveal(k));
@@ -372,7 +375,7 @@ function cpuHand() {
 /** The other's card dealt into its slot: face up when it attacks, face down when it defends (turned at the
  *  comparison). */
 function foeCard(id, up = false) {
-  $('ftFoe').innerHTML = slotHTML(cardHTML(look(id), { mode: up ? 'album' : 'deal' }));
+  put($('ftFoe'), cardHTML(look(id), { mode: up ? 'album' : 'deal' }));
   $('ftFoe').classList.toggle('up', up);
   deal($('ftFoe'), 1);
   // Its empty place goes once the card has slid in over it.
@@ -390,7 +393,7 @@ function onPlay() {
 function onArrive(key) {
   handKeys = handKeys.filter(k => k !== key);
   const id = keyId(key);
-  $('ftMe').innerHTML = slotHTML(cardHTML(look(id)));
+  put($('ftMe'), cardHTML(look(id)));
   $('ftHoleMe').classList.add('full');
   move.d = id;
   phase = 'reveal';

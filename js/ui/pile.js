@@ -8,6 +8,7 @@
 // lerp), the dragged card follows the finger with drag.js's physics. The place is the CSS `translate` (the coming up
 // and the flights of fight.js use `transform`), the lean of the dragged card is the `transform`. Only these move.
 import { held, leverOf, TUNE } from './drag.js';
+import { aim } from './sun.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPEED = 12;  // the pile closing on its places (per second, as the hand)
@@ -32,8 +33,13 @@ export function makePile(el, keys, { onOrder }) {
 
   /* As large as the room allows (the whole first card and a strip of each other), at the bottom. The card's insides
      are in cqw, so the strip is a fixed share of the card's width: measured once, on a card 100 px wide. */
+  // The pile's box on the screen, read in lay(): where each card stands, for its shadow (sun.js).
+  let R = null;
+  /** The cards' shadows (their drop-shadow, and the Legendary molecule's) from where they stand: when they stop. */
+  const light = () => { for (const c of cards.values()) aim(c.el, { x: R.left + R.width / 2 + c.x, y: R.top + c.y + h / 2 }); };
+
   function lay() {
-    const all = [...cards.values()], room = el.getBoundingClientRect();
+    const all = [...cards.values()], room = R = el.getBoundingClientRect();
     if (!all.length) return;
     const one = all[0].el;
     one.style.width = '100px';
@@ -87,6 +93,7 @@ export function makePile(el, keys, { onOrder }) {
       draw(c);
     }
     raf = moving ? requestAnimationFrame(frame) : 0;
+    if (!raf) light();
   }
   const run = () => { if (!raf && !gone) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
@@ -152,6 +159,7 @@ export function makePile(el, keys, { onOrder }) {
   el.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
   lay();
   for (const [key, to] of aims()) { const c = cards.get(key); c.y = to.y; c.el.style.zIndex = c.z = to.z; draw(c); }
+  light();
 
   return {
     /** A statistic was chosen: nothing moves any more (the cards go to the flights' layer, as they are). */

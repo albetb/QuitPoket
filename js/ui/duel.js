@@ -11,6 +11,7 @@ import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, rarityName, statName, watchShine, rarGem } from './card.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
+import { shadeGrid } from './sun.js';
 
 let catalog = [], byId = () => null, html = '';
 
@@ -157,10 +158,11 @@ function openDeck(i) {
     $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-pressed="${pick.has(c.id)}" aria-label="${esc(c.name)}">${cardHTML(c, { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span></button>`).join('');
     watchShine($('dkGrid'));
   } else {
-    for (const b of $('dkGrid').children) { b.setAttribute('aria-pressed', pick.has(+b.dataset.id)); b.hidden = false; }
+    for (const b of $('dkGrid').querySelectorAll(':scope>.tile')) { b.setAttribute('aria-pressed', pick.has(+b.dataset.id)); b.hidden = false; }
   }
   chips();
   deckState();
+  shade();
   $('deckDlg').showModal();
   openedAt = performance.now();
   $('dkGrid').scrollTop = 0;
@@ -200,12 +202,17 @@ function chips() {
 
 /** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */
 function filter() {
-  for (const b of $('dkGrid').children) {
+  for (const b of $('dkGrid').querySelectorAll(':scope>.tile')) {
     const c = byId(+b.dataset.id);
     b.hidden = !((!fIn || pick.has(c.id)) && (!fRar.size || fRar.has(c.rarity)) &&
       (!fStat.size || [...fStat].some(s => (c.stats[s] || 0) > 0)));
   }
+  shade();
 }
+
+/** The cards' shadows under the grid (sun.js): one under each card shown, not under a picked one (it is pressed
+ *  down, in the accent's glow). */
+const shade = () => shadeGrid($('dkGrid'), b => b.getAttribute('aria-pressed') !== 'true');
 
 function deckState() {
   const full = pick.size >= DECK_SIZE;
@@ -233,6 +240,7 @@ function toggleCard(b) {
   else return bump();
   b.setAttribute('aria-pressed', pick.has(id));
   deckState();
+  shade();
 }
 
 function askDelete() {

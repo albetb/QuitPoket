@@ -95,7 +95,7 @@
 @keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:12px 10px;margin:-4px -10px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .dkgrid::-webkit-scrollbar{display:none}
-.dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s}
+.dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;transition:transform .15s,opacity .2s}
 .dkgrid .tile .front{box-shadow:var(--fin)}
 .dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 80%,transparent);transform:scale(.95)}
 .dkgrid.full .tile[aria-pressed=false]>.tcard{opacity:.35}
@@ -172,13 +172,13 @@
 .ft-lift{position:relative}
 .ft-float{position:relative;animation:ftfloat 4.4s ease-in-out infinite}
 .ft-shade,.fl-shade{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
-.ft-shade{translate:5px 12px;transition:translate .3s,opacity .3s;animation:ftshade 4.4s ease-in-out infinite}
+.ft-shade{--z:120;transition:translate .3s,scale .3s,opacity .3s;animation:ftshade 4.4s ease-in-out infinite}
 .ft-slot.foe :is(.ft-float,.ft-shade){animation-delay:-2.2s}
 @keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(1.8deg) rotateY(-2.5deg) rotate(-.35deg)}50%{transform:perspective(900px) translateY(-4px) rotateX(-1.8deg) rotateY(2.5deg) rotate(.35deg)}}
-@keyframes ftshade{50%{transform:translate(2px,3.5px) scale(.965)}}
+@keyframes ftshade{50%{transform:translate(calc(var(--sx) * var(--z) * .3px),calc(var(--sy) * var(--z) * .3px)) scale(.965)}}
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
-.ft-slot.win .ft-shade{translate:10px 22px;opacity:.8}
-.ft-slot.lose .ft-shade{translate:3px 7px}
+.ft-slot.win .ft-shade{--z:220;opacity:.8}
+.ft-slot.lose .ft-shade{--z:70}
 :is(.ft-slot,.fl).win .tcard .front{box-shadow:var(--fin),0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
 /* the grey is on the card's face, not on the slot: on the slot it held the floating card (ftfloat) and the filter was
    applied again at every frame for as long as the card stayed grey */
@@ -231,7 +231,7 @@
    screen (Web Animations on transform, fight.js). */
 .ft.pile .ft-cards{display:none}
 .pl{position:relative;flex:1;min-height:0}
-.pl-c{position:absolute;left:50%;top:0;translate:-50% 0;filter:drop-shadow(0 6px 10px var(--sh));transform-origin:50% 50%;touch-action:none;-webkit-user-select:none;user-select:none;will-change:transform,translate}
+.pl-c{--z:60;position:absolute;left:50%;top:0;translate:-50% 0;filter:drop-shadow(calc(var(--sx) * var(--z) * 1px) calc(var(--sy) * var(--z) * 1px) 10px var(--sh));transform-origin:50% 50%;touch-action:none;-webkit-user-select:none;user-select:none;will-change:transform,translate}
 /* dragged (ui/pile.js): its buttons neither pressed nor focused-looking while it moves */
 .pl-c.held{cursor:grabbing}
 .pl-c.held .pl-s{transform:none}
@@ -252,7 +252,7 @@
 .hd-c .tcard{--w:100%}
 .hd-c .tcard:not(.r-4) .front{box-shadow:var(--fin)}
 .hd-tilt{position:relative}
-.hd-sh{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
+.hd-sh{--z:130;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
 /* defence: the card's value in the statistic attacked, over the top of the card (not part of it): green if it wins the
    turn, grey if it ties (the pot), red if it loses; the same pill as the values under the cards played (.ft-val) */
 .hd-val{position:absolute;left:50%;top:-14px;z-index:2;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;color:#fff;box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both;pointer-events:none}

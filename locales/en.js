@@ -73,7 +73,6 @@ export default {
   'packs.band': '{n} cards',
   'packs.tapOpen': 'Tap to open',
   'packs.openMany': 'Open {n} packs',
-  'packs.none': 'No packs to open.',
   'packs.step': 'Card {i} of {n}',
   'packs.stepMany': 'Pack {p} of {np} · Card {i} of {n}',
   'packs.nextCard': 'Next card',

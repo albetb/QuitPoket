@@ -8,9 +8,12 @@
 //
 // The row (`track`) moves with transform only; its parent clips it sideways (overflow-x: clip), so a carried card
 // may rise and turn over what is above and below it; onHold(true) lets the page uncut it above that too (the sheet).
-// The shadow is the card's sibling: it follows the card's rise, turn and size, falling further as it is lifted.
-import { held, back, rest, settled, leverOf, TUNE } from './drag.js';
+// The shadow is the card's sibling: it follows the card's rise, turn and size, falling further as it is lifted. Every
+// shadow falls away from the sun (sun.js), so it turns as its card goes along the row: written every frame on the
+// shadows near the middle while the row moves, and given to the CSS (aim) when it stops.
+import { held, back, rest, settled, leverOf, TUNE, RISE } from './drag.js';
 import { lean } from './card.js';
+import { aim, ray, grow, screen } from './sun.js';
 
 const MOVE = 8;          // px before a press is a swipe and not a tap
 const NEXT = .22;        // share of a slide's step that moves on to the next one
@@ -30,7 +33,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function rail(track, { carry, onChange, onHold }) {
   let pos = 0, vel = 0, idx = 0, raf = 0, last = 0;
   let down = null, mode = 'idle', base = 0, finger = null, fvx = 0, prev = null;
-  let card = null, shade = null, art = null, st = rest(), lever = { x: 0, y: 0 };
+  let card = null, shade = null, art = null, st = rest(), lever = { x: 0, y: 0 }, ci = 0;
   const quiet = still();
   const tune = quiet ? { ...CARRY, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : CARRY;
 
@@ -40,10 +43,22 @@ export function rail(track, { carry, onChange, onHold }) {
   // (271.4 read as 272) put card i off centre by i times the rounding (60 px near the end of the collection).
   // Read once (on pressing, on go(), after a resize) and not at every frame: read just after the row's transform was
   // written, offsetLeft made the browser redo the style in the middle of each frame.
-  let gap = 0;
-  const measure = () => { const s = slides(), n = s.length; return gap = n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1; };
+  // With it, where the middle slide's centre is on the screen (`mid`), and the shadows' height at rest (`Z`, their
+  // --z), for the light (sun.js).
+  let gap = 0, mid = null, Z = 0;
+  const measure = () => {
+    const s = slides(), n = s.length, c = track.parentElement.getBoundingClientRect(), r = s[0]?.getBoundingClientRect();
+    mid = { x: c.left + c.width / 2, y: r ? r.top + r.height / 2 : c.top + c.height / 2 };
+    return gap = n > 1 ? (s[n - 1].offsetLeft - s[0].offsetLeft) / (n - 1) : 1;
+  };
   const step = () => gap || measure();
   addEventListener('resize', () => { gap = 0; });
+  // The sheet coming up moved the row: measured again where it stands, and its shadows aimed from there.
+  track.closest('dialog')?.addEventListener('animationend', e => {
+    if (e.target !== e.currentTarget) return;
+    gap = 0;
+    if (mode === 'idle') place();
+  });
   // The panel of an Epic or Legendary card, whose molecule leans (parallax, card.js lean()).
   const artOf = el => el?.querySelector(':is(.r-3,.r-4) .c-art') || null;
   // A slide off the middle is seen sideways, as by an eye in front of the middle: 14 degrees a slide.
@@ -54,14 +69,23 @@ export function rail(track, { carry, onChange, onHold }) {
   // carried one how it leans (card.css).
   const place = () => {
     track.style.transform = `translateX(${(-pos).toFixed(2)}px)`;
-    if (quiet) return;
-    const s = slides(), d = step(), at = Math.round(pos / d);
+    const s = slides(), d = step(), at = Math.round(pos / d), S = screen(), idle = mode === 'idle' && !down;
     for (let k = Math.max(0, at - 2); k <= Math.min(s.length - 1, at + 2); k++) {
+      // The light where the slide is now: its shadow (but the carried card's, drawCard()) and its molecule's.
+      const p = { x: mid.x + k * d - pos, y: mid.y }, light = ray(p, S.w, S.h), sh = s[k].querySelector(':scope>.cv-shade');
+      if (sh && sh !== shade) {
+        if (idle) { aim(s[k], p); sh.style.translate = ''; }
+        else {
+          Z ||= parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0;
+          sh.style.translate = `${(light.x * Z).toFixed(2)}px ${(light.y * Z).toFixed(2)}px`;
+        }
+      }
+      if (quiet) continue;
       const a = artOf(s[k]);
       if (!a) continue;
       // The carried card leans too, as it is held (its 3D lean).
       const mine = a === art, v = clamp((k * d - pos) / d, -1.5, 1.5);
-      lean(a, mine ? st.rx : 0, v * VIEW + (mine ? st.ry : 0));
+      lean(a, mine ? st.rx : 0, v * VIEW + (mine ? st.ry : 0), light);
     }
   };
   const drawCard = () => {
@@ -71,9 +95,11 @@ export function rail(track, { carry, onChange, onHold }) {
     card.style.scale = st.s.toFixed(4);
     card.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
     if (shade) {
-      shade.style.translate = `${(7 + 16 * st.lift).toFixed(2)}px ${(16 + 26 * st.lift + st.y).toFixed(2)}px`;
+      // Away from the sun where the card is (its slide, and up or down with the finger), from higher as it rises.
+      const S = screen(), h = Z * (1 + RISE * st.lift), r = ray({ x: mid.x + ci * step() - pos, y: mid.y + st.y }, S.w, S.h);
+      shade.style.translate = `${(r.x * h).toFixed(2)}px ${(r.y * h + st.y).toFixed(2)}px`;
       shade.style.rotate = card.style.rotate;
-      shade.style.scale = (.95 * st.s).toFixed(4);
+      shade.style.scale = (grow(Z) * st.s).toFixed(4);
       shade.style.opacity = (1 - .45 * st.lift).toFixed(3);
     }
   };
@@ -120,6 +146,8 @@ export function rail(track, { carry, onChange, onHold }) {
     else {
       card = c;
       shade = c.parentElement.querySelector('.cv-shade');
+      ci = +c.closest('.cv-slide').dataset.i;
+      if (shade) Z ||= parseFloat(getComputedStyle(shade).getPropertyValue('--z')) || 0;
       art = artOf(c.parentElement);
       card.closest('.cv-slide').classList.add('held');
       onHold?.(true);

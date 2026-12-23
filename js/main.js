@@ -14,6 +14,7 @@ import * as event from './ui/event.js';
 import * as duel from './ui/duel.js';
 import * as odds from './ui/odds.js';
 import * as sheet from './ui/sheet.js';
+import { aimAll, watchSun } from './ui/sun.js';
 
 const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album', sfida: 'tab.duel' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfida' };
@@ -64,6 +65,8 @@ function route() {
     if (state.setup.done && !state.setup.packsIntro && !$('packsIntroDlg').open) $('packsIntroDlg').showModal();
   }
   window.scrollTo(0, 0);
+  // The shadows of the tab's objects, from where they stand (sun.js): now that it is shown, before it slides in.
+  aimAll($('view-' + v));
   // After the page is drawn (the collection builds its grid above), so the first frame of the slide is not lost.
   tabMotion(from, v);
   showWeek();
@@ -116,6 +119,7 @@ async function boot() {
   await setupI18n();
   load();
   onChange(renderAll);
+  watchSun();
   tracker.init();
   settings.init({ toast: tracker.toast, onFirstSave: () => { location.hash = '#pacchetti'; keepData(); } });
   // The tracker needs no cards: draw it now instead of after the catalogue (125 kB) has arrived.

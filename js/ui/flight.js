@@ -7,9 +7,12 @@
 // turns smoothly turns the card smoothly; the more it has to turn, the longer the handles, so the arc widens to give
 // it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
 import { leanStyle } from './card.js';
+import { aim, ray, screen } from './sun.js';
 
 /** How long a card takes to fly into a deck, and a small one from the pot (ms). */
 export const FLY_MS = 640, MINI_MS = 480;
+// The height (px, sun.js) of a card leaving the field, as on it (.ft-shade); in the air it rises to 3.5 times that.
+const FL_Z = 120;
 // Perspective of the 3D tilts, in the card's own pixels.
 const PERSP = 700;
 
@@ -112,16 +115,19 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const side = Math.sign(b.x - a.x) || -1;
   const steps = samples(p, kind === 'lob' ? { n: 24, small, pop: .25 } : { small });
   const card = [], sh = [], lean = [], legend = !!node.matches?.('.r-4, .r-4 *') || !!node.querySelector?.('.r-4');
+  const S = screen(), z = kind === 'lob' ? FL_Z * .5 : FL_Z;
   for (const k of steps) {
     // In the air it leans back (its head into the deck) and rolls toward where it goes.
     const t = tf(k.x, k.y, k.r, k.s, 20 * k.lift, -16 * side * k.lift);
-    lean.push(leanStyle(legend, 20 * k.lift, -16 * side * k.lift));
+    // The sun's light where it is now (sun.js): its shadow, and the Legendary molecule's on it.
+    const light = ray({ x: a.x + k.x, y: a.y + k.y }, S.w, S.h);
+    lean.push(leanStyle(legend, 20 * k.lift, -16 * side * k.lift, light));
     const fadeIn = kind === 'lob' ? Math.min(1, k.u / .15) : alpha + (1 - alpha) * Math.min(1, k.u / .35);
     const opacity = Math.min(fadeIn, k.u > .86 ? 1 - (k.u - .86) / .14 : 1);
     card.push({ transform: t, opacity });
-    // The shadow falls down and right on the screen, further the higher the card: turned back into the card's own
-    // axes (it is inside the turned card), and in its own size, so a small card has a near shadow.
-    const off = rot({ x: 5 + 20 * k.lift, y: 12 + 30 * k.lift }, -k.r * Math.PI / 180);
+    // The shadow falls away from the sun, further the higher the card (sun.js): turned back into the card's own axes
+    // (it is inside the turned card), and in its own size, so a small card has a near shadow.
+    const h = z * (1 + 2.5 * k.lift), off = rot({ x: light.x * h, y: light.y * h }, -k.r * Math.PI / 180);
     sh.push({ transform: `translate(${off.x.toFixed(1)}px,${off.y.toFixed(1)}px)`, opacity: 1 - .6 * k.lift });
   }
   const opts = { duration: ms, delay, easing: 'linear', fill: 'backwards' };
@@ -149,18 +155,21 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
 // .rv-shade, reveal.js), given as the box holding it or as the lift itself. The shadow's place at rest is its own CSS
 // translate.
 const LIFT = '.ft-lift,.rv-lift';
-const parts = box => {
+// The shadow's place comes from the sun's light where the card is (sun.js): `aimed` takes it there first, for a card
+// just put down and about to come in (read before its animation moves it).
+const parts = (box, aimed = false) => {
   const lift = box.matches(LIFT) ? box : box.querySelector(LIFT), shade = lift?.querySelector('.ft-shade,.rv-shade');
+  if (lift && aimed) aim(lift);
   return lift && !still() ? { lift, shade, at: getComputedStyle(shade).translate } : null;
 };
-const along = (at, k) => at.split(' ').map(v => `${(parseFloat(v) * k).toFixed(1)}px`).join(' ');
+const along = (at, k) => (at === 'none' ? '0px' : at).split(' ').map(v => `${(parseFloat(v) * k).toFixed(1)}px`).join(' ');
 
 /**
  * A card dealt onto the field: it slides in from off the screen on its side (dir -1 left, 1 right), tilted in 3D and
  * high (its shadow far below), goes a little past its place, swings back and settles; the shadow comes in under it.
  */
 export function deal(slot, dir, delay = 0) {
-  const p = parts(slot);
+  const p = parts(slot, true);
   if (!p) return;
   const r = p.lift.getBoundingClientRect(), w = document.documentElement.clientWidth;
   const off = dir < 0 ? -(r.right + 40) : w - r.left + 40;
@@ -217,7 +226,7 @@ export function leave(box, dir = 1, then = () => {}) {
  * and a little turned, rises past its place toward you and settles, the shadow coming in under it.
  */
 export function rise(box, delay = 0) {
-  const p = parts(box);
+  const p = parts(box, true);
   if (!p) return;
   const k = (y, rr, s, rx, ry, offset, easing) => ({ transform: tf(0, y, rr, s, rx, ry), opacity: offset ? 1 : 0, offset, easing });
   p.lift.animate([
