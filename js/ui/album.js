@@ -6,7 +6,7 @@ import { craft, markSeen } from '../actions.js';
 import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, watchShine } from './card.js';
-import { filterBar } from './filters.js';
+import { filterBar, showTiles } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { deal, glowIn, liftHTML } from './reveal.js';
 import { still } from './drag.js';
@@ -37,25 +37,29 @@ export function render() {
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;
-  const list = visible(), keys = list.map(c => tileKey(g, c)), grid = $('agrid');
-  // Rebuilding 111 cards costs a full style and layout pass: skip it when nothing in the grid changed (the 30 s
-  // re-render, saves that don't touch the collection), and when the same cards are shown, redo only the tiles that
-  // changed (a card seen in the detail loses its "new" badge: one tile, not the grid behind the carousel).
-  if (keys.length && keys.length === gridKeys.length && keys.every((k, i) => idOf(k) === idOf(gridKeys[i]))) {
-    keys.forEach((k, i) => { if (k !== gridKeys[i]) grid.children[i].outerHTML = tileHTML(g, list[i]); });
-  } else if (keys.length || gridKeys.length || !grid.firstChild) {
-    grid.innerHTML = list.length ? list.map(c => tileHTML(g, c)).join('') : `<p class="empty">${t('album.empty')}</p>`;
-  }
+  // One tile for every card of the catalogue, in its order, then the text for when no card passes the filters.
+  // Rebuilding 111 cards costs a full style and layout pass: they are built once, then only the tiles that changed are
+  // redone (a card seen in the detail loses its "new" badge: one tile, not the grid behind the carousel).
+  const keys = catalog.map(c => tileKey(g, c)), grid = $('agrid');
+  if (!gridKeys.length) grid.innerHTML = catalog.map(c => tileHTML(g, c)).join('') + `<p class="empty">${t('album.empty')}</p>`;
+  else keys.forEach((k, i) => { if (k !== gridKeys[i]) grid.children[i].outerHTML = tileHTML(g, catalog[i]); });
   if (keys.join() !== gridKeys.join()) watchShine(grid);
   gridKeys = keys;
+  filterGrid();
   if (open) renderCard();
+}
+
+/** Show only the tiles of the cards the filters let through: a filter hides and shows, it never rebuilds a card. */
+function filterGrid() {
+  const grid = $('agrid'), on = new Set(visible());
+  showTiles(grid, [...grid.children].slice(0, catalog.length), (b, i) => on.has(catalog[i]));
+  grid.lastElementChild.hidden = on.size > 0;
 }
 
 // A grid tile depends only on the card, on whether you have it and on whether it is new: its key says so.
 // The card is flat (front only, no 3D turn): a grid card never turns, and its back (the description) and the 3D
 // were laid out and painted for nothing at every opening of the tab.
 const tileKey = (g, c) => `${c.id}:${(g.coll[c.id] || 0) > 0 ? 1 : 0}:${g.seen && c.id in g.seen ? 1 : 0}`;
-const idOf = k => k.slice(0, k.indexOf(':'));
 function tileHTML(g, c) {
   const n = g.coll[c.id] || 0;
   const inner = n ? cardHTML(c, { mode: 'flat' }) : missingHTML(c);
@@ -210,13 +214,14 @@ function forgeTap() {
 export function init(cat) {
   catalog = cat;
   $('alDust').innerHTML = ICONS.dust + '<span> 0</span>';
-  bar = filterBar($('fBar'), { tick: t('album.owned'), change: render });
+  bar = filterBar($('fBar'), { tick: t('album.owned'), change: filterGrid });
   const dlg = $('cardDlg');
   $('agrid').addEventListener('click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const id = +b.dataset.id;
     deck = visible();
     const i = deck.findIndex(c => c.id === id);
+    if (i < 0) return; // filtered out by a tap whose filter is not drawn yet (filters.js)
     buildTrack(i);
     dlg.showModal();
     row.go(i, false);

@@ -55,13 +55,13 @@ function renderPill() {
   p.style.setProperty('--rc', tierColor(m));
 }
 
-/** The Sunday packs for every average, the user's row coloured. */
+/** The Sunday packs for every average: each row has its colour on the left edge, the user's is all tinted. */
 function openBonus() {
   const m = state.cfg.base;
   $('bonusRows').innerHTML = bonusRows().map(({ from, to, packs }) => {
     const range = to === null ? `${from}+` : from === to ? `${from}` : `${from}–${to}`;
     const mine = m >= from && (to === null || m <= to);
-    return `<tr${mine ? ` class="mine" style="--rc:${tierColor(m)}"` : ''}><td>${range}</td><td>${packs}</td></tr>`;
+    return `<tr${mine ? ' class="mine"' : ''} style="--rc:${tierColor(from)}"><td>${range}</td><td>${packs}</td></tr>`;
   }).join('');
   $('bonusDlg').showModal();
 }

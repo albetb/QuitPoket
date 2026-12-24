@@ -9,7 +9,7 @@ import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, watchShine, rarGem } from './card.js';
-import { filterBar } from './filters.js';
+import { filterBar, showTiles } from './filters.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 import { shadeGrid } from './sun.js';
@@ -208,6 +208,7 @@ function openDeck(i) {
   all.forEach((b, k) => {
     b.setAttribute('aria-pressed', pick.has(+b.dataset.id));
     b.hidden = false;
+    b.classList.remove('now', 'late'); // left by a filter (showTiles)
     b.classList.toggle('wait', k >= FIRST);
   });
   fillTiles(all.slice(0, FIRST));
@@ -246,10 +247,7 @@ function renameEnd() {
 
 /** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */
 function filter() {
-  for (const b of allTiles()) {
-    const c = byId(+b.dataset.id);
-    b.hidden = !bar.match(c, pick.has(c.id));
-  }
+  showTiles($('dkGrid'), allTiles(), b => { const c = byId(+b.dataset.id); return bar.match(c, pick.has(c.id)); }, true);
   shade();
   fillNow();
 }

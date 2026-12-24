@@ -17,6 +17,11 @@ paths:
   fotogramma a partire da quella che si guarda (`fillStep`). Impaginarle tutte insieme rallentava anche le aperture
   con le carte già pronte (24/12/2026). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro
   né il 3D del giro (impaginati e disegnati per niente). Il disegno delle molecole è in cache (`moleculeSVG`).
+  I filtri non rifanno le carte: nascondono le caselle (`hidden`), dopo che il pulsante toccato è stato disegnato
+  (`changed()` in `ui/filters.js`). `showTiles()` disegna subito solo le carte sullo schermo (`.now`) e le altre due righe
+  a fotogramma (`.late`): da solo `content-visibility:auto` ne disegnava 36 invece di 12, vuote per un fotogramma. Provato e scartato (24/12/2026): tenere le caselle nascoste fuori
+  schermo già impaginate. Con `content-visibility:auto` tornano vuote per un fotogramma, e `visibility:hidden`
+  ricalcola lo stile di ogni elemento delle carte.
   Il carosello del dettaglio all'apertura disegna solo la carta e le due vicine, le altre dopo l'apertura.
   Misurato (22/12/2026, 111 carte piatte): il costo è stile + impaginazione, e conta più *come* sono scritti gli stili
   che quanti elementi ci sono. **Una dichiarazione lunga che contiene `var()` si rianalizza per ogni elemento**:

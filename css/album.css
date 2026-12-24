@@ -46,6 +46,11 @@
 .miss b{font:900 16cqw/1 Nunito,sans-serif;opacity:.55}
 .miss>svg{position:absolute;width:56%;opacity:.12}
 .tile{position:relative;padding:0;display:block;width:100%}
+/* After a filter (showTiles() in ui/filters.js): the cards on the screen drawn at once, the others a few at a time.
+   No scroll anchoring: showTiles() counts on the scroll staying where it is. */
+:is(.agrid,.dkgrid){overflow-anchor:none}
+:is(.agrid,.dkgrid)>.tile.now>:is(.tcard,.miss){content-visibility:visible}
+:is(.agrid,.dkgrid)>.tile.late>:is(.tcard,.miss){content-visibility:hidden}
 /* Off-screen grid cards skip style, layout and paint (111 cards made every opening of a sheet slow).
    That clips what a card draws outside itself, so in the grid its drop shadow sits on the card's own box
    (never clipped); the badges are outside the card, in the tile. */

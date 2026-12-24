@@ -80,8 +80,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - La media si sceglie **una volta sola**, al primo avvio (da 0 a 99, `MAX_BASE`), nella stessa card di prezzo, sigarette per
   pacchetto (al massimo 999, `MAX_PER_PACK`) e "Conta a partire dal". Dopo il primo avvio non compare più nelle impostazioni: si vede nel Tracker,
   in una pill nella casella "Media", sulla riga della scritta, a destra (solo il numero, es. "12"; la scritta "Media" si rimpicciolisce per farle spazio), tinta col colore della rarità della sua fascia:
-  0 Leggendaria, 1–5 Epica, 6–10 Rara, 11–20 Non comune, 21+ Comune. Toccandola si apre la tabella dei pacchetti
-  della domenica per ogni media, con la riga della media attuale colorata.
+  0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. Toccandola si apre la tabella dei pacchetti
+  della domenica per ogni media: ogni riga ha sul lato sinistro un bordo spesso e arcuato del colore della sua fascia, e la riga della media attuale è tutta colorata.
 - **Ogni domenica** si apre una finestra che resta finché non si sceglie:
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
     media e quello della media reale della settimana arrotondata per difetto (0,9 vale 0): chi dichiara 0 e ne
@@ -352,8 +352,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   simbolo e nome di ogni voce; una voce scelta ha tutta la riga in un riquadro della tinta d'accento con un bordo
   sottile, un rettangolo ad angoli arrotondati e non una pillola (niente cerchio, nome d'accento o spunta); niente voce "Tutte" (senza
   nulla scelto si vede tutto) e niente freccia sul pulsante. Il menu resta aperto mentre scegli più voci di fila, e
-  la griglia si aggiorna subito; si chiude toccando di nuovo il pulsante o fuori dal menu (quel tocco chiude e basta:
-  non apre una carta né cambia tab). Dentro un menu le voci si sommano (Comune o Rara; Cancro o Cuore), i tre filtri
+  la griglia si aggiorna subito; si chiude toccando di nuovo il pulsante, un altro
+  pulsante della riga (che fa anche il suo lavoro: apre il suo menu, o mette e toglie la spunta) o fuori dalla riga
+  (quel tocco chiude e basta: non apre una carta né cambia tab). Dentro un menu le voci si sommano (Comune o Rara; Cancro o Cuore), i tre filtri
   si combinano (Ottenute e Rare e con Cancro). Un pulsante attivo ha l'anello d'accento sulla sua tinta (come il mazzo
   scelto) e al posto del nome mostra i simboli scelti (rarità nel loro colore, icone delle statistiche), uno a fianco
   all'altro a 2 px; se non ci stanno si avvicinano, quello di destra sopra quello di sinistra, senza pillole. Gli

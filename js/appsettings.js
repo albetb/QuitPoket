@@ -67,8 +67,9 @@ export const HAND_TURNS = 20;       // after this many turns the side with more 
 export const HAND_SIZE = 3;         // cards in hand
 
 // ---- Average pill colour (ui/tracker.js) ----
-// [highest average, rarity index whose colour it takes], from the lowest; null = any higher average.
-export const BASE_TIERS = [[0, 4], [5, 3], [10, 2], [20, 1], [null, 0]];
+// [highest average, rarity index whose colour it takes], from the lowest; null = any higher average. The limits must
+// be among those of WEEK_BONUS: each row of the Sunday table has one colour.
+export const BASE_TIERS = [[0, 4], [3, 3], [10, 2], [20, 1], [null, 0]];
 
 // ---- Savings with a starting average of 0 (stats.savings) ----
 // Who starts at 0 has no spending to compare with: the savings are a simulation of this many a day
