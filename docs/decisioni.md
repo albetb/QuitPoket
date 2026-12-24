@@ -273,7 +273,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   del colore d'accento (rosso quando sono al massimo) con il loro numero a sinistra dei quadratini.
   Senza pacchetti da aprire, se lo schermo è troppo basso per il pacchetto grigio (a riposo), questo non viene
   tagliato: resta intero e fluttua davanti alla card del timer, sopra di lui.
-  **Il pacchetto esplode, non si strappa**: al tocco si gonfia, trema e si crepa di luce (circa 0,6 s), poi vola in
+  **Il pacchetto esplode, non si strappa**: al tocco si gonfia, trema e si rompe in schegge irregolari, con la
+  luce nelle fessure (mai linee disegnate sopra; circa 0,6 s), poi vola in
   schegge e la prima carta esce dall'esplosione.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
   Con **almeno 10 pacchetti da aprire**, sotto il pacchetto c'è "Apri 10 pacchetti" (`OPEN_MANY`): i 10 pacchetti
@@ -285,7 +286,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Il pulsante info (probabilità) in alto **svanisce gradualmente** quando si apre un pacchetto e ricompare allo stesso
   modo quando si torna al pacchetto da aprire (dopo il riepilogo).
   Una **Leggendaria** non si gira subito: al tocco lo schermo si fa buio, la carta si solleva e le scintille vengono
-  risucchiate; a tre battiti il retro si crepa d'oro (in tutto circa 1,8 s, tocchi ignorati), poi lampo, il retro va in
+  risucchiate; a tre battiti il retro si rompe in schegge con la luce d'oro nelle fessure (in tutto circa 1,8 s, tocchi ignorati), poi lampo, il retro va in
   frantumi e la carta piomba al suo posto. Dietro restano dei raggi d'oro che girano finché non si passa avanti.
   Le **Epiche e Leggendarie** appena girate hanno un alone che pulsa e lievi scintilline nel colore della rarità
   intorno ai bordi (non sopra la molecola). Con "riduci animazioni" del telefono gli effetti non ci sono.

@@ -5,18 +5,19 @@ import { buzz } from '../util.js';
 import { t } from '../i18n.js';
 import { cardHTML, rarityName, cover as coverHTML } from './card.js';
 import { rise, emerge, slam, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE, SLAM_MS, SLAM_AT } from './flight.js';
-import { rnd, shatter, cracks, piecesOf, throwPieces, throwBits, ring, kick, hold, release, uncut, layerOver } from './burst.js';
+import { rnd, shatter, breakUp, piecesOf, throwPieces, throwBits, ring, kick, hold, release, uncut, layerOver, BUILD_AT } from './burst.js';
 import { still } from './drag.js';
 
 export const EPIC = 3, LEGEND = 4;
 const fx = (cls, color, items) => `<span class="fx ${cls}" style="--c:${color}" aria-hidden="true">${items.join('')}</span>`;
 
-// Gentle twinkles around the edges of a just revealed card, so they do not cover the molecule.
+// Gentle twinkles around the edges of a just revealed card, so they do not cover the molecule. They
+// stand still around it, so they wait until it has turned.
 function twinkles(color, n) {
   return fx('twinkle', color, Array.from({ length: n }, () => {
     const side = Math.floor(Math.random() * 4), along = rnd(-4, 104), off = rnd(-7, 9);
     const [x, y] = [[along, off], [100 - off, along], [along, 100 - off], [off, along]][side];
-    return `<i style="--x:${x}%;--y:${y}%;--s:${rnd(7, 15).toFixed(1)}px;--d:${rnd(1.8, 2.9).toFixed(2)}s;--t:${rnd(0, 2.6).toFixed(2)}s"></i>`;
+    return `<i style="--x:${x}%;--y:${y}%;--s:${rnd(7, 15).toFixed(1)}px;--d:${rnd(1.8, 2.9).toFixed(2)}s;--t:${rnd(.4, 3).toFixed(2)}s"></i>`;
   }));
 }
 
@@ -99,7 +100,7 @@ function backdrop(el, r) {
 
 /**
  * Legendary charge-up on the card element `el`: the screen goes dark, the card rises and sparks are drawn into it; at
- * each of three beats it jolts, a ring of light opens and its back cracks further, gold coming out; it trembles, then
+ * each of three beats it jolts, a ring of light opens and more of its back comes apart, gold light coming through; it trembles, then
  * a flash, and the back flies to pieces (burst.js). Then `then()`: the caller shows the card's front.
  * `card`: what it is, its front is drawn once ahead.
  * Returns stop(): the stage was closed, nothing more happens. Nor does it if `el` left the page meanwhile.
@@ -113,14 +114,6 @@ export function chargeUp(el, card, then) {
   // The glow grows: a small aura and a wide halo, both drawn once, fade in one after the other (an animated box-shadow
   // would be drawn again at every frame).
   fxl.innerHTML = '<span class="aura"></span><span class="aura halo"></span>' + sparks('gather', c, 34, 230, .8, 1);
-  // The back's cracks, and its pieces, along the same lines, ready for the blast.
-  const s = shatter(w, h, { n: 9 }), lines = cracks(s, w, h), cover = el.querySelector('.cover'), heat = document.createElement('span');
-  const pieces = piecesOf(s, w, h, `<span class="tcard flat">${coverHTML().replace('face b', 'face')}</span>`);
-  heat.className = 'bx-heat';
-  cover.style.setProperty('--c', c);
-  cover.append(heat, ...lines);
-  lines.forEach((l, i) => l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 70, delay: BEATS[i], fill: 'both' }));
-  heat.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(.5)', opacity: .55, offset: .7 }, { transform: 'scale(1.5)', opacity: 1 }], { duration: LEGEND_MS, easing: 'ease-in', fill: 'both' });
   BEATS.forEach((at, i) => ring(fxl, w * (1.7 + i * .45), { ms: 520, delay: at }));
   // The card and the light around it move as one.
   const k = (ms, y, rot, scale, x = 0) => ({ transform: `translate(${x}px,${y}px) rotate(${rot}deg) scale(${scale})`, offset: ms / LEGEND_MS });
@@ -130,26 +123,45 @@ export function chargeUp(el, card, then) {
     k(b2 + 230, -12, -.8, 1.05), k(b3, -13, 0, 1.05), k(b3 + 60, -16, -4, 1.17), ...shaking, k(LEGEND_MS, -14, 0, .98)];
   const moving = [el, fxl].map(e => e.animate(frames, { duration: LEGEND_MS, fill: 'both' }));
   buzz([0, b1, 40, b2 - b1 - 40, 60, b3 - b2 - 60, 80, 120, ...Array(6).fill([25, 25]).flat()]);
-  // The blast, made now and set off then (burst.js hold): the back's pieces, sparks, a ring, and one more as it lands, the
-  // flash over them.
-  const l = layerOver(r, host), f = document.createElement('div');
-  l.style.setProperty('--c', c);
-  l.innerHTML = sparks('burst', c, 26, 260, 1.1);
-  ring(l, w * 3.2, { ms: 700 });
-  throwPieces(l, pieces, { far: w * 1.25, fall: h * .8, ms: 1200 });
-  throwBits(l, 18, [c, '#fff', `color-mix(in srgb,${c} 55%,#fff)`], { far: w * 1.3, fall: h * 1.1, ms: 1700 });
-  ring(l, w * 2.6, { ms: 560, delay: LAND_MS });
-  f.className = 'flash'; f.style.setProperty('--c', c);
-  l.append(f);
-  hold(l);
-  // The card's front too is drawn a first time now, unseen (turned away, the browser does not draw it): that first time
-  // was most of the hole at the blast.
-  const ahead = layerOver(r, host, 'wait');
-  ahead.innerHTML = cardHTML(card, { mode: 'flat' });
-  const clean = () => { moving.forEach(a => a.cancel()); fxl.remove(); ahead.remove(); heat.remove(); lines.forEach(l => l.remove()); };
+  // The rest a moment later, the card already moving.
+  const cover = el.querySelector('.cover'), t0 = performance.now();
+  let broken = null, l = null, ahead = null, blow = null;
+  const blast = () => {
+    // The blast, made in a quiet moment of the charge and set off at its end (burst.js hold): the back's pieces, sparks, a ring, and one more as it lands, the
+    // flash over them.
+    l = layerOver(r, host);
+    const f = document.createElement('div');
+    l.style.setProperty('--c', c);
+    l.innerHTML = sparks('burst', c, 26, 260, 1.1);
+    ring(l, w * 3.2, { ms: 700 });
+    throwPieces(l, blow(), { far: w * 1.25, fall: h * .8, ms: 1200 });
+    throwBits(l, 18, [c, '#fff', `color-mix(in srgb,${c} 55%,#fff)`], { far: w * 1.3, fall: h * 1.1, ms: 1700 });
+    ring(l, w * 2.6, { ms: 560, delay: LAND_MS });
+    f.className = 'flash'; f.style.setProperty('--c', c);
+    l.append(f);
+    hold(l);
+    // The card's front too is drawn a first time now, unseen (turned away, the browser does not draw it): that first time
+    // was most of the hole at the blast.
+    ahead = layerOver(r, host, 'wait');
+    ahead.innerHTML = cardHTML(card, { mode: 'flat' });
+  };
+  let build = setTimeout(() => {
+    // The back coming apart, and the same pieces again, ready for the blast.
+    const s = shatter(w, h, { n: 20 }), since = performance.now() - t0, heat = document.createElement('span');
+    const copy = `<span class="tcard flat">${coverHTML().replace('face b', 'face')}</span>`, corners = '5.5%/3.93%';
+    blow = () => piecesOf(s, w, h, copy, corners);
+    heat.className = 'bx-heat';
+    cover.style.setProperty('--c', c);
+    cover.style.overflow = 'visible'; // the loose pieces stand a little out of the card
+    broken = breakUp(cover, s, w, h, copy, { ms: LEGEND_MS, beats: BEATS, radius: corners, since });
+    broken.append(heat);
+    heat.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(.5)', opacity: .25, offset: .75 }, { transform: 'scale(1.4)', opacity: 1 }], { duration: LEGEND_MS, delay: -since, easing: 'ease-in', fill: 'both' });
+    build = setTimeout(blast, 420);
+  }, BUILD_AT);
+  const clean = () => { moving.forEach(a => a.cancel()); fxl.remove(); ahead?.remove(); broken?.remove(); cover.style.overflow = ''; };
   const timer = setTimeout(() => {
     clean();
-    if (!el.isConnected) { l.remove(); back.remove(); return then(false); }
+    if (!el.isConnected) { l?.remove(); back.remove(); return then(false); }
     then(true);
     back.blast();
     release(l);
@@ -159,7 +171,7 @@ export function chargeUp(el, card, then) {
     setTimeout(() => { if (el.isConnected) kick(stage, 7); }, LAND_MS);
     setTimeout(() => l.remove(), 1800);
   }, LEGEND_MS);
-  return () => { clearTimeout(timer); clean(); l.remove(); back.remove(); };
+  return () => { clearTimeout(build); clearTimeout(timer); clean(); l?.remove(); back.remove(); };
 }
 
 /** A just turned Epic or Legendary: pulsing aura and twinkles in the rarity colour. */
@@ -167,7 +179,8 @@ export function shine(el, card) {
   if (card.rarity < EPIC || still()) return;
   const color = RARITIES[card.rarity].color;
   el.style.setProperty('--c', color);
-  if (!el.querySelector('.aura')) el.insertAdjacentHTML('afterbegin', '<span class="aura" aria-hidden="true"></span>');
+  // In the part that turns, under the faces: the light turns with the card.
+  if (!el.querySelector('.aura')) el.querySelector('.in').insertAdjacentHTML('afterbegin', '<span class="aura" aria-hidden="true"></span>');
   el.classList.add('shine');
   el.insertAdjacentHTML('beforeend', twinkles(color, card.rarity === LEGEND ? 14 : 9));
 }

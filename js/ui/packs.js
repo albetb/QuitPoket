@@ -8,7 +8,7 @@ import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal, swap, glowIn } from './reveal.js';
-import { explode, pop } from './burst.js';
+import { explode, pop, warmUp } from './burst.js';
 import { grab, still } from './drag.js';
 import { aim, SUN } from './sun.js';
 import { roll, stop } from './roll.js';
@@ -126,6 +126,7 @@ function showIdle() {
   const p = stage().querySelector('.bigpack');
   if (p) aim(p); // its shadow, from where it stands (sun.js)
   packGrab = p?.id ? grab(p, { tilt: p.querySelector('.pack'), shade: p.querySelector('.pk-shade'), sun: SUN.pack, rise: PACK_RISE, onSettle: () => { if (!res) showIdle(); } }) : null;
+  if (packGrab && !still()) setTimeout(() => { if (!res) warmUp(p.querySelector('.pack'), packHTML(t('packs.band', { n: CARDS_PER_PACK }))); }, 500);
 }
 
 /** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */

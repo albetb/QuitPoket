@@ -88,12 +88,21 @@ export function samples(p, { n = 36, small = .25, pop = .08 } = {}) {
 }
 
 /**
- * When (u) the front of a card, `w` x `h` at full size, is all behind the round middle (radius `r`) of the box where `p`
- * ends: the last of its steps `ks` before its corners come out on the far side. What is past the box's centre can be cut
- * away from then on without a trace. 1 when they never come out.
+ * How far past the box's centre a card, `w` x `h` as it lands, has to go for its back corners too to be behind the
+ * round middle (radius `r`) of the box (0 when they are already).
  */
-export function hiddenAt(p, ks, w, h, r) {
-  const to = p[3], dir = norm({ x: to.x - p[2].x, y: to.y - p[2].y });
+export const beyond = (w, h, r) => Math.max(0, h / 2 - Math.sqrt(Math.max(0, r * r - w * w / 4)));
+
+// The mask is put on this many steps before it is needed: the card moves on the compositor and the mask may come a
+// frame or two late.
+const EARLY = 3;
+/**
+ * When (u) to cut away what is past the centre `to` of a box (its round middle: radius `r`) from a card, `w` x `h` at
+ * full size, flying along `p` (its steps: `ks`): a little before its corners come out on the far side, while all of its
+ * front is behind the box, so the cut is never seen. 1 when they never come out.
+ */
+export function hiddenAt(p, ks, w, h, r, to = p[3]) {
+  const dir = norm({ x: p[3].x - p[2].x, y: p[3].y - p[2].y });
   const inside = k => {
     // The card's corners from the box's centre: how far past it (f), and to the side (g).
     const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
@@ -109,7 +118,11 @@ export function hiddenAt(p, ks, w, h, r) {
     });
   };
   if (inside(ks.at(-1))) return 1;
-  return ks.findLast(inside)?.u ?? 1;
+  const last = ks.findLastIndex(inside);
+  if (last < 0) return 1;
+  let i = last;
+  while (i > 0 && last - i < EARLY && inside(ks[i - 1])) i--;
+  return ks[i].u;
 }
 
 /* ---- in the page ---- */
@@ -124,9 +137,9 @@ const tf = (x, y, r, s, rx = 0, ry = 0) =>
  * `onLand`. kind 'deck' (from the field) or 'lob' (from the pot). `alpha`: its opacity at the start (a losing card is
  * faded), back to full on the way. `cls`: classes of the flying card. `L`: the layer's rect, when already measured
  * (several flights at once: read after the first was put in the layer, it laid the page out again). Returns the time
- * it lands, from now (ms).
+ * it lands, from now (ms). `hides`: the box covers what goes into it (a deck's; the pot is only a number).
  */
-export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '', alpha = 1, L = layer.getBoundingClientRect(), onStart, onLand } = {}) {
+export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '', alpha = 1, hides = true, L = layer.getBoundingClientRect(), onStart, onLand } = {}) {
   const a = center(from), b = center(to);
   const el = document.createElement('div');
   el.className = 'fl ' + cls;
@@ -142,7 +155,12 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const ms = kind === 'lob' ? MINI_MS : FLY_MS;
   // It ends about as tall as the box it goes into, so it disappears behind it (the layer is under the scoreboard).
   const small = Math.min(1, to.height * 1.05 / from.height);
-  const p = kind === 'lob' ? lob(a, b) : intoDeck(a, b);
+  // It goes on past the box's centre until its back is behind the box too (its front is masked, below).
+  const curve = kind === 'lob' ? lob : intoDeck, r = to.height * .48;
+  let p = curve(a, b);
+  const d = norm({ x: p[3].x - p[2].x, y: p[3].y - p[2].y });
+  const more = hides ? beyond(from.width * small, from.height * small, r) : 0;
+  if (more) p = curve(a, { x: b.x + d.x * more, y: b.y + d.y * more });
   const side = Math.sign(b.x - a.x) || -1;
   const steps = samples(p, kind === 'lob' ? { n: 24, small, pop: .25 } : { small });
   const card = [], sh = [], lean = [], legend = !!node.matches?.('.r-4, .r-4 *') || !!node.querySelector?.('.r-4');
@@ -166,9 +184,9 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   shade.animate(sh, opts);
   // It arrives turned: its front corners would show past the box's far side. Once its front is all behind the box, what
   // is past the box's centre is cut away (a fixed mask, only for the last moments; just around the box, to keep it small).
-  const cut = hiddenAt(p, steps, from.width, from.height, to.height * .48);
+  const cut = hides ? hiddenAt(p, steps, from.width, from.height, r, b) : 1;
   if (cut < 1) {
-    const d = norm({ x: p[3].x - p[2].x, y: p[3].y - p[2].y }), R = to.height * 4, c = { x: b.x - L.left, y: b.y - L.top };
+    const R = to.height * 4, c = { x: b.x - L.left, y: b.y - L.top };
     const at = (f, g) => `${(c.x + d.x * f - d.y * g).toFixed(1)}px ${(c.y + d.y * f + d.x * g).toFixed(1)}px`;
     const clipPath = `polygon(${at(0, -R)},${at(0, R)},${at(-R, R)},${at(-R, -R)})`;
     mask.animate([{ clipPath }, { clipPath }], { duration: ms * (1 - cut) + 300, delay: delay + ms * cut });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { point, intoDeck, lob, samples, bezier, hiddenAt } from '../js/ui/flight.js';
+import { point, intoDeck, lob, samples, bezier, hiddenAt, beyond } from '../js/ui/flight.js';
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 // A card on the field and the two decks' boxes above it (a phone screen, in px).
@@ -37,12 +37,15 @@ test('flight: the front of a card is all behind the box for a moment before its 
   // The mask cuts what is past the box's centre from then on: only near the end, when the card is small.
   const check = (p, h, opts) => {
     const u = hiddenAt(p, samples(p, { ...opts, small: Math.min(1, 44 * 1.05 / h) }), h / 1.4, h, 44 * .48);
-    assert.ok(u > .75 && u < 1, `cut at ${u}`);
+    assert.ok(u > .7 && u < 1, `cut at ${u}`);
   };
   for (const to of [mine, theirs]) {
     for (const from of [card, { x: 280, y: 420 }]) for (const h of [150, 210, 260]) check(intoDeck(from, to), h);
     check(lob(pot, to), 36.4, { n: 24, pop: .25 });
   }
+  // Past the centre by this much, the back corners are on the edge of the box's round middle; a small card needs none.
+  const more = beyond(33, 46.2, 21);
+  assert.ok(near(Math.hypot(46.2 / 2 - more, 33 / 2), 21) && beyond(10, 14, 21) === 0);
   // A card that fits behind the box needs no mask.
   const p = intoDeck(card, mine);
   assert.equal(hiddenAt(p, samples(p, { small: .1 }), 150, 210, 21), 1);

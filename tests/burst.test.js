@@ -7,23 +7,25 @@ const W = 200, H = 280;
 const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 test('burst: the pieces cover the whole box, inside it, without overlaps', () => {
-  for (const opts of [{ n: 8 }, { n: 9 }, { n: 5, rings: 1 }]) for (let seed = 0; seed < 300; seed++) {
-    const s = shatter(W, H, { ...opts, rng: seeded(seed) });
-    assert.equal(s.pieces.length, opts.n * (opts.rings ?? 2));
-    for (const p of s.pieces) for (const q of p) assert.ok(q.x > -1e-6 && q.x < W + 1e-6 && q.y > -1e-6 && q.y < H + 1e-6);
+  for (const n of [6, 18, 24]) for (let seed = 0; seed < 300; seed++) {
+    const s = shatter(W, H, { n, rng: seeded(seed) });
+    assert.equal(s.pieces.length, n);
+    for (const p of s.pieces) for (const q of p.pts) assert.ok(q.x > -1e-6 && q.x < W + 1e-6 && q.y > -1e-6 && q.y < H + 1e-6);
     // Inside the box and as large as it all together: nothing is missing nor counted twice.
-    const area = s.pieces.reduce((a, p) => a + massOf(p).area, 0);
+    const area = s.pieces.reduce((a, p) => a + massOf(p.pts).area, 0);
     assert.ok(Math.abs(area - W * H) < 1e-3, `seed ${seed}: ${area}`);
   }
 });
 
-test('burst: the cracks run along the edges of the pieces', () => {
-  for (const opts of [{ n: 8 }, { n: 5, rings: 1 }]) {
-    const s = shatter(W, H, { ...opts, rng: seeded(7) }), id = (a, b) => [a, b].map(p => `${p.x},${p.y}`).sort().join('|');
-    const edges = new Set(s.pieces.flatMap(p => p.map((a, i) => id(a, p[(i + 1) % p.length]))));
-    assert.equal(s.cracks.length, 3);
-    for (const [a, b] of s.cracks.flat()) assert.ok(edges.has(id(a, b)));
+test('burst: two neighbours share the same broken edge, and the pieces go from the blow outward', () => {
+  const s = shatter(W, H, { rng: seeded(7) }), seen = new Map();
+  for (const p of s.pieces) for (const l of p.inner) {
+    const id = l.map(q => `${q.x},${q.y}`), k = [id.join('|'), [...id].reverse().join('|')].sort()[0];
+    seen.set(k, (seen.get(k) || 0) + 1);
   }
+  for (const n of seen.values()) assert.equal(n, 2);
+  for (let i = 1; i < s.pieces.length; i++) assert.ok(s.pieces[i].far >= s.pieces[i - 1].far);
+  assert.equal(s.pieces.at(-1).far, 1);
 });
 
 test('burst: a piece flies the way it is thrown, falls, and is gone at the end', () => {

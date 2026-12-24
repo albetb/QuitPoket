@@ -1,49 +1,96 @@
 // Things that blow up: the pack being opened (ui/packs.js) and the back of a Legendary card (reveal.js). The object
-// cracks, light coming through the cracks, then flies to pieces along those same cracks: each piece is a copy of the
-// object cut to the piece's shape, thrown in 3D away from where it broke, and falling.
+// really breaks: at each beat more of it, from where it was hit outward, comes apart in uneven splinters, each a copy of
+// the object cut to its shape, that move and turn a little away from each other. No crack is drawn: the cracks are the
+// gaps between the splinters, with the light inside coming through. Then the same splinters are thrown in 3D away
+// from where it broke, falling.
 //
-// The geometry is pure (tests/burst.test.js). In the page the pieces, the ring, the flash and the bits are put in a
-// fixed layer over everything (the stage scrolls: it would cut them) and moved with the Web Animations API, transform
-// and opacity only; each is drawn once. They are never made with "reduce motion" (the callers check still()).
+// The geometry is pure (tests/burst.test.js). In the page the thrown splinters, the ring, the flash and the bits are put
+// in a fixed layer over everything (the stage scrolls: it would cut them) and moved with the Web Animations API,
+// transform and opacity only; each is drawn once. Never made with "reduce motion" (the callers check still()).
 import { buzz } from '../util.js';
 
 export const rnd = (a, b, rng = Math.random) => a + rng() * (b - a);
 
+/** The straight edge from a to b as a broken one: its middle moved aside, then the middle of each half, and so on. */
+function jag(a, b, w, h, rng) {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (l < 15) return [a, b];
+  const k = Math.min(l * .1, 8) * rnd(-1, 1, rng), t = rnd(.3, .7, rng);
+  const m = { x: Math.max(0, Math.min(w, a.x + (b.x - a.x) * t - (b.y - a.y) / l * k)), y: Math.max(0, Math.min(h, a.y + (b.y - a.y) * t + (b.x - a.x) / l * k)) };
+  return [...jag(a, m, w, h, rng).slice(0, -1), ...jag(m, b, w, h, rng)];
+}
+
+/** A convex polygon cut in two by the line through `c` along the angle `a`. */
+function split(poly, c, a) {
+  const nx = -Math.sin(a), ny = Math.cos(a), side = p => (p.x - c.x) * nx + (p.y - c.y) * ny, one = [], two = [];
+  poly.forEach((v, k) => {
+    const u = poly[(k + 1) % poly.length], sv = side(v), su = side(u);
+    (sv <= 0 ? one : two).push(v);
+    if ((sv <= 0) !== (su <= 0)) { const t = sv / (sv - su), m = { x: v.x + (u.x - v.x) * t, y: v.y + (u.y - v.y) * t }; one.push(m); two.push(m); }
+  });
+  return [one, two];
+}
+
 /**
- * How a w × h box breaks: `n` cracks run from a point near its middle to its edges, each bending once on the way,
- * where another crack joins it to the next (not with `rings: 1`: n large pieces, for a small burst). Returns
- * { o: the point, pieces: [[{x, y}, …], …] (they cover the box, without overlaps), cracks: [first, second, third],
- * lists of lines in the order they open }.
+ * How a w × h box breaks, hit at a point `o` near its middle, into `n` splinters. As in a real break, a few long cracks
+ * run from the point to the edges, then the parts between them break across, each new crack stopping at the ones
+ * already there: sharp pieces, small near the point and larger away from it, with broken edges two neighbours share.
+ * Returns { o, pieces }, the pieces from the nearest to the point to the farthest: { pts: the outline, inner: the
+ * parts of it inside the box (not on its border), far: how far it is, 0..1 }. They cover the box, without overlaps.
  */
-export function shatter(w, h, { n = 8, rings = 2, rng = Math.random } = {}) {
-  const o = { x: w * rnd(.43, .57, rng), y: h * rnd(.4, .54, rng) }, step = Math.PI * 2 / n, a0 = rnd(0, step, rng);
-  const at = (a, k) => { // the point of the ray at angle `a`, a share `k` of the way to the edge
-    const c = Math.cos(a), s = Math.sin(a);
-    const d = Math.min(c > 0 ? (w - o.x) / c : c < 0 ? -o.x / c : Infinity, s > 0 ? (h - o.y) / s : s < 0 ? -o.y / s : Infinity);
-    return { x: o.x + c * d * k, y: o.y + s * d * k };
-  };
-  const rays = Array.from({ length: n }, (_, i) => {
-    const a = a0 + (i + rnd(-.25, .25, rng)) * step;
-    return { a, out: at(a, 1), mid: at(a + rnd(-.18, .18, rng) * step, rnd(.36, .58, rng)) };
+export function shatter(w, h, { n = 18, rng = Math.random } = {}) {
+  const o = { x: w * rnd(.4, .6, rng), y: h * rnd(.36, .54, rng) }, R = Math.hypot(w, h) / 2;
+  // The long cracks: at most 5, never two of them more than half a turn apart (the parts between are convex).
+  const rays = Math.min(5, n), step = Math.PI * 2 / rays, a0 = rnd(0, step, rng), turn = a => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const angles = Array.from({ length: rays }, (_, i) => a0 + (i + rnd(-.24, .24, rng)) * step);
+  const ends = angles.map(a => {
+    const c = Math.cos(a), q = Math.sin(a), d = Math.min(c > 0 ? (w - o.x) / c : c < 0 ? -o.x / c : Infinity, q > 0 ? (h - o.y) / q : q < 0 ? -o.y / q : Infinity);
+    return { x: Math.max(0, Math.min(w, o.x + c * d)), y: Math.max(0, Math.min(h, o.y + q * d)) };
   });
-  const corners = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }].map(p => ({ ...p, a: Math.atan2(p.y - o.y, p.x - o.x) }));
-  const pieces = [];
-  rays.forEach((r, i) => {
-    const q = rays[(i + 1) % n], end = q.a + (i === n - 1 ? Math.PI * 2 : 0);
-    // The corners of the box between the two rays, in the order they are met.
-    const between = corners.map(c => { let a = c.a; while (a < r.a) a += Math.PI * 2; while (a >= r.a + Math.PI * 2) a -= Math.PI * 2; return { x: c.x, y: c.y, a }; })
-      .filter(c => c.a > r.a && c.a < end).sort((a, b) => a.a - b.a).map(({ x, y }) => ({ x, y }));
-    if (rings === 1) return pieces.push([o, r.mid, r.out, ...between, q.out, q.mid]);
-    pieces.push([o, r.mid, q.mid], [r.mid, r.out, ...between, q.out, q.mid]);
+  const corners = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
+  let cells = angles.map((a, i) => {
+    const wide = turn(angles[(i + 1) % rays] - a), of = p => turn(Math.atan2(p.y - o.y, p.x - o.x) - a);
+    return [o, ends[i], ...corners.filter(p => of(p) < wide).sort((p, q) => of(p) - of(q)), ends[(i + 1) % rays]];
   });
-  return {
-    o, pieces,
-    cracks: [
-      rays.filter((_, i) => i % 2 === 0).map(r => [o, r.mid]),
-      [...rays.filter((_, i) => i % 2).map(r => [o, r.mid]), ...rays.filter((_, i) => i % 2 === 0).map(r => [r.mid, r.out])],
-      [...rays.filter((_, i) => i % 2).map(r => [r.mid, r.out]), ...(rings === 1 ? [] : rays.map((r, i) => [r.mid, rays[(i + 1) % n].mid]))],
-    ],
-  };
+  while (cells.length < n) {
+    // The next to break: the largest, but the near ones break finer. Across its length, more or less.
+    let best = 0, top = -1;
+    cells.forEach((c, i) => { const m = massOf(c), v = m.area / (.22 + Math.hypot(m.x - o.x, m.y - o.y) / R) ** 1.5 * rnd(.6, 1.4, rng); if (v > top) { top = v; best = i; } });
+    const c = cells[best], m = massOf(c);
+    let long = [c[0], c[1]], l = 0;
+    for (const p of c) for (const q of c) { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d > l) { l = d; long = [p, q]; } }
+    const at = { x: m.x + (long[1].x - long[0].x) * rnd(-.13, .13, rng), y: m.y + (long[1].y - long[0].y) * rnd(-.13, .13, rng) };
+    cells.splice(best, 1, ...split(c, at, Math.atan2(long[1].y - long[0].y, long[1].x - long[0].x) + Math.PI / 2 + rnd(-.6, .6, rng)));
+  }
+  // The corners of all the pieces, once each; where a crack stops at another, its end is a corner of the piece across too.
+  const snap = (v, m) => v < 1e-3 ? 0 : v > m - 1e-3 ? m : v; // a corner on the border is exactly on it
+  const V = [], idOf = p0 => { const p = { x: snap(p0.x, w), y: snap(p0.y, h) }; let i = V.findIndex(v => Math.hypot(v.x - p.x, v.y - p.y) < 1e-4); if (i < 0) i = V.push({ ...p }) - 1; return i; };
+  const rings = cells.map(c => c.map(idOf).filter((v, i, a) => v !== a[(i + 1) % a.length])).map(c => c.flatMap((i, k) => {
+    const a = V[i], j = c[(k + 1) % c.length], b = V[j], l = Math.hypot(b.x - a.x, b.y - a.y);
+    const along = V.map((v, x) => ({ x, t: ((v.x - a.x) * (b.x - a.x) + (v.y - a.y) * (b.y - a.y)) / l, d: Math.abs((v.x - a.x) * (b.y - a.y) - (v.y - a.y) * (b.x - a.x)) / l }));
+    return [i, ...along.filter(v => v.x !== i && v.x !== j && v.d < 1e-3 && v.t > 0 && v.t < l).sort((p, q) => p.t - q.t).map(v => v.x)];
+  }));
+  // Each corner a little off its place (those on the border along it), so that no crack is straight.
+  const near = V.map(() => Infinity), on = V.map(v => ({ x: v.x === 0 || v.x === w, y: v.y === 0 || v.y === h }));
+  for (const c of rings) c.forEach((i, k) => { const j = c[(k + 1) % c.length], l = Math.hypot(V[i].x - V[j].x, V[i].y - V[j].y); near[i] = Math.min(near[i], l); near[j] = Math.min(near[j], l); });
+  const P = V.map((v, i) => { const k = Math.min(7, near[i] * .2); return { x: on[i].x ? v.x : v.x + rnd(-k, k, rng), y: on[i].y ? v.y : v.y + rnd(-k, k, rng) }; });
+  const shared = new Map(); // the broken edge between two pieces, from its first corner to the second
+  const pieces = rings.map(c => {
+    const pts = [], inner = [];
+    c.forEach((i, k) => {
+      const j = c[(k + 1) % c.length], key = Math.min(i, j) + ':' + Math.max(i, j);
+      if ((on[i].x && on[j].x && V[i].x === V[j].x) || (on[i].y && on[j].y && V[i].y === V[j].y)) return pts.push(P[i]);
+      if (!shared.has(key)) shared.set(key, jag(P[Math.min(i, j)], P[Math.max(i, j)], w, h, rng));
+      const line = i < j ? shared.get(key) : [...shared.get(key)].reverse();
+      inner.push(line);
+      pts.push(...line.slice(0, -1));
+    });
+    const m = massOf(pts);
+    return { pts, inner, far: Math.hypot(m.x - o.x, m.y - o.y) };
+  });
+  const most = Math.max(...pieces.map(p => p.far));
+  for (const p of pieces) p.far /= most;
+  return { o, pieces: pieces.sort((a, b) => a.far - b.far) };
 }
 
 /** A polygon's area and its centre of mass. */
@@ -74,14 +121,52 @@ export function toss({ dx, dy, far, fall, spin, axis, scale = 1, fade = .6, star
 
 const el = (cls, html = '') => { const e = document.createElement('span'); e.className = cls; e.innerHTML = html; return e; };
 
-/** The three sets of cracks (shatter) as drawings to lay over the object, one over the other, not shown yet. */
-export function cracks(s, w, h) {
-  return s.cracks.map(lines => {
-    const d = lines.map(l => 'M' + l.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')).join('');
-    const c = el('bx-cracks', `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="lit" d="${d}"/><path d="${d}"/></svg>`);
-    c.style.opacity = 0;
-    return c;
+const pathOf = lines => lines.map(l => 'M' + l.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')).join('');
+let ids = 0;
+
+/** At which of the three beats a piece comes off: the nearest first. */
+const beatOf = p => p.far < .4 ? 0 : p.far < .7 ? 1 : 2;
+
+/**
+ * The object breaking, laid over it in `host` (as large as it, w × h; `html`: its copy, `radius`: its corners) during
+ * a charge of `ms`: at each of the three `beats` more pieces come apart, and those already loose jolt further. Under
+ * a loose piece there is the light (its hollow), seen where the pieces no longer meet; over them, its soft bleed.
+ * `since`: how long ago the charge began (ms). Returns the element, to remove at the end.
+ */
+export function breakUp(host, s, w, h, html, { ms, beats, radius, since = 0 }) {
+  const q = Math.min(1, (beats[1] - beats[0]) / 300); // a jolt is over before the next beat, however short the charge
+  const all = el('bx-break'), id = 'bxl' + ++ids, opts = { duration: ms, delay: -since, fill: 'both' };
+  const hollow = el('bx-hollow', `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${s.o.x}" cy="${s.o.y}" r="${h * .7}"><stop offset=".45" stop-color="#fff"/><stop offset="1" class="edge"/></radialGradient></defs>${
+    s.pieces.map(p => `<path fill="url(#${id})" d="${pathOf([p.pts])}Z"/>`).join('')}</svg>`);
+  hollow.style.borderRadius = radius;
+  all.append(hollow);
+  const paths = hollow.querySelectorAll('svg>path');
+  const shards = piecesOf(s, w, h, html, radius);
+  shards.forEach((p, i) => {
+    const k = beatOf(s.pieces[i]), lag = s.pieces[i].far * 70 * q, at = beats[k] + lag, turn = rnd(-3.2, 3.2), tip = [rnd(-12, 12), rnd(-12, 12)], by = rnd(.018, .05), slip = [rnd(-1.1, 1.1), rnd(-1.1, 1.1)];
+    // How far it stands off its place, 0..1 and past it at the very end: away from the blow, turned, tipped.
+    const off = (a, offset, easing = 'linear') => ({ opacity: 1, offset, easing, transform: `translate(${((p.dx * by + slip[0]) * a).toFixed(2)}px,${((p.dy * by + slip[1]) * a).toFixed(2)}px) perspective(500px) rotateX(${(tip[0] * a).toFixed(2)}deg) rotateY(${(tip[1] * a).toFixed(2)}deg) rotate(${(turn * a).toFixed(2)}deg)` });
+    const frames = [{ ...off(0, 0), opacity: 0 }, { ...off(0, at / ms), opacity: 0 }, off(0, at / ms, 'ease-out')];
+    for (let j = k, a = .42; j < 3; j++, a += .22) {
+      const t = beats[j] + lag;
+      if (j > k) frames.push(off(a - .2, t / ms, 'ease-out'));
+      frames.push(off(a * 1.35, (t + 55 * q) / ms, 'ease-in-out'), off(a, (t + 150 * q) / ms, 'ease-in'));
+    }
+    frames.push(off(1.5, 1));
+    p.el.animate(frames, opts);
+    // Seen at once and not faded in: a shape of a drawing that is animated is drawn again at every frame.
+    paths[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: at - since, fill: 'both' });
+    all.append(p.el);
   });
+  // The light bleeding over the edges of the gaps, beat by beat.
+  for (let k = 0; k < 3; k++) {
+    const lines = s.pieces.filter(p => beatOf(p) === k).flatMap(p => p.inner);
+    const b = el('bx-bleed', `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${pathOf(lines)}"/></svg>`);
+    b.animate([{ opacity: 0 }, { opacity: 0, offset: beats[k] / ms, easing: 'ease-out' }, { opacity: .9, offset: (beats[k] + 90 * q) / ms }, { opacity: .4, offset: (beats[k] + 260 * q) / ms }, { opacity: 1 }], opts);
+    all.append(b);
+  }
+  host.append(all);
+  return all;
 }
 
 /** A fixed layer over the box `r` (left, top, width, height), in `host`. Whoever makes it removes it. */
@@ -108,11 +193,14 @@ export function release(layer) {
   for (const a of layer.getAnimations({ subtree: true })) a.play();
 }
 
-/** The pieces of `html` (an object as large as the layer, w × h), broken as `s`, not thrown yet. */
-export function piecesOf(s, w, h, html) {
-  return s.pieces.map(pts => {
-    const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x = Math.min(...xs), y = Math.min(...ys);
-    const e = el('bx-piece', `<span class="bx-in" style="left:${-x}px;top:${-y}px;width:${w}px;height:${h}px">${html}</span>`);
+/**
+ * The pieces of `html` (an object as large as the layer, w × h), broken as `s`, not thrown yet. Each has the thickness
+ * of a splinter (a light edge toward the light, a dark one away from it) and catches the light its own way. `radius`: the object's corners.
+ */
+export function piecesOf(s, w, h, html, radius) {
+  return s.pieces.map(({ pts, inner }) => {
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x = Math.min(...xs), y = Math.min(...ys), d = pathOf(inner), lit = rnd(-.16, .2);
+    const e = el('bx-piece', `<span class="bx-in" style="left:${-x}px;top:${-y}px;width:${w}px;height:${h}px;border-radius:${radius}">${html}<svg class="bx-edge" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="face" fill="${lit > 0 ? '#fff' : '#00202c'}" fill-opacity="${Math.abs(lit).toFixed(2)}" d="${pathOf([pts])}Z"/><path class="dark" d="${d}"/><path class="light" d="${d}"/></svg></span>`);
     e.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(...xs) - x}px;height:${Math.max(...ys) - y}px;clip-path:polygon(${pts.map(p => `${(p.x - x).toFixed(1)}px ${(p.y - y).toFixed(1)}px`).join(',')})`;
     const m = massOf(pts);
     return { el: e, dx: m.x - s.o.x, dy: m.y - s.o.y };
@@ -172,11 +260,40 @@ export function uncut(stage, ms) {
   setTimeout(() => stage.classList.remove('uncut'), ms);
 }
 
+const PACK_R = '12%/9%'; // its corners, as .pack (card.css)
 const PACK_COLORS = ['var(--pack-a)', '#fff', 'var(--pack-b)', 'var(--pack-c)'];
 /** The pack charges for this long before it blows up (ms), and grows this much. */
 const CHARGE_MS = 620, SWELL = 1.2;
+/** The thing touched starts moving at once; what breaks it is made this long after, while it moves (ms). */
+export const BUILD_AT = 60;
 // The tremble while it charges: [share of the time, turn (degrees), scale].
 const TREMBLE = [[.42, -1.2, 1.02], [.5, 1.4, 1.03], [.58, -1.8, 1.05], [.65, 2.1, 1.06], [.72, -2.5, 1.08], [.79, 2.8, 1.1], [.86, -3.1, 1.12], [.93, 3.3, 1.15]];
+
+/** The burst of a pack whose centre is at `c`, broken as `s`, held until release(). */
+function packBurst(c, s, w, h, html) {
+  const l = layerOver({ left: c.x - w / 2, top: c.y - h / 2, width: w, height: h }, document.body, 'bx-pack');
+  l.style.scale = SWELL;
+  ring(l, w * 2.8);
+  throwPieces(l, piecesOf(s, w, h, html, PACK_R), { far: w * 1.25, fall: h * .65, ms: 950 });
+  throwBits(l, 16, PACK_COLORS, { far: w * 1.45, fall: h * .6, ms: 1050 });
+  blaze(l, w * 2.4);
+  hold(l);
+  return l;
+}
+
+/**
+ * The first time the browser draws pieces cut and lit like these it has to get ready for it (0.4 s, seen in the
+ * middle of the first pack opened): done once, unseen, while the pack `pack` waits to be opened.
+ */
+let warm = false;
+export function warmUp(pack, html) {
+  if (warm || !pack?.isConnected || !pack.offsetWidth) return;
+  warm = true;
+  const w = pack.offsetWidth, h = pack.offsetHeight, s = shatter(w, h, { n: 6 }), l = packBurst({ x: w, y: h }, s, w, h, html);
+  const loose = breakUp(l, s, w, h, html, { ms: 600, beats: [100, 200, 300], radius: PACK_R, since: 450 });
+  hold(l);
+  setTimeout(() => { loose.remove(); l.remove(); }, 400);
+}
 
 /**
  * The pack in `box` (it holds a .pack, copied from `html`) charges and blows up: it squats, swells and trembles more
@@ -186,9 +303,7 @@ const TREMBLE = [[.42, -1.2, 1.02], [.5, 1.4, 1.03], [.58, -1.8, 1.05], [.65, 2.
  */
 export function explode(box, html, then, { dy = 0, ms = CHARGE_MS } = {}) {
   const pack = box.querySelector('.pack'), w = pack.offsetWidth, h = pack.offsetHeight;
-  const s = shatter(w, h), pieces = piecesOf(s, w, h, html), lines = cracks(s, w, h);
-  const heat = el('bx-heat'), glow = el('bx-glow');
-  pack.append(heat, ...lines);
+  const glow = el('bx-glow'), t0 = performance.now();
   box.prepend(glow);
   const opts = { duration: ms, fill: 'both' };
   box.animate([
@@ -200,21 +315,19 @@ export function explode(box, html, then, { dy = 0, ms = CHARGE_MS } = {}) {
   ], opts);
   const stage = box.closest('.stage');
   uncut(stage, ms + 400);
-  lines.forEach((c, i) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: ms * [.36, .58, .78][i], fill: 'both' }));
-  heat.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(.6)', opacity: .5, offset: .6 }, { transform: 'scale(1.5)', opacity: 1 }], { ...opts, easing: 'ease-in' });
   glow.animate([{ transform: 'scale(.6)', opacity: 0 }, { opacity: .25, offset: .4 }, { transform: 'scale(1.15)', opacity: 1 }], { ...opts, easing: 'ease-in' });
   buzz([12, 200, 16, 110, 20, 70, 26, 50, 30, 30, 90]);
-  // The burst, as large as the pack will have grown, where it stands now: at the blow it is moved to where it is then.
   const mid = () => { const r = pack.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-  const c0 = mid(), l = layerOver({ left: c0.x - w / 2, top: c0.y - h / 2, width: w, height: h }, document.body, 'bx-pack');
-  l.style.scale = SWELL;
-  ring(l, w * 2.8);
-  throwPieces(l, pieces, { far: w * 1.25, fall: h * .65, ms: 950 });
-  throwBits(l, 16, PACK_COLORS, { far: w * 1.45, fall: h * .6, ms: 1050 });
-  blaze(l, w * 2.4);
-  hold(l);
+  let l = null, c0 = null;
   setTimeout(() => {
-    if (!box.isConnected) { l.remove(); return then(); }
+    const s = shatter(w, h), heat = el('bx-heat'), since = performance.now() - t0;
+    breakUp(pack.parentElement, s, w, h, html, { ms, beats: [.34, .56, .76].map(k => k * ms), radius: PACK_R, since }).append(heat);
+    heat.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(.5)', opacity: .2, offset: .7 }, { transform: 'scale(1.3)', opacity: 1 }], { ...opts, delay: -since, easing: 'ease-in' });
+    // The burst, as large as the pack will have grown, where it stands now: at the blow it is moved to where it is then.
+    setTimeout(() => { c0 = mid(); l = packBurst(c0, s, w, h, html); }, ms * .3);
+  }, BUILD_AT);
+  setTimeout(() => {
+    if (!box.isConnected) { l?.remove(); return then(); }
     const c = mid();
     l.style.translate = `${c.x - c0.x}px ${c.y - c0.y}px`;
     then();
@@ -229,7 +342,7 @@ export function pop(box, html) {
   const pack = box.querySelector('.pack'), w = pack.offsetWidth, h = pack.offsetHeight, r = pack.getBoundingClientRect();
   const l = layerOver({ left: r.left, top: r.top, width: w, height: h }, document.body, 'bx-pack');
   box.style.visibility = 'hidden';
-  throwPieces(l, piecesOf(shatter(w, h, { n: 5, rings: 1 }), w, h, html), { far: w * 1.4, fall: h * .6, ms: 620 });
+  throwPieces(l, piecesOf(shatter(w, h, { n: 6 }), w, h, html, PACK_R), { far: w * 1.4, fall: h * .6, ms: 620 });
   blaze(l, w * 1.7, 240);
   setTimeout(() => l.remove(), 680);
 }

@@ -174,18 +174,24 @@
 @media (prefers-reduced-motion:reduce){.fx,.aura,.flash{display:none}}
 /* A burst made ahead (burst.js hold): not seen, but drawn (at opacity 0 the browser would leave it out). */
 .fxlayer.wait{opacity:.01}
-/* What blows up (js/ui/burst.js), the pack and a Legendary's back: --c is the colour of its light. The cracks and the
-   light in the object lie inside it, cut to its shape; the pieces, the bits, the ring and the blaze in a .fxlayer.
+/* What blows up (js/ui/burst.js), the pack and a Legendary's back: --c is the colour of its light. The object coming
+   apart (.bx-break) lies over it: the light in the hollows, the loose pieces, the light's bleed; the pieces thrown, the bits, the ring and the blaze in a .fxlayer.
    All moved from JS (transform and opacity), each drawn once. */
-.bx-cracks,.bx-heat{position:absolute;inset:0;pointer-events:none}
-.bx-cracks svg{position:absolute;inset:0;width:100%;height:100%;filter:none;opacity:1}
-.bx-cracks path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
-.bx-cracks .lit{stroke:var(--c,#fff);stroke-width:7;opacity:.45}
+.bx-break,.bx-hollow,.bx-bleed,.bx-heat{position:absolute;inset:0;display:block;pointer-events:none}
+.bx-hollow{overflow:hidden}
+:is(.bx-hollow,.bx-bleed,.bx-edge) svg,svg.bx-edge{position:absolute;inset:0;width:100%;height:100%;filter:none;opacity:1;overflow:visible}
+.bx-hollow .edge{stop-color:color-mix(in srgb,var(--c,#d8ffd0) 60%,#fff)}
+.bx-bleed{filter:blur(3.5px)}
+.bx-bleed path{fill:none;stroke:color-mix(in srgb,var(--c,#e9ffb8) 80%,#fff);stroke-width:4;stroke-linejoin:round;opacity:.75}
+/* the thickness of a splinter: its inner edges drawn twice, a little aside, and cut by its shape */
+.bx-edge path:not(.face){fill:none;stroke-width:1.8;stroke-linejoin:round}
+.bx-edge .dark{stroke:rgba(0,40,50,.5);transform:translate(-.9px,-.9px)}
+.bx-edge .light{stroke:rgba(255,255,255,.5);transform:translate(.8px,.8px)}
 .bx-heat{background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--c,var(--pack-a)) 55%,#fff) 45%,transparent)}
 .bx-glow{position:absolute;inset:-45%;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pack-a) 85%,#fff) 35%,transparent)}
 .bx-pack{--c:var(--pack-a)}
 .bx-piece{position:absolute;overflow:hidden}
-.bx-in{position:absolute;display:block}
+.bx-in{position:absolute;display:block;overflow:hidden}
 .bx-in .pack{--pw:100%;box-shadow:none}
 .bx-in .pack svg{filter:none}
 .bx-in .tcard{display:block;--w:100%}

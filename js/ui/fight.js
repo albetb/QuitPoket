@@ -649,7 +649,7 @@ function take(res) {
   let end = 0;
   field.forEach((f, i) => {
     end = Math.max(end, fly(layer, f.card.cloneNode(true), f.from, f.into, {
-      L, delay: i * 80, cls: f.cls, alpha: f.alpha, onLand: s => land(f.to, s, f.to === f.side),
+      L, delay: i * 80, cls: f.cls, alpha: f.alpha, hides: f.to !== 'pot', onLand: s => land(f.to, s, f.to === f.side),
     }));
     f.slot.classList.add('gone');
   });
