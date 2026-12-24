@@ -7,7 +7,7 @@ paths:
 
 # Catalogo delle carte
 
-`data/sostanze.tsv` è la fonte (modificabile in Excel/Sheets); `tools/build-cards.mjs` calcola i livelli 0–6, le
+`data/sostanze.tsv` è la fonte (modificabile in Excel/Sheets); `tools/build-cards.mjs` calcola i livelli 0–5, le
 stime e le rarità per classifica con quote fisse e scrive `data/sostanze.json`, che l'app carica a runtime. Non
 modificare i JSON a mano (sono bloccati in `.claude/settings.json`): si rigenerano con `npm run cards`. I test
 verificano quote e coerenza del catalogo. Le regole del foglio sono nel README.

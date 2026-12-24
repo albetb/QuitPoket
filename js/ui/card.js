@@ -43,18 +43,42 @@ export const statName = id => t('stat.' + id);
 export const familyName = id => t('family.' + id);
 
 
-// A stat on a card is one element, a square that fills from the bottom, with the icon over it as its ::after (the
-// drawing of ICONS, a little bolder, as a mask image, one rule per stat added once here): it was a column, an icon, a bar and the bar's two pseudo-elements, 25 boxes of
-// a card's ~45, and some 40% of the time to build a grid of cards.
+// A stat on a card is one element: a square that fills from the bottom (::before) with the icon over it (::after, the
+// drawing of ICONS, a little bolder, as a mask image). It was a column, an icon, a bar and the bar's two
+// pseudo-elements, 25 boxes of a card's ~45, and some 40% of the time to build a grid of cards.
+// The square is cut by a mask, one per stat and value, added once here: the gaps between the filled steps (none under the
+// empty part) and an outline all around the icon, both as wide, where the card is seen through. So the bar looks cut out around its icon.
 if (typeof document !== 'undefined') {
-  const url = id => `url("data:image/svg+xml,${encodeURIComponent(ICONS[id].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('stroke-width="2"', 'stroke-width="2.5"'))}")`;
-  const css = STATS.map(st => `.st-${st.id}::after{-webkit-mask-image:${url(st.id)};mask-image:${url(st.id)}}`).join('')
-    // The value is a class (.v1 … .vN): the colour of the filled part, yellow to red, and its height, and the height of
-    // the empty part over it. A step and the gap after it are 2.74cqw, the gap .6 (card.css, .st).
-    + Array.from({ length: STAT_MAX }, (_, i) => i + 1).map(v => {
-      const h = +(v * 2.74).toFixed(3);
-      return `.st.v${v}{background-size:100% calc(100% - ${h}cqw)}.st.v${v}::before{height:${v === STAT_MAX ? '100%' : +(h - .6).toFixed(3) + 'cqw'};color:color-mix(in srgb,var(--bad) ${+((v - 1) / (STAT_MAX - 1) * 100).toFixed(3)}%,#f2c230)}`;
-    }).join('');
+  const url = svg => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  const ICON_W = 2.5, IN = 14.5;            // the icon's stroke (of its 24 units) and its distance from the square's sides (%)
+  const K = (100 - 2 * IN) / 24;            // one unit of the icon in hundredths of the square
+  const GAP = 4, STEP = (100 + GAP) / STAT_MAX; // the gap, and a step with its gap, in hundredths of the square
+  const n = x => +x.toFixed(2);
+  // The icon at its place in the square. The icon and its cut are the same drawing on the same box: on two boxes, each
+  // rounded to the pixel on its own, the outline came out thicker on one side.
+  const icon = (id, colour, w) => `<g transform="translate(${IN} ${IN}) scale(${K})" fill="none" stroke="${colour}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round">${ICONS[id].replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
+  const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">';
+  // The holes of an icon too small for an outline inside them (only a speck of the bar would be left): cut whole.
+  const holes = {
+    cancer: '<circle cx="12" cy="7.1" r="3.6"/>',
+    lungs: ICONS.lungs.match(/<path[^>]*z"\/>/g).join(''),
+    addict: ICONS.addict.match(/<g.*<\/g>/)[0],
+  };
+  const cut = (id, v) => {
+    const all = 'x="0" y="0" width="100" height="100"', bar = (y, h) => `<rect x="0" y="${n(y)}" width="100" height="${n(h)}"/>`;
+    // the last filled step and the empty part over it are one piece: nothing between them, not even a hairline
+    const steps = Array.from({ length: v }, (_, i) => { const y = i === v - 1 ? 0 : 100 + GAP - (i + 1) * STEP; return bar(y, 100 - i * STEP - y); }).join('');
+    return url(`${SVG}<mask id="m" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>`
+      + `${icon(id, '#000', ICON_W + 2 * GAP / K)}<g transform="translate(${IN} ${IN}) scale(${K})">${holes[id] ?? ''}</g></mask>`
+      + `<g mask="url(#m)">${steps}</g></svg>`);
+  };
+  // The value is a class (.v1 … .vN): the colour of the filled part (--lv1 … --lvN, base.css) and its height, with a
+  // pixel more that sticks out below (card.css): rounded, it left a line of the empty colour at the bottom.
+  const values = Array.from({ length: STAT_MAX }, (_, i) => i + 1);
+  const drawn = id => url(`${SVG}${icon(id, '#000', ICON_W)}</svg>`);
+  const css = STATS.map(st => `.st-${st.id}::after{-webkit-mask-image:${drawn(st.id)};mask-image:${drawn(st.id)}}`
+    + values.map(v => `.st-${st.id}.v${v}::before{-webkit-mask-image:${cut(st.id, v)};mask-image:${cut(st.id, v)}}`).join('')).join('')
+    + values.map(v => `.st.v${v}::before{color:var(--lv${v});background-size:100% calc(${n(v * STEP - GAP)}% + 1px)}`).join('');
   document.head.insertAdjacentHTML('beforeend', `<style>${css}${hexRules()}</style>`);
 }
 

@@ -21,11 +21,11 @@
 // side's hand, the one of the card just played first: the three are always different.
 import { rng } from './battle.js';
 import { newHand, playHand } from './hand.js';
-import { STATS } from './cards.js';
+import { STATS, STAT_MAX } from './cards.js';
 import { DECK_SIZE, DECK_NAME_MAX } from './appsettings.js';
 
-export const PROTO = 6;          // the layout of the QR and the rules: a phone refuses a QR of another version
-                                 // (5: decks of 8 cards; 6: the Mano di 3)
+export const PROTO = 7;          // the layout of the QR and the rules: a phone refuses a QR of another version
+                                 // (5: decks of 8 cards; 6: the Mano di 3; 7: statistics 0-5)
 export const FOE = 1000;         // added to the ids of the other's cards
 const PREFIX = 'QP';             // first letters of the QR text: tells a QuitPoket code from any other
 const IDS = STATS.map(s => s.id);
@@ -102,7 +102,7 @@ export function decode(text) {
     if (bits < 3) { acc = (acc << 8) | b[p++]; bits += 8; }
     bits -= 3;
     const v = (acc >> bits) & 7;
-    if (v > 6) return { err: 'invalid' };
+    if (v > STAT_MAX) return { err: 'invalid' };
     c.stats[k] = v;
   }
   let name;

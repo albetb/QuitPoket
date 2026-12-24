@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { rng, shuffle, options, winOdds } from '../js/battle.js';
 import { ENEMIES, BOSSES, BOSS, bossOf, enemyOf } from '../js/enemies.js';
+import { STAT_MAX } from '../js/cards.js';
 import { DECK_SIZE } from '../js/appsettings.js';
 import { deckPower } from '../js/duel.js';
 
@@ -32,7 +33,7 @@ test('battle: winOdds is the share of the catalogue a value beats', () => {
   const odds = winOdds(catalog);
   for (const k of Object.keys(odds)) {
     assert.equal(odds[k][0], 0);                          // a 0 beats nothing
-    for (let v = 1; v < 7; v++) assert.ok(odds[k][v] >= odds[k][v - 1], k);
+    for (let v = 1; v <= STAT_MAX; v++) assert.ok(odds[k][v] >= odds[k][v - 1], k);
   }
   // Almost every card has 0 in heart: a 3 there beats far more cards than a 4 in cancer (cobalt, 38).
   assert.ok(odds.heart[3] > odds.cancer[4]);

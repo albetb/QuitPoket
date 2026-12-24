@@ -15,16 +15,16 @@ Codice: `js/hand.js` (regole, puro), `js/battle.js` (i pezzi comuni, puri: `rng`
 ## Contesto
 
 - L'app è una collezione di **111 carte**: ogni carta è una sostanza della lista FDA dei componenti dannosi del tabacco e del suo fumo (HPHC).
-- Ogni carta ha **5 statistiche, ciascuna da 0 a 6**, calcolate solo da classificazioni ufficiali (FDA, IARC, CLP) con le regole del README. Non si inventano punteggi. Il **totale** (somma delle 5) decide la rarità.
+- Ogni carta ha **5 statistiche, ciascuna da 0 a 5**, calcolate solo da classificazioni ufficiali (FDA, IARC, CLP) con le regole del README. Non si inventano punteggi. Il **totale** (somma delle 5) decide la rarità.
 
 | Statistica | Carte a 0 | Valori diversi da 0 |
 |---|---|---|
-| Cancro | 29 su 111 | 1–6, ben distribuiti |
-| Polmoni | 69 | 3–6 |
-| Cuore | 97 | 3–5 |
-| Riproduzione | 91 | 1–6 |
-| Dipendenza | 106 | 1–6 (nicotina 6) |
-| Totale | 2 | 1–14 |
+| Cancro | 29 su 111 | 1–5, ben distribuiti |
+| Polmoni | 69 | 2–5 |
+| Cuore | 97 | 2–4 |
+| Riproduzione | 91 | 1–5 |
+| Dipendenza | 106 | 1–5 (nicotina 5) |
+| Totale | 2 | 1–11 |
 
 - Nessuna carta ha più di 3 statistiche sopra lo zero. Due carte hanno tutto a zero (Cumarina, Glicole dietilenico).
 - La collezione conta le copie, ma ogni copia oltre la prima diventa polvere: in pratica **di ogni carta se ne ha una sola**.
@@ -49,7 +49,7 @@ Partono da Top Quartetto (si confronta una statistica, il valore più alto prend
 ### Decisioni prese
 
 - **Mazzo di 8 carte** (`DECK_SIZE`), uguale per tutti e due. I mazzi si preparano **prima della partita**, con le carte della propria collezione, e se ne possono **salvare fino a 4**.
-  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Va fino a 106 (le 8 carte più forti); i nemici da 17 a 70, i boss del giorno da 81 a 85. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`, all'incirca la potenza di un mazzo tutto di quella rarità): grigio fino a 23, verde da 24, teal da 40, viola da 60, arancione da 80 (i boss). Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
+  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Va fino a 83 (le 8 carte più forti); i nemici da 9 a 54, i boss del giorno da 63 a 65. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`, all'incirca la potenza di un mazzo tutto di quella rarità): grigio fino a 14, verde da 15, blu da 30, viola da 45, oro da 60 (i boss). Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
   - Nella lista dei mazzi, con **esattamente 2 mazzi** "Nuovo mazzo" è un pulsante basso largo quanto la riga; con 1 o 3 mazzi è un riquadro tratteggiato come gli altri; senza mazzi è lo stesso riquadro, alto come un mazzo e largo quanto la riga.
   - **Dai mazzi da 10 a quelli da 8** (23/12/2026): ai mazzi già salvati si sono tolte le ultime 2 carte (`duelOf` in `duel.js`, una volta sola: `duel.v = 2`), senza doverli rifare. Le fasce erano 30/50/75/100, ridotte in proporzione.
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
@@ -108,12 +108,12 @@ La strategia cresce con la posizione della battaglia, non con il nemico (dettagl
 
 - battaglie 1–3 (`rand`): in attacco una carta e una statistica a caso, in difesa una carta a caso;
 - battaglie 4–6 (`high`): in attacco il valore più alto, in difesa la carta con il valore più alto nella statistica attaccata;
-- battaglie 7–10 (`smart`): in attacco la coppia carta e statistica più difficile da battere (per esempio Cuore 3 è forte, perché quasi tutte le carte hanno Cuore 0), in difesa la carta più debole tra quelle che vincono, o che pareggiano, o sacrifica la più debole.
+- battaglie 7–10 (`smart`): in attacco la coppia carta e statistica più difficile da battere (per esempio Cuore 2 è forte, perché quasi tutte le carte hanno Cuore 0), in difesa la carta più debole tra quelle che vincono, o che pareggiano, o sacrifica la più debole.
 - Il computer non bara: in difesa vede la carta dell'attaccante, giocata scoperta come la vede il giocatore, ma mai la mano dell'altro.
 
 ### I 10 nemici
 
-In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (17, 40, 24, 27, 53, 65, 53, 59, 70; i boss 81–85): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
+In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (9, 27, 16, 40, 19, 50, 38, 44, 54; i boss 63–65): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
 
 Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa classe chimica o stessa origine): giocando si impara anche da dove vengono. I nomi sono nei testi (`locales/it.js`, `en.js`, `es.js`), i mazzi in `js/enemies.js`.
 
@@ -122,8 +122,8 @@ Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa c
 | 1 | **La Griglia** | ammine che si formano anche cuocendo la carne alla brace | IQ, Glu-P-2, Trp-P-1, Trp-P-2, A-α-C, MeA-α-C, Acetammide, Acido caffeico | 7/1/0/0/0 |
 | 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Dibenzo[a,i]pirene, Naftalene | 0/3/5/0/0 |
 | 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 0/8/0/0/0 |
-| 4 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 5/1/2/0/0 |
-| 5 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Furfurale, Diacetile, Furano, Ammoniaca | 0/1/5/2/0 |
+| 4 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Furfurale, Diacetile, Furano, Ammoniaca | 0/1/5/2/0 |
+| 5 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 5/1/2/0/0 |
 | 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, Benzo[a]pirene, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/5/2/1 |
 | 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene | 0/0/4/4/0 |
 | 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Piombo, Nichel, Cobalto, Mercurio, Selenio, Berillio, Polonio-210, Uranio-238 | 0/1/2/5/0 |
@@ -237,7 +237,7 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 
 #### Come è fatto
 
-- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`, ora 6), nonce (4 byte), gli 8 ID, le 40 statistiche da 3 bit (15 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 50 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due"), e una partita salvata con un altro `proto` viene scartata (`playable` in `ui/pvp.js`).
+- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`, ora 7), nonce (4 byte), gli 8 ID, le 40 statistiche da 3 bit (15 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 50 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due"), e una partita salvata con un altro `proto` viene scartata (`playable` in `ui/pvp.js`).
 - **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
 - **Ognuno gioca dal proprio lato**: in `hand.js` il proprio mazzo è sempre `p`, quello dell'altro `e` (le regole sono simmetriche). Gli ID delle carte dell'altro sono spostati di 1000, così la stessa carta può stare in tutti e due i mazzi. Le carte dell'altro si disegnano dal proprio catalogo (nella propria lingua), con le statistiche del QR.
 - **La partita è la lista delle mosse**: lo stato si ricalcola da capo (`replay`, con `newHand`). Una mossa è `[forma di chi attacca, statistica, forma di chi difende]`, cioè quello che si dice a voce, uguale sui due telefoni (`playMove`, `cardOfMark`, `MARKS` in `pvp.js`). "Rifai il turno" e "Annulla ultimo turno" tolgono l'ultima mossa; la rivincita aumenta il numero della partita (nuovo seme) e cambia chi comincia.

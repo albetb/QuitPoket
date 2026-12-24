@@ -1,13 +1,13 @@
 // Builds data/sostanze.json from the sheet data/sostanze.tsv.
 //   node tools/build-cards.mjs          (or: npm run cards)
 //
-// Levels 0-6 per statistic (rules in README.md, "Come si calcolano le statistiche"):
-//   cancer: FDA CA only 1 · IARC 2B 2 · 2A 3 · 1 4 · +1 CLP Carc 1A/1B · +1 FDA abbreviated list
-//   lungs:  FDA RT 3 + inal (0-2) + abbreviated list; without FDA RT: 0 (inal is acute toxicity, not lung damage)
-//   heart:  FDA CT 3 + abbreviated list
-//   repro:  FDA RDT 3 + CLP Repr (1A +2, 1B +1) + abbreviated list; without FDA RDT: 1A/1B 2, cat. 2 1
-//   addict: FDA AD 3 + abbreviated list
-//   column "valori" overrides a level: "heart=~4" is an estimate (striped bar), "addict=6" a fixed value.
+// Levels 0-5 per statistic (rules in README.md, "Come si calcolano le statistiche"):
+//   cancer: FDA CA only 0 · IARC 2B 1 · 2A 2 · 1 3 · +1 CLP Carc 1A/1B · +1 FDA abbreviated list; at least 1
+//   lungs:  FDA RT 2 + inal (0-2) + abbreviated list; without FDA RT: 0 (inal is acute toxicity, not lung damage)
+//   heart:  FDA CT 2 + abbreviated list
+//   repro:  FDA RDT 2 + CLP Repr (1A +2, 1B +1) + abbreviated list; without FDA RDT: any CLP Repr 1
+//   addict: FDA AD 2 + abbreviated list
+//   column "valori" overrides a level: "heart=~3" is an estimate (striped bar), "addict=5" a fixed value.
 // Rarity: cards ranked by total score; top 5 R5, next 20 R4, then 28 R3, 29 R2, 29 R1.
 // Ties: more points outside cancer first (cancer is the most common statistic, so the weakest), then highest value.
 // Column "rarita" (1-5) forces a card's rarity; quotas still hold.
@@ -39,30 +39,30 @@ function readTSV(file) {
 const rows = readTSV(SRC);
 for (const r of rows) if (!/^[a-z_]+$/.test(r.famiglia || '')) throw new Error(`Famiglia mancante o non valida: ${r.n} ${r.nome}`);
 
-const clamp = v => Math.max(0, Math.min(6, v));
+const clamp = v => Math.max(0, Math.min(5, v));
 
 function levels(r) {
   const fda = new Set(r.fda.split(/\s+/).filter(Boolean));
   const rid = r.ridotta === 'si' ? 1 : 0;
   const inal = +r.inal || 0;
-  const iarcBase = { '1': 4, '2A': 3, '2B': 2 }[r.iarc] || (fda.has('CA') ? 1 : 0);
+  const iarcBase = { '1': 3, '2A': 2, '2B': 1 }[r.iarc] ?? (fda.has('CA') ? 0 : null);
   const why = {};
   const s = {};
 
-  s.cancer = iarcBase ? iarcBase + (['1A', '1B'].includes(r.carc) ? 1 : 0) + rid : 0;
+  s.cancer = iarcBase === null ? 0 : Math.max(1, iarcBase + (['1A', '1B'].includes(r.carc) ? 1 : 0) + rid);
   why.cancer = [fda.has('CA') && 'FDA', r.iarc !== '-' && `IARC ${r.iarc}`, ['1A', '1B'].includes(r.carc) && `CLP ${r.carc}`].filter(Boolean);
 
-  s.lungs = fda.has('RT') ? 3 + inal + rid : 0;
+  s.lungs = fda.has('RT') ? 2 + inal + rid : 0;
   why.lungs = [fda.has('RT') && 'FDA', fda.has('RT') && inal && 'CLP inalazione'].filter(Boolean);
 
-  s.heart = fda.has('CT') ? 3 + rid : 0;
+  s.heart = fda.has('CT') ? 2 + rid : 0;
   why.heart = [fda.has('CT') && 'FDA'].filter(Boolean);
 
   const rb = { '1A': 2, '1B': 1 }[r.repr] || 0;
-  s.repro = fda.has('RDT') ? 3 + rb + rid : (rb ? 2 : r.repr === '2' ? 1 : 0);
+  s.repro = fda.has('RDT') ? 2 + rb + rid : (r.repr !== '-' ? 1 : 0);
   why.repro = [fda.has('RDT') && 'FDA', r.repr !== '-' && `CLP Repr ${r.repr}`].filter(Boolean);
 
-  s.addict = fda.has('AD') ? 3 + rid : 0;
+  s.addict = fda.has('AD') ? 2 + rid : 0;
   why.addict = [fda.has('AD') && 'FDA'].filter(Boolean);
 
   for (const k of STATS) {

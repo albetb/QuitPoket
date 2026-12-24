@@ -89,15 +89,15 @@ test('duel: deck names are trimmed and cut to the limit; deleting a deck deletes
 });
 
 test('duel: a deck\'s power is the sum of all the statistics of its cards', () => {
-  const cards = { 1: { stats: { cancer: 3, lungs: 2 } }, 2: { stats: { heart: 6, addict: 0 } }, 3: { stats: {} } };
+  const cards = { 1: { stats: { cancer: 3, lungs: 2 } }, 2: { stats: { heart: 5, addict: 0 } }, 3: { stats: {} } };
   const byId = id => cards[id];
-  assert.equal(deckPower([1, 2, 3], byId), 11);
+  assert.equal(deckPower([1, 2, 3], byId), 10);
   assert.equal(deckPower([], byId), 0);
   assert.equal(deckPower([1, 99], byId), 5); // an unknown card counts 0
 });
 
 test('duel: a deck\'s power takes the colour of a rarity, by tiers', () => {
-  assert.deepEqual([0, 23, 24, 39, 40, 59, 60, 79, 80, 106].map(powerTier), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  assert.deepEqual([0, 14, 15, 29, 30, 44, 45, 59, 60, 83].map(powerTier), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
 });
 
 test('duel: the time to the next boss pack shows only its largest unit', () => {

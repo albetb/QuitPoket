@@ -2,6 +2,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:68px;--banh:100px;
   /* The packs' green (packs, card backs, the pack counters): its own colours, they do not follow the accent */
   --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;
+  /* The five values of a statistic (the squares on the cards, the bars), from yellow to crimson: each one apart from
+     the next in hue and in lightness, the 5 lighter on the dark theme, where it would sink into the card */
+  --lv1:#f7d84a;--lv2:#f9a51f;--lv3:#f2701c;--lv4:#dc3327;--lv5:light-dark(#9a1443,#b3194f);
   /* the light on the element tile of the cards (js/ui/molecule.js): soft on the dark theme, not to cover the number */
   --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
   /* The sun of the game's objects (js/ui/sun.js): its height (SUN.high, px) */

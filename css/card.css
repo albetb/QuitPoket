@@ -49,28 +49,28 @@
 .c-name{font:900 min(9.5cqw,calc(84cqw / (var(--len,10) * .6)))/1.1 Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-height:10.5cqw;display:flex;align-items:flex-end}
 .c-fam{font:900 5.6cqw/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5cqw;white-space:nowrap;color:color-mix(in srgb,var(--rc) 60%,var(--ink));min-height:5.6cqw;margin-top:-1cqw}
 .r-0 .c-fam{color:var(--mute)}
-/* A stat is a square (card.js) that fills from the bottom, one sixth for each point, with its icon over it (::after).
-   All five are always there, each in its place, so what a card lacks is seen from the place. The filled part (::before)
-   is made of steps with nothing between them: the card is seen through the gaps, no line is drawn. The empty part over
-   it is the element's own background, in one piece. Heights and colours are a class (.v1 … .v6, card.js); at 6 it glows
-   a little. The long declarations here hold no var(), only currentColor: one that does is parsed again for every
-   element, and the stats of a grid took some 20% of its time for it. The square is (84.4 - 4 × 1.3) / 5 = 15.84cqw: a
-   step with its gap (.6) is (15.84 + .6) / 6 = 2.74cqw. */
+/* A stat is a square (card.js) that fills from the bottom, one fifth for each point, with its icon over it (::after).
+   All five are always there, each in its place, so what a card lacks is seen from the place. The square (::before) is
+   the empty part's colour with the filled part painted over it, and a mask (card.js, one per stat and value) cuts it
+   between the filled steps and around the icon: the card is seen through the cuts, no line is drawn. Heights and colours are
+   a class (.v1 … .v5, card.js); at 5 it glows a little. The long declarations here hold no var(), only currentColor:
+   one that does is parsed again for every element, and the stats of a grid took some 20% of its time for it. */
 .c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3cqw;padding-top:2.6cqw;border-top:.6cqw solid var(--line)}
-.st{position:relative;display:block;aspect-ratio:1;border-radius:2.6cqw;color:color-mix(in srgb,var(--ink) 19%,transparent);background:linear-gradient(currentColor,currentColor) 0 0/100% 100% no-repeat}
-.st.off{color:color-mix(in srgb,var(--ink) 8%,transparent)}
-.st.v6{box-shadow:0 0 2.6cqw color-mix(in srgb,var(--bad) 55%,transparent)}
-.st:not(.off)::before{content:"";position:absolute;left:0;right:0;bottom:0;border-radius:0 0 2.6cqw 2.6cqw;background:linear-gradient(to top,currentColor calc(100% - .6cqw),transparent 0) 0 100%/100% 2.74cqw}
-.st.v6::before{border-radius:inherit}
-/* estimated: striped, the gaps cut by a mask */
-.st.est::before{background:repeating-linear-gradient(-45deg,currentColor 0 1.1cqw,color-mix(in srgb,currentColor 45%,transparent) 1.1cqw 2.2cqw);-webkit-mask:linear-gradient(to top,#000 calc(100% - .6cqw),transparent 0) 0 100%/100% 2.74cqw;mask:linear-gradient(to top,#000 calc(100% - .6cqw),transparent 0) 0 100%/100% 2.74cqw}
-.st::after{content:"";position:absolute;inset:14.5%;background:light-dark(#2b1d12,#fff);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.st{position:relative;display:block;aspect-ratio:1;border-radius:2.6cqw}
+.st.off{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.st.v5{box-shadow:0 0 2.6cqw color-mix(in srgb,var(--lv5) 55%,transparent)}
+.st:not(.off)::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(currentColor,currentColor) 0 calc(100% + 1px)/100% 100% no-repeat;background-color:color-mix(in srgb,var(--ink) 19%,transparent);-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
+/* estimated: striped */
+.st.est::before{background-image:repeating-linear-gradient(-45deg,currentColor 0 1.1cqw,color-mix(in srgb,currentColor 45%,transparent) 1.1cqw 2.2cqw)}
+.st::after{content:"";position:absolute;inset:0;background:light-dark(#2b1d12,#fff);-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
 .st.off::after{background:var(--ink);opacity:.3}
-.sbar{position:relative;display:block;border-radius:99px;background:var(--line);overflow:hidden;--fill:color-mix(in srgb,var(--bad) clamp(0%,calc((var(--v) * 6 - 1) / 5 * 100%),100%),#f2c230)}
+.sbar{position:relative;display:block;border-radius:99px;background:var(--line);overflow:hidden}
+/* its value is a class too, for the colour: the same as on the card */
+.sbar.v1{--fill:var(--lv1)}.sbar.v2{--fill:var(--lv2)}.sbar.v3{--fill:var(--lv3)}.sbar.v4{--fill:var(--lv4)}.sbar.v5{--fill:var(--lv5)}
 /* The filled part ends straight: only the bar's own ends are round (overflow), so a full bar is round on both.
    The notches are a pattern one pixel wider than the bar, so the one after the last segment falls outside it. */
 .sbar::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 100%);background:var(--fill)}
-.sbar::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(100% + 1px);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),var(--card) calc(100%/6 - 1px) calc(100%/6))}
+.sbar::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(100% + 1px);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/5 - 1px),var(--card) calc(100%/5 - 1px) calc(100%/5))}
 .sbar.est::before{background:repeating-linear-gradient(-45deg,var(--fill) 0 3px,color-mix(in srgb,var(--fill) 35%,transparent) 3px 6px)}
 /* Sheen on Epic and Legendary: one soft band of white light in soft-light blend, so it shines on the
    coloured frame and the molecule panel without washing out the text. Stronger on the light card,

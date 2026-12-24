@@ -57,9 +57,10 @@ export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
 export const DECK_SIZE = 8;         // cards in a deck, the player's and every enemy's (10 before the "Mano di 3")
 export const MAX_DECKS = 4;         // decks the player can save
 // A deck's power (the sum of its cards' statistics) takes a rarity's colour: from this power on, the next one up.
-// About the power of a deck of 8 made all of that rarity: Uncommon 25, Rare 42, Epic 77; the bosses 81-85, the
-// strongest deck 106 (the tiers of the decks of 10, 30/50/75/100, cut in proportion).
-export const POWER_TIERS = [24, 40, 60, 80];
+// Just under the power of a deck of 8 made all of that rarity (Uncommon 17, Rare 31), then halfway from Rare to Epic
+// (58); the last for the bosses (63-65); the strongest deck is 83. They were 24/40/60/80 with statistics up to 6: on
+// random decks these, one every 15, give the same colour 93% of the times.
+export const POWER_TIERS = [15, 30, 45, 60];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
 // The rules of the battles against the computer, "Mano di 3" (hand.js, docs/variante-mano.md).

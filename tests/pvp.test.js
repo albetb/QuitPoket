@@ -134,10 +134,10 @@ test('pvp: a rematch shuffles again, and the other player starts', () => {
 test('pvp: the statistics of the offer count, not the local catalogue', () => {
   const [ma] = phones();
   // The other's phone had another catalogue: its card 2 has cancer 6 in its offer.
-  const theirs = { ...ma.theirs, cards: ma.theirs.cards.map(c => c.id === 2 ? { ...c, stats: { ...c.stats, cancer: 6 } } : c) };
+  const theirs = { ...ma.theirs, cards: ma.theirs.cards.map(c => c.id === 2 ? { ...c, stats: { ...c.stats, cancer: 5 } } : c) };
   const m = { ...ma, theirs };
   const card = matchCards(m).get(2 + FOE);
-  assert.equal(card.stats.cancer, 6);
+  assert.equal(card.stats.cancer, 5);
   assert.equal(matchCards(m).get(2), undefined); // card 2 is not in my deck
 });
 

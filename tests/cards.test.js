@@ -2,15 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry } from '../js/cards.js';
+import { expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX } from '../js/cards.js';
 import { SLOTS, PITY, MAX_DUST } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
 
-test('catalog: 111 cards, quotas 29/29/28/20/5, levels 0-6', () => {
+test('catalog: 111 cards, quotas 29/29/28/20/5, levels 0-5', () => {
   assert.equal(CAT.length, 111);
   assert.deepEqual([0, 1, 2, 3, 4].map(r => CAT.filter(c => c.rarity === r).length), [29, 29, 28, 20, 5]);
-  for (const c of CAT) for (const v of Object.values(c.stats)) assert.ok(v >= 0 && v <= 6, c.name);
+  for (const c of CAT) for (const v of Object.values(c.stats)) assert.ok(v >= 0 && v <= STAT_MAX, c.name);
   const avg = r => { const l = CAT.filter(c => c.rarity === r); return l.reduce((s, c) => s + c.score, 0) / l.length; };
   for (let r = 1; r < 5; r++) assert.ok(avg(r) > avg(r - 1), 'higher rarity, higher average stats');
 });

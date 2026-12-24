@@ -109,16 +109,17 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
   **2 carte con il totale più basso**, tranne La Nube (senza Acroleina e Anabasina, così resta più facile dei boss), i Metalli (senza
   36 e 17: con 20 turni erano diventati più facili della Fabbrica) e i
   boss (senza le 2 che li rendono più duri: restano 3 Leggendarie e 5 tra Epiche e Rare). L'ordine delle battaglie
-  resta quello della modalità normale, quindi anche la strategia per posto. Il test in `tests/hand.test.js` lo
+  è quello della modalità normale (tranne 4ª e 5ª, scambiate dopo), quindi anche la strategia per posto. Il test in `tests/hand.test.js` lo
   controlla. Vittorie del giocatore, con le regole attuali (carta scoperta, piatto, 20 turni; media di tre mazzi da 8: Non
   comuni, fino alle Rare, i migliori del gioco):
 
-  | Battaglia | 1–3 | 4 Nitro | 5 Aldeidi | 6 Gruppo 1 | 7 Fabbrica | 8 Metalli | 9 Nube | Boss |
+  | Battaglia | 1–3 | 4 Aldeidi | 5 Nitro | 6 Gruppo 1 | 7 Fabbrica | 8 Metalli | 9 Nube | Boss |
   |---|---|---|---|---|---|---|---|---|
-  | Vittorie | ~100% | 90% | 69% | 49% | 43% | 41% | 36% | 17–28% |
+  | Vittorie | ~100% | 72% | 67% | 52% | 45% | 48% | 44% | 21–31% |
 
-  Con il mazzo di sole Non comuni la salita è ripida: 69% alla 4ª, 11% alla 6ª, 0 dalla 7ª. Con le Rare: 15–38% a
-  metà, 1–3% contro i boss. Da tenere d'occhio provando.
+  (Rifatta il 24/12/2026 con le statistiche 0–5: le Aldeidi sono diventate un po' più facili della Famiglia N, e le due
+  battaglie si sono scambiate di posto.) Con il mazzo di sole Non comuni la salita è ripida: 32% alla 4ª, 1% alla 5ª, 0
+  dalla 6ª. Con le Rare: 35–57% dalla 6ª alla 9ª, 5–12% contro i boss. Da tenere d'occhio provando.
 
 ## La schermata
 
@@ -323,7 +324,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 
 Fatto il 23/12/2026 (non ancora in un commit al momento di scrivere):
 - la Mano di 3 è il gioco base contro il computer, con i mazzi da 8;
-- le fasce della potenza sono 24/40/60/80;
+- le fasce della potenza sono 24/40/60/80 (15/30/45/60 dal 24/12/2026, con le statistiche 0–5);
 - il tutorial è la prima battaglia;
 - il messaggio e il pacchetto in più per chi aveva già vinto la Griglia;
 - "Sfida un amico" mostra "Prossimamente", tranne per il mazzo "admin".
@@ -352,7 +353,7 @@ Nel codice:
 
 - `pvp.js`: `MARKS`, `cardOfMark`, `playMove`; `replay` usa `newHand`. Una mossa è `[forma di chi attacca, statistica,
   forma di chi difende]`, cioè quello che si dice a voce, uguale sui due telefoni. Il codice di controllo comprende le
-  mani e le loro forme. `PROTO` è 6, e una partita salvata ha `proto`: quelle delle regole vecchie vengono scartate
+  mani e le loro forme. `PROTO` è 7 (6 prima delle statistiche 0–5), e una partita salvata ha `proto`: quelle delle regole vecchie vengono scartate
   (`playable` in `ui/pvp.js`).
 - `ui/fight.js`: `foeMarks`, `tapMark`, `defStat`, `restat`, `commit`; `marked()` mette la forma sulle carte della
   pila e della mano (`face` di `makeHand`).

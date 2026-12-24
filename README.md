@@ -107,20 +107,20 @@ formula di PubChem coincida con quella del foglio.
 | `carc`, `repr` | Classificazione CLP (UE) armonizzata come cancerogeno / tossico per la riproduzione: 1A, 1B, 2 oppure `-` |
 | `inal` | Tossicità per inalazione CLP: 2 = mortale se inalato (H330), 1 = tossico se inalato (H331) o sensibilizzante respiratorio |
 | `ridotta` | `si` se la sostanza è nella lista ridotta FDA (le 18 che i produttori devono misurare per prime nel fumo) |
-| `valori` | Valori scritti a mano: `heart=~4` è una stima (barra a strisce), `addict=6` un valore fissato |
+| `valori` | Valori scritti a mano: `heart=~3` è una stima (barra a strisce), `addict=5` un valore fissato |
 | `rarita` | 1–5 per forzare la rarità di una carta; vuoto = decide la classifica |
 | `descrizione`, `dove` | Testi del retro della carta |
 | `note` | Perché un valore è stato scelto così (es. composti invece del metallo) |
 
-### Come si calcolano le statistiche (0–6)
+### Come si calcolano le statistiche (0–5)
 
 | Statistica | Regola |
 | --- | --- |
-| Cancro | solo FDA 1 · IARC 2B 2 · IARC 2A 3 · IARC 1 4; +1 CLP Carc 1A/1B; +1 lista ridotta |
-| Polmoni | FDA RT 3 + `inal` + 1 lista ridotta; senza FDA RT vale 0 (`inal` misura la tossicità acuta, non il danno ai polmoni) |
-| Cuore | FDA CT 3 + 1 lista ridotta |
-| Riproduzione | FDA RDT 3 + CLP Repr (1A +2, 1B +1) + 1 lista ridotta; senza FDA RDT: Repr 1A/1B = 2, Repr 2 = 1 |
-| Dipendenza | FDA AD 3 + 1 lista ridotta (nicotina fissata a 6) |
+| Cancro | solo FDA 0 · IARC 2B 1 · IARC 2A 2 · IARC 1 3; +1 CLP Carc 1A/1B; +1 lista ridotta; almeno 1 |
+| Polmoni | FDA RT 2 + `inal` + 1 lista ridotta; senza FDA RT vale 0 (`inal` misura la tossicità acuta, non il danno ai polmoni) |
+| Cuore | FDA CT 2 + 1 lista ridotta |
+| Riproduzione | FDA RDT 2 + CLP Repr (1A +2, 1B +1) + 1 lista ridotta; senza FDA RDT: qualsiasi Repr = 1 |
+| Dipendenza | FDA AD 2 + 1 lista ridotta (nicotina fissata a 5) |
 
 0 significa "nessuna classificazione": non è una stima.
 

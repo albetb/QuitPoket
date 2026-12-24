@@ -10,9 +10,9 @@ const LEGEND = 4;
 export const RARITIES = ['r1', 'r2', 'r3', 'r4', 'r5']
   .map((id, i) => ({ id, color: `var(--${id})`, dust: DUST[i] }));
 
-// Statistics, each 0-6 (see tools/build-cards.mjs for how they are computed). Names are texts: 'stat.<id>'.
+// Statistics, each 0-5 (see tools/build-cards.mjs for how they are computed). Names are texts: 'stat.<id>'.
 export const STATS = [{ id: 'cancer' }, { id: 'lungs' }, { id: 'heart' }, { id: 'repro' }, { id: 'addict' }];
-export const STAT_MAX = 6;
+export const STAT_MAX = 5;
 
 // Pity: the PITY-th pack in a row without a Legendary card has one in its last slot (crafted cards do not count).
 /** The next pack must hold a Legendary card. g.dry = packs opened since the last Legendary card. */

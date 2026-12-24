@@ -189,7 +189,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   assegnate per classifica di pericolosità (somma delle 5 statistiche). A pari punteggio vince chi ha più punti
   fuori dal cancro: il cancro è la statistica più diffusa, quindi la più debole (dal 23/12/2026; 16 carte hanno
   cambiato rarità). Chi ha già una carta la tiene con la rarità nuova; la polvere già ricevuta non cambia. Correzioni a mano possibili dalla colonna
-  `rarita` del foglio; per ora nessuna.
+  `rarita` del foglio; per ora solo l'Ammoniaca, fissata a Rara: con le statistiche 0–5 sarebbe diventata
+  Epica al posto dell'Ossido di propilene (24/12/2026: la scala nuova non cambia la rarità di nessuna carta).
 - Simulazione: l'album si completa in circa 400 pacchetti con la polvere (≈4,5 mesi a 3 al giorno), circa 970 senza.
 
 ## Polvere
@@ -200,8 +201,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 
 ## Statistiche
 
-- 5 statistiche (cancro, polmoni, cuore, riproduzione, dipendenza), ognuna **0–6**, calcolate da classificazioni
+- 5 statistiche (cancro, polmoni, cuore, riproduzione, dipendenza), ognuna **0–5**, calcolate da classificazioni
   ufficiali (FDA, IARC, CLP) con le regole del README; mai punteggi inventati.
+- **Da 0–6 a 0–5** (24/12/2026): ogni valore è sceso di 1, e l'1 è rimasto 1. Un numero più tondo e più leggibile; il
+  gioco cambia pochissimo, perché si fondono solo l'1 e il 2, che sono rari (pareggi dal 16% al 17%). Scartati: il 6 che
+  diventa 5 (i valori massimi passavano da 11 a 30) e la scala in proporzione (pareggi al 21%, 16 carte di altra rarità).
 - 0 = nessuna classificazione: è un dato, non una stima.
 - Dove mancano dati ufficiali il valore è **stimato** e la parte piena è a strisce diagonali. Stime attuali:
   CO e nicotina sul cuore, diacetile e berillio sui polmoni, ammoniaca sulla dipendenza.
@@ -222,8 +226,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   - Prima i mazzi erano di 10 carte, con una carta alla volta e 40 turni. Ai mazzi già salvati sono state tolte le
     ultime 2 carte, senza doverli rifare.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
-  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 23, verde da 24, teal da 40, viola da 60, arancione
-  da 80 (i boss). Con 10 carte erano 30/50/75/100: ridotte in proporzione.
+  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 14, verde da 15, blu da 30, viola da 45, oro
+  da 60 (i boss). Con le statistiche fino a 6 erano 24/40/60/80: quelle nuove, una ogni 15, danno lo stesso colore al 93% dei mazzi.
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
 - 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
@@ -341,11 +345,17 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   un semplice pallino in tinta unita, senza bordo bianco, sfumatura né ombra, col testo centrato in altezza.
 - **Statistiche sulla carta** (dal 24/12/2026; prima erano barrette sotto le icone, alte meno di 3 px nella mano):
   cinque **quadrati**, sempre tutti e cinque e ognuno al suo posto, così dalla posizione si vede anche che cosa manca.
-  Il quadrato si riempie dal basso, un gradino per punto, con il simbolo disegnato **davanti**, senza contorno (scuro
+  Il quadrato si riempie dal basso, un gradino per punto, con il simbolo disegnato **davanti** (scuro
   sul tema chiaro, bianco su quello scuro). Tra un gradino e l'altro c'è un vuoto di circa un pixel da cui si vede la
-  carta: non una riga disegnata. La parte vuota è liscia, senza gradini. A 6 il quadrato si illumina appena. A 0 è spento.
+  carta: non una riga disegnata. La parte vuota è liscia, senza gradini, e attaccata
+  all'ultimo gradino pieno: lì niente vuoto (24/12/2026). A 5 il quadrato si illumina appena. A 0 è spento.
+  **La barra è ritagliata attorno al simbolo** (24/12/2026): lo stesso vuoto dei gradini gli gira intorno, e anche lì si
+  vede la carta. Provato e scartato: il ritaglio che mostra il grigio della parte vuota, meno nitido. Il bordo è spesso uguale
+  in ogni direzione; gli occhielli troppo piccoli per averne uno dentro (nastro, polmoni, catena) sono ritagliati interi.
+  I cinque **colori** (`--lv1`…`--lv5` in `base.css`, gli stessi nella barra della scheda "i") sono giallo, ambra, arancione,
+  rosso e cremisi: prima erano sfumature tra giallo e rosso, troppo simili tra loro.
   Scartate: colonne alte, colonne con il numero, esagoni ad alveare (belli, ma in mano il valore si contava male).
-- **Barra di una statistica** (scheda "i", battaglia): la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
+- **Barra di una statistica** (scheda "i", battaglia): la parte piena finisce dritta (tonda solo quando arriva a 5), senza tacca in fondo.
   Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
   "i" del dettaglio.
 - **Carta**: retro con solo descrizione e "dove si trova".

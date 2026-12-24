@@ -1,6 +1,6 @@
 // The shared pieces of the card battle, pure: seeded random numbers, the shuffle, the statistics a card can attack with,
 // and the odds the 'smart' computer plays by. The rules are in hand.js (the "Mano di 3", docs/variante-mano.md).
-import { STATS } from './cards.js';
+import { STATS, STAT_MAX } from './cards.js';
 
 const IDS = STATS.map(s => s.id);
 
@@ -38,7 +38,7 @@ export function options(card) {
 export function winOdds(catalog) {
   const odds = {};
   for (const k of IDS) {
-    odds[k] = Array.from({ length: 7 }, (_, v) => catalog.filter(c => (c.stats[k] || 0) < v).length / catalog.length);
+    odds[k] = Array.from({ length: STAT_MAX + 1 }, (_, v) => catalog.filter(c => (c.stats[k] || 0) < v).length / catalog.length);
   }
   return odds;
 }

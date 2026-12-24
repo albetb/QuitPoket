@@ -9,7 +9,7 @@
 // module only draws and times them.
 import { $, esc, buzz, key } from '../util.js';
 import { HAND_TURNS, HAND_SIZE } from '../appsettings.js';
-import { STATS } from '../cards.js';
+import { STATS, STAT_MAX } from '../cards.js';
 import { rng, options, winOdds } from '../battle.js';
 import { newHand, playHand, cpuAttack, cpuDefend, cardsOf } from '../hand.js';
 import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark } from '../pvp.js';
@@ -526,7 +526,7 @@ function onArrive(key) {
 
 /* ---- the statistic bars ---- */
 // One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar.
-const barHTML = (k, v, i, cls = '') => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar" style="--v:${v / 6}"></b><b class="sb-v">${v}</b>`}</span></button>`;
+const barHTML = (k, v, i, cls = '') => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
 
 /* ---- the comparison ---- */
 const valHTML = (v, k) => `<span class="ft-val">${ICONS[k]}<b>${v}</b></span>`;

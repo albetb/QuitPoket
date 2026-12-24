@@ -26,7 +26,7 @@ export function infoSheetHTML(c) {
   const stats = STATS.filter(st => c.stats[st.id] > 0).map(st => {
     const v = c.stats[st.id] || 0, est = c.est?.includes(st.id), why = c.why?.[st.id] || [];
     return `<li><div class="st-h">${ICONS[st.id]}<b>${statName(st.id)}</b><span>${t(est ? 'info.valueEst' : 'info.value', { v, max: STAT_MAX })}</span></div>
-<b class="sbar${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>
+<b class="sbar v${v}${est ? ' est' : ''}" style="--v:${v / STAT_MAX}"></b>
 ${why.length ? `<ul>${why.map(r => `<li>${reason(st.id, r)}</li>`).join('')}</ul>` : ''}</li>`;
   }).join('');
   return `<h3 class="if-t">${esc(c.full || c.name)}</h3>
