@@ -203,7 +203,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - 5 statistiche (cancro, polmoni, cuore, riproduzione, dipendenza), ognuna **0–6**, calcolate da classificazioni
   ufficiali (FDA, IARC, CLP) con le regole del README; mai punteggi inventati.
 - 0 = nessuna classificazione: è un dato, non una stima.
-- Dove mancano dati ufficiali il valore è **stimato** e la barra è a strisce diagonali. Stime attuali:
+- Dove mancano dati ufficiali il valore è **stimato** e la parte piena è a strisce diagonali. Stime attuali:
   CO e nicotina sul cuore, diacetile e berillio sui polmoni, ammoniaca sulla dipendenza.
 - La tossicità acuta per inalazione (CLP) alza i polmoni solo per le sostanze che FDA classifica già come
   tossiche per le vie respiratorie (altrimenti la nicotina avrebbe un danno ai polmoni che nessuna fonte le dà).
@@ -339,7 +339,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   `--accent` al 45%, `--accent2`).
 - **Pallini** (pacchetti da aprire nella tab e nel Tracker, carte nuove, "NUOVA", spunte del mazzo e dei nemici battuti):
   un semplice pallino in tinta unita, senza bordo bianco, sfumatura né ombra, col testo centrato in altezza.
-- **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
+- **Statistiche sulla carta** (dal 24/12/2026; prima erano barrette sotto le icone, alte meno di 3 px nella mano):
+  cinque **quadrati**, sempre tutti e cinque e ognuno al suo posto, così dalla posizione si vede anche che cosa manca.
+  Il quadrato si riempie dal basso, un gradino per punto, con il simbolo disegnato **davanti**, senza contorno (scuro
+  sul tema chiaro, bianco su quello scuro). Tra un gradino e l'altro c'è un vuoto di circa un pixel da cui si vede la
+  carta: non una riga disegnata. La parte vuota è liscia, senza gradini. A 6 il quadrato si illumina appena. A 0 è spento.
+  Scartate: colonne alte, colonne con il numero, esagoni ad alveare (belli, ma in mano il valore si contava male).
+- **Barra di una statistica** (scheda "i", battaglia): la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
   Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
   "i" del dettaglio.
 - **Carta**: retro con solo descrizione e "dove si trova".
@@ -392,7 +398,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta
   si gira al tocco con gli stessi effetti dei pacchetti (carica della Leggendaria, alone e scintille di Epiche e
   Leggendarie), poi un tocco chiude. Nella griglia non c'è più il segno ✦ sulle carte che si possono creare.
-- **Barre delle statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
+- **Statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
   pulsante funzioni; cancella tutto e riporta al primo avvio. Nella riga del titolo "Dati", a destra, piccolo e grigio, il numero di versione
   (quello della cache del service worker, `CACHE` in `sw.js`): serve per le segnalazioni di bug.

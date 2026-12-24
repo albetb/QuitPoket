@@ -43,15 +43,18 @@ export const statName = id => t('stat.' + id);
 export const familyName = id => t('family.' + id);
 
 
-// A stat on a card is one element, its bar, with the icon as its ::before (the drawing of ICONS as a mask image,
-// one rule per stat added once here): it was a column, an icon, a bar and the bar's two pseudo-elements, 25 boxes of
+// A stat on a card is one element, a square that fills from the bottom, with the icon over it as its ::after (the
+// drawing of ICONS, a little bolder, as a mask image, one rule per stat added once here): it was a column, an icon, a bar and the bar's two pseudo-elements, 25 boxes of
 // a card's ~45, and some 40% of the time to build a grid of cards.
 if (typeof document !== 'undefined') {
-  const url = id => `url("data:image/svg+xml,${encodeURIComponent(ICONS[id].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}")`;
-  const css = STATS.map(st => `.st-${st.id}::before{-webkit-mask-image:${url(st.id)};mask-image:${url(st.id)}}`).join('')
-    // A bar's value is a class (.v1 … .vN): its length and its colour, yellow to red, without custom properties.
-    + Array.from({ length: STAT_MAX }, (_, i) => i + 1).map(v =>
-      `.st.v${v}{background-size:${+(v / STAT_MAX * 100).toFixed(3)}% 100%;--fill:color-mix(in srgb,var(--bad) ${+((v - 1) / (STAT_MAX - 1) * 100).toFixed(3)}%,#f2c230)}`).join('');
+  const url = id => `url("data:image/svg+xml,${encodeURIComponent(ICONS[id].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('stroke-width="2"', 'stroke-width="2.5"'))}")`;
+  const css = STATS.map(st => `.st-${st.id}::after{-webkit-mask-image:${url(st.id)};mask-image:${url(st.id)}}`).join('')
+    // The value is a class (.v1 … .vN): the colour of the filled part, yellow to red, and its height, and the height of
+    // the empty part over it. A step and the gap after it are 2.74cqw, the gap .6 (card.css, .st).
+    + Array.from({ length: STAT_MAX }, (_, i) => i + 1).map(v => {
+      const h = +(v * 2.74).toFixed(3);
+      return `.st.v${v}{background-size:100% calc(100% - ${h}cqw)}.st.v${v}::before{height:${v === STAT_MAX ? '100%' : +(h - .6).toFixed(3) + 'cqw'};color:color-mix(in srgb,var(--bad) ${+((v - 1) / (STAT_MAX - 1) * 100).toFixed(3)}%,#f2c230)}`;
+    }).join('');
   document.head.insertAdjacentHTML('beforeend', `<style>${css}${hexRules()}</style>`);
 }
 

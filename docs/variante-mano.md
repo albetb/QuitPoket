@@ -190,16 +190,17 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   verticale**, la prima davanti e intera, e delle altre si vedono sotto di lei il nome, la famiglia e le statistiche.
   Le carte sono grandi quanto lo spazio permette (a 390×844 larghe circa 265 px, a 320×568 circa 155 px): mentre scegli
   gli slot sono nascosti e la pila prende tutto lo spazio sotto il messaggio ("Scegli una statistica").
-  - Ogni statistica è un **pulsante**, con l'icona e la barra della carta come sono: **un tocco sceglie carta e
-    statistica insieme**. Le statistiche a 0 sono spente, senza riquadro (una carta tutta a 0 gioca Cancro, come ora).
+  - Ogni statistica è un **pulsante**, grande esattamente quanto il quadrato della carta: **un tocco sceglie carta e
+    statistica insieme**. Lo dice solo un bordo sottile, leggero apposta; il dito ha un po' di spazio in più intorno.
+    Le statistiche a 0 sono spente, senza bordo (una carta tutta a 0 gioca Cancro, come ora).
   - La pila **sale dal basso**, una carta dopo l'altra; parte due fotogrammi dopo essere stata disegnata (il primo è
-    lungo, e un'animazione già partita ne saltava l'inizio: sembrava uno scatto). Toccata una statistica, i riquadri
-    dei pulsanti **spariscono subito** su tutte le carte e il volo **parte con il tocco** (prima aspettava 160 ms; le statistiche tornano quelle della carta: niente pulsante
-    illuminato in volo); poi la carta **vola nello slot rimpicciolendosi**, su una linea **quasi dritta** (un arco
-    appena accennato e una piccola inclinazione, con la testa verso dove va: la curva del volo dalla mano qui
-    sembrava innaturale; fino al 24/12/2026 si inclinava dalla parte opposta, e sembrava entrare nello slot sgommando),
-    e a metà del volo, dove va più veloce, le statistiche tornano quelle della carta senza i pulsanti (sono un po' più
-    grandi e distanziate: arrivando nello slot si vedeva la carta cambiare),
+    lungo, e un'animazione già partita ne saltava l'inizio: sembrava uno scatto). Toccata una statistica, il volo
+    **parte con il tocco** (prima aspettava 160 ms): la carta **vola nello slot rimpicciolendosi**, su una linea
+    **quasi dritta** (un arco appena accennato e una piccola inclinazione, con la testa verso dove va: la curva del volo
+    dalla mano qui sembrava innaturale; fino al 24/12/2026 si inclinava dalla parte opposta, e sembrava entrare nello
+    slot sgommando). **I pulsanti non si vedono sparire** (dal 24/12/2026): la carta della pila e quella nello slot hanno
+    le stesse misure, e l'unica differenza, il bordo dei pulsanti, svanisce intorno a metà del volo, dove la carta va più veloce
+    (`.plain`). Le altre carte escono con i loro bordi. Prima i riquadri sparivano al tocco e a metà volo le statistiche cambiavano misura,
     mentre le altre **scendono sotto lo schermo**. Ognuna resta al suo posto nell'ordine della pila: quelle davanti
     alla carta scelta le passano davanti mentre cadono (portarla davanti di colpo sembrava un salto). Gli slot tornano
     e sotto c'è la **barra stile Persona** della statistica scelta, fissata dov'è: "Tocca per continuare" compare sotto
@@ -243,6 +244,10 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   ("Il Gruppo 1 sceglie", poi "Scegli una carta") arriva la sua **barra rossa** con la statistica e il valore, come
   nella modalità normale, in alto nello spazio dei pulsanti; la mano sta in fondo, sotto la barra. Scegli una carta: **appena arriva nello slot parte il confronto**,
   senza conferma e senza poterci ripensare.
+  - **La statistica attaccata si evidenzia** su tutte le carte della battaglia (dal 24/12/2026), in modo leggero: un filo di
+    bordo intorno al suo quadrato e le altre un po' più tenui. Sta su `#fight` (`data-hit`, `hit()` in `fight.js`) e non
+    sulle carte, perché la carta giocata viene ridisegnata nello slot e copiata nel volo verso il mazzo, e deve restare
+    uguale; si spegne al turno dopo, quando non c'è più nessuna carta.
   - **Il valore sopra ogni carta**: con 3 carte affiancate le icone e i numeri delle statistiche sono troppo piccoli,
     quindi sopra ogni carta della mano compare un **numero grande**: il suo valore nella statistica scelta
     dall'attaccante (con l'icona di quella statistica). È un'etichetta che sta sopra la carta, non dentro:

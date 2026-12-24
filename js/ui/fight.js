@@ -168,7 +168,11 @@ const put = (slot, card, cls = '') => {
   aim(slot.firstElementChild, at);
 };
 
+/** Defence: the statistic attacked (null: none) lights up a little on every card of the battle (duel.css [data-hit]). */
+const hit = k => { if (k) $('fight').dataset.hit = k; else delete $('fight').dataset.hit; };
+
 function nextTurn() {
+  hit(null);
   if (b.over) return end();
   nextHand();
 }
@@ -283,6 +287,7 @@ function defStat(k) {
   const bars = $('ftAct').querySelector('.ft-bars');
   bars.style.marginTop = Math.max(0, (hand.top() - $('ftAct').getBoundingClientRect().top - bars.offsetHeight) / 2) + 'px';
   hand.values(k, v);
+  hit(k);
   $('ftMsg').textContent = t('pvp.play');
   hand.show(true);
 }
@@ -292,6 +297,7 @@ function restat() {
   if (phase !== 'card' || !cfg.pvp || b.att !== 'e') return;
   hand.show(false);
   hand.values(null);
+  hit(null);
   const k = b.mark[move.a];
   phase = 'mark';
   tapMark(k);
@@ -312,7 +318,7 @@ function commit() {
 /** The insides of a card of the pile (by key): its shadow and the card, its statistics as buttons. */
 const pileCard = k => `<span class="pl-sh"></span>${marked(cardHTML(look(keyId(k)), { mode: 'flat', stats: statButtons(k) }), keyId(k))}`;
 
-/** The statistics of a card of the pile (by key) as buttons: the same icon and bar as on the card, each in its button;
+/** The statistics of a card of the pile (by key) as buttons: the same square as on the card, each in its button;
  *  those that cannot be played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro
  *  to a card all at 0). */
 function statButtons(key) {
@@ -356,7 +362,7 @@ function choosePile() {
   }));
 }
 
-/** A statistic tapped on a card of the pile (by key): the buttons go at once, and at once the card flies into your slot getting
+/** A statistic tapped on a card of the pile (by key): at once the card flies into your slot getting
  *  smaller (the way the hand's cards fly: one bend, turned along its way in the middle, straight as it lands) while the
  *  others slide down off the screen, each keeping its place in the pile's order (those in front of it pass in front); the slots are back meanwhile, and under them the bar of the statistic, as in the
  *  normal mode. The computer defends seeing your card. */
@@ -377,9 +383,9 @@ function pickPile(key, k) {
   const fl = cards.find(c => c.mine), sh = fl?.el.querySelector('.pl-sh'), mol = fl?.el.querySelector('.r-4 .c-art>svg');
   const z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0, ms = mol && getComputedStyle(mol);
   const sun0 = { x: ms ? parseFloat(ms.getPropertyValue('--sx')) || 0 : 0, y: ms ? parseFloat(ms.getPropertyValue('--sy')) || 0 : 0 };
-  // The statistics stop being buttons at once, on every card.
+  // Nothing can be tapped any more. The buttons still look like buttons: their edge goes in flight (.plain), and the
+  // other cards leave the screen with theirs.
   el.classList.add('go');
-  for (const c of cards) c.el.classList.add('go');
   move = { a: id, stat: k };
   if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
   else $('ftUndo').hidden = true; // the card is on its way: undo comes back with the next turn, or "Rifai il turno"
@@ -448,15 +454,9 @@ function pickPile(key, k) {
       const mine = b, end = () => { if (done) return; done = true; c.el.remove(); if (b === mine) land(); };
       c.el.animate(frames, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' }).onfinish = end;
       later(PILE_FLY + 250, end);
-      // Halfway, where it goes fastest, the statistics become the card's own (without the buttons around them, as in
-      // the slot): the card is a little shorter, so it moves down by half of that, to stay on its way.
-      later(PILE_FLY / 2, () => {
-        if (done) return;
-        const h0 = c.el.offsetHeight;
-        for (const s of c.el.querySelectorAll('.pl-s')) s.replaceWith(s.firstElementChild);
-        c.el.classList.add('plain');
-        c.el.style.top = (parseFloat(c.el.style.top) || 0) + (h0 - c.el.offsetHeight) / 2 + 'px';
-      });
+      // Around the middle, where it goes fastest, the edge of its buttons fades (duel.css .plain, 0.2 s): all the rest is
+      // the same as on the card drawn in the slot.
+      later(PILE_FLY * .3, () => c.el.classList.add('plain'));
     }
   }
 }
@@ -486,7 +486,7 @@ function cpuHand() {
     pin(bars);
     bars.style.marginTop = '0'; // pinned where the margin put it
     buzz(20);
-    later(700, () => { hand.values(move.stat, look(move.a).stats[move.stat] || 0); coach(tipsFor('e'), chooseCard); });
+    later(700, () => { hand.values(move.stat, look(move.a).stats[move.stat] || 0); hit(move.stat); coach(tipsFor('e'), chooseCard); });
   });
 }
 

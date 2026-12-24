@@ -28,7 +28,7 @@
 .r-0{--art:color-mix(in srgb,var(--rc) 55%,var(--ink))}
 .front,.info{color:var(--ink);border:3.2cqw solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--frame) border-box;box-shadow:var(--fin),0 8px 20px var(--sh);padding:4.6cqw 4.6cqw 5cqw;display:flex;flex-direction:column;gap:2.5cqw}
 .c-rar{--rm:4cqw}
-.c-art{position:relative;flex:1;border-radius:3cqw;background:radial-gradient(circle at 35% 30%,var(--card),var(--inset) 80%);box-shadow:inset 0 1px 4px var(--sh);display:grid;place-items:center;overflow:hidden}
+.c-art{position:relative;flex:1;min-height:0;border-radius:3cqw;background:radial-gradient(circle at 35% 30%,var(--card),var(--inset) 80%);box-shadow:inset 0 1px 4px var(--sh);display:grid;place-items:center;overflow:hidden}
 /* the molecule is the panel's own svg (">"): the Legendary's star in the rarity symbol is an svg in the panel too */
 .c-art>svg{position:relative;width:86%;height:86%}
 :is(.r-1,.r-2,.r-3) .c-art{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rc) 3%,var(--card)),color-mix(in srgb,var(--rc) 12%,var(--inset)) 85%)}
@@ -49,18 +49,23 @@
 .c-name{font:900 min(9.5cqw,calc(84cqw / (var(--len,10) * .6)))/1.1 Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-height:10.5cqw;display:flex;align-items:flex-end}
 .c-fam{font:900 5.6cqw/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5cqw;white-space:nowrap;color:color-mix(in srgb,var(--rc) 60%,var(--ink));min-height:5.6cqw;margin-top:-1cqw}
 .r-0 .c-fam{color:var(--mute)}
-/* A stat is its bar (card.js), with the icon above it (::before) and the notches between the six steps (::after).
-   The row leaves the icons' room above the bars (2 + 9 + 1.2cqw). The bar: the track, the filled part over it (ending
-   straight; only the bar's own ends are round, so a full bar is round on both); its value is a class (.v1 … .v6,
-   card.js: length and colour). No long declaration here holds a var(): one that does is parsed again for every
-   element, and the bars of a grid took some 20% of its time for it. The notches are a fixed pattern one pixel wider
-   than the bar (the one after the last step falls outside it), in currentColor (the card's colour). */
-.c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2cqw;padding-top:12.2cqw;border-top:.6cqw solid var(--line)}
-.st{position:relative;display:block;height:2.4cqw;border-radius:99px;color:var(--card);background-color:var(--line);background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;background-size:0 100%}
-.st.est{background-image:repeating-linear-gradient(-45deg,var(--fill) 0 3px,color-mix(in srgb,var(--fill) 35%,transparent) 3px 6px)}
-.st::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),currentColor calc(100%/6 - 1px) calc(100%/6)) 0 0/calc(100% + 1px) 100% no-repeat}
-.st::before{content:"";position:absolute;left:50%;bottom:calc(100% + 1.2cqw);width:9cqw;height:9cqw;margin-left:-4.5cqw;background:var(--ink);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
-.st.off::before{opacity:.2}
+/* A stat is a square (card.js) that fills from the bottom, one sixth for each point, with its icon over it (::after).
+   All five are always there, each in its place, so what a card lacks is seen from the place. The filled part (::before)
+   is made of steps with nothing between them: the card is seen through the gaps, no line is drawn. The empty part over
+   it is the element's own background, in one piece. Heights and colours are a class (.v1 … .v6, card.js); at 6 it glows
+   a little. The long declarations here hold no var(), only currentColor: one that does is parsed again for every
+   element, and the stats of a grid took some 20% of its time for it. The square is (84.4 - 4 × 1.3) / 5 = 15.84cqw: a
+   step with its gap (.6) is (15.84 + .6) / 6 = 2.74cqw. */
+.c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3cqw;padding-top:2.6cqw;border-top:.6cqw solid var(--line)}
+.st{position:relative;display:block;aspect-ratio:1;border-radius:2.6cqw;color:color-mix(in srgb,var(--ink) 19%,transparent);background:linear-gradient(currentColor,currentColor) 0 0/100% 100% no-repeat}
+.st.off{color:color-mix(in srgb,var(--ink) 8%,transparent)}
+.st.v6{box-shadow:0 0 2.6cqw color-mix(in srgb,var(--bad) 55%,transparent)}
+.st:not(.off)::before{content:"";position:absolute;left:0;right:0;bottom:0;border-radius:0 0 2.6cqw 2.6cqw;background:linear-gradient(to top,currentColor calc(100% - .6cqw),transparent 0) 0 100%/100% 2.74cqw}
+.st.v6::before{border-radius:inherit}
+/* estimated: striped, the gaps cut by a mask */
+.st.est::before{background:repeating-linear-gradient(-45deg,currentColor 0 1.1cqw,color-mix(in srgb,currentColor 45%,transparent) 1.1cqw 2.2cqw);-webkit-mask:linear-gradient(to top,#000 calc(100% - .6cqw),transparent 0) 0 100%/100% 2.74cqw;mask:linear-gradient(to top,#000 calc(100% - .6cqw),transparent 0) 0 100%/100% 2.74cqw}
+.st::after{content:"";position:absolute;inset:14.5%;background:light-dark(#2b1d12,#fff);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.st.off::after{background:var(--ink);opacity:.3}
 .sbar{position:relative;display:block;border-radius:99px;background:var(--line);overflow:hidden;--fill:color-mix(in srgb,var(--bad) clamp(0%,calc((var(--v) * 6 - 1) / 5 * 100%),100%),#f2c230)}
 /* The filled part ends straight: only the bar's own ends are round (overflow), so a full bar is round on both.
    The notches are a pattern one pixel wider than the bar, so the one after the last segment falls outside it. */

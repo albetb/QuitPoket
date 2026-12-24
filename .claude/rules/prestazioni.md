@@ -29,7 +29,7 @@ paths:
   ripetuti (5 statistiche × 111 carte) tieni i `var()` in dichiarazioni corte (`background-color`, `color`), i
   gradienti fissi con `currentColor`, e i valori come classi (`.v1`…`.v6`, generate in `card.js`) invece di
   `style="--v:…"`. Cambiare impaginazione (flex, altezza fissa, `contain`) non cambia niente. Una statistica è un solo
-  elemento (`.st`: la barra, l'icona nel `::before`, le tacche nel `::after`); i legami della molecola sono un solo
+  elemento (`.st`: la parte vuota è il suo sfondo, i gradini pieni nel `::before`, l'icona nel `::after`); i legami della molecola sono un solo
   `<path>`. Restano il testo SVG delle lettere degli atomi (~16%) e la formula (~7%).
   Ogni nodo in una carta pesa 111 volte: le icone delle statistiche sono maschere, non SVG. Le animazioni che girano sempre sulle carte (il riflesso) muovono solo
   `transform`/`opacity`: animare uno sfondo ricalcola stile e disegno di ogni carta a ogni frame.
