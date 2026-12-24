@@ -411,7 +411,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
   pulsante funzioni; cancella tutto e riporta al primo avvio. Nella riga del titolo "Dati", a destra, piccolo e grigio, il numero di versione
-  (quello della cache del service worker, `CACHE` in `sw.js`): serve per le segnalazioni di bug.
+  (quello della cache del service worker, `CACHE` in `sw.js`; se la cache non c'è, come in locale su http, si legge da `sw.js`): serve per le segnalazioni di bug.
 
 ## Da fare
 

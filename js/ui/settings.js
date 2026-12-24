@@ -62,11 +62,15 @@ export function open({ setup = false } = {}) {
 }
 
 /** The app's version, to tell when reporting a bug: the number of the service worker's cache (sw.js, CACHE),
- *  the files actually in use. '' without a service worker (served locally, or unsupported). */
+ *  the files actually in use. Without a cache (served over http, or not installed yet) it is read from sw.js itself.
+ *  '' only if that cannot be read either. */
 async function appVersion() {
   try {
-    const n = (await caches.keys()).map(k => +(/^quitpoket-v(\d+)$/.exec(k)?.[1] || 0));
-    return Math.max(0, ...n) || '';
+    const n = Math.max(0, ...(await caches.keys()).map(k => +(/^quitpoket-v(\d+)$/.exec(k)?.[1] || 0)));
+    if (n) return n;
+  } catch (e) { /* no caches over http */ }
+  try {
+    return /quitpoket-v(\d+)/.exec(await (await fetch('sw.js', { cache: 'no-cache' })).text())?.[1] || '';
   } catch (e) { return ''; }
 }
 
