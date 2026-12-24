@@ -11,7 +11,7 @@
 // painted while they do; the sheen of the Epics and Legendaries waits meanwhile (.mv).
 import { cardHTML, ICONS, lean } from './card.js';
 import { held, leverOf, TUNE, still, share, MOVE, write, castShade } from './drag.js';
-import { aim, ray, screen, FIELD_Z } from './sun.js';
+import { aim, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
 import { point, tangent } from './flight.js';
 
 // At rest the cards are held as a light fan: each over the one on its left by the coloured border only (3.2cqw,
@@ -28,8 +28,11 @@ const SLIDE_MS = 420;    // the hand sliding down off the screen, or back up
 // How much higher a card of the hand is at the top of its lift, for its shadow (sun.js): less than a pack (drag.js
 // RISE), so the shadow of a card dragged stays near it.
 const HAND_RISE = .8;
+const SLOT_BLUR = 7;     // px of blur of the slot's shadow (duel.css .ft-shade)
 // A card's shadow comes from its height (c.h): the hand's (.hd-sh --z, low: the cards held overlap, so their shadows
-// stay near them) in the hand and while dragged, the field's (FIELD_Z) in the slot; it rises on its way there.
+// stay near them) in the hand and while dragged, the field's (FIELD_Z) in the slot; it rises on its way there. On the
+// same way (c.land, 0 to 1) the card takes the pose the slot's rocking starts from (LANDED), so nothing changes as the
+// slot takes it.
 
 /** Where the n cards of a hand stand in a room { x, y, w, h } (its centre and size), cards w wide: their centres and
  *  turns (r, degrees), as a light fan. At the bottom of the room, so that above them there is room for the statistic
@@ -76,6 +79,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   const reduce = still();
   const tune = reduce ? { ...TUNE, follow: TUNE.follow * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : TUNE;
   const speed = reduce ? SPEED * 2 : SPEED;
+  const pose = reduce ? { up: 0, far: 0, small: 0 } : LANDED; // with less motion the slot's card does not rock
 
   const local = r => ({ x: r.left - org.left + r.width / 2, y: r.top - org.top + r.height / 2, w: r.width, h: r.height });
   const slotNow = () => slot ??= local(target());
@@ -93,7 +97,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     el.style.width = w + 'px';
     layer.append(el);
     const c = { id, el, tilt: el.querySelector('.hd-tilt'), sh: el.querySelector('.hd-sh'), val: el.querySelector('.hd-val'), art: el.querySelector('.r-4 .c-art'),
-      x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0, mode: 'hand' };
+      x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0, land: 0, mode: 'hand' };
     el.addEventListener('pointerdown', e => grabCard(e, c));
     cards.set(id, c);
     return c;
@@ -119,7 +123,9 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     // where the slot's own shadow is. The Legendary molecule's follows the same light, so it is already the slot's as
     // the card lands, instead of the hand's until then.
     if (!S) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
-    castShade(c, ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), (c.h ?? Z) * (1 + HAND_RISE * c.lift));
+    castShade(c, ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), (c.h ?? Z) * (1 + HAND_RISE * c.lift) * (1 + pose.far * c.land), pose.up * c.land);
+    // Its size too, from the hand's to the slot's (in the hand it is the CSS's).
+    if (c.land) write(c, 'grow', c.sh, 'scale', (grow(Z) + (grow(FIELD_Z) * (1 - pose.small) - grow(Z)) * c.land).toFixed(4));
   }
 
   function frame(now) {
@@ -137,6 +143,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
         const f = c.fly, u = Math.min(1, (now - f.t0) / (reduce ? FLY_MS / 2 : FLY_MS));
         Object.assign(c, flyAt(f, ease(u)));
         c.h = f.h0 + (f.h1 - f.h0) * ease(u);
+        c.land = ease(u);
         if (u >= 1) { arrive(c); continue; }
         moving = true;
       } else {
@@ -147,6 +154,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
         const r = to.r ?? 0;
         const hz = c.mode === 'slot' ? FIELD_Z : Z;
         c.h = (c.h ?? Z) + (hz - (c.h ?? Z)) * a;
+        if (c.mode === 'slot') c.land += (1 - c.land) * a;
         c.r += (r - c.r) * b; c.rx *= 1 - b; c.ry *= 1 - b; c.lift *= 1 - b;
         // Over the one on its left, under the one on its right: at once when it is let go (waiting until it was in its
         // place showed it over the next card a moment, then under it).
@@ -171,7 +179,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   // The first frame moves by a whole frame already (`last`), not a moment after the finger.
   const run = () => { dirty = true; if (!raf && room) { last = performance.now() - 1000 / 60; layer.classList.add('mv'); raf = requestAnimationFrame(frame); } };
 
-  const slotAim = () => { const s = slotNow(); return { x: s.x, y: s.y, s: s.w / w }; };
+  const slotAim = () => { const s = slotNow(); return { x: s.x, y: s.y - pose.up, s: s.w / w }; };
 
   /**
    * A flight from where card c is to `to` ({ x, y, s }), as the cards flying into a deck (flight.js) do it: the card
@@ -211,6 +219,8 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     order = order.filter(id => id !== c.id);
     c.val.hidden = true;
     c.el.classList.add('going');
+    // The slot's blur once the card is as large: changed once, as it leaves (at every frame it would be blurred again).
+    c.sh.style.filter = `blur(${(SLOT_BLUR * w / slotNow().w).toFixed(1)}px)`;
     if (how === 'fly') flight(c, slotAim());
     else c.mode = 'slot';
     on.play(c.id);

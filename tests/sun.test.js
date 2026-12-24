@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SUN, FIELD_Z, ray, grow } from '../js/ui/sun.js';
+import { SUN, FIELD_Z, LANDED, ray, grow } from '../js/ui/sun.js';
 
 const W = 390, H = 844, sun = { x: W * SUN.x, y: H * SUN.y };
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
@@ -43,4 +43,10 @@ test('sun: the CSS has the same sun (base.css, the grids in card.css)', () => {
   // the field's height, as flight.js and fight.js fly a card to it
   const duel = readFileSync(new URL('../css/duel.css', import.meta.url), 'utf8');
   assert.match(duel, new RegExp(`\\.ft-shade\\{--z:${FIELD_Z};`));
+  // the pose a card lands in is a quarter of the rocking (.landed: -1.1s of 4.4s): halfway to its middle keyframe
+  assert.match(duel, /\.ft-lift\.landed :is\(\.ft-float,\.ft-shade\)\{animation-delay:-1\.1s\}/);
+  assert.match(duel, /\.ft-float\{[^}]*ftfloat 4\.4s/);
+  assert.match(duel, new RegExp(`@keyframes ftfloat\\{.*50%\\{transform:perspective\\(900px\\) translateY\\(-${LANDED.up * 2}px\\)`));
+  const far = String(LANDED.far * 2).replace(/^0/, ''), small = String(1 - LANDED.small * 2).replace(/^0/, '');
+  assert.ok(duel.includes(`calc(var(--sy) * var(--z) * ${far}px)) scale(${small})`));
 });

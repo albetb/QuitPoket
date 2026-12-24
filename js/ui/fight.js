@@ -22,7 +22,7 @@ import { cardHTML, packHTML, ICONS, statName, leanStyle } from './card.js';
 import { glowIn } from './reveal.js';
 import { still } from './drag.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
-import { aim, restRect, ray, grow, screen, FIELD_Z } from './sun.js';
+import { aim, restRect, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
 
@@ -432,14 +432,13 @@ function pickPile(key, k) {
       for (let i = 0; i <= 24; i++) {
         const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
         const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = 6 * side * env;
-        // It ends in the pose the slot's rocking starts from (.landed, duel.css): 2 px up, its shadow 15% further and
-        // 1.75% smaller. The perspective comes after the translate, from the card's own middle: before it, it was
+        // It ends in the pose the slot's rocking starts from (LANDED, sun.js). The perspective comes after the translate, from the card's own middle: before it, it was
         // the pile's, and pulled the card out of shape the further it went.
-        frames.push({ transform: `translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y - 2 * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) perspective(700px) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+        frames.push({ transform: `translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y - LANDED.up * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) perspective(700px) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
         const h = z0 + (FIELD_Z - z0) * e + FIELD_Z * env, l = ray(q, S.w, S.h), t = -rz * Math.PI / 180;
-        const k = 1 + .15 * e, ox = l.x * h * k / sc, oy = (l.y * h * k + 2 * e) / sc; // not up with the card: it stays on the ground
+        const k = 1 + LANDED.far * e, ox = l.x * h * k / sc, oy = (l.y * h * k + LANDED.up * e) / sc; // not up with the card: it stays on the ground
         if (mol) mols.push(leanStyle(true, 0, 0, { x: l.x + d0.x * (1 - e), y: l.y + d0.y * (1 - e) }).mol);
-        shades.push({ translate: `${(ox * Math.cos(t) - oy * Math.sin(t)).toFixed(2)}px ${(ox * Math.sin(t) + oy * Math.cos(t)).toFixed(2)}px`, scale: (grow(h) * (1 - .0175 * e)).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
+        shades.push({ translate: `${(ox * Math.cos(t) - oy * Math.sin(t)).toFixed(2)}px ${(ox * Math.sin(t) + oy * Math.cos(t)).toFixed(2)}px`, scale: (grow(h) * (1 - LANDED.small * e)).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
       }
       sh?.animate(shades, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
       mol?.animate(mols, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
@@ -512,7 +511,7 @@ function onPlay() {
 function onArrive(key) {
   handKeys = handKeys.filter(k => k !== key);
   const id = keyId(key);
-  put($('ftMe'), faceUp(id));
+  put($('ftMe'), faceUp(id), 'landed');
   $('ftHoleMe').classList.add('full');
   move.d = id;
   phase = 'reveal';

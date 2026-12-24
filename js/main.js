@@ -26,20 +26,30 @@ const LOCKS = {
 };
 let current = null;
 
-// Changing tab: the new page comes in from the side of its tab in the bar, a little way and quickly, fading in, and
-// the page's name in the tag above the same way; the old page goes at once. Small and short, as it is seen at
-// every change: anything bigger becomes a wait. Web Animations on transform and opacity, nothing left behind.
+// Changing tab: the new page comes in from the side of its tab in the bar, a little way and quickly, fading in; the
+// old page goes at once. The tag above is fixed to the left edge, so it does not follow the direction: its name always
+// comes in from the left, while the tag stretches or shrinks from the old name's width to the new one's. Small and
+// short, as it is seen at every change: anything bigger becomes a wait. Web Animations on transform and opacity,
+// nothing left behind; the tag's width is the exception (a scale would squash its round corners and the name).
 const ORDER = Object.keys(VIEWS);
 const SLIDE = { page: 28, title: 18, ms: 220, easing: 'cubic-bezier(.2,.8,.3,1)' };
 function slideIn(el, dx) {
   el.getAnimations().forEach(a => a.cancel());
   el.animate([{ transform: `translateX(${dx}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: SLIDE.ms, easing: SLIDE.easing });
 }
-function tabMotion(from, to) {
+/** The tag's width now (also halfway through a change), without its tilt and not rounded to the pixel. */
+const tagWidth = () => getComputedStyle($('title').parentElement).width;
+function stretchTag(was) {
+  const tag = $('title').parentElement;
+  tag.getAnimations().forEach(a => a.cancel());
+  tag.animate([{ width: was }, { width: tagWidth() }], { duration: SLIDE.ms, easing: SLIDE.easing });
+}
+function tabMotion(from, to, tagWas) {
   if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const dir = Math.sign(ORDER.indexOf(to) - ORDER.indexOf(from));
   slideIn($('view-' + to), dir * SLIDE.page);
-  slideIn($('title'), dir * SLIDE.title);
+  stretchTag(tagWas);
+  slideIn($('title'), -SLIDE.title);
 }
 
 function route() {
@@ -48,6 +58,7 @@ function route() {
   if (LOCKS[v]?.locked()) { history.replaceState(null, '', location.pathname); v = 'tracker'; }
   if (current === 'pacchetti' && v !== 'pacchetti') packs.leave();
   const from = current;
+  const tagWas = tagWidth(); // before anything is written
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
   if (v === 'album') album.render(); // its grid is not kept up to date while hidden
@@ -69,7 +80,7 @@ function route() {
   // The shadows of the tab's objects, from where they stand (sun.js): now that it is shown, before it slides in.
   aimAll($('view-' + v));
   // After the page is drawn (the collection builds its grid above), so the first frame of the slide is not lost.
-  tabMotion(from, v);
+  tabMotion(from, v, tagWas);
   showWeek();
 }
 

@@ -76,6 +76,10 @@ function openSim() {
   $('simDlg').showModal();
 }
 
+/** Write el's HTML only when it changed: the tracker is drawn again at every save and every 30 s, also while hidden. */
+const drawn = {};
+function draw(id, html) { if (drawn[id] !== html) $(id).innerHTML = drawn[id] = html; }
+
 export function render() {
   const cfg = state.cfg, today = new Date(), tk = key(today);
   renderPill();
@@ -106,7 +110,7 @@ export function render() {
     return { d, v: dayVal(key(d)) };
   });
   const wmax = Math.max(cfg.base || 1, ...wk.map(w => w.v.n), 1);
-  $('week').innerHTML = wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><em>${v.kind === 'off' ? '–' : v.n}</em><i style="height:${v.kind === 'off' ? 0 : Math.max(3, v.n / wmax * 80)}%;background:${v.kind === 'off' ? 'var(--line)' : color(v.n)}"></i>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join('');
+  draw('week', wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><em>${v.kind === 'off' ? '–' : v.n}</em><i style="height:${v.kind === 'off' ? 0 : Math.max(3, v.n / wmax * 80)}%;background:${v.kind === 'off' ? 'var(--line)' : color(v.n)}"></i>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join(''));
 
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
   $('monthTitle').textContent = fmtDate(view, { month: 'long', year: 'numeric' });
@@ -121,7 +125,7 @@ export function render() {
     const label = v.kind === 'off' ? '' : v.n;
     h += `<button class="${cls}" data-k="${k}" style="${st}" aria-label="${t('tracker.calDay', { day: out ? fmtDate(date, { day: 'numeric', month: 'long' }) : d, n: v.n })}"><span class="d">${d}</span><span class="c">${label}</span></button>`;
   }
-  $('grid').innerHTML = h;
+  draw('grid', h);
   $('next').disabled = y > today.getFullYear() || (y === today.getFullYear() && m >= today.getMonth());
   if (sel) renderDay();
 }
@@ -144,7 +148,8 @@ function fitLine(el) {
   if (!w || sw <= w) return;
   el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * w / sw * 10) / 10) + 'px';
 }
-const fitTop = () => document.querySelectorAll('.top2 .lbl, .top2 .num').forEach(fitLine);
+// Not while the tab is hidden (measuring lays the page out for nothing): the observer in init() refits it when shown.
+const fitTop = () => $('view-tracker').hidden || document.querySelectorAll('.top2 .lbl, .top2 .num').forEach(fitLine);
 
 export function init() {
   // Refit when the boxes change size (rotation, the tab shown after being hidden).

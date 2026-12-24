@@ -4,7 +4,7 @@
 //
 // Closing, every dialog goes away as it came (a sheet slides down off the screen, a pop-up shrinks and fades, a
 // full-screen one fades) instead of vanishing: dialog.close() is wrapped once here, so every close() in the app
-// animates. While it goes, the dialog has data-closing, is inert and does not count as open (.open is false and
+// animates. While it goes, the dialog has data-closing, takes no taps or keys (deaf()) and does not count as open (.open is false and
 // showModal() on it keeps it); it is really closed, and its "close" event fires, at the end. Esc and the phone's
 // back gesture (the "cancel" event, when nobody else stops it) go the same way.
 //
@@ -47,12 +47,20 @@ function stopGoing(d) {
   if (!g) return;
   clearTimeout(g.timer);
   for (const a of g.anims) a.cancel();
-  d.inert = false;
   delete d.dataset.closing;
   going.delete(d);
 }
 /** Closed at once, without the way out (the sheet dragged away has already gone). */
 export function closeNow(d, v) { stopGoing(d); rise(d, false); nativeClose.call(d, v); }
+
+/** A dialog on its way out takes no taps nor keys. Not with `inert`: it is inherited, so setting it restyled every
+ *  element of the dialog (the 111 cards of the deck editor) before the way out could start. Releases go through:
+ *  who was carrying something must be able to let it go. */
+function deaf(e) {
+  if (!e.isTrusted || !e.target.closest?.('dialog[data-closing]')) return;
+  e.stopImmediatePropagation();
+  if (e.cancelable) e.preventDefault();
+}
 
 function away(d) {
   if (d.classList.contains('full')) return [{ opacity: 1 }, { opacity: 0 }];
@@ -68,7 +76,8 @@ function close(v) {
   const anims = [this.animate(away(this), opt)];
   try { anims.push(this.animate([{ opacity: 1 }, { opacity: 0 }], { ...opt, pseudoElement: '::backdrop' })); } catch { /* no veil animation here */ }
   this.dataset.closing = '';
-  this.inert = true;
+  // As inert did: a field being typed in is left, and the keyboard goes down.
+  if (this.contains(document.activeElement)) document.activeElement.blur();
   // A timer and not the animation's end: it may never run (hidden tab, headless browser).
   going.set(this, { anims, timer: setTimeout(() => closeNow(this, v), OUT) });
 }
@@ -129,6 +138,7 @@ export function init() {
     if (!(d instanceof HTMLDialogElement)) return;
     d.addEventListener('cancel', ev => { if (!ev.defaultPrevented) { ev.preventDefault(); d.close(); } }, { once: true });
   }, true);
+  for (const k of ['pointerdown', 'mousedown', 'click', 'keydown']) window.addEventListener(k, deaf, true);
   document.addEventListener('pointerdown', down);
   document.addEventListener('pointermove', move);
   document.addEventListener('pointerup', up);

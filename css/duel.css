@@ -179,7 +179,7 @@
 .ft-shade,.fl-shade{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
 .ft-shade{--z:120;transition:translate .3s,scale .3s,opacity .3s;animation:ftshade 4.4s ease-in-out infinite}
 .ft-slot.foe :is(.ft-float,.ft-shade){animation-delay:-2.2s}
-/* a card flown into the slot from the pile (fight.js pickPile) starts rocking where the card is straight (a quarter of
+/* a card come into the slot from the pile or from the hand (fight.js pickPile, hand.js; LANDED in sun.js) starts rocking where the card is straight (a quarter of
    the way: 2 px up, no tilt; its shadow 15% further and 1.75% smaller), the pose its flight ends in: from the start of
    the rocking (tilted) it snapped by 2-3 degrees as it landed */
 .ft-lift.landed :is(.ft-float,.ft-shade){animation-delay:-1.1s}

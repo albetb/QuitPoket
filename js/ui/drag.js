@@ -98,9 +98,10 @@ export function write(c, name, el, prop, v) {
 // still it has the exact light again.
 const MOL_STEP = .03;
 /** The shadow of a moving card, `z` px high, in the light `l` (sun.js ray()): away from the sun, turned back into the
- *  card's own axes and size (the shadow is inside the turned, grown card). The Legendary molecule's by the same light. */
-export function castShade(c, l, z) {
-  const a = -c.r * Math.PI / 180, ox = l.x * z / c.s, oy = l.y * z / c.s;
+ *  card's own axes and size (the shadow is inside the turned, grown card). The Legendary molecule's by the same light.
+ *  `drop`: px further down (a card drawn a little up from where it lies, its shadow staying on the ground). */
+export function castShade(c, l, z, drop = 0) {
+  const a = -c.r * Math.PI / 180, ox = l.x * z / c.s, oy = (l.y * z + drop) / c.s;
   write(c, 'shade', c.sh, 'translate', `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`);
   write(c, 'fade', c.sh, 'opacity', (1 - .45 * c.lift).toFixed(3));
   if (c.art) { const q = v => Math.round(v / MOL_STEP) * MOL_STEP; lean(c.art, 0, 0, { x: q(l.x), y: q(l.y) }); }

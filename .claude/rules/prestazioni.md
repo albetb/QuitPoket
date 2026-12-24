@@ -49,6 +49,8 @@ paths:
   ricalcola tutto il pannello; una variabile scritta su una griglia (o sulla scatola di una carta) passa a tutti i suoi
   elementi. Scrivi le variabili sull'elemento che le usa, registrate con `@property` e `inherits: false` (come
   `--sx`/`--sy` in `base.css`), e nascondi con `visibility` sul contenitore invece che con regole sui discendenti.
+  Lo stesso vale per le proprietà ereditate, anche quelle messe da un attributo: `inert` su un dialog ricalcola tutti i
+  suoi elementi (per questo `sheet.js` blocca i tocchi con `deaf()`).
 - **Due animazioni della stessa proprietà sullo stesso elemento** (un'entrata con `opacity` e un respiro infinito con
   `opacity`): Chrome non le dà al compositor e le fa sul thread principale per sempre. La seconda va su un elemento
   dentro (`.ft-hint>span`). Una transizione di opacità su molte carte insieme (l'editor del mazzo) ricalcola lo stile
