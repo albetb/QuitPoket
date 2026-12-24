@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, powerTier, duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, tester } from '../js/duel.js';
+import { deckPower, powerTier, duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE } from '../js/appsettings.js';
 
@@ -108,19 +108,6 @@ test('duel: the time to the next boss pack shows only its largest unit', () => {
   assert.deepEqual(leftUnit(M), { n: 1, u: 'm' });
   assert.deepEqual(leftUnit(M - 1), { n: 1, u: 'm' });
   assert.deepEqual(leftUnit(-5), { n: 1, u: 'm' });
-});
-
-test('duel: a deck named "admin" (any case) makes a tester, who can play "Sfida un amico"', () => {
-  const g = game();
-  saveDeck(g, null, ten(), 'Forte');
-  assert.equal(tester(g), false);
-  saveDeck(g, null, ten(2), '  ADMIN ');
-  assert.equal(tester(g), true);
-  saveDeck(g, 1, ten(2), 'admins');
-  assert.equal(tester(g), false);
-  saveDeck(g, 1, ten(2), 'Admin');
-  deleteDeck(g, 1);
-  assert.equal(tester(g), false);
 });
 
 test('duel: a game from before the "Mano di 3" keeps the first 8 cards of its decks, and the first battle pays again', () => {

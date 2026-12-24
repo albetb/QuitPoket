@@ -4,7 +4,7 @@ import { state } from '../store.js';
 import { $, key, esc, nextMidnight, startOfDay, HOUR, leftUnit } from '../util.js';
 import { RARITIES } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, tester } from '../duel.js';
+import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -63,11 +63,9 @@ function decksHTML(d) {
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
 }
 
-/** "Sfida un amico": coming soon, but for a tester (a deck named "admin"); for a tester locked until the first battle
- *  is won (the reason inside the button), then ready, or resuming. */
+/** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
 function pvpHTML(d) {
   const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span><small>${small}</small></button>`;
-  if (!tester(state.game)) return btn(t('duel.pvpSoon'), { lock: true });
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game)) return btn(t('duel.pvpNoDeck'));

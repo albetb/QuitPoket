@@ -50,7 +50,9 @@ export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift 
 // until: 'HH:MM' local time at which the event ends on its last day (no until = until midnight).
 // Texts: 'event.<id>.title' and 'event.<id>.text' ({packs}, {dust}) in every locale.
 // A past event is taken out of the list (with its texts) and its id goes to PAST_EVENTS: never to be used again.
-export const EVENTS = [];
+export const EVENTS = [
+  { id: 'friend-duel', from: '2026-12-24', to: '2026-12-31', packs: 1 },
+];
 export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
 
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----

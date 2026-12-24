@@ -8,7 +8,7 @@ le simulazioni dei nemici da 8 sono in [variante-mano.md](variante-mano.md); que
 nemici, i premi, le spiegazioni e la sfida tra due telefoni. Le regole di prima (mazzi da 10, una carta alla volta, 40
 turni) non si giocano più e sono state tolte dal codice.
 
-Stato: **battaglie contro il computer costruite**; **sfida tra due giocatori costruita con la Mano di 3, da provare su due telefoni veri**: fino ad allora è "Prossimamente" (vedi "Sblocco" più sotto).
+Stato: **battaglie contro il computer costruite**; **sfida tra due giocatori costruita con la Mano di 3 e aperta a tutti** dal 24/12/2026 (vedi "Sblocco" più sotto).
 
 Codice: `js/hand.js` (regole, puro), `js/battle.js` (i pezzi comuni, puri: `rng`, `shuffle`, `options`, `winOdds`), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/pvp.js` (sfida tra due giocatori: QR, ruoli, forme delle carte in mano, partita dalle mosse, codice di controllo; puro), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia, contro il computer e tra due giocatori), `js/ui/hand.js` e `js/ui/pile.js` (la mano e la pila), `js/ui/pvp.js` (schermata del QR e fotocamera), `js/vendor/` (librerie del QR); simulatore in `tools/sim-hand.mjs`; test in `tests/hand.test.js`, `tests/battle.test.js`, `tests/duel.test.js` e `tests/pvp.test.js`. Numeri da tarare in `js/appsettings.js`.
 
@@ -65,7 +65,7 @@ Partono da Top Quartetto (si confronta una statistica, il valore più alto prend
 - **Mazzo libero**: 8 carte diverse della propria collezione, senza limiti di rarità.
 - **Mazzi mescolati** a inizio partita (tra due telefoni con il seme comune): nessuno sa quale carta esce.
 - **Nessuna ricompensa nella sfida tra due giocatori**: è solo per divertimento (niente polvere né pacchetti, così non si può giocare contro se stessi con due telefoni per accumularli). I premi ci sono solo contro il computer (vedi sotto).
-- La sfida tra due giocatori è **bloccata finché non si vince la prima battaglia contro il computer**; per ora, finché non è provata su due telefoni, è "Prossimamente" (vedi "Sblocco").
+- La sfida tra due giocatori è **bloccata finché non si vince la prima battaglia contro il computer** (vedi "Sblocco").
 
 ## Battaglie contro il computer
 
@@ -165,7 +165,7 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
    - poi lo scopo: le carte in tutto dopo 20 turni;
    - il consiglio sulle statistiche rare dal 4° turno.
    La spiegazione del pareggio (piatto e attacco all'altro) non aspetta il tutorial: compare **la prima volta che capita un pareggio contro il computer**, anche in una battaglia successiva (si segna in `seen.tie`), così la vede anche chi ha finito il tutorial senza pareggi.
-4. **Sfida tra due giocatori**: il pulsante **"Sfida un amico" resta disattivato finché non si vince la prima battaglia contro il computer**, con un lucchetto e, **dentro il pulsante, sotto il titolo**, la riga piccola che spiega perché ("Vinci la prima battaglia per sbloccarla"). Per ora, finché non è provata su due telefoni, la riga dice **"Prossimamente"** (vedi "Sblocco"). La prima volta che la si apre, un **pop-up** (una volta sola, `pvp.introP2`) spiega come funziona: inquadrate a vicenda i QR, chi attacca dice la forma e la statistica ad alta voce, chi difende dice la forma della sua carta, controllate che i simboli siano uguali.
+4. **Sfida tra due giocatori**: il pulsante **"Sfida un amico" resta disattivato finché non si vince la prima battaglia contro il computer**, con un lucchetto e, **dentro il pulsante, sotto il titolo**, la riga piccola che spiega perché ("Vinci la prima battaglia per sbloccarla"). La prima volta che la si apre, un **pop-up** (una volta sola, `pvp.introP2`) spiega come funziona: inquadrate a vicenda i QR, chi attacca dice la forma e la statistica ad alta voce, chi difende dice la forma della sua carta, controllate che i simboli siano uguali.
 
 ## Fine partita
 
@@ -204,7 +204,7 @@ Dove il resto del documento dice altro, vale questa sezione.
 | Spiegazione | Un pop-up la prima volta (vedi "Primo ingresso e spiegazioni", punto 4). |
 | Fotocamera assente o permesso negato | **Solo un messaggio** che spiega come dare il permesso: servono tutti e due i QR, quindi senza fotocamera non si gioca. |
 | Lettura del QR | Con il lettore integrato del browser (`BarcodeDetector`) dove c'è, altrimenti con una libreria copiata nel repository (su iPhone serve sempre). |
-| Sblocco | Il pulsante "Sfida un amico" è **disattivato finché non si vince la prima battaglia** contro il computer; dentro il pulsante, sotto il titolo, una riga piccola dice perché ("Vinci la prima battaglia per sbloccarla"). **Per ora è "Prossimamente" per tutti** (`duel.pvpSoon`), finché non è provata su due telefoni veri, tranne per chi ha un mazzo chiamato "admin" (maiuscole o minuscole non contano: `tester` in `duel.js`), per cui vale lo sblocco normale. |
+| Sblocco | Il pulsante "Sfida un amico" è **disattivato finché non si vince la prima battaglia** contro il computer; dentro il pulsante, sotto il titolo, una riga piccola dice perché ("Vinci la prima battaglia per sbloccarla"). Vale per tutti dal 24/12/2026. |
 | Premi, regole | Come sopra: nessun premio, mazzo di 8, mano di 3 e 20 turni. La partita in corso si salva nel telefono e sopravvive a una ricarica. |
 
 ## Architettura scelta: QR iniziale + lockstep deterministico
@@ -324,4 +324,4 @@ Tutti e due i telefoni devono eseguire **la stessa logica sugli stessi dati**. Q
 4. Logica pura della sfida tra due giocatori, con test: ruoli A e B, seme comune, codifica e lettura dei dati del QR (con la versione del protocollo), codice di controllo, annullamento, rivincita.
 5. Schermata della partita tra due telefoni, generazione e lettura del QR con la fotocamera, messaggi di errore, pop-up della prima volta, testi in it/en/es.
 6. La "Mano di 3" (23/12/2026), prima contro il computer e poi tra due telefoni, al posto delle regole di una carta alla volta: [variante-mano.md](variante-mano.md).
-7. **Da fare**: provare la sfida tra due telefoni veri, poi togliere "Prossimamente" ([variante-mano.md](variante-mano.md), "Da fare").
+7. Sfida tra due telefoni aperta a tutti (24/12/2026). **Da fare**: provarla su due telefoni veri, anche in lingue diverse ([variante-mano.md](variante-mano.md), "Da fare").

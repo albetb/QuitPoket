@@ -4,8 +4,7 @@ Documento di progetto per Claude Code. Descrive le regole della battaglia a cart
 ogni giocatore ha **3 carte in mano** e sceglie quale giocare, in attacco e in difesa.
 
 Stato: **sono le regole di tutte le battaglie** (dal 23/12/2026). Contro il computer per tutti, con mazzi di 8 carte;
-tra due telefoni è costruita ma ancora "Prossimamente" (il mazzo "admin" la sblocca per provarla) finché non è provata su
-due telefoni veri. Le regole di prima (mazzi da 10, una carta alla volta, 40 turni) sono state tolte dal codice.
+tra due telefoni è aperta a tutti dal 24/12/2026, dopo la prima battaglia vinta. Le regole di prima (mazzi da 10, una carta alla volta, 40 turni) sono state tolte dal codice.
 Dove questo documento non dice niente, valgono le decisioni di [modalita-sfida.md](modalita-sfida.md).
 
 Il documento è nato come progetto di una **variante** da provare accanto alle regole di allora: dove parla di
@@ -327,7 +326,7 @@ Fatto il 23/12/2026 (non ancora in un commit al momento di scrivere):
 - le fasce della potenza sono 24/40/60/80 (15/30/45/60 dal 24/12/2026, con le statistiche 0–5);
 - il tutorial è la prima battaglia;
 - il messaggio e il pacchetto in più per chi aveva già vinto la Griglia;
-- "Sfida un amico" mostra "Prossimamente", tranne per il mazzo "admin".
+- "Sfida un amico" mostrava "Prossimamente", tranne per il mazzo "admin" (tolto il 24/12/2026: ora è aperta a tutti).
 
 I dettagli sono in [modalita-sfida.md](modalita-sfida.md).
 
@@ -362,10 +361,10 @@ Nel codice:
 
 **Resta**:
 
-- provarla su due telefoni veri, anche in lingue diverse;
-- poi togliere "Prossimamente": `tester` in `duel.js`, il suo test e `duel.pvpSoon` (nelle tre lingue). `pvpHTML` in
-  `ui/duel.js` torna bloccata solo finché non si vince la prima battaglia; aggiornare la riga "Sblocco" in
-  [modalita-sfida.md](modalita-sfida.md) e la riga della sfida in [decisioni.md](decisioni.md).
+- provarla su due telefoni veri, anche in lingue diverse.
+
+"Prossimamente" è stato tolto il 24/12/2026: `pvpHTML` in `ui/duel.js` la blocca solo finché non si vince la prima
+battaglia.
 
 ### 2. Togliere le regole vecchie (*fatto* il 23/12/2026)
 

@@ -126,6 +126,8 @@ export default {
   'holiday.halloween.title': 'Happy Halloween!',
   'holiday.halloween.text': 'Trick or treat? Treat: {n} extra packs. The scariest substances stay on the cards, not in your lungs.',
   'event.ok': 'Thank you!',
+  'event.friend-duel.title': 'The challenge is open!',
+  'event.friend-duel.text': 'You can now challenge a friend. While you play, read the text on the screen: it tells you what to do. Meanwhile, here is a gift.',
   'event.gift.packs': { one: 'pack', other: 'packs' },
   'event.gift.dust': 'dust',
 
@@ -253,7 +255,6 @@ export default {
   'duel.nextPack': { one: 'New reward in {n} hour', other: 'New reward in {n} hours' },
   'duel.pvp': 'Challenge a friend',
   'duel.pvpLocked': 'Win the first battle to unlock it',
-  'duel.pvpSoon': 'Coming soon',
   'duel.pvpNoDeck': 'Build a deck to play',
   'duel.pvpHint': 'Two phones, in the same room',
   'duel.pvpResume': 'Game in progress: tap to resume',

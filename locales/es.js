@@ -126,6 +126,8 @@ export default {
   'holiday.halloween.title': '¡Feliz Halloween!',
   'holiday.halloween.text': '¿Truco o trato? Trato: {n} sobres extra. Las sustancias más terroríficas se quedan en las cartas, no en tus pulmones.',
   'event.ok': '¡Gracias!',
+  'event.friend-duel.title': '¡El desafío está abierto!',
+  'event.friend-duel.text': 'Ahora puedes desafiar a un amigo. Mientras jugáis, leed el texto de la pantalla: os dice qué hacer. Mientras tanto, aquí tienes un regalo.',
   'event.gift.packs': { one: 'sobre', other: 'sobres' },
   'event.gift.dust': 'polvo',
 
@@ -253,7 +255,6 @@ export default {
   'duel.nextPack': { one: 'Nuevo premio en {n} hora', other: 'Nuevo premio en {n} horas' },
   'duel.pvp': 'Desafía a un amigo',
   'duel.pvpLocked': 'Gana la primera batalla para desbloquearlo',
-  'duel.pvpSoon': 'Próximamente',
   'duel.pvpNoDeck': 'Crea un mazo para jugar',
   'duel.pvpHint': 'Dos teléfonos, en la misma habitación',
   'duel.pvpResume': 'Partida en curso: toca para seguir',

@@ -132,5 +132,5 @@ l'immagine.
 - **Non è un telefono**: la scheda grafica è quella del computer, molto più veloce. Un effetto pesante per la GPU si
   nota meno che sul telefono; per questo contano anche i passaggi e i pezzi per fotogramma, che non dipendono dalla
   velocità della scheda.
-- **La sfida tra due telefoni** non è provata (finché è "Prossimamente"), né i popup piccoli (`UNMEASURED`).
+- **La sfida tra due telefoni** non è provata, né i popup piccoli (`UNMEASURED`).
 - Il carattere di sistema sta al posto di Nunito, perché le prove girano senza rete.

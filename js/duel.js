@@ -73,12 +73,6 @@ export function battleDeck(g) {
   return ids && validDeck(g, ids) ? ids : null;
 }
 
-/**
- * A tester: whoever has a deck named "admin" (any case) can play "Sfida un amico", still coming for everyone else
- * (docs/modalita-sfida.md). Renaming or deleting the deck locks it again.
- */
-export const tester = g => duelOf(g).names.some(n => n.toLowerCase() === 'admin');
-
 /** Battle i can be played. */
 export const isOpen = (d, i) => i <= d.won && i < BATTLES;
 

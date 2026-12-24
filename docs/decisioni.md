@@ -157,6 +157,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   aspettano la festa e la scelta della domenica. Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
 - Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, a mezzanotte).
   Il popup già aperto resta e il regalo si può prendere; dopo quell'ora non ne compaiono di nuovi.
+- Evento in corso: **"La sfida è aperta!"** (`friend-duel`), dal 24/12/2026 al 31/12/2026 compreso (fino a
+  mezzanotte), 1 pacchetto, per tutti: annuncia la sfida e invita a leggere il testo sullo schermo mentre si gioca.
 - Un evento passato si toglie dalla lista, insieme ai suoi testi, e il suo `id` va in `PAST_EVENTS` (`appsettings.js`):
   non si riusa mai, e un test lo controlla.
 - Eventi passati (tolti dall'app):
@@ -244,8 +246,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   ha solo il suo pacchetto della prima vittoria, come sempre.
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
   nessun premio, sbloccata dalla prima vittoria contro il computer. Ha le regole della Mano di 3: ogni carta in mano ha
-  una forma (cerchio, triangolo, quadrato) che si dice a voce. **Per ora "Prossimamente"** per tutti, finché non è
-  provata su due telefoni veri; chi ha un mazzo chiamato "admin" la può già provare.
+  una forma (cerchio, triangolo, quadrato) che si dice a voce. Dal 24/12/2026 è aperta a tutti
+  (prima era "Prossimamente").
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
 - **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
   (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova.

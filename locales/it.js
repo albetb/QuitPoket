@@ -126,6 +126,8 @@ export default {
   'holiday.halloween.title': 'Felice Halloween!',
   'holiday.halloween.text': 'Dolcetto o scherzetto? Dolcetto: {n} pacchetti extra. Le sostanze più spaventose restano nelle carte, non nei polmoni.',
   'event.ok': 'Grazie!',
+  'event.friend-duel.title': 'La sfida è aperta!',
+  'event.friend-duel.text': 'Ora puoi sfidare un amico. Mentre giocate, leggete il testo sullo schermo: vi dice cosa fare. Intanto, ecco un regalo.',
   'event.gift.packs': { one: 'pacchetto', other: 'pacchetti' },
   'event.gift.dust': 'polvere',
 
@@ -253,7 +255,6 @@ export default {
   'duel.nextPack': { one: 'Nuovo premio tra {n} ora', other: 'Nuovo premio tra {n} ore' },
   'duel.pvp': 'Sfida un amico',
   'duel.pvpLocked': 'Vinci la prima battaglia per sbloccarla',
-  'duel.pvpSoon': 'Prossimamente',
   'duel.pvpNoDeck': 'Crea un mazzo per giocare',
   'duel.pvpHint': 'Due telefoni, nella stessa stanza',
   'duel.pvpResume': 'Partita in corso: tocca per riprendere',
