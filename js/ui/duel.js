@@ -244,7 +244,7 @@ function askDelete() {
 /* ---- the sheet before a battle ---- */
 let chosen = -1, tick = 0;
 
-/** Today's boss pack already taken: the time to midnight, only its largest unit ("5H", "59M", "59S"). */
+/** Today's boss pack already taken: the time to midnight, only its largest unit ("5H", "59M"; at the end "1M"). */
 const leftText = () => { const { n, u } = leftUnit(nextMidnight(Date.now()) - Date.now()); return t('pre.left.' + u, { n }); };
 
 /** The enemy's name on one line: the font shrinks until it fits (from the size in the CSS, down to 15px). */
@@ -269,13 +269,13 @@ function openPre(i) {
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
   fitTitle();
-  // The time left counts down while the sheet is open; at midnight the pack is there again: the sheet is redrawn.
+  // The time left is updated every 30 s while the sheet is open (no need to be exact); after midnight the pack is there again: the sheet is redrawn.
   clearInterval(tick);
   if (r === 'done') tick = setInterval(() => {
     if (rewardState(duel(), i, today()) !== 'done') return openPre(i);
     const el = $('preBody').querySelector('.pp-left');
     if (el) el.textContent = leftText();
-  }, 1000);
+  }, 30000);
 }
 
 /** No deck yet: in the deck's place a grey card of the same size that says so (the button beside makes one). */

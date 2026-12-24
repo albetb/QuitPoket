@@ -7,7 +7,7 @@
 .pkmini .pack{--pw:30px;box-shadow:0 4px 10px color-mix(in srgb,var(--pack-c) 30%,transparent)}
 .pkmini .pack svg{width:62%}
 .pkmini.empty .pack{filter:grayscale(1);opacity:.45;box-shadow:none}
-.pkrow .pk-n{top:-8px;right:-10px;min-width:22px;height:22px;font-size:13px;line-height:22px;padding:0 6px}
+.pkrow .pk-n{--bh:22px;top:-8px;right:-10px;font-size:13px;padding-inline:6px}
 .pkrow-t{flex:1;display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:700;color:var(--mute)}
 .pkrow-t b{color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
 .pkrow .pk-bar{height:8px}
@@ -22,12 +22,12 @@
 .pk-count .slots b{width:16px;height:16px;border-radius:5px;background:var(--inset);box-shadow:inset 0 1px 3px var(--sh)}
 .pk-count .slots b.on{background:linear-gradient(160deg,var(--pack-a),var(--pack-c));box-shadow:none}
 .pk-count .pk-row{display:flex;align-items:center;gap:8px}
-.pk-count .xbox{min-width:22px;height:22px;padding:0 5px;border-radius:7px;display:grid;place-items:center;font:900 13px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,#ffd36b,#f0a020);box-shadow:0 3px 8px rgba(240,160,32,.35)}
+.pk-count .xbox{min-width:22px;height:22px;padding:0 5px;border-radius:7px;display:grid;place-items:center;font:900 13px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
 .pk-count .xbox.max{background:linear-gradient(160deg,#f07a6f,var(--bad));box-shadow:0 3px 8px rgba(229,83,75,.35)}
 .pk-count .box{min-width:42px;height:42px;padding:0 10px;border-radius:12px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,var(--pack-a),var(--pack-c));box-shadow:0 4px 10px color-mix(in srgb,var(--pack-c) 30%,transparent)}
-/* packs to open: the accent, not red (keeping packs aside is fine, it is not an alarm); the ring of the
-   background colour sets it apart from the green pack under it */
-.pk-n{position:absolute;top:-6px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;font:900 15px/26px Nunito,sans-serif;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.15);box-shadow:0 0 0 2px var(--card),0 3px 8px color-mix(in srgb,var(--accent2) 35%,transparent)}
+/* packs to open: the accent, not red (keeping packs aside is fine, it is not an alarm).
+   The look of the dot is with the other badges, in base.css */
+.pk-n{--bh:26px;position:absolute;top:-6px;right:-8px;padding-inline:7px;font-size:15px}
 .pk-t .lbl{font-size:14px;color:var(--mute);font-weight:700}
 .pk-t .num{font-size:clamp(26px,8vw,34px);font-weight:900;font-variant-numeric:tabular-nums;margin:4px 0 8px}
 .pk-bar{display:block;height:10px;border-radius:99px;background:var(--inset);box-shadow:inset 0 2px 4px var(--sh);overflow:hidden}
@@ -59,8 +59,8 @@
    follows the finger with its own translate/rotate/scale, the pack leans in 3D, the shadow goes further still. */
 .bigpack{position:relative;display:grid;-webkit-tap-highlight-color:transparent}
 .bigpack>.pk-shade,.bigpack>.pk-float{grid-area:1/1}
-.pk-float{display:block;animation:float 2.6s ease-in-out infinite}
-.pk-shade{display:block;border-radius:12%/9%;background:var(--float-sh);filter:blur(9px);--z:150;animation:pkshade 2.6s ease-in-out infinite;pointer-events:none}
+.pk-float{display:block;animation:float 3.25s ease-in-out infinite}
+.pk-shade{display:block;border-radius:12%/9%;background:var(--float-sh);filter:blur(9px);--z:150;animation:pkshade 3.25s ease-in-out infinite;pointer-events:none}
 .bigpack .pack{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
 .bigpack.held{z-index:3}
 .bigpack.empty{filter:grayscale(1);opacity:.35}
@@ -110,7 +110,7 @@
 .summary .tile{width:calc((100% - 24px) / 3);max-width:150px}
 .summary .tile{animation:deal .35s backwards}
 .summary .tcard{--w:100%;animation:none}
-.summary .new-dot{font-size:10px;height:20px;line-height:20px;padding:0 6px}
+.summary .new-dot{--bh:20px;font-size:10px;padding-inline:6px}
 .stage .row{width:100%}
 /* With 10 packs or more: the "Apri 10" button under the pack, which gets smaller to leave it room */
 .stage.many .bigpack:not(.empty) .pack{--pw:min(50.4vw,clamp(144px,33.6dvh,240px),calc((100dvh - var(--banh) - var(--navh) - env(safe-area-inset-bottom) - 269px) * .72))}
@@ -127,7 +127,7 @@
 .sum-pack h3 span{color:var(--accent2)}
 .summary.five{flex-wrap:nowrap;gap:6px}
 .summary.five .tile{width:calc((100% - 24px) / 5);animation:none}
-.summary.five .new-dot{font-size:8px;height:16px;line-height:16px;padding:0 4px}
+.summary.five .new-dot{--bh:16px;font-size:8px;padding-inline:4px}
 
 /* ---- crafting with dust: full screen, same reveal as a pack ---- */
 dialog.full{max-width:none;width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;background:linear-gradient(180deg,var(--bg2),var(--bg));padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}

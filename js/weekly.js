@@ -3,8 +3,8 @@
 //  - keep:  the average stays, a small bonus of extra packs (always offered);
 //  - down:  the average goes down by 1 and a big bonus (offered only if the week, Monday to
 //           Saturday, averaged less than the average + 1, and the average is not 0 yet);
-//  - down2: the average goes down by 2, the bonuses of both steps (offered only if the week averaged less than
-//           the average - DOWN2_GAP, so from an average of 3 on);
+//  - down2: the average goes down by 2, the bonuses of both steps but one week's packs only, since it takes one Sunday
+//           and not two (offered only if the week averaged less than the average - DOWN2_GAP, so from 3 on);
 //  - up:    the average goes up by 1, no bonus (offered unless the average is MAX_BASE, or down2 is, or the
 //           average is 0 and the week too: nobody is offered to start smoking after a week without).
 // The lower the average, the bigger the bonus. The big bonus is paid only for an average never
@@ -48,10 +48,12 @@ export function weekAvg(sunday, startK, countOn) {
 /** The choices offered on `sunday`. smoked = the average was ever above 0 (see g.maxBase). */
 export function offer(sunday, base, minBase, avg, smoked = base > 0) {
   // Going down to m: the big bonus only for an average never reached before.
-  const step = m => bonus(m) * (m < minBase ? BIG : 1);
+  // It is the week's packs plus BIG - 1 times as many for the step.
+  const extra = m => m < minBase ? bonus(m) * (BIG - 1) : 0;
+  const step = m => bonus(m) + extra(m);
   const down = base > 0 && avg < base + 1 ? { to: base - 1, packs: step(base - 1) } : null;
-  // Both steps at once, each paid as if taken on its own Sunday.
-  const down2 = base >= DOWN2_GAP && avg < base - DOWN2_GAP ? { to: base - 2, packs: step(base - 1) + step(base - 2) } : null;
+  // Both steps at once: the extra of each, but the week's packs only once (5 times the bonus, not 6).
+  const down2 = base >= DOWN2_GAP && avg < base - DOWN2_GAP ? { to: base - 2, packs: extra(base - 1) + step(base - 2) } : null;
   const up = base < MAX_BASE && !down2 && (base > 0 || avg > 0) ? base + 1 : null;
   return { day: sunday, avg, base, keep: keepBonus(base, avg), down, down2, up, smoked: smoked || base > 0 };
 }

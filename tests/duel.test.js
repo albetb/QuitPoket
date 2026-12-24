@@ -106,8 +106,8 @@ test('duel: the time to the next boss pack shows only its largest unit', () => {
   assert.deepEqual(leftUnit(HOUR), { n: 1, u: 'h' });
   assert.deepEqual(leftUnit(HOUR - 1), { n: 59, u: 'm' });
   assert.deepEqual(leftUnit(M), { n: 1, u: 'm' });
-  assert.deepEqual(leftUnit(M - 1), { n: 59, u: 's' });
-  assert.deepEqual(leftUnit(-5), { n: 0, u: 's' });
+  assert.deepEqual(leftUnit(M - 1), { n: 1, u: 'm' });
+  assert.deepEqual(leftUnit(-5), { n: 1, u: 'm' });
 });
 
 test('duel: a deck named "admin" (any case) makes a tester, who can play "Sfida un amico"', () => {

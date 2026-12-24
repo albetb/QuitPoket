@@ -6,12 +6,10 @@ export const pad = n => String(n).padStart(2, '0');
 
 export const HOUR = 3600000;
 
-/** Time left (ms) as its largest whole unit only: 5h40m -> { n: 5, u: 'h' }, 12m -> 'm', under a minute 's'. */
+/** Time left (ms) as its largest whole unit only: 5h40m -> { n: 5, u: 'h' }, 12m -> 'm', under a minute still 1 minute. */
 export function leftUnit(ms) {
-  ms = Math.max(0, ms);
   if (ms >= HOUR) return { n: Math.floor(ms / HOUR), u: 'h' };
-  if (ms >= 60000) return { n: Math.floor(ms / 60000), u: 'm' };
-  return { n: Math.floor(ms / 1000), u: 's' };
+  return { n: Math.max(1, Math.floor(ms / 60000)), u: 'm' };
 }
 
 /** Local calendar day of a Date or a timestamp, as 'YYYY-MM-DD'. */

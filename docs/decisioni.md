@@ -24,13 +24,17 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - **Tema**: chiaro o scuro, due pulsanti nelle impostazioni; niente "come il telefono". Al primo avvio si prende il
   tema del telefono e si salva: da lì in poi vale sempre quello salvato, anche se il telefono cambia (chi aveva scelto
   "Telefono" in una versione precedente, o importa un backup che lo dice, passa al tema del telefono di quel momento).
-- **Colore dell'app** (l'accento): accanto al tema un pulsante come gli altri (bianco, a pillola) con dentro il colore
-  scelto, anch'esso a pillola.
-  Toccato apre un piccolo riquadro con 9 colori (3 per riga), sotto il pulsante o sopra se sotto non c'è spazio.
-  Toccando un colore lo si usa subito e il riquadro resta aperto, per provarne diversi di fila; si chiude toccando di
-  nuovo il pulsante o fuori dal riquadro (quel tocco chiude e basta, come il menu dei filtri). Colori chiari e vivi,
-  della natura e del benessere: Turchese (predefinito), Foglia, Salvia, Pesca, Corallo, Rosa, Lavanda, Iris, Cielo
-  (niente menta: si confondeva col verde dei pacchetti). Si salva sul telefono e va nel backup.
+- **Colore dell'app** (l'accento): accanto a chiaro/scuro (sotto la scritta "Stile") un pulsante **"Tema"**, tutto del
+  colore scelto. Toccato apre un piccolo riquadro con 9 colori (3 per riga), sotto il pulsante o sopra se sotto non c'è
+  spazio. Toccando un colore lo si usa subito e il riquadro resta aperto, per provarne diversi di fila; si chiude
+  toccando di nuovo il pulsante o fuori dal riquadro (quel tocco chiude e basta, come il menu dei filtri). I colori:
+  Foglia, Bosco, Verde acqua, Turchese (predefinito), Laguna, Cielo, Oceano, Glicine, Orchidea, in quest'ordine, per
+  tonalità (dal verde all'azzurro al viola): acqua, cielo, piante e
+  fiori, che richiamano vita e benessere. **Niente rosso, arancione o rosa caldo**: l'accento
+  sta sui pulsanti con cui si accetta e non deve confondersi col rosso di "cancella" (per questo via Pesca, Corallo e
+  Rosa). **Niente colori simili a una rarità** (via Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
+  della Non comune), e niente menta piena (il verde dei pacchetti). Chi aveva un colore tolto torna al Turchese. Si salva
+  sul telefono e va nel backup.
 
 ## Timer e pacchetti
 
@@ -84,8 +88,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
     fuma 3 al giorno prende il premio di 3. Vale anche per la domenica passata senza scelta.
   - **Abbassa di 1**: premio grande. Offerta solo se la media della settimana è **strettamente minore di
     media + 1** e la media non è già 0.
-  - **Abbassa di 2**: i premi di entrambi i passi, come se fossero due domeniche (ognuno grande solo per una
-    media mai raggiunta). Offerta solo se la media della settimana è **strettamente minore di media − 2**
+  - **Abbassa di 2**: i pacchetti della settimana una volta sola (premio piccolo della media di arrivo) più il
+    bonus di ogni passo, cioè 2 × il premio piccolo di quella media, solo se mai raggiunta. In tutto 5 volte il
+    premio piccolo, non 6: è una domenica sola, non due. Es. da 10 a 8: 3 + 2×3 + 2×3 = 15; da 3 a 1: 6 + 2×5 + 2×6 = 28. Offerta solo se la media della settimana è **strettamente minore di media − 2**
     (`DOWN2_GAP`): con media 10 serve meno di 8, quindi solo da media 3 in su. Sta sopra "Abbassa di 1", che
     resta, e con due frecce giù. Quando c'è, "Alza di 1" non c'è: con una settimana così non avrebbe senso.
   - **Alza di 1**: nessun premio. Offerta se la media non è già 99, il massimo (`MAX_BASE`), e se non c'è
@@ -93,7 +98,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
     propone di iniziare (o ricominciare) a fumare.
 - La settimana va da **lunedì a sabato** (o dalla data "Conta a partire dal", se è dopo lunedì: basta un giorno);
   i giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
-- Premio piccolo per media: 0 → 14, 1 → 10, 2 → 8, 3 → 7, 4 → 6, 5 → 5, 6–10 → 4, 11–20 → 3, 21 e oltre → 2. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
+- Premio piccolo per media: 0 → 8, 1 → 6, 2–3 → 5, 4–6 → 4, 7–10 → 3, 11–20 → 2, 21 e oltre → 1. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
 - Abbassare o alzare chiede conferma ("Sei sicuro?" con una frase sulle conseguenze); restare no. Il pulsante per
@@ -265,7 +270,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   vicino nemmeno (privacy). Nessun messaggio per impostazioni salvate, pacchetti o polvere ricevuti.
 - **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
   orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono pacchetti extra, un piccolo riquadro
-  arancione con il loro numero a sinistra dei quadratini.
+  del colore d'accento (rosso quando sono al massimo) con il loro numero a sinistra dei quadratini.
   Senza pacchetti da aprire, se lo schermo è troppo basso per il pacchetto grigio (a riposo), questo non viene
   tagliato: resta intero e fluttua davanti alla card del timer, sopra di lui.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
@@ -316,12 +321,14 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Colore d'accento**: turchese di partenza (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; il turchese
   non deve somigliare a nessun colore di rarità (per questo la Rara è blu: prima era dello stesso turchese). Gli altri
-  8 colori scelti nelle impostazioni sono più chiari e morbidi delle rarità. Il verde dei pacchetti resta il suo.
+  8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde dei pacchetti resta il suo.
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
   sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, rinomina il mazzo, "i"
   del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;
-  ogni posto sceglie solo la misura. I badge e i pulsanti turchesi usano la stessa sfumatura (`--accent-hi`,
+  ogni posto sceglie solo la misura. I pulsanti turchesi usano la stessa sfumatura (`--accent-hi`,
   `--accent` al 45%, `--accent2`).
+- **Pallini** (pacchetti da aprire nella tab e nel Tracker, carte nuove, "NUOVA", spunte del mazzo e dei nemici battuti):
+  un semplice pallino in tinta unita, senza bordo bianco, sfumatura né ombra, col testo centrato in altezza.
 - **Barre delle statistiche**: la parte piena finisce dritta (tonda solo quando arriva a 6), senza tacca in fondo.
   Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
   "i" del dettaglio.
@@ -329,7 +336,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
   (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).
-- **Filtri della collezione**: una sola riga di tre pulsanti (`ui/filters.js`): la spunta **Ottenute** (solo le
+- **Filtri della collezione**: una sola riga di tre pulsanti (`ui/filters.js`): la spunta **Ottenute**, tonda (solo le
   carte che hai; "Nel mazzo" nell'editor del mazzo), **Rarità** ed **Effetti** (le statistiche). Rarità ed Effetti
   aprono sotto di sé un menu, largo quanto il nome più lungo (a destra lo stesso margine che c'è a sinistra dei simboli), con
   simbolo e nome di ogni voce; una voce scelta ha il simbolo su un cerchio d'accento e il nome nel colore d'accento

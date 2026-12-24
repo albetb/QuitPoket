@@ -92,7 +92,7 @@ export function render() {
   $('simHelp').hidden = !sim;
   $('savedLbl').textContent = sim ? t('tracker.savedSim', { n: simCigs() }) : t('tracker.saved');
   const avg = weekAvg();
-  $('sAvg').classList.toggle('over', !!cfg.base && avg > cfg.base);
+  $('sAvg').classList.toggle('over', state.setup.done && avg > cfg.base);
   const money = savings().money;
   // Fitted once, to the longer of the texts shown before and after (no measuring at every frame); again at the end.
   const long = (k, el, v, f) => { const a = f(shownOf(k) ?? v), b = f(v); $(el).textContent = a.length >= b.length ? a : b; };

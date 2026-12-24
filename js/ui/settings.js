@@ -7,9 +7,9 @@ import { t, lang, LANGS, saveLang } from '../i18n.js';
 import { MAX_BASE, MAX_PER_PACK } from '../appsettings.js';
 
 const THEMES = ['light', 'dark'];
-/** The accent colours, in the order of their card; the first is the default. Their colours are in base.css
+/** The accent colours, in the order of their card (by hue, three per row), and the default. Their colours are in base.css
  *  ([data-accent], [data-acc]), their names in the locales (settings.acc.<id>). */
-const ACCENTS = ['teal', 'leaf', 'sage', 'peach', 'coral', 'rose', 'lavender', 'iris', 'sky'];
+const ACCENTS = ['leaf', 'forest', 'aqua', 'teal', 'lagoon', 'sky', 'ocean', 'wisteria', 'orchid'], ACCENT = 'teal';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /** The theme, saved on this device. Anything else (nothing saved yet: the first run; "like the phone", from older
@@ -23,7 +23,7 @@ function applyTheme(m) {
 
 /** The accent colour, saved on this device; an unknown one is the default. */
 function applyAccent(a) {
-  if (!ACCENTS.includes(a)) a = ACCENTS[0];
+  if (!ACCENTS.includes(a)) a = ACCENT;
   document.documentElement.dataset.accent = a;
   for (const b of $('accPop').children) b.setAttribute('aria-pressed', b.dataset.acc === a);
   try { localStorage.setItem('qp-accent', a); } catch (e) { /* ignore */ }

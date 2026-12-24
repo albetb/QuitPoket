@@ -10,17 +10,18 @@
    here: --accent the colour, --accent2 a darker step (ends of the gradients, text, shadows), --accent-hi the light
    top of the gradients; the tints are color-mix() of these. Chosen in the settings among nine (ACCENTS in
    js/ui/settings.js): data-accent on <html> colours the app, data-acc on a swatch shows that colour on it alone.
-   Turquoise is the default, kept apart from the rarity colours (--r1 … --r5); the others are lighter and softer
-   than those. All bright, as close to the turquoise in lightness: white text sits on them. */
+   Turquoise is the default. None may look like a rarity (--r1 … --r5) nor recall red or orange: the accent is on the
+   buttons that accept, next to the red ones that delete (--bad). White text sits on them. */
 :root,[data-acc=teal]{--accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0}
-:root[data-accent=leaf],[data-acc=leaf]{--accent:#80cc45;--accent2:#5cab2c;--accent-hi:#b2e872}
-:root[data-accent=sage],[data-acc=sage]{--accent:#8fbf80;--accent2:#6c9f5f;--accent-hi:#bcdcae}
-:root[data-accent=peach],[data-acc=peach]{--accent:#ffa860;--accent2:#f0873a;--accent-hi:#ffcb94}
-:root[data-accent=coral],[data-acc=coral]{--accent:#ff8a70;--accent2:#ec6a52;--accent-hi:#ffb3a0}
-:root[data-accent=rose],[data-acc=rose]{--accent:#f784ad;--accent2:#e35f90;--accent-hi:#ffb8d2}
-:root[data-accent=lavender],[data-acc=lavender]{--accent:#a48ef5;--accent2:#8169e3;--accent-hi:#cdbfff}
-:root[data-accent=iris],[data-acc=iris]{--accent:#7f92f2;--accent2:#6072de;--accent-hi:#aebcff}
-:root[data-accent=sky],[data-acc=sky]{--accent:#48b2f2;--accent2:#2793dc;--accent-hi:#96d8ff}
+:root[data-accent=aqua],[data-acc=aqua]{--accent:#5acdb9;--accent2:#35ac9a;--accent-hi:#a0ecdd}
+:root[data-accent=sky],[data-acc=sky]{--accent:#4fbaf6;--accent2:#2b9fe2;--accent-hi:#9bdcff}
+/* the deep ones: a lighter --accent2 on the dark theme, where it is also the colour of texts */
+:root[data-accent=lagoon],[data-acc=lagoon]{--accent:#1f93a6;--accent2:light-dark(#16788a,#2fa3b5);--accent-hi:#55bccb}
+:root[data-accent=ocean],[data-acc=ocean]{--accent:#2f6f9f;--accent2:light-dark(#245a85,#5694c4);--accent-hi:#6aa6d0}
+:root[data-accent=forest],[data-acc=forest]{--accent:#2f7d5b;--accent2:light-dark(#236349,#4a9c78);--accent-hi:#62b08c}
+:root[data-accent=leaf],[data-acc=leaf]{--accent:#8fc640;--accent2:#6ba52a;--accent-hi:#bfe678}
+:root[data-accent=wisteria],[data-acc=wisteria]{--accent:#bd9cf0;--accent2:#a07ddb;--accent-hi:#dcc8ff}
+:root[data-accent=orchid],[data-acc=orchid]{--accent:#d47fe0;--accent2:#b75fc6;--accent-hi:#efb4f6}
 /* The light's direction where an object stands (--sx, --sy: px of shadow per px of height; sun.js aim() writes them
    on each shadow and Legendary molecule; the initial values where nothing was aimed yet) and the insets of a deck's
    grid (--vt-top, --vt-bot: sun.js aimAll(), on its shadows' layer .g-sh). Not inherited: written on the element that
@@ -168,13 +169,12 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
 .sheet .ver-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sheet .ver{font-size:12px;margin:0;opacity:.75}
 .sheet .f input{width:100%}
-/* Settings' numbers and date: the label on the left, the field on the right, centred on the label's line */
+/* Settings' numbers and date: the label on the left, the field on the right (all of the date's width), centred on the
+   label's line */
 .sheet .frow{display:flex;align-items:center;gap:12px;margin-top:12px}
 .sheet .frow label{flex:1;min-width:0;margin:0}
 .sheet .frow .f{flex:0 0 max(42%,146px);margin:0}
 .sheet .frow .f input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 10px;text-align:center}
-/* the numbers are short: a third of the row (the date keeps the width it needs) */
-.sheet .frow .f:has(input[type=number]){flex-basis:max(33%,96px)}
 .sheet .frow+small{margin-top:6px}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .group .row{margin-top:12px}
@@ -182,13 +182,11 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-be
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
 .seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:15px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
-/* The theme (light, dark) and, at its side, the accent's button: a button as the others (.btn: white, a pill, its
-   shadow and light), always as tall as the switch at its side (the row stretches it), with the colour chosen inside it, a pill too. It opens a small card of the nine colours (#accPop, ui/settings.js), under the button
-   or, without room there in the sheet, above it (.up); it stays open while colours are tried. */
+/* Light or dark and, at its side, the accent's button ("Tema"): a .btn.pri, all of the accent, as tall as the switch
+   (the row stretches it). It opens a small card of the nine colours (#accPop, ui/settings.js), under the button or,
+   without room there in the sheet, above it (.up); it stays open while colours are tried. */
 .theme-row{position:relative;display:flex;gap:10px;align-items:stretch}.theme-row .seg{flex:1}
-.acc-btn{flex:none;width:80px;padding:10px 12px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
-.acc-btn[aria-expanded=true]{box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi),0 0 0 2.5px color-mix(in srgb,var(--accent) 55%,transparent)}
-.acc-sw{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
+.acc-btn{flex:none;padding:0 24px;font-size:15px}
 .acc-pop{position:absolute;z-index:3;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,46px);gap:12px;padding:14px;border-radius:22px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:calc(100% - 40px) 0;animation:accpop .22s cubic-bezier(.3,.7,.3,1.2)}
 .acc-pop.up{top:auto;bottom:calc(100% + 10px);transform-origin:calc(100% - 40px) 100%}
 @keyframes accpop{from{transform:scale(.85);opacity:0}}
@@ -215,9 +213,13 @@ html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:10
 /* Slides down out of the screen while a pack is being opened (js/ui/packs.js), and back up afterwards. */
 body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
 @media (max-width:360px){.tabs{padding:0 6px env(safe-area-inset-bottom)}.tabs a{font-size:12px}}
-.tabs .badge.dot{min-width:12px;width:12px;height:12px;padding:0;font-size:0;top:10px;left:calc(50% + 10px);background:var(--accent)}
-/* packs to open (as .pk-n in packs.css): the accent, not red */
-.tabs .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;font-size:12px;line-height:20px;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.15);box-shadow:0 0 0 2px var(--card),0 2px 6px color-mix(in srgb,var(--accent2) 30%,transparent)}
+.tabs .badge.dot{--bh:12px;width:12px;padding:0;font-size:0;top:10px;left:calc(50% + 10px)}
+/* Every badge (packs to open, "new" cards) is a plain dot of the accent: no ring, no shadow. Each place sets only its
+   height (--bh), font size and side padding. The text is centred on its capitals and digits, not on the line of the
+   font (which leaves them a little high): text-box where the browser has it, else a slightly taller line. */
+.tabs .badge,.pk-n,.new-dot{box-sizing:border-box;min-width:var(--bh);height:var(--bh);border-radius:99px;background:var(--accent);color:#fff;font-family:Nunito,sans-serif;font-weight:900;line-height:calc(var(--bh) + .05em);text-align:center;white-space:nowrap}
+@supports (text-box:trim-both cap alphabetic){.tabs .badge,.pk-n,.new-dot{text-box:trim-both cap alphabetic;padding-block:calc((var(--bh) - 1cap) / 2)}}
+.tabs .badge{--bh:20px;position:absolute;top:8px;left:calc(50% + 6px);padding-inline:6px;font-size:12px}
 #setTitle{text-transform:none}
 .f input:disabled{opacity:.6;pointer-events:none}
 .wk-opts{display:flex;flex-direction:column;gap:10px;margin-top:8px}
