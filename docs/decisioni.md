@@ -349,8 +349,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Filtri della collezione**: una sola riga di tre pulsanti (`ui/filters.js`): la spunta **Ottenute**, tonda (solo le
   carte che hai; "Nel mazzo" nell'editor del mazzo), **Rarità** ed **Effetti** (le statistiche). Rarità ed Effetti
   aprono sotto di sé un menu, largo quanto il nome più lungo (a destra lo stesso margine che c'è a sinistra dei simboli), con
-  simbolo e nome di ogni voce; una voce scelta ha il simbolo su un cerchio d'accento e il nome nel colore d'accento
-  (niente spunta); niente voce "Tutte" (senza
+  simbolo e nome di ogni voce; una voce scelta ha tutta la riga in un riquadro della tinta d'accento con un bordo
+  sottile, un rettangolo ad angoli arrotondati e non una pillola (niente cerchio, nome d'accento o spunta); niente voce "Tutte" (senza
   nulla scelto si vede tutto) e niente freccia sul pulsante. Il menu resta aperto mentre scegli più voci di fila, e
   la griglia si aggiorna subito; si chiude toccando di nuovo il pulsante o fuori dal menu (quel tocco chiude e basta:
   non apre una carta né cambia tab). Dentro un menu le voci si sommano (Comune o Rara; Cancro o Cuore), i tre filtri

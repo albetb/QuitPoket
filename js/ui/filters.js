@@ -2,7 +2,7 @@
 // Rarità and Effetti menus. In a menu the choices add up (Comune or Rara; Cancro or Cuore), the three filters
 // combine; nothing chosen = no filter. A menu stays open while you pick, and closes with a tap on its button or
 // outside it (that tap only closes it). A button with something chosen shows the symbols chosen instead of its name.
-// A chosen item has its symbol on a circle of the accent and its name in the accent; the menu is as wide as its
+// A chosen item has its whole row in a rounded box of the accent's tint, with a thin edge; the menu is as wide as its
 // longest name. The bar is built once: the 30 s re-render never touches it, so an open menu stays open.
 import { RARITIES, STATS } from '../cards.js';
 import { t } from '../i18n.js';
