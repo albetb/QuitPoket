@@ -142,7 +142,7 @@ export function info(c) {
 <h5>${t('card.where')}</h5><p>${esc(c.where)}</p></div></div>`;
 }
 
-export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
+export const cover = () => `<div class="face b cover"><i class="cv-ring"></i>${ICONS.hex}</div>`;
 
 /**
  * Full card. mode 'album': front + info back. mode 'deal': cover first, front on flip.

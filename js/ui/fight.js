@@ -251,6 +251,7 @@ function foeMarks() {
   $('ftAct').innerHTML = foeHandHTML();
 }
 
+const ROOM_MS = 420; // the other's cards going up to make room for the bars
 /** A mark tapped on the other's hand: in defence, the attacker's card (then its statistic); in attack, the card the
  *  other defends with, and the turn is played. */
 function tapMark(k) {
@@ -259,11 +260,27 @@ function tapMark(k) {
     if (id === undefined || (phase === 'stat' && id === move.a)) return;
     buzz(12);
     move = { a: id };
+    const act = $('ftAct'), had = act.querySelector('.fh'), from = had?.getBoundingClientRect().top;
     foeCard(id, true);
     phase = 'stat';
     $('ftMsg').textContent = t('pvp.defendStat', { name: cfg.foe });
     const c = look(id);
-    $('ftAct').innerHTML = foeHandHTML(k) + `<div class="ft-bars foe">${options(c).map((s, i) => barHTML(s, c.stats[s] || 0, i, 'foe ask')).join('')}</div>`;
+    const bars = `<div class="ft-bars foe">${options(c).map((s, i) => barHTML(s, c.stats[s] || 0, i, 'foe ask')).join('')}</div>`;
+    if (!had) { act.innerHTML = foeHandHTML(k) + bars; return; }
+    // The other's cards stay the same elements: they go up, evenly, to make room for the bars, which slide in from the
+    // left a moment later. Tapped again halfway, they go on from where they are.
+    act.querySelector('.ft-bars')?.remove();
+    for (const el of had.querySelectorAll('.fh-c')) {
+      const on = +el.dataset.mark === k;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', on);
+    }
+    act.insertAdjacentHTML('beforeend', bars);
+    for (const a of had.getAnimations()) a.cancel();
+    const d = from - had.getBoundingClientRect().top;
+    if (still() || Math.abs(d) < 1) return;
+    act.querySelector('.ft-bars').classList.add('after');
+    had.animate([{ transform: `translateY(${d.toFixed(1)}px)` }, { transform: 'none' }], { duration: ROOM_MS, easing: 'cubic-bezier(.45,0,.55,1)' });
     return;
   }
   if (phase !== 'mark' || b.att !== 'p') return;

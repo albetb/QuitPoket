@@ -3,8 +3,11 @@
 
 /* ---- pack graphic ---- */
 .pack{position:relative;width:var(--pw,64px);aspect-ratio:5/7;border-radius:12%/9%;background:linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c));box-shadow:0 8px 18px color-mix(in srgb,var(--pack-c) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08);display:grid;place-items:center;overflow:hidden;container-type:inline-size}
-.pack::before,.pack::after{content:"";position:absolute;left:0;right:0;height:7%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 6%,transparent 6% 12%)}
-.pack::before{top:0}.pack::after{bottom:0}
+/* the teeth of its two ends, then its white frame. A frame whose inner corners are as round as the outer ones (packs,
+   card backs): a box as large as the inside, whose spread shadow is the frame, cut outside by the object's own corners
+   (an inset shadow's inner corners would be the outer ones less its width). */
+.pack::before{content:"";position:absolute;inset:0;--teeth:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 6%,transparent 6% 12%);background:var(--teeth) top/100% 7% no-repeat,var(--teeth) bottom/100% 7% no-repeat}
+.pack::after{content:"";position:absolute;inset:3.2cqw;border-radius:12cqw/12.6cqw;box-shadow:0 0 0 9cqw rgba(255,255,255,.85);pointer-events:none}
 .pack svg{width:52%;height:auto;color:#fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
 .pack .band{position:absolute;left:0;right:0;bottom:18%;text-align:center;font:900 11cqw/1.6 Nunito,sans-serif;color:#fff;background:rgba(255,255,255,.18);letter-spacing:.5px;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 
@@ -148,7 +151,10 @@
 .info a{color:var(--accent2);font-weight:800}
 
 /* card back used while a pack is being opened */
-.cover{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),repeating-linear-gradient(60deg,rgba(255,255,255,.12) 0 3cqw,transparent 3cqw 9cqw),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c));box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85),0 10px 24px color-mix(in srgb,var(--pack-c) 35%,transparent);display:grid;place-items:center}
+.cover{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),repeating-linear-gradient(60deg,rgba(255,255,255,.12) 0 3cqw,transparent 3cqw 9cqw),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c));box-shadow:0 10px 24px color-mix(in srgb,var(--pack-c) 35%,transparent);display:grid;place-items:center}
+/* its frame, as the pack's; in a box of its own that cuts it, as the back lets its loose pieces out (reveal.js) */
+.cv-ring{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.cv-ring::before{content:"";position:absolute;inset:3.2cqw;border-radius:5.5cqw;box-shadow:0 0 0 6cqw rgba(255,255,255,.85)}
 .cover svg{width:38%;color:#fff;opacity:.95}
 
 /* ---- reveal effects (reveal.js) ---- */

@@ -51,6 +51,13 @@ const packFill = (g, w, h) => linear(g, w, h, 160, [[0, colorOf('--pack-a')], [.
 /** The corners of the two objects, as shares of their width and height. */
 export const PACK_R = [.12, .09], CARD_R = [.055, .0393];
 
+/** The white frame, 3.2% of the width, its inner corners as round as the outer ones. */
+function frame(g, w, h, rx, ry) {
+  const b = w * .032;
+  g.beginPath(); g.rect(0, 0, w, h); box(g, b, b, w - 2 * b, h - 2 * b, rx, ry);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fill('evenodd');
+}
+
 /** The pack (.pack with its band's `label`). */
 export function packArt(w, h, label) {
   const { c, g } = sheet(w, h), [rx, ry] = [w * PACK_R[0], h * PACK_R[1]];
@@ -66,12 +73,13 @@ export function packArt(w, h, label) {
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, w, bh);
   g.font = `900 ${size}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
   g.fillText(label, w / 2, y + bh / 2 + size * .04);
+  frame(g, w, h, rx, ry);
   return c;
 }
 
 /** The back of a card (.cover). */
 export function coverArt(w, h) {
-  const { c, g } = sheet(w, h), q = w / 100, r = w * CARD_R[0], b = 3.2 * q;
+  const { c, g } = sheet(w, h), q = w / 100, r = w * CARD_R[0];
   g.beginPath(); box(g, 0, 0, w, h, r); g.clip();
   g.fillStyle = packFill(g, w, h); g.fillRect(0, 0, w, h);
   g.save(); // the slanted stripes
@@ -82,8 +90,7 @@ export function coverArt(w, h) {
   const x = w * .3, y = h * .25, f = g.createRadialGradient(x, y, 0, x, y, Math.hypot(w - x, h - y) * .45);
   f.addColorStop(0, 'rgba(255,255,255,.35)'); f.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = f; g.fillRect(0, 0, w, h);
-  g.beginPath(); g.rect(0, 0, w, h); box(g, b, b, w - 2 * b, h - 2 * b, r - b);
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.fill('evenodd');
+  frame(g, w, h, r, r);
   g.globalAlpha = .95;
   hexagon(g, w / 2, h / 2, w * .38);
   return c;

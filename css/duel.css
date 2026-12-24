@@ -174,7 +174,7 @@
    under it falls further and shrinks as the card rises. Dealt (flight.js), the card comes in high and lands. */
 :is(.ft-slot,.fl) .tcard{--w:100%}
 :is(.ft-slot,.fl) .tcard:not(.r-4) .front{box-shadow:none}
-:is(.ft-slot,.fl) .cover{box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85)}
+:is(.ft-slot,.fl) .cover{box-shadow:none}
 .ft-lift{position:relative}
 .ft-float{position:relative;animation:ftfloat 4.4s ease-in-out infinite}
 .ft-shade,.fl-shade{position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
@@ -217,7 +217,9 @@
 .fl.lose .tcard{filter:grayscale(.6)}
 /* the pot's cards: small backs */
 .fl.mini .fl-shade{inset:6%;filter:blur(3px)}
-.fl-back{position:absolute;inset:0;border-radius:12%/9%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c));box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85)}
+.fl-back{--fw:2.5px;position:absolute;inset:0;overflow:hidden;border-radius:12%/9%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c))}
+/* its white frame (card.css .pack::after) */
+.fl-back::after{content:"";position:absolute;inset:var(--fw);border-radius:12%/9%;box-shadow:0 0 0 12px rgba(255,255,255,.85)}
 
 /* the "Mano di 3" variant (ui/hand.js): the hand in the room of the buttons, in a layer over the whole screen so a card
    can fly into the slot. The cards stand still over their shadows (no floating, no shine: three more cards on screen) */
@@ -483,14 +485,29 @@
 :is(.hd-c,.ft-slot,.fl) .mk{position:absolute;top:4cqw;left:4cqw;width:22cqw;height:22cqw;margin:0}
 .fh{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 10px}
 .fh-t{margin:0;font-weight:800;font-size:14px;color:var(--mute);text-align:center}
-.fh-row{display:flex;gap:14px}
-.fh-c{position:relative;width:62px;aspect-ratio:5/7;padding:0;border:0;border-radius:12%/9%;background:none;cursor:pointer;box-shadow:0 6px 14px var(--sh);transition:transform .15s,opacity .2s;-webkit-tap-highlight-color:transparent}
+.fh-row{display:flex;gap:12px}
+/* alone (defence, before a card is tapped) they stand a little over the middle; the bars then push them up (fight.js) */
+.fh:only-child{margin-bottom:66px}
+/* held as a light fan, each as the back of a card: its stripes, its light, its white edge; the mark in a coin */
+.fh-c{position:relative;width:84px;aspect-ratio:5/7;padding:0;border:0;border-radius:12%/8.57%;background:none;cursor:pointer;box-shadow:0 8px 18px color-mix(in srgb,var(--pack-c) 32%,transparent),0 2px 4px var(--sh);transition:transform .22s cubic-bezier(.3,.7,.3,1.4),opacity .2s;animation:fhin .36s cubic-bezier(.2,.8,.3,1.1) both;-webkit-tap-highlight-color:transparent}
+.fh-c:first-child{rotate:-4deg;translate:0 4px}
+.fh-c:nth-child(2){animation-delay:60ms}
+.fh-c:nth-child(3){rotate:4deg;translate:0 4px;animation-delay:.12s}
+.fh-c:only-child{rotate:none;translate:none}
+@keyframes fhin{from{opacity:0;translate:0 28px}}
+.fh-c .fl-back{--fw:4px;border-radius:inherit;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 50%),repeating-linear-gradient(60deg,rgba(255,255,255,.13) 0 4px,transparent 4px 12px),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c))}
+.fh-c .fl-back::after{box-shadow:0 0 0 12px rgba(255,255,255,.92),inset 0 0 0 1px color-mix(in srgb,var(--pack-c) 35%,transparent)}
 .fh-c:active{transform:scale(1.06)}
 .fh-c:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
-.fh-c .mk{position:absolute;inset:0;margin:auto;width:34px;height:34px;background:rgba(255,255,255,.94);color:#14202c}
-.fh-c.on{transform:translateY(-6px);outline:3px solid var(--bad);outline-offset:3px}
+.fh-c .mk{position:absolute;inset:0;margin:auto;width:50px;height:50px;background:linear-gradient(180deg,#fff,#e9f6f3);color:color-mix(in srgb,var(--pack-c) 45%,#14202c);box-shadow:0 0 0 4px rgba(255,255,255,.35),0 4px 10px rgba(10,50,60,.28)}
+.fh-c .mk svg{width:66%;height:66%}
+.fh-c.on{transform:translateY(-6px) scale(1.05);outline:3px solid var(--bad);outline-offset:3px}
 .fh-c.out{opacity:.35}
 .ft.hand .ft-act:has(.fh) .ft-bars{margin:4px 0 0}
+.ft-bars.after .sb{animation-delay:calc(.16s + var(--i) * 70ms)}
+@media (max-height:700px){.fh{margin:8px 0}.fh-c{width:62px}.fh-c .mk{width:38px;height:38px}.fh:only-child{margin-bottom:40px}}
+@media (max-height:620px){.fh{margin:14px 0 6px}.fh-c{width:50px}.fh-c .mk{width:32px;height:32px}.fh-c.on{transform:none}}
+@media (prefers-reduced-motion:reduce){.fh-c{animation:none}}
 .ft-bars[data-act]{cursor:pointer}
 /* in attack, the card in the slot can be tapped to take it back, until the other's mark is tapped (fight.js repick) */
 .ft-back{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:5.5%/3.93%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}

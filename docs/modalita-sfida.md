@@ -262,7 +262,7 @@ Ogni telefono è in uno di due ruoli: **attacco** o **difesa**. Le forme si vedo
 
 ### Difesa
 
-- Si tocca la forma detta dall'altro fra le sue 3 carte coperte: la carta si gira nel suo slot. Poi si tocca la statistica, fra quelle della carta: le barre sono rosse e dal lato dell'altro, perché la scelta è sua.
+- Si tocca la forma detta dall'altro fra le sue 3 carte coperte: la carta si gira nel suo slot. Poi si tocca la statistica, fra quelle della carta: le barre sono rosse e dal lato dell'altro, perché la scelta è sua. All'inizio le 3 carte sono sole, un po' più in alto del centro; toccata una, salgono gradualmente per fare posto alle barre, che entrano da sinistra.
 - Arriva la barra rossa con la statistica e il valore, e la mano sale con il valore sopra ogni carta (verde, grigio, rosso), come contro il computer. Si gioca una carta, e il messaggio dice la sua forma da dire ad alta voce. Le due carte in campo tengono la loro forma anche con il risultato, fino a "Tocca per continuare", così chi difende può rileggerle.
 - Prima di giocare la carta si può ancora toccare un'altra forma o, toccando la barra rossa, tornare a forme e statistiche (un tocco sbagliato).
 

@@ -98,7 +98,7 @@
 .rv-cast{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:5.5%/3.93%;pointer-events:none}
 .rv-cast>i{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);transform-origin:0 0}
 .rv-lift .tcard:not(.r-4) .front{box-shadow:none}
-.rv-lift .cover{box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85)}
+.rv-lift .cover{box-shadow:none}
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}
 .tag{font:900 18px Nunito,sans-serif;padding:6px 16px;border-radius:99px;min-height:36px;opacity:0;transform:scale(.8);transition:opacity .25s .3s,transform .25s .3s}
 .tag.show{opacity:1;transform:none}
