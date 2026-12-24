@@ -16,6 +16,9 @@ export function recount() {
 
 export const countOn = k => counts[k] || 0;
 
+/** Cigarettes recorded from the moment `from` to just before `to` (ms). */
+export const countIn = (from, to) => state.smokes.filter(s => s.t >= from && s.t < to).length;
+
 /**
  * Price of one cigarette on day k: the price in force that day (cfg.prices holds the old ones, each with `to`,
  * the first day it no longer applied); without k, or after the last change, today's price.

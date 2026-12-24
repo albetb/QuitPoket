@@ -1,6 +1,7 @@
-// The Sunday choice: a pop-up that stays until the user picks one option (see weekly.js).
+// The Sunday choice: a pop-up that stays until the user picks one option, or until the Sunday ends: then it closes
+// by itself and the keep bonus is given (actions.js; see weekly.js).
 import { $, fmt1 } from '../util.js';
-import { weekOffer, chooseWeek } from '../actions.js';
+import { weekOffer, weekShown, chooseWeek } from '../actions.js';
 import { t } from '../i18n.js';
 
 /**
@@ -10,10 +11,16 @@ import { t } from '../i18n.js';
 const kind = (c, o) => c !== 'up' ? (o[c].to === 0 ? 'quit' : 'down')
   : o.base > 0 ? 'up' : o.smoked ? 'restart' : 'start';
 
+let day = null;      // the Sunday of the offer on screen
+let packsGiven;      // init's onPacks
+
 /** Show this Sunday's offer, if there is one still to choose and canShow() allows it now. */
 export function maybeShow(canShow) {
   const o = weekOffer(), dlg = $('weekDlg');
+  if (dlg.open && o?.day !== day) { dlg.close(); packsGiven(); return; }   // its Sunday is over, the bonus is given
   if (!o || dlg.open || !canShow()) return;
+  weekShown();
+  day = o.day;
   ask(null);
   $('weekTxt').textContent = t('week.text', { avg: fmt1(o.avg), base: o.base });
   $('weekNote').hidden = !!o.down || !o.base;
@@ -42,13 +49,14 @@ function ask(c) {
 }
 
 export function init({ onPacks }) {
+  packsGiven = onPacks;
   const dlg = $('weekDlg');
   dlg.dataset.locked = '1';                                   // no closing without a choice
   dlg.addEventListener('cancel', e => e.preventDefault());    // Esc
   const pick = c => {
     const packs = chooseWeek(c);
     dlg.close();
-    if (packs) onPacks(packs);
+    if (packs !== 0) onPacks(packs);                          // null: the Sunday had just ended, the bonus is given
   };
   $('weekOpts').addEventListener('click', e => {
     const b = e.target.closest('[data-c]');

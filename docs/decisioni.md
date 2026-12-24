@@ -96,8 +96,10 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **Alza di 1**: nessun premio. Offerta se la media non è già 99, il massimo (`MAX_BASE`), e se non c'è
     "Abbassa di 2". Con media 0 serve anche una settimana con almeno una sigaretta: a chi non ha fumato non si
     propone di iniziare (o ricominciare) a fumare.
-- La settimana va da **lunedì a sabato** (o dalla data "Conta a partire dal", se è dopo lunedì: basta un giorno);
-  i giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
+- La settimana sono gli **ultimi 7 giorni, contati all'indietro dal momento in cui il popup appare** (alle 9 di
+  domenica: dalle 9 della domenica prima), o dalla data "Conta a partire dal", se è dopo. Le sigarette di oggi contano
+  solo se registrate prima che il popup appaia; mentre è aperto i numeri non cambiano. Se il popup non è mai apparso, i 7 giorni finiscono alla mezzanotte
+  tra domenica e lunedì. I giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
 - Premio piccolo per media: 0 → 8, 1 → 6, 2–3 → 5, 4–6 → 4, 7–10 → 3, 11–20 → 2, 21 e oltre → 1. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
@@ -109,7 +111,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   stata sopra 0 (`game.maxBase`, la più alta mai avuta, partendo da quella dichiarata), altrimenti "Ricomincia a
   fumare" / "Vuoi ricominciare a fumare?"; sopra c'è l'etichetta "Sconsigliato" e il testo dice in modo oggettivo
   che non porta nessun beneficio. Mai rimprovero né senso di colpa.
-- Se la domenica passa senza scelta, il lunedì arriva da solo il premio piccolo. Più domeniche **di fila** senza
+- Se il popup è **ancora aperto a mezzanotte** tra domenica e lunedì, si chiude da solo e vale come "Resta": il premio
+  piccolo mostrato arriva subito (al massimo dopo 30 secondi, o quando si riapre l'app) e l'app porta alla tab Pacchetti.
+- Se la domenica passa senza scelta e senza il popup aperto, il lunedì arriva da solo il premio piccolo. Più domeniche **di fila** senza
   scelta danno **un solo premio, il più grande** fra i loro (cambia con la settimana fumata), anche se l'app è stata
   aperta in mezzo: per ognuna si aggiunge solo quanto supera quello già dato (`game.skip`). Una scelta chiude la serie.
 - I premi vanno nei **pacchetti extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e

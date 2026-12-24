@@ -85,7 +85,7 @@ export default {
 
   // ---- Premio della domenica ----
   'week.title': 'La tua settimana',
-  'week.text': 'Questa settimana hai fumato in media {avg} sigarette al giorno. La tua media è {base}: cosa vuoi fare?',
+  'week.text': 'Negli ultimi 7 giorni hai fumato in media {avg} sigarette al giorno. La tua media è {base}: cosa vuoi fare?',
   'week.noDown': 'Per poter abbassare la media, la settimana deve stare sotto {lim} al giorno.',
   'week.down': 'Abbassa la media a {n}',
   'week.keep': 'Resta a {n}',

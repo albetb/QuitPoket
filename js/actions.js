@@ -1,6 +1,6 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
 import { state, commit, newId } from './store.js';
-import { recount, dayCharge, countOn, startKey, priceHistory } from './stats.js';
+import { recount, dayCharge, countIn, startKey, priceHistory } from './stats.js';
 import { tick, newGame, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
 import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose } from './weekly.js';
@@ -20,6 +20,7 @@ export const onTimerJump = fn => listeners.push(fn);
 const total = g => g.earned * BASE_H + g.prog - g.debt;
 
 let offer = null;   // this Sunday's choice, while it is still to make
+let asked = null;   // the offer on screen: it stays as it was when it appeared
 let gift = null;    // today's holiday gift, while it is still to take
 let event = null;   // today's special event, while it is still to take
 
@@ -32,7 +33,9 @@ function sync(now = Date.now()) {
   state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
   state.game.maxBase ??= Math.max(state.cfg.base0, state.cfg.base);
   tick(state.game, now, ctx);
-  offer = settleWeeks(state.game, key(now), { base: state.cfg.base, startK: startKey(), countOn });
+  // The choice was still on screen when its Sunday ended: it is taken as "keep".
+  if (asked && asked.day < key(now)) { choose(state.game, asked, 'keep'); asked = null; }
+  offer = asked ?? settleWeeks(state.game, now, { base: state.cfg.base, startK: startKey(), countIn });
   gift = holidayGift(state.game, key(now));
   // Special events only after the packs tab has been explained (the end of the first run).
   event = state.setup.packsIntro ? eventToday(state.game, key(now), undefined, undefined, now) : null;
@@ -67,11 +70,18 @@ export function claimEventGift() {
 /** This Sunday's offer ({day, avg, base, keep, down, down2, up, smoked}, see weekly.js), or null. */
 export const weekOffer = () => offer;
 
-/** Make this Sunday's choice ('keep' | 'down' | 'down2' | 'up'). Returns the extra packs given, or null. */
+/** This Sunday's offer has just appeared: its week ends now, and it no longer changes until the choice. */
+export const weekShown = () => { asked = offer; };
+
+/**
+ * Make this Sunday's choice ('keep' | 'down' | 'down2' | 'up'). Returns the extra packs given, or null when the
+ * Sunday is over (the keep bonus has then been given by sync).
+ */
 export function chooseWeek(c) {
   sync();
-  if (!offer) return null;
+  if (!offer) { update(); return null; }
   const o = offer;
+  asked = null;
   let packs = 0;
   change(() => { const r = choose(state.game, o, c); state.cfg.base = r.base; packs = r.packs; });
   return packs;

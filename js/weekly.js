@@ -1,8 +1,8 @@
 // Sunday bonus. Pure, like packs.js. The daily average is fixed at the start and changes only here:
 // every Sunday the user chooses between
 //  - keep:  the average stays, a small bonus of extra packs (always offered);
-//  - down:  the average goes down by 1 and a big bonus (offered only if the week, Monday to
-//           Saturday, averaged less than the average + 1, and the average is not 0 yet);
+//  - down:  the average goes down by 1 and a big bonus (offered only if the week, the 7 days
+//           before the choice appears, averaged less than the average + 1, and the average is not 0 yet);
 //  - down2: the average goes down by 2, the bonuses of both steps but one week's packs only, since it takes one Sunday
 //           and not two (offered only if the week averaged less than the average - DOWN2_GAP, so from 3 on);
 //  - up:    the average goes up by 1, no bonus (offered unless the average is MAX_BASE, or down2 is, or the
@@ -12,7 +12,7 @@
 // choice gives the keep bonus, which follows the week actually smoked when that is higher; Sundays passed in a
 // row without a choice give only the biggest of their bonuses (g.skip). A week counts only if the game started before its Sunday.
 // g.maxBase = highest average ever had: going up from 0 is "starting" only if it was never above 0.
-import { key, parse, nextKey } from './util.js';
+import { HOUR, key, parse, nextKey } from './util.js';
 import { WEEK_BONUS, BIG, DOWN2_GAP, MAX_EXTRA, MAX_BASE } from './appsettings.js';
 
 /** Extra packs for a week at average m (see WEEK_BONUS). */
@@ -32,17 +32,15 @@ export const prevKey = k => addDays(k, -1);
 export const sundayOf = k => addDays(k, -parse(k).getDay());
 
 /**
- * Cigarettes per day from Monday (or the start date, if later) to the Saturday before `sunday`.
- * Days with nothing recorded count as zero. null when the start date is after that Saturday.
+ * Cigarettes per day in the 7 days up to the moment `at` (ms), or since the start date when it is later (at least
+ * one day). Days with nothing recorded count as zero. null when the counting starts on `sunday` itself or after.
  */
-export function weekAvg(sunday, startK, countOn) {
-  const sat = addDays(sunday, -1);
-  let k = addDays(sunday, -6);
-  if (startK > k) k = startK;
-  if (k > sat) return null;
-  let n = 0, d = 0;
-  for (; k <= sat; k = nextKey(k)) { n += countOn(k); d++; }
-  return n / d;
+export function weekAvg(sunday, at, startK, countIn) {
+  if (startK >= sunday) return null;
+  const d = new Date(at); d.setDate(d.getDate() - 7);   // same time of day, also when the clocks change
+  const from = d.getTime(), start = parse(startK).getTime();
+  if (start <= from) return countIn(from, at) / 7;
+  return countIn(start, at) / Math.max(1, (at - start) / (24 * HOUR));
 }
 
 /** The choices offered on `sunday`. smoked = the average was ever above 0 (see g.maxBase). */
@@ -59,13 +57,16 @@ export function offer(sunday, base, minBase, avg, smoked = base > 0) {
 }
 
 /**
- * Handle every Sunday since the last one handled, up to `today`. Past Sundays left without a choice
- * give the keep bonus. Returns today's offer, if today is a Sunday still to choose, else null.
- * w = { base, startK: first counted day, countOn(dayKey) -> cigarettes recorded }
+ * Handle every Sunday since the last one handled, up to the moment `now` (ms). Past Sundays left without a choice
+ * give the keep bonus, for the 7 days up to their midnight. Returns today's offer, for the 7 days up to now, if
+ * today is a Sunday still to choose, else null.
+ * w = { base, startK: first counted day, countIn(from, to) -> cigarettes recorded from `from` (ms) to before `to` }
  */
-export function settleWeeks(g, today, w) {
+export function settleWeeks(g, now, w) {
+  const today = key(now);
   for (let s = addDays(g.week, 7); s <= today; s = addDays(s, 7)) {
-    const avg = key(g.start) < s ? weekAvg(s, w.startK, w.countOn) : null;
+    const at = s === today ? now : parse(nextKey(s)).getTime();
+    const avg = key(g.start) < s ? weekAvg(s, at, w.startK, w.countIn) : null;
     if (avg === null) { g.week = s; continue; }   // the game had not started that week
     if (s === today) return offer(s, w.base, g.minBase, avg, g.maxBase > 0);
     // Missed right after another missed Sunday: the run gives only its biggest bonus, so pay just what this one

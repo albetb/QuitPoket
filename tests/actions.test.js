@@ -6,7 +6,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 
 const { state } = await import('../js/store.js');
-const { saveCfg, addSmoke, delSmoke, onTimerJump } = await import('../js/actions.js');
+const { saveCfg, addSmoke, delSmoke, onTimerJump, update, weekOffer, weekShown, chooseWeek } = await import('../js/actions.js');
 const { cigPenalty } = await import('../js/packs.js');
 
 // A slow phone: every read of the clock is 10 ms later than the one before.
@@ -32,6 +32,32 @@ test('timer jump: saving unchanged settings moves nothing, a cigarette added and
     assert.equal(jumps.length, 2);
     assert.ok(Math.abs(jumps[0] + pen) < 1e-9, `added ${jumps[0]} != -${pen}`);
     assert.ok(Math.abs(jumps[1] - pen) < 1e-9, `deleted ${jumps[1]} != ${pen}`);
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('sunday choice: on screen it does not change, and left there past midnight it is taken as "keep"', () => {
+  let now = new Date(2026, 11, 26, 8, 0).getTime();   // Saturday
+  Date.now = () => now;
+  try {
+    Object.assign(state, { smokes: [], free: {}, game: null, setup: { done: false, packsIntro: false } });
+    saveCfg({ ...state.cfg, base: 6, start: '2026-12-26' });
+    now = new Date(2026, 11, 27, 9, 0).getTime();
+    addSmoke(now - 1000);
+    const o = weekOffer();
+    assert.ok(o.avg > 0);
+    weekShown();
+    now += 3 * 3600000; update();
+    assert.equal(weekOffer(), o);
+    const extra = state.game.extra;
+    now = new Date(2026, 11, 28, 0, 0, 10).getTime();
+    assert.equal(chooseWeek('down'), null);            // pressed just too late
+    assert.equal(weekOffer(), null);
+    assert.equal(state.game.extra, extra + o.keep);
+    assert.equal(state.cfg.base, 6);
+    update();
+    assert.equal(state.game.extra, extra + o.keep);    // once only
   } finally {
     Date.now = realNow;
   }

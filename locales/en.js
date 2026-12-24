@@ -85,7 +85,7 @@ export default {
 
   // ---- Sunday bonus ----
   'week.title': 'Your week',
-  'week.text': 'This week you smoked {avg} cigarettes a day on average. Your average is {base}: what do you want to do?',
+  'week.text': 'In the last 7 days you smoked {avg} cigarettes a day on average. Your average is {base}: what do you want to do?',
   'week.noDown': 'To lower your average, the week has to stay under {lim} a day.',
   'week.down': 'Lower the average to {n}',
   'week.keep': 'Stay at {n}',
