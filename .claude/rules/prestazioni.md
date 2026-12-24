@@ -11,8 +11,11 @@ paths:
   ridisegna quando la apri), con le stesse carte riscrive solo le caselle cambiate (chiave per casella: carta,
   posseduta, nuova), e le carte fuori
   dallo schermo saltano il lavoro (`content-visibility:auto`, per questo l'ombra sta sulla `.tcard` stessa).
-  L'editor del mazzo tiene la griglia tra un'apertura e l'altra (la ricostruisce solo se cambiano le carte
-  possedute). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro
+  L'editor del mazzo tiene le caselle tra un'apertura e l'altra (le rifà solo se cambiano le carte possedute). A ogni
+  apertura ci sono tutte, così si scorre subito fino in fondo, ma solo le prime 15 (`FIRST` in `ui/duel.js`) hanno la
+  carta: le altre sono vuote (`.wait`) e la ricevono a dissolvenza finita, o al primo scorrimento o filtro, due righe a
+  fotogramma a partire da quella che si guarda (`fillStep`). Impaginarle tutte insieme rallentava anche le aperture
+  con le carte già pronte (24/12/2026). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro
   né il 3D del giro (impaginati e disegnati per niente). Il disegno delle molecole è in cache (`moleculeSVG`).
   Il carosello del dettaglio all'apertura disegna solo la carta e le due vicine, le altre dopo l'apertura.
   Misurato (22/12/2026, 111 carte piatte): il costo è stile + impaginazione, e conta più *come* sono scritti gli stili
@@ -60,3 +63,10 @@ paths:
   impaginate fuori dallo schermo, e lì girano sul thread principale ridisegnando la pagina a ogni fotogramma. Nelle
   griglie il riflesso gira solo sulle carte visibili (`.lit`, `watchShine()` in `card.js`, da chiamare dopo ogni
   ricostruzione della griglia).
+- **Effetti grandi e brevi (l'esplosione del pacchetto, la Leggendaria): il collo di bottiglia è la scheda grafica, non
+  il JS.** Copie di elementi ritagliate con `clip-path`, `filter: blur` su un elemento la cui opacity è animata (sfocato di
+  nuovo a ogni fotogramma), gradienti e `box-shadow` grandi: li disegna lei a metà animazione, e la prima volta deve
+  anche preparare i programmi per farlo (200–400 ms fermi su un PC, molto di più su un telefono). Si dipingono prima su
+  canvas piccoli tenuti fuori dalla scheda grafica (`willReadFrequently`), nei momenti liberi (`ahead()` in `ui/paint.js`), e
+  l'animazione muove immagini pronte. La luce sfumata si dipinge a 128 px e si ingrandisce. Si misura con una traccia
+  (`CrGpuMain`, fotogrammi mostrati) su un **profilo nuovo** del browser: con uno già usato il primo avvio non si vede.

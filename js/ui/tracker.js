@@ -111,13 +111,15 @@ export function render() {
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
   $('monthTitle').textContent = fmtDate(view, { month: 'long', year: 'numeric' });
   const lead = (new Date(y, m, 1).getDay() + 6) % 7;
-  let h = '<span class="day blank"></span>'.repeat(lead);
-  for (let d = 1; d <= dim; d++) {
-    const k = key(new Date(y, m, d)), v = dayVal(k);
-    const cls = ['day', v.kind !== 'off' ? 'on' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : '', k === sel ? 'sel' : ''].join(' ');
+  // Whole weeks: the first and last rows are filled with the days of the months before and after, faded (.out).
+  const cells = Math.ceil((lead + dim) / 7) * 7;
+  let h = '';
+  for (let i = 1 - lead; i <= cells - lead; i++) {
+    const date = new Date(y, m, i), d = date.getDate(), out = i < 1 || i > dim, k = key(date), v = dayVal(k);
+    const cls = ['day', out ? 'out' : '', v.kind !== 'off' ? 'on' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : '', k === sel ? 'sel' : ''].join(' ');
     const st = v.kind !== 'off' ? `background-color:${color(v.n)}` : '';
     const label = v.kind === 'off' ? '' : v.n;
-    h += `<button class="${cls}" data-k="${k}" style="${st}" aria-label="${t('tracker.calDay', { day: d, n: v.n })}"><span class="d">${d}</span><span class="c">${label}</span></button>`;
+    h += `<button class="${cls}" data-k="${k}" style="${st}" aria-label="${t('tracker.calDay', { day: out ? fmtDate(date, { day: 'numeric', month: 'long' }) : d, n: v.n })}"><span class="d">${d}</span><span class="c">${label}</span></button>`;
   }
   $('grid').innerHTML = h;
   $('next').disabled = y > today.getFullYear() || (y === today.getFullYear() && m >= today.getMonth());

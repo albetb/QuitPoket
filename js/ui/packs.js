@@ -4,11 +4,11 @@ import { $, fmtDur, buzz } from '../util.js';
 import { pending, toOpen, hoursToNext, progress as share } from '../packs.js';
 import { MAX_PENDING, MAX_EXTRA, OPEN_MANY } from '../appsettings.js';
 import { CARDS_PER_PACK } from '../cards.js';
-import { openPack, onTimerJump } from '../actions.js';
+import { openPacks, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal, swap, glowIn } from './reveal.js';
-import { explode, pop, warmUp } from './burst.js';
+import { explode, popper, prepare } from './burst.js';
 import { grab, still } from './drag.js';
 import { aim, SUN } from './sun.js';
 import { roll, stop } from './roll.js';
@@ -119,30 +119,33 @@ function showIdle() {
 <div class="hint pk-tap">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
     : `${bigPackHTML()}
 <div class="hint"></div>`;
-  if (html === idleHTML) return;
+  if (html === idleHTML) return ready();
   idleHTML = html;
   stage().innerHTML = html;
   // Pressed and moved, the pack follows the finger and goes back when let go, without opening.
   const p = stage().querySelector('.bigpack');
   if (p) aim(p); // its shadow, from where it stands (sun.js)
   packGrab = p?.id ? grab(p, { tilt: p.querySelector('.pack'), shade: p.querySelector('.pk-shade'), sun: SUN.pack, rise: PACK_RISE, onSettle: () => { if (!res) showIdle(); } }) : null;
-  if (packGrab && !still()) setTimeout(() => { if (!res) warmUp(p.querySelector('.pack'), packHTML(t('packs.band', { n: CARDS_PER_PACK }))); }, 500);
+  ready();
 }
 
-/** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */
+/** The pictures of the pack's burst, made ahead while it waits (nothing if they are ready or the tab is hidden:
+ *  route() calls it when it opens). */
+export function ready() {
+  const p = stage().querySelector('#bigPack .pack');
+  if (p && !still()) prepare(p, t('packs.band', { n: CARDS_PER_PACK }));
+}
+
+/** Open `count` packs (each one by itself, with its own guarantees: actions.openPacks) and start dealing the cards. */
 function unpack(count = 1) {
   idleHTML = null;
   stage().classList.remove('locked');
   res = [];                       // opening: keep render() from redrawing the stage while saving
-  for (let p = 0; p < count; p++) {
-    const r = openPack(catalog);
-    if (!r) break;
-    res.push(...r.map(c => ({ ...c, pack: p })));
-  }
+  res = openPacks(catalog, count).flatMap((r, p) => r.map(c => ({ ...c, pack: p })));
   if (!res.length) { res = null; return showIdle(); }
   packs = res.at(-1).pack + 1; idx = 0; done = false;
   navHidden();
-  const pack = packHTML(t('packs.band', { n: CARDS_PER_PACK })), first = () => showCard('burst');
+  const label = t('packs.band', { n: CARDS_PER_PACK }), first = () => showCard('burst');
   if (still()) { busy(true); buzz(40); return showCard(); }
   if (packs === 1) {
     // The timer card goes away, so the pack's place changes: it goes there while it charges.
@@ -152,23 +155,24 @@ function unpack(count = 1) {
     stage().querySelector('.pk-tap').style.visibility = 'hidden';
     const many = stage().querySelector('.pk-many');
     if (many) many.style.visibility = 'hidden';
-    return explode(p, pack, first, { dy: y - (p.offsetTop - stage().scrollTop + stage().offsetTop) });
+    return explode(p, label, first, { dy: y - (p.offsetTop - stage().scrollTop + stage().offsetTop) });
   }
   busy(true);
   stage().classList.remove('many');
   // Many packs: a stack of them, blown up one after the other, faster and faster, each with a short buzz; the last one
   // as a pack opened by itself. The stack slides so that the pack on top is always in the middle.
   stage().innerHTML = `<div class="bigpack pkstack">${Array.from({ length: packs }, (_, i) => packs - 1 - i)
-    .map(i => `<span class="pk-one" style="--i:${i}">${pack}</span>`).join('')}</div>
+    .map(i => `<span class="pk-one" style="--i:${i}">${packHTML(label)}</span>`).join('')}</div>
 <div class="hint">&nbsp;</div>`;
-  const pile = stage().querySelector('.pkstack'), one = [...pile.children].reverse(), last = packs - 1;
+  const pile = stage().querySelector('.pkstack'), one = [...pile.children].reverse(), last = packs - 1, pop = popper(one.slice(0, last), label);
+  prepare(one[last].querySelector('.pack'), label);
   let at = MANY_WAIT;
   for (let i = 0; i < last; i++) {
-    setTimeout(() => { buzz(25); pop(one[i], pack); }, at);
+    setTimeout(() => { buzz(25); pop(i); }, at);
     at += MANY_GAP[0] + (MANY_GAP[1] - MANY_GAP[0]) * i / last;
   }
   pile.animate([{ transform: 'none' }, { transform: `translate(${-STACK * last}px,${STACK * last}px)` }], { duration: at - MANY_WAIT, delay: MANY_WAIT, fill: 'both' });
-  setTimeout(() => explode(one[last], pack, first, { ms: 460 }), at);
+  setTimeout(() => explode(one[last], label, first, { ms: 460 }), at);
 }
 // The stack: how long before the first pack goes, the time from one to the next, from the first to the last (ms), and
 // how far each pack lies from the one over it (px, as in packs.css .pk-one).

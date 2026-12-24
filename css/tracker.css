@@ -76,8 +76,9 @@ main.wrap>:last-child{margin-bottom:0}
 .day .d{font-size:11px;line-height:1;opacity:.9;font-weight:700}
 .day .c{font:900 clamp(14px,4.4vw,19px)/1 Nunito,sans-serif}
 .day.on{color:#fff;box-shadow:0 3px 8px var(--sh),inset 0 2px 0 rgba(255,255,255,.3);text-shadow:0 1px 1px rgba(0,0,0,.18)}
-.day.blank,.day.off{pointer-events:none}.day.blank{background:transparent}
-.day.off{opacity:.5}
+.day.off{opacity:.5;pointer-events:none}
+/* Days of the months before and after, in the first and last rows: same colours, faded. */
+.day.out{opacity:.4}.day.out.off{opacity:.25}
 .day.sel{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--accent)}
 .day.today .d{font-weight:900;text-decoration:underline}
 

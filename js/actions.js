@@ -132,8 +132,24 @@ export function packsIntroSeen() {
 }
 
 /** Open one pending pack. Returns [{card, isNew, dust}] or null. */
-export function openPack(catalog) {
+export function openPack(catalog) { return openPacks(catalog, 1)[0] ?? null; }
+
+/**
+ * Open up to `count` packs, each by itself, with its own guarantees. Returns the cards of each. The app is saved and
+ * drawn again once, at the end: at every pack, ten in a row held the phone up for half a second.
+ */
+export function openPacks(catalog, count) {
+  const out = [];
+  for (sync(); out.length < count; sync()) {
+    const r = openOne(catalog);
+    if (!r) break;
+    out.push(r);
+  }
   update();
+  return out;
+}
+
+function openOne(catalog) {
   const g = state.game;
   if (!takePack(g)) return null;
   // The WELCOME_TOP_AT-th pack opened (the last welcome pack) hides a top-rarity card in its last slot.
@@ -149,7 +165,6 @@ export function openPack(catalog) {
   countDry(g, cards);
   const res = addToCollection(g, cards);
   for (const r of res) if (r.isNew) g.seen[r.card.id] = Date.now(); // new, not yet looked at in the album (see expireNew)
-  update();
   return res;
 }
 

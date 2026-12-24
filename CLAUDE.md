@@ -44,12 +44,13 @@ un gioco di versione diversa viene ricreato da zero.
 (dettagli in `.claude/rules/catalogo.md`).
 
 **Carte e pacchetti (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
-garantita del benvenuto è decisa in `actions.openPack`, insieme a quella dopo 100 pacchetti senza
+garantita del benvenuto è decisa in `actions.openPacks`, insieme a quella dopo 100 pacchetti senza
 Leggendarie (`game.dry`, `pityDue`/`countDry`).
 La carta da girare (in un pacchetto e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
 (carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
-Quello che esplode (il pacchetto, il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura,
-tutto preparato durante la carica e solo fatto partire allo scoppio (`hold`/`release`).
+Quello che esplode (il pacchetto, il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura.
+Tutte le immagini (schegge, luci, aloni) sono canvas dipinti prima da `js/ui/paint.js`, nei momenti liberi mentre il pacchetto o la
+carta aspettano (`ahead()`; `prepare()` per il pacchetto, `legendKit()` per la Leggendaria): l'animazione le sposta e basta.
 Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`.
 **Sfida (battaglie a carte)**: regole pure in `hand.js` (stesso seme e scelte = stessa partita; i pezzi comuni, `rng`, `shuffle`, `options`, `winOdds`, in `battle.js`), nemici e boss del
 giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e
@@ -74,7 +75,7 @@ Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (ce
   va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura,
   con le carte disegnate solo vicino a quella corrente, `NEAR`; poi si ridisegna solo la carta la cui firma è
   cambiata, conservando il lato girato e la posizione, e mai la carta trascinata: `rail.js`) e la sequenza di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
-  `openPack`) e il pacchetto da aprire (`showIdle` lo riscrive solo se l'HTML cambia, mai mentre è trascinato:
+  `openPacks`) e il pacchetto da aprire (`showIdle` lo riscrive solo se l'HTML cambia, mai mentre è trascinato:
   `drag.js`) e la barra dei filtri con il suo menu aperto (`filters.js`, collezione ed editor del mazzo: costruita
   una volta, il render non la tocca). Una nuova vista con stato temporaneo deve fare lo stesso.
 - **`dialog.close()` non chiude subito**: `sheet.js` lo avvolge per l'animazione di uscita (0,26 s). Durante

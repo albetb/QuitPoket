@@ -122,6 +122,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   fuma 10 sigarette al giorno (`SIM_CIGS`), meno quelle registrate. L'etichetta diventa "Risparmio su 10 al giorno" e
   in alto a destra della casella c'è un "?" che apre un popup con la spiegazione e un campo per cambiare il numero
   (numeri interi da 0 a 99, `SIM_MIN`/`SIM_MAX`, `cfg.sim`; con 0 il risparmio resta a 0 €). 10 è arbitrario, ma rende facile fare il conto per 20.
+- Il **calendario** mostra settimane intere: la prima e l'ultima riga sono completate con i giorni del mese prima e di
+  quello dopo, semitrasparenti ma con il loro colore, e si toccano come gli altri (i giorni futuri restano non toccabili).
 - Il riquadro "Media" del Tracker è la media degli **ultimi 7 giorni** (gli stessi del grafico), non del mese.
 - Se cambiano il prezzo o le sigarette per pacchetto, il nuovo prezzo vale **da quel giorno in poi**: i giorni
   prima restano al prezzo di allora (`cfg.prices`), sia nei risparmi sia nel dettaglio del giorno. Più cambi nello

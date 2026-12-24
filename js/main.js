@@ -61,6 +61,7 @@ function route() {
   $('openRates').hidden = v !== 'pacchetti';
   if (v === 'pacchetti') {
     packsSeen();
+    packs.ready();
     // First visit after setup: explain cards and packs before the welcome packs are opened.
     if (state.setup.done && !state.setup.packsIntro && !$('packsIntroDlg').open) $('packsIntroDlg').showModal();
   }

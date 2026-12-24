@@ -4,10 +4,12 @@
 // gaps between the splinters, with the light inside coming through. Then the same splinters are thrown in 3D away
 // from where it broke, falling.
 //
-// The geometry is pure (tests/burst.test.js). In the page the thrown splinters, the ring, the flash and the bits are put
-// in a fixed layer over everything (the stage scrolls: it would cut them) and moved with the Web Animations API,
-// transform and opacity only; each is drawn once. Never made with "reduce motion" (the callers check still()).
+// The geometry is pure (tests/burst.test.js). In the page every splinter and light is a small picture painted ahead,
+// while nothing moves (paint.js; a "kit" is all that one burst needs): the animation only moves them, with the Web
+// Animations API, transform and opacity only. What is thrown is in a fixed layer over everything (the stage scrolls: it
+// would cut it). Never made with "reduce motion" (the callers check still()).
 import { buzz } from '../util.js';
+import { ahead, packArt, splinter, hollow, bleed, disc, ringArt, blazeArt, heatArt, colorOf, tint, PACK_R } from './paint.js';
 
 export const rnd = (a, b, rng = Math.random) => a + rng() * (b - a);
 
@@ -119,52 +121,61 @@ export function toss({ dx, dy, far, fall, spin, axis, scale = 1, fade = .6, star
 
 /* ---- in the page ---- */
 
-const el = (cls, html = '') => { const e = document.createElement('span'); e.className = cls; e.innerHTML = html; return e; };
-
-const pathOf = lines => lines.map(l => 'M' + l.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')).join('');
-let ids = 0;
+const el = cls => { const e = document.createElement('span'); e.className = cls; return e; };
+const named = (c, cls) => { c.className = cls; return c; };
 
 /** At which of the three beats a piece comes off: the nearest first. */
 const beatOf = p => p.far < .4 ? 0 : p.far < .7 ? 1 : 2;
 
 /**
- * The object breaking, laid over it in `host` (as large as it, w × h; `html`: its copy, `radius`: its corners) during
- * a charge of `ms`: at each of the three `beats` more pieces come apart, and those already loose jolt further. Under
- * a loose piece there is the light (its hollow), seen where the pieces no longer meet; over them, its soft bleed.
- * `since`: how long ago the charge began (ms). Returns the element, to remove at the end.
+ * The pictures of `art` (w × h, its corners `radius`) broken into `n` splinters: { s: how (shatter), pieces: [{ el, dx,
+ * dy: where it is from the blow }], hollows, bleeds: the light, for each beat }. `light`: its colour in the gaps, `soft`:
+ * over their edges. A generator (paint.js ahead()): a few splinters at each step.
  */
-export function breakUp(host, s, w, h, html, { ms, beats, radius, since = 0 }) {
+export function* breakKit(art, w, h, { n, radius, light, soft }) {
+  const s = shatter(w, h, { n }), pieces = [], hollows = [], bleeds = [];
+  yield;
+  for (const p of s.pieces) {
+    const m = massOf(p.pts);
+    pieces.push({ el: named(splinter(art, p, w, h, rnd(-.16, .2)), 'bx-piece'), dx: m.x - s.o.x, dy: m.y - s.o.y });
+    if (pieces.length % 4 === 0) yield;
+  }
+  for (let k = 0; k < 3; k++) {
+    const mine = s.pieces.filter(p => beatOf(p) === k);
+    hollows.push(named(hollow(mine, s.o, w, h, radius, light), 'bx-full'));
+    bleeds.push(named(bleed(mine, w, h, soft), 'bx-full'));
+    yield;
+  }
+  return { s, w, h, pieces, hollows, bleeds };
+}
+
+/**
+ * The object breaking, laid over it in `host` (as large as it) during a charge of `ms`, from the pictures of `kit`
+ * (breakKit, with `heat`: the light growing over it): at each of the three `beats` more pieces come apart, and those
+ * already loose jolt further. Under a loose piece there is the light (its hollow), seen where the pieces no longer
+ * meet; over them, its soft bleed. `since`: how long ago the charge began (ms). Returns the element, to remove at the end.
+ */
+export function breakUp(host, { s, pieces, hollows, bleeds, heat }, { ms, beats, since = 0 }) {
   const q = Math.min(1, (beats[1] - beats[0]) / 300); // a jolt is over before the next beat, however short the charge
-  const all = el('bx-break'), id = 'bxl' + ++ids, opts = { duration: ms, delay: -since, fill: 'both' };
-  const hollow = el('bx-hollow', `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${s.o.x}" cy="${s.o.y}" r="${h * .7}"><stop offset=".45" stop-color="#fff"/><stop offset="1" class="edge"/></radialGradient></defs>${
-    s.pieces.map(p => `<path fill="url(#${id})" d="${pathOf([p.pts])}Z"/>`).join('')}</svg>`);
-  hollow.style.borderRadius = radius;
-  all.append(hollow);
-  const paths = hollow.querySelectorAll('svg>path');
-  const shards = piecesOf(s, w, h, html, radius);
-  shards.forEach((p, i) => {
-    const k = beatOf(s.pieces[i]), lag = s.pieces[i].far * 70 * q, at = beats[k] + lag, turn = rnd(-3.2, 3.2), tip = [rnd(-12, 12), rnd(-12, 12)], by = rnd(.018, .05), slip = [rnd(-1.1, 1.1), rnd(-1.1, 1.1)];
+  const all = el('bx-break'), opts = { duration: ms, delay: -since, fill: 'both' };
+  hollows.forEach((c, k) => c.animate([{ opacity: 0 }, { opacity: 0, offset: beats[k] / ms }, { opacity: 1, offset: beats[k] / ms }, { opacity: 1 }], opts));
+  pieces.forEach((p, i) => {
+    const k = beatOf(s.pieces[i]), lag = s.pieces[i].far * 70 * q, turn = rnd(-3.2, 3.2), tip = [rnd(-12, 12), rnd(-12, 12)], by = rnd(.018, .05), slip = [rnd(-1.1, 1.1), rnd(-1.1, 1.1)];
     // How far it stands off its place, 0..1 and past it at the very end: away from the blow, turned, tipped.
     const off = (a, offset, easing = 'linear') => ({ opacity: 1, offset, easing, transform: `translate(${((p.dx * by + slip[0]) * a).toFixed(2)}px,${((p.dy * by + slip[1]) * a).toFixed(2)}px) perspective(500px) rotateX(${(tip[0] * a).toFixed(2)}deg) rotateY(${(tip[1] * a).toFixed(2)}deg) rotate(${(turn * a).toFixed(2)}deg)` });
-    const frames = [{ ...off(0, 0), opacity: 0 }, { ...off(0, at / ms), opacity: 0 }, off(0, at / ms, 'ease-out')];
+    // Seen from the beat, with its hollow; it moves a moment later the farther it is.
+    const at = beats[k] / ms, frames = [{ ...off(0, 0), opacity: 0 }, { ...off(0, at), opacity: 0 }, off(0, at)];
     for (let j = k, a = .42; j < 3; j++, a += .22) {
       const t = beats[j] + lag;
-      if (j > k) frames.push(off(a - .2, t / ms, 'ease-out'));
+      frames.push(off(j > k ? a - .2 : 0, t / ms, 'ease-out'));
       frames.push(off(a * 1.35, (t + 55 * q) / ms, 'ease-in-out'), off(a, (t + 150 * q) / ms, 'ease-in'));
     }
     frames.push(off(1.5, 1));
     p.el.animate(frames, opts);
-    // Seen at once and not faded in: a shape of a drawing that is animated is drawn again at every frame.
-    paths[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: at - since, fill: 'both' });
-    all.append(p.el);
   });
-  // The light bleeding over the edges of the gaps, beat by beat.
-  for (let k = 0; k < 3; k++) {
-    const lines = s.pieces.filter(p => beatOf(p) === k).flatMap(p => p.inner);
-    const b = el('bx-bleed', `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${pathOf(lines)}"/></svg>`);
-    b.animate([{ opacity: 0 }, { opacity: 0, offset: beats[k] / ms, easing: 'ease-out' }, { opacity: .9, offset: (beats[k] + 90 * q) / ms }, { opacity: .4, offset: (beats[k] + 260 * q) / ms }, { opacity: 1 }], opts);
-    all.append(b);
-  }
+  bleeds.forEach((c, k) => c.animate([{ opacity: 0 }, { opacity: 0, offset: beats[k] / ms, easing: 'ease-out' }, { opacity: .9, offset: (beats[k] + 90 * q) / ms }, { opacity: .4, offset: (beats[k] + 260 * q) / ms }, { opacity: 1 }], opts));
+  heat.animate([{ transform: 'scale(.25)', opacity: 0 }, { transform: 'scale(.5)', opacity: .22, offset: .72 }, { transform: 'scale(1.35)', opacity: 1 }], { ...opts, easing: 'ease-in' });
+  all.append(...hollows, ...pieces.map(p => p.el), ...bleeds, named(heat, 'bx-full'));
   host.append(all);
   return all;
 }
@@ -180,9 +191,8 @@ export function layerOver(r, host, cls = '') {
 }
 
 /**
- * A burst is made while the object still charges, and only set off at the blow: everything in its layer is put in the
- * page then, unseen (.wait, card.css) and with its animations paused, so it is already drawn. Made at the blow, it cost
- * a hole of some 150 ms right there. hold(layer) after filling it, then release(layer).
+ * What is seen only from the blow on (rings, flash, bits) is put in the page while the object still charges, unseen (.wait,
+ * card.css) and with its animations paused, so it is already there. hold(layer) after filling it, then release(layer).
  */
 export function hold(layer) {
   layer.classList.add('wait');
@@ -193,24 +203,11 @@ export function release(layer) {
   for (const a of layer.getAnimations({ subtree: true })) a.play();
 }
 
-/**
- * The pieces of `html` (an object as large as the layer, w × h), broken as `s`, not thrown yet. Each has the thickness
- * of a splinter (a light edge toward the light, a dark one away from it) and catches the light its own way. `radius`: the object's corners.
- */
-export function piecesOf(s, w, h, html, radius) {
-  return s.pieces.map(({ pts, inner }) => {
-    const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x = Math.min(...xs), y = Math.min(...ys), d = pathOf(inner), lit = rnd(-.16, .2);
-    const e = el('bx-piece', `<span class="bx-in" style="left:${-x}px;top:${-y}px;width:${w}px;height:${h}px;border-radius:${radius}">${html}<svg class="bx-edge" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="face" fill="${lit > 0 ? '#fff' : '#00202c'}" fill-opacity="${Math.abs(lit).toFixed(2)}" d="${pathOf([pts])}Z"/><path class="dark" d="${d}"/><path class="light" d="${d}"/></svg></span>`);
-    e.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(...xs) - x}px;height:${Math.max(...ys) - y}px;clip-path:polygon(${pts.map(p => `${(p.x - x).toFixed(1)}px ${(p.y - y).toFixed(1)}px`).join(',')})`;
-    const m = massOf(pts);
-    return { el: e, dx: m.x - s.o.x, dy: m.y - s.o.y };
-  });
-}
-
-/** Throw the pieces (piecesOf) from where they stand in `layer`, `far` px away or so, over `ms`. */
+/** Throw the pieces of a kit from where they stand in `layer`, `far` px away or so, over `ms`. */
 export function throwPieces(layer, pieces, { far, fall, ms }) {
-  layer.append(...pieces.map(p => p.el));
+  layer.prepend(...pieces.map(p => p.el));
   for (const p of pieces) {
+    for (const a of p.el.getAnimations()) a.cancel(); // those of breakUp()
     const a = rnd(-.3, .3), dx = p.dx * Math.cos(a) - p.dy * Math.sin(a), dy = p.dx * Math.sin(a) + p.dy * Math.cos(a);
     p.el.animate(toss({
       dx, dy, far: far * rnd(.65, 1.2), fall: fall * rnd(.7, 1.2), spin: rnd(160, 460) * (Math.random() < .5 ? -1 : 1),
@@ -230,24 +227,29 @@ export function throwBits(layer, n, colors, { far, fall, ms }) {
   }
 }
 
-/** A ring of light that opens from the middle of `layer`, `size` px across at the end. */
-export function ring(layer, size, { ms = 620, delay = 0 } = {}) {
-  const r = el('bx-ring');
-  r.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`;
-  layer.append(r);
-  // Not seen before its time (no backwards fill: .bx-ring is transparent).
-  r.animate([{ transform: 'scale(.12)', opacity: 1 }, { opacity: .8, offset: .35 }, { transform: 'none', opacity: 0 }],
-    { duration: ms, delay, easing: 'cubic-bezier(.1,.7,.3,1)' });
+/** `art` (paint.js) in the middle of `layer`, `size` px across. */
+export function centred(layer, art, size) {
+  art.classList.add('bx-mid');
+  Object.assign(art.style, { width: size + 'px', height: size + 'px', margin: -size / 2 + 'px' });
+  layer.append(art);
+  return art;
 }
 
-/** The light of the burst in the middle of `layer`, `size` px across: it opens at once and fades. */
-export function blaze(layer, size, ms = 420) {
-  const b = el('bx-blaze');
-  b.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`;
-  layer.append(b);
-  b.animate([{ transform: 'scale(.62)', opacity: 1 }, { transform: 'scale(.9)', opacity: .9, offset: .25 }, { transform: 'none', opacity: 0 }],
+/** A ring of light (ringArt) that opens from the middle of `layer`, `size` px across at the end. */
+export function ring(layer, art, size, { ms = 620, delay = 0 } = {}) {
+  // Not seen before its time.
+  centred(layer, art, size).animate([{ transform: 'scale(.12)', opacity: 0 }, { transform: 'scale(.12)', opacity: 1, offset: 0 }, { opacity: .8, offset: .35 }, { transform: 'none', opacity: 0 }],
+    { duration: ms, delay, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both' });
+}
+
+/** The light of the burst (blazeArt) in the middle of `layer`, `size` px across: it opens at once and fades. */
+export function blaze(layer, art, size, ms = 420) {
+  centred(layer, art, size).animate([{ transform: 'scale(.62)', opacity: 1 }, { transform: 'scale(.9)', opacity: .9, offset: .25 }, { transform: 'none', opacity: 0 }],
     { duration: ms, easing: 'ease-out', fill: 'both' });
 }
+
+/** Once what the blow set off has been shown (two frames): what is heavier to draw does not hold it up. */
+export const afterBlow = then => setTimeout(then, 34);
 
 /** The blow shakes `box` by about `px`. */
 export const kick = (box, px = 5) => box?.animate(
@@ -260,50 +262,44 @@ export function uncut(stage, ms) {
   setTimeout(() => stage.classList.remove('uncut'), ms);
 }
 
-const PACK_R = '12%/9%'; // its corners, as .pack (card.css)
 const PACK_COLORS = ['var(--pack-a)', '#fff', 'var(--pack-b)', 'var(--pack-c)'];
 /** The pack charges for this long before it blows up (ms), and grows this much. */
 const CHARGE_MS = 620, SWELL = 1.2;
-/** The thing touched starts moving at once; what breaks it is made this long after, while it moves (ms). */
-export const BUILD_AT = 60;
+/** The thing touched starts moving at once; what breaks it is put on it this long after (ms). */
+export const BUILD_AT = 30;
 // The tremble while it charges: [share of the time, turn (degrees), scale].
 const TREMBLE = [[.42, -1.2, 1.02], [.5, 1.4, 1.03], [.58, -1.8, 1.05], [.65, 2.1, 1.06], [.72, -2.5, 1.08], [.79, 2.8, 1.1], [.86, -3.1, 1.12], [.93, 3.3, 1.15]];
 
-/** The burst of a pack whose centre is at `c`, broken as `s`, held until release(). */
-function packBurst(c, s, w, h, html) {
-  const l = layerOver({ left: c.x - w / 2, top: c.y - h / 2, width: w, height: h }, document.body, 'bx-pack');
-  l.style.scale = SWELL;
-  ring(l, w * 2.8);
-  throwPieces(l, piecesOf(s, w, h, html, PACK_R), { far: w * 1.25, fall: h * .65, ms: 950 });
-  throwBits(l, 16, PACK_COLORS, { far: w * 1.45, fall: h * .6, ms: 1050 });
-  blaze(l, w * 2.4);
-  hold(l);
-  return l;
+/** All the pictures of a pack blowing up (`label`: its band's). A generator, for ahead(). */
+function* packKit(w, h, label) {
+  const color = colorOf('--pack-a'), art = packArt(w, h, label);
+  yield;
+  const kit = yield* breakKit(art, w, h, { n: 18, radius: PACK_R, light: tint('#d8ffd0', .6), soft: tint('#e9ffb8', .8) });
+  return Object.assign(kit, { heat: heatArt(color), ring: ringArt(color), blaze: blazeArt(color), glow: disc([[0, tint(color, .85)], [.35, tint(color, .85)], [1, tint(color, .85, 0)]]) });
+}
+// The kit of the next pack to open: made while it waits, used once.
+let next = null;
+/** Make ready the burst of the pack `pack` (.pack), waiting to be opened. */
+export function prepare(pack, label) {
+  const w = pack.offsetWidth, h = pack.offsetHeight, key = `${w} ${h} ${label}`;
+  if (w && next?.key !== key) next = { key, job: ahead(() => packKit(w, h, label), 350) };
+}
+function kitFor(pack, label) {
+  prepare(pack, label);
+  const { job } = next;
+  next = null;
+  return job;
 }
 
 /**
- * The first time the browser draws pieces cut and lit like these it has to get ready for it (0.4 s, seen in the
- * middle of the first pack opened): done once, unseen, while the pack `pack` waits to be opened.
- */
-let warm = false;
-export function warmUp(pack, html) {
-  if (warm || !pack?.isConnected || !pack.offsetWidth) return;
-  warm = true;
-  const w = pack.offsetWidth, h = pack.offsetHeight, s = shatter(w, h, { n: 6 }), l = packBurst({ x: w, y: h }, s, w, h, html);
-  const loose = breakUp(l, s, w, h, html, { ms: 600, beats: [100, 200, 300], radius: PACK_R, since: 450 });
-  hold(l);
-  setTimeout(() => { loose.remove(); l.remove(); }, 400);
-}
-
-/**
- * The pack in `box` (it holds a .pack, copied from `html`) charges and blows up: it squats, swells and trembles more
+ * The pack in `box` (it holds a .pack, `label` on its band) charges and blows up: it squats, swells and trembles more
  * and more while it cracks and light comes out of it, then it flies to pieces and `then()` puts something else in its
  * place, under the pieces. `dy`: how far from its place it is seen at first (what is around it has just changed): it
  * goes there meanwhile. `ms`: how long it charges.
  */
-export function explode(box, html, then, { dy = 0, ms = CHARGE_MS } = {}) {
+export function explode(box, label, then, { dy = 0, ms = CHARGE_MS } = {}) {
   const pack = box.querySelector('.pack'), w = pack.offsetWidth, h = pack.offsetHeight;
-  const glow = el('bx-glow'), t0 = performance.now();
+  const kit = kitFor(pack, label).get(), glow = named(kit.glow, 'bx-glow'), t0 = performance.now();
   box.prepend(glow);
   const opts = { duration: ms, fill: 'both' };
   box.animate([
@@ -320,29 +316,46 @@ export function explode(box, html, then, { dy = 0, ms = CHARGE_MS } = {}) {
   const mid = () => { const r = pack.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   let l = null, c0 = null;
   setTimeout(() => {
-    const s = shatter(w, h), heat = el('bx-heat'), since = performance.now() - t0;
-    breakUp(pack.parentElement, s, w, h, html, { ms, beats: [.34, .56, .76].map(k => k * ms), radius: PACK_R, since }).append(heat);
-    heat.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(.5)', opacity: .2, offset: .7 }, { transform: 'scale(1.3)', opacity: 1 }], { ...opts, delay: -since, easing: 'ease-in' });
+    breakUp(pack.parentElement, kit, { ms, beats: [.34, .56, .76].map(k => k * ms), since: performance.now() - t0 });
     // The burst, as large as the pack will have grown, where it stands now: at the blow it is moved to where it is then.
-    setTimeout(() => { c0 = mid(); l = packBurst(c0, s, w, h, html); }, ms * .3);
+    c0 = mid();
+    l = layerOver({ left: c0.x - w / 2, top: c0.y - h / 2, width: w, height: h }, document.body);
+    l.style.scale = SWELL;
+    ring(l, kit.ring, w * 2.8);
+    throwBits(l, 14, PACK_COLORS, { far: w * 1.45, fall: h * .6, ms: 1050 });
+    blaze(l, kit.blaze, w * 2.4);
+    hold(l);
   }, BUILD_AT);
   setTimeout(() => {
     if (!box.isConnected) { l?.remove(); return then(); }
     const c = mid();
     l.style.translate = `${c.x - c0.x}px ${c.y - c0.y}px`;
-    then();
+    box.style.visibility = 'hidden';
+    throwPieces(l, kit.pieces, { far: w * 1.25, fall: h * .65, ms: 950 });
     release(l);
     kick(stage);
+    afterBlow(then);
     setTimeout(() => l.remove(), 1150);
   }, ms);
 }
 
-/** A pack of a stack blows up at once, in a few pieces (many of them, one after the other: little work each). */
-export function pop(box, html) {
-  const pack = box.querySelector('.pack'), w = pack.offsetWidth, h = pack.offsetHeight, r = pack.getBoundingClientRect();
-  const l = layerOver({ left: r.left, top: r.top, width: w, height: h }, document.body, 'bx-pack');
-  box.style.visibility = 'hidden';
-  throwPieces(l, piecesOf(shatter(w, h, { n: 6 }), w, h, html, PACK_R), { far: w * 1.4, fall: h * .6, ms: 620 });
-  blaze(l, w * 1.7, 240);
-  setTimeout(() => l.remove(), 680);
+/**
+ * The packs of a stack, blowing up at once in a few pieces, one after the other: returns pop(i), which blows up
+ * `boxes[i]` (each holds a .pack, all alike, `label` on their bands). Their pieces are made one pack ahead of another.
+ */
+export function popper(boxes, label) {
+  const pack = boxes[0].querySelector('.pack'), w = pack.offsetWidth, h = pack.offsetHeight, art = packArt(w, h, label), color = colorOf('--pack-a');
+  const jobs = boxes.map(() => ahead(function* () {
+    const s = shatter(w, h, { n: 5 });
+    yield;
+    return { light: blazeArt(color), pieces: s.pieces.map(p => { const m = massOf(p.pts); return { el: named(splinter(art, p, w, h, rnd(-.16, .2), 1), 'bx-piece'), dx: m.x - s.o.x, dy: m.y - s.o.y }; }) };
+  }));
+  return i => {
+    const { light, pieces } = jobs[i].get(), r = boxes[i].querySelector('.pack').getBoundingClientRect();
+    const l = layerOver({ left: r.left, top: r.top, width: w, height: h }, document.body);
+    boxes[i].style.visibility = 'hidden';
+    throwPieces(l, pieces, { far: w * 1.4, fall: h * .6, ms: 620 });
+    blaze(l, light, w * 1.7, 240);
+    setTimeout(() => l.remove(), 680);
+  };
 }

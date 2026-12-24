@@ -140,6 +140,54 @@ let editing = null, pick = new Set(), wname = '', gridKey = '', bar = null;
 let openedAt = 0;
 const SETTLE = 400; // ms after opening in which a tap on a card is not taken
 
+// The grid opens with a tile for every card, so it scrolls to the end at once, but only the first ones have their card
+// (those on the screen and a row or so more). The others wait empty (.wait, duel.css) and get theirs once the editor
+// has faded in, or as soon as the grid is scrolled or filtered, two rows at a frame, from the row being looked at:
+// laying out all the cards at once held the opening back, also with the cards already made.
+const FIRST = 15, STEP = 6; // cards, in whole rows of three
+const FILL_AFTER = 300;     // ms from the opening: the fade (packs.css fadein) and a little more
+let fillTimer = 0, fillFrame = 0;
+
+const allTiles = () => [...$('dkGrid').querySelectorAll(':scope>.tile')];
+
+/** Show the cards of these tiles (made the first time, then only hidden by .wait). */
+function fillTiles(list) {
+  for (const b of list) {
+    if (!b.firstChild) b.innerHTML = `${cardHTML(byId(+b.dataset.id), { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span>`;
+    b.classList.remove('wait');
+  }
+  watchShine($('dkGrid'));
+  shade();
+}
+
+/** The next n waiting tiles: from the first row on the screen down, then those above it, then the filtered out. */
+function nextTiles(n) {
+  const grid = $('dkGrid'), all = allTiles(), seen = all.filter(b => !b.hidden);
+  const row = Math.max(0, Math.floor(grid.scrollTop / grid.scrollHeight * Math.ceil(seen.length / 3)));
+  return [...seen.slice(row * 3), ...seen.slice(0, row * 3).reverse(), ...all.filter(b => b.hidden)]
+    .filter(b => b.classList.contains('wait')).slice(0, n);
+}
+
+function fillStep() {
+  const next = nextTiles(STEP);
+  fillFrame = 0;
+  if (!next.length) return;
+  fillTiles(next);
+  fillFrame = requestAnimationFrame(fillStep);
+}
+/** Start now, without waiting for the end of the fade (the grid was scrolled or filtered). */
+function fillNow() {
+  if (!fillTimer) return;
+  clearTimeout(fillTimer);
+  fillTimer = 0;
+  fillStep();
+}
+function stopFill() {
+  clearTimeout(fillTimer);
+  cancelAnimationFrame(fillFrame);
+  fillTimer = fillFrame = 0;
+}
+
 function openDeck(i) {
   const g = state.game, d = duel();
   editing = i;
@@ -148,20 +196,24 @@ function openDeck(i) {
   bar.reset();
   showName();
   $('dkDel').hidden = i === null;
-  // Owned cards, rarest and strongest first. The grid is built again only when they change (it is the costly
-  // part): otherwise only the picks and the filters are set again.
+  // Owned cards, rarest and strongest first. The tiles are made again only when they change.
   const owned = ownedIds(g), gk = owned.join();
+  stopFill();
   if (gk !== gridKey) {
     gridKey = gk;
     const cards = owned.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || a.id - b.id);
-    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-pressed="${pick.has(c.id)}" aria-label="${esc(c.name)}">${cardHTML(c, { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span></button>`).join('');
-    watchShine($('dkGrid'));
-  } else {
-    for (const b of $('dkGrid').querySelectorAll(':scope>.tile')) { b.setAttribute('aria-pressed', pick.has(+b.dataset.id)); b.hidden = false; }
+    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-label="${esc(c.name)}"></button>`).join('');
   }
+  const all = allTiles();
+  all.forEach((b, k) => {
+    b.setAttribute('aria-pressed', pick.has(+b.dataset.id));
+    b.hidden = false;
+    b.classList.toggle('wait', k >= FIRST);
+  });
+  fillTiles(all.slice(0, FIRST));
   deckState();
-  shade();
   $('deckDlg').showModal();
+  if (all.length > FIRST) fillTimer = setTimeout(fillNow, FILL_AFTER);
   openedAt = performance.now();
   $('dkGrid').scrollTop = 0;
   if (!d.seen.deck) $('deckIntroDlg').showModal();
@@ -194,16 +246,17 @@ function renameEnd() {
 
 /** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */
 function filter() {
-  for (const b of $('dkGrid').querySelectorAll(':scope>.tile')) {
+  for (const b of allTiles()) {
     const c = byId(+b.dataset.id);
     b.hidden = !bar.match(c, pick.has(c.id));
   }
   shade();
+  fillNow();
 }
 
 /** The cards' shadows under the grid (sun.js): one under each card shown, not under a picked one (it is pressed
- *  down, in the accent's glow). */
-const shade = () => shadeGrid($('dkGrid'), b => b.getAttribute('aria-pressed') !== 'true');
+ *  down, in the accent's glow) nor under a tile still waiting for its card. */
+const shade = () => shadeGrid($('dkGrid'), b => b.getAttribute('aria-pressed') !== 'true' && !b.classList.contains('wait'));
 
 function deckState() {
   const full = pick.size >= DECK_SIZE;
@@ -328,7 +381,8 @@ export function init(cat, { goPacks }) {
   $('deckIntroOk').addEventListener('click', () => $('deckIntroDlg').close());
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
   // deck editor
-  $('dkGrid').addEventListener('click', e => { if (performance.now() - openedAt < SETTLE) return; const b = e.target.closest('[data-id]'); if (b) toggleCard(b); });
+  $('dkGrid').addEventListener('click', e => { if (performance.now() - openedAt < SETTLE) return; const b = e.target.closest('[data-id]:not(.wait)'); if (b) toggleCard(b); });
+  $('dkGrid').addEventListener('scroll', () => { if ($('dkGrid').scrollTop > 0) fillNow(); }, { passive: true });
   bar = filterBar($('dkBar'), { tick: t('deck.inDeck'), change: filter });
   $('deckDlg').addEventListener('close', () => bar.close());
   // The pencil opens the name field; tapping it again (or Enter, or leaving the field) closes it.
@@ -346,7 +400,7 @@ export function init(cat, { goPacks }) {
     $('deckDlg').close();
   });
   $('preDlg').addEventListener('close', () => clearInterval(tick));
-  $('deckDlg').addEventListener('close', () => { editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; });
+  $('deckDlg').addEventListener('close', () => { stopFill(); editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; });
   // before a battle
   $('preBody').addEventListener('click', e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
