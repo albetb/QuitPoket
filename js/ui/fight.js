@@ -416,9 +416,10 @@ function pickPile(key, k) {
         continue;
       }
       const a = { x: c.r.left + c.r.width / 2, y: c.r.top + c.r.height / 2 }, z = { x: to.left + to.width / 2, y: to.top + to.height / 2 };
-      // Almost straight: a light bow (a tenth of the way, to the side the card leans) and a small tilt.
+      // Almost straight: a very light bow, and a small tilt with its head toward where it goes (the other way it
+      // seemed to skid into the slot, sideways).
       const dx = z.x - a.x, dy = z.y - a.y, side = Math.sign(dx) || 1;
-      const bow = { x: -dy * .1 * side, y: dx * .1 * side };
+      const bow = { x: -dy * .05 * side, y: dx * .05 * side };
       const path = [a, { x: a.x + dx * .33 + bow.x, y: a.y + dy * .33 + bow.y }, { x: a.x + dx * .7 + bow.x * .6, y: a.y + dy * .7 + bow.y * .6 }, z];
       const s1 = to.width / c.r.width, frames = [], shades = [];
       // Its shadow flies with it (sun.js): from its height in the pile to the field's, higher in the middle, away from
@@ -430,10 +431,11 @@ function pickPile(key, k) {
       const mols = [], l0 = ray(a, S.w, S.h), d0 = { x: sun0.x - l0.x, y: sun0.y - l0.y };
       for (let i = 0; i <= 24; i++) {
         const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
-        const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = -6 * side * env;
+        const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = 6 * side * env;
         // It ends in the pose the slot's rocking starts from (.landed, duel.css): 2 px up, its shadow 15% further and
-        // 1.75% smaller.
-        frames.push({ transform: `perspective(700px) translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y - 2 * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+        // 1.75% smaller. The perspective comes after the translate, from the card's own middle: before it, it was
+        // the pile's, and pulled the card out of shape the further it went.
+        frames.push({ transform: `translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y - 2 * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) perspective(700px) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
         const h = z0 + (FIELD_Z - z0) * e + FIELD_Z * env, l = ray(q, S.w, S.h), t = -rz * Math.PI / 180;
         const k = 1 + .15 * e, ox = l.x * h * k / sc, oy = (l.y * h * k + 2 * e) / sc; // not up with the card: it stays on the ground
         if (mol) mols.push(leanStyle(true, 0, 0, { x: l.x + d0.x * (1 - e), y: l.y + d0.y * (1 - e) }).mol);

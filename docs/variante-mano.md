@@ -196,7 +196,8 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     lungo, e un'animazione già partita ne saltava l'inizio: sembrava uno scatto). Toccata una statistica, i riquadri
     dei pulsanti **spariscono subito** su tutte le carte e il volo **parte con il tocco** (prima aspettava 160 ms; le statistiche tornano quelle della carta: niente pulsante
     illuminato in volo); poi la carta **vola nello slot rimpicciolendosi**, su una linea **quasi dritta** (un arco
-    leggero e una piccola inclinazione: la curva del volo dalla mano qui sembrava innaturale),
+    appena accennato e una piccola inclinazione, con la testa verso dove va: la curva del volo dalla mano qui
+    sembrava innaturale; fino al 24/12/2026 si inclinava dalla parte opposta, e sembrava entrare nello slot sgommando),
     e a metà del volo, dove va più veloce, le statistiche tornano quelle della carta senza i pulsanti (sono un po' più
     grandi e distanziate: arrivando nello slot si vedeva la carta cambiare),
     mentre le altre **scendono sotto lo schermo**. Ognuna resta al suo posto nell'ordine della pila: quelle davanti
@@ -263,6 +264,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   si inclina in 3D, poi si raddrizza arrivando. Le carte rimaste scivolano giù (in un tempo fisso, non con il lerp:
   partirebbe troppo veloce) mentre la carta vola.
   Verso lo slot l'arco è basso (23/12/2026): la carta sale già un po' verso lo slot invece che dritta in su, più diretta.
+  Abbassato ancora il 24/12/2026, di circa un terzo (`flight()` in `ui/hand.js`: più sono vicine le due frazioni di `p[1]`, più è dritto).
 - A riposo la mano è un ventaglio leggero (23/12/2026): carte più grandi con gli stessi margini ai lati, ognuna sopra
   quella alla sua sinistra solo per il bordo colorato (il valore sopra resta ben visibile), quelle ai lati girate di
   1,8° verso l'esterno e un po' più in basso (`OVERLAP`, `TILT`, `DROP` in `ui/hand.js`).

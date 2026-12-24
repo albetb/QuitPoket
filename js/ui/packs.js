@@ -8,7 +8,8 @@ import { openPack, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS } from './card.js';
 import { deal, swap, glowIn } from './reveal.js';
-import { grab } from './drag.js';
+import { explode, pop } from './burst.js';
+import { grab, still } from './drag.js';
 import { aim, SUN } from './sun.js';
 import { roll, stop } from './roll.js';
 
@@ -128,7 +129,7 @@ function showIdle() {
 }
 
 /** Open `count` packs (each one by itself, with its own guarantees: actions.openPack) and start dealing the cards. */
-function tear(count = 1) {
+function unpack(count = 1) {
   idleHTML = null;
   stage().classList.remove('locked');
   res = [];                       // opening: keep render() from redrawing the stage while saving
@@ -140,27 +141,43 @@ function tear(count = 1) {
   if (!res.length) { res = null; return showIdle(); }
   packs = res.at(-1).pack + 1; idx = 0; done = false;
   navHidden();
+  const pack = packHTML(t('packs.band', { n: CARDS_PER_PACK })), first = () => showCard('burst');
+  if (still()) { busy(true); buzz(40); return showCard(); }
+  if (packs === 1) {
+    // The timer card goes away, so the pack's place changes: it goes there while it charges.
+    const p = $('bigPack'), y = p.offsetTop - stage().scrollTop + stage().offsetTop;
+    busy(true);
+    p.disabled = true;
+    stage().querySelector('.pk-tap').style.visibility = 'hidden';
+    const many = stage().querySelector('.pk-many');
+    if (many) many.style.visibility = 'hidden';
+    return explode(p, pack, first, { dy: y - (p.offsetTop - stage().scrollTop + stage().offsetTop) });
+  }
   busy(true);
   stage().classList.remove('many');
-  if (packs === 1) {
-    buzz(40);
-    const p = $('bigPack');
-    p.classList.add('tear'); p.disabled = true;
-    return setTimeout(showCard, 420);
-  }
-  // Many packs: a stack of them, torn one after the other (MANY_GAP ms apart), each with a short buzz.
+  // Many packs: a stack of them, blown up one after the other, faster and faster, each with a short buzz; the last one
+  // as a pack opened by itself. The stack slides so that the pack on top is always in the middle.
   stage().innerHTML = `<div class="bigpack pkstack">${Array.from({ length: packs }, (_, i) => packs - 1 - i)
-    .map(i => `<span class="pk-one" style="--i:${i}">${packHTML(t('packs.band', { n: CARDS_PER_PACK }))}</span>`).join('')}</div>
+    .map(i => `<span class="pk-one" style="--i:${i}">${pack}</span>`).join('')}</div>
 <div class="hint">&nbsp;</div>`;
-  for (let i = 0; i < packs; i++) setTimeout(() => buzz(25), i * MANY_GAP);
-  setTimeout(showCard, (packs - 1) * MANY_GAP + 320);
+  const pile = stage().querySelector('.pkstack'), one = [...pile.children].reverse(), last = packs - 1;
+  let at = MANY_WAIT;
+  for (let i = 0; i < last; i++) {
+    setTimeout(() => { buzz(25); pop(one[i], pack); }, at);
+    at += MANY_GAP[0] + (MANY_GAP[1] - MANY_GAP[0]) * i / last;
+  }
+  pile.animate([{ transform: 'none' }, { transform: `translate(${-STACK * last}px,${STACK * last}px)` }], { duration: at - MANY_WAIT, delay: MANY_WAIT, fill: 'both' });
+  setTimeout(() => explode(one[last], pack, first, { ms: 460 }), at);
 }
-const MANY_GAP = 110;
+// The stack: how long before the first pack goes, the time from one to the next, from the first to the last (ms), and
+// how far each pack lies from the one over it (px, as in packs.css .pk-one).
+const MANY_WAIT = 160, MANY_GAP = [135, 65], STACK = 4;
 
-function showCard() {
+function showCard(from = 'left') {
+  stage().classList.remove('many');
   const r = res[idx], i = idx - res.findIndex(c => c.pack === r.pack), n = res.filter(c => c.pack === r.pack).length;
   const step = packs > 1 ? t('packs.stepMany', { p: r.pack + 1, np: packs, i: i + 1, n }) : t('packs.step', { i: i + 1, n });
-  dealt = deal(stage(), r.card, { step, glow, from: 'left' });
+  dealt = deal(stage(), r.card, { step, glow, from });
 }
 
 /** A tap on the card: turn it, or (already turned) go to the next card or the summary. */
@@ -178,16 +195,17 @@ function tapCard() {
 
 /* Holding the card down deals the cards by itself, as fast as they can turn, up to the summary (which needs another
    tap). The tap that ends the hold is not a tap on the card. */
-const HOLD_MS = 350, HOLD_FLIP = 120, HOLD_NEXT = 320;
-let holdT = null, held = false, swallow = 0;
+const HOLD_MS = 350, HOLD_FLIP = 120, HOLD_NEXT = 320, HOLD_LEGEND = 1800; // a Legendary stays, to be looked at
+let holdT = null, held = false, swallow = 0, legend = false;
 function holdTick() {
   if (!res || done || !dealt) return stopHold();
   const st = dealt.state();
-  if (st === 'charging') { holdT = setTimeout(holdTick, 100); return; }
+  if (st === 'charging') { legend = true; holdT = setTimeout(holdTick, 100); return; }
+  if (legend) { legend = false; holdT = setTimeout(holdTick, HOLD_LEGEND); return; }
   tapCard();
   holdT = setTimeout(holdTick, st === 'down' ? HOLD_NEXT : HOLD_FLIP);
 }
-function stopHold() { clearTimeout(holdT); holdT = null; }
+function stopHold() { clearTimeout(holdT); holdT = null; legend = false; }
 
 function tile(r, i, flat) {
   const card = flat ? cardHTML(r.card, { mode: 'flat' }) : cardHTML(r.card);
@@ -211,7 +229,7 @@ ${body}
 
 function finish() { stopHold(); res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }
 
-/* While a pack is being torn open the bottom navigation is hidden, so the user cannot change tab mid-reveal; the info
+/* While a pack is being opened the bottom navigation is hidden, so the user cannot change tab mid-reveal; the info
    button fades out for the whole opening, summary included, and comes back with the idle pack. */
 const navHidden = () => {
   document.body.classList.toggle('opening', opening());
@@ -226,8 +244,8 @@ export function init(cat, { goAlbum }) {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'close' || act === 'again') return finish();
     if (act === 'album') { finish(); return goAlbum(); }
-    if (act === 'many') return tear(OPEN_MANY);
-    if (e.target.closest('#bigPack')) return tear();
+    if (act === 'many') return unpack(OPEN_MANY);
+    if (e.target.closest('#bigPack')) return unpack();
     if (e.target.closest('[data-deal]')) tapCard();
   });
   stage().addEventListener('pointerdown', e => {

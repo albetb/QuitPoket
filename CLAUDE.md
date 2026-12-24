@@ -48,6 +48,8 @@ garantita del benvenuto è decisa in `actions.openPack`, insieme a quella dopo 1
 Leggendarie (`game.dry`, `pityDue`/`countDry`).
 La carta da girare (in un pacchetto e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
 (carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
+Quello che esplode (il pacchetto, il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura,
+tutto preparato durante la carica e solo fatto partire allo scoppio (`hold`/`release`).
 Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`.
 **Sfida (battaglie a carte)**: regole pure in `hand.js` (stesso seme e scelte = stessa partita; i pezzi comuni, `rng`, `shuffle`, `options`, `winOdds`, in `battle.js`), nemici e boss del
 giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e

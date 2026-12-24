@@ -3,12 +3,12 @@
 import { RARITIES } from '../cards.js';
 import { buzz } from '../util.js';
 import { t } from '../i18n.js';
-import { cardHTML, rarityName } from './card.js';
-import { rise, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE } from './flight.js';
+import { cardHTML, rarityName, cover as coverHTML } from './card.js';
+import { rise, emerge, slam, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE, SLAM_MS, SLAM_AT } from './flight.js';
+import { rnd, shatter, cracks, piecesOf, throwPieces, throwBits, ring, kick, hold, release, uncut, layerOver } from './burst.js';
 import { still } from './drag.js';
 
 export const EPIC = 3, LEGEND = 4;
-const rnd = (a, b) => a + Math.random() * (b - a);
 const fx = (cls, color, items) => `<span class="fx ${cls}" style="--c:${color}" aria-hidden="true">${items.join('')}</span>`;
 
 // Gentle twinkles around the edges of a just revealed card, so they do not cover the molecule.
@@ -20,55 +20,146 @@ function twinkles(color, n) {
   }));
 }
 
-// Sparks flying out from the centre (burst) or drawn into it (gather).
-function sparks(cls, color, n, dist, dur) {
+// Sparks flying out from the centre (burst) or drawn into it (gather), each setting off within `spread` seconds.
+function sparks(cls, color, n, dist, dur, spread = dur * .35) {
   return fx(cls, color, Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2 + rnd(-.25, .25), d = dist * rnd(.55, 1);
-    return `<i style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px;--s:${rnd(6, 14).toFixed(1)}px;--d:${rnd(dur * .7, dur).toFixed(2)}s;--t:${rnd(0, dur * .35).toFixed(2)}s"></i>`;
+    return `<i style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px;--s:${rnd(6, 14).toFixed(1)}px;--d:${rnd(dur * .7, dur).toFixed(2)}s;--t:${rnd(0, spread).toFixed(2)}s"></i>`;
   }));
 }
 
 /**
  * The coloured glow behind a screen (the .glow inside `host`): glowIn(host)(color) lights it, (…)() puts it out.
  * It fades in and out by its opacity only, keeping its last colour while it fades: changing the colour inside the
- * full-screen gradient would redraw the whole screen at every frame of the fade.
+ * full-screen gradient would redraw the whole screen at every frame of the fade. Out, it takes away what a Legendary
+ * left behind itself (backdrop).
  */
 export const glowIn = host => c => {
   if (c) host.style.setProperty('--glow', c);
   host.classList.toggle('glowing', !!c);
+  if (!c) for (const b of host.querySelectorAll(':scope>.lg-back')) {
+    b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+    setTimeout(() => b.remove(), 300);
+  }
 };
 
 /** Does this card get the charge-up before turning? */
 export const charges = card => card.rarity === LEGEND && !still();
 
+/* The Legendary's charge-up: how long it lasts, and its three beats (ms). */
+const LEGEND_MS = 1750, BEATS = [280, 780, 1240];
+/** How long after the blast the Legendary lands on the table (flight.js slam), the second blow (ms). */
+const LAND_MS = SLAM_MS * SLAM_AT;
+
+/** The rays turning behind a Legendary: drawn once on a small canvas (soft: enlarged, it does not show), in `color`. */
+function raysCanvas(color) {
+  const c = document.createElement('canvas'), n = 400, g = c.getContext('2d');
+  c.width = c.height = n;
+  g.translate(n / 2, n / 2);
+  g.fillStyle = color;
+  for (let i = 0; i < 14; i++) {
+    const a = (i + rnd(-.25, .25)) / 14 * Math.PI * 2, half = rnd(.05, .13);
+    g.globalAlpha = rnd(.45, 1);
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, n / 2, a - half, a + half); g.fill();
+  }
+  // They fade toward their ends.
+  const f = g.createRadialGradient(0, 0, 0, 0, 0, n / 2);
+  f.addColorStop(0, '#000'); f.addColorStop(.35, 'rgba(0,0,0,.75)'); f.addColorStop(1, 'transparent');
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.fillStyle = f;
+  g.fillRect(-n / 2, -n / 2, n, n);
+  return c;
+}
+
 /**
- * Legendary charge-up on the card element `el`: it shakes and glows while sparks gather (1.1 s), then a flash
- * and a burst, then `then()` (the caller flips the card). Nothing happens after the wait if `el` left the page.
- * The glow, the sparks and the flash are not inside the card: the stage scrolls, so it would cut them at its edges.
+ * What is behind a Legendary, after the .glow of its screen (glowIn): a dark veil over everything but the stage, and
+ * the rays around the card's centre. blast() lifts the veil and leaves the rays, slowly turning, until the glow goes out.
+ */
+function backdrop(el, r) {
+  const glow = el.closest('dialog,#view-pacchetti')?.querySelector(':scope>.glow');
+  if (!glow) return { blast() {}, remove() {} };
+  const back = document.createElement('div');
+  back.className = 'lg-back';
+  back.ariaHidden = 'true';
+  back.style.cssText = `--x:${r.left + r.width / 2}px;--y:${r.top + r.height / 2}px`;
+  back.innerHTML = '<span class="lg-veil"></span><span class="lg-rays"></span>';
+  const [veil, rays] = back.children, turning = raysCanvas(getComputedStyle(document.documentElement).getPropertyValue(`--r${LEGEND + 1}`).trim());
+  rays.append(turning);
+  glow.after(back);
+  turning.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 26000, iterations: Infinity });
+  veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out', fill: 'both' });
+  rays.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(.55)', opacity: .25, offset: .45 }, { transform: 'scale(.85)', opacity: .8 }], { duration: LEGEND_MS, easing: 'ease-in', fill: 'both' });
+  return {
+    blast() {
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'both' });
+      rays.animate([{ transform: 'scale(.85)', opacity: 1 }, { transform: 'scale(1.3)', opacity: 1, offset: .3 }, { transform: 'scale(1.1)', opacity: .6 }], { duration: 1500, easing: 'ease-out', fill: 'both' });
+    },
+    remove: () => back.remove(),
+  };
+}
+
+/**
+ * Legendary charge-up on the card element `el`: the screen goes dark, the card rises and sparks are drawn into it; at
+ * each of three beats it jolts, a ring of light opens and its back cracks further, gold coming out; it trembles, then
+ * a flash, and the back flies to pieces (burst.js). Then `then()`: the caller shows the card's front.
+ * `card`: what it is, its front is drawn once ahead.
+ * Returns stop(): the stage was closed, nothing more happens. Nor does it if `el` left the page meanwhile.
+ * The glow, the sparks and the pieces are not inside the card: the stage scrolls, so it would cut them at its edges.
  * They go in a fixed layer over the card, in the open dialog if there is one (the top layer would hide the body).
  */
-export function chargeUp(el, then) {
-  const c = RARITIES[LEGEND].color, host = el.closest('dialog') || document.body;
-  const r = el.getBoundingClientRect(), fxl = document.createElement('div');
-  fxl.className = 'fxlayer charge';
-  fxl.style.cssText = `--c:${c};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+export function chargeUp(el, card, then) {
+  const c = RARITIES[LEGEND].color, host = el.closest('dialog') || document.body, r = el.getBoundingClientRect();
+  const w = el.offsetWidth, h = el.offsetHeight, back = backdrop(el, r), fxl = layerOver(r, host, 'charge');
+  fxl.style.setProperty('--c', c);
   // The glow grows: a small aura and a wide halo, both drawn once, fade in one after the other (an animated box-shadow
   // would be drawn again at every frame).
-  fxl.innerHTML = '<span class="aura" aria-hidden="true"></span><span class="aura halo" aria-hidden="true"></span>' + sparks('gather', c, 18, 190, .8);
-  host.append(fxl);
-  el.classList.add('charge');
-  buzz([30, 90, 30, 90, 30, 90, 60]);
-  setTimeout(() => {
-    el.classList.remove('charge');
-    if (!el.isConnected) { fxl.remove(); return then(false); }
-    fxl.innerHTML = sparks('burst', c, 26, 230, 1);
-    const f = document.createElement('div');
-    f.className = 'flash'; f.style.setProperty('--c', c);
-    host.append(f);
-    setTimeout(() => f.remove(), 800);
-    setTimeout(() => fxl.remove(), 1600);
+  fxl.innerHTML = '<span class="aura"></span><span class="aura halo"></span>' + sparks('gather', c, 34, 230, .8, 1);
+  // The back's cracks, and its pieces, along the same lines, ready for the blast.
+  const s = shatter(w, h, { n: 9 }), lines = cracks(s, w, h), cover = el.querySelector('.cover'), heat = document.createElement('span');
+  const pieces = piecesOf(s, w, h, `<span class="tcard flat">${coverHTML().replace('face b', 'face')}</span>`);
+  heat.className = 'bx-heat';
+  cover.style.setProperty('--c', c);
+  cover.append(heat, ...lines);
+  lines.forEach((l, i) => l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 70, delay: BEATS[i], fill: 'both' }));
+  heat.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(.5)', opacity: .55, offset: .7 }, { transform: 'scale(1.5)', opacity: 1 }], { duration: LEGEND_MS, easing: 'ease-in', fill: 'both' });
+  BEATS.forEach((at, i) => ring(fxl, w * (1.7 + i * .45), { ms: 520, delay: at }));
+  // The card and the light around it move as one.
+  const k = (ms, y, rot, scale, x = 0) => ({ transform: `translate(${x}px,${y}px) rotate(${rot}deg) scale(${scale})`, offset: ms / LEGEND_MS });
+  const [b1, b2, b3] = BEATS, shaking = [];
+  for (let ms = b3 + 170, i = 0; ms < LEGEND_MS - 70; ms += 34, i++) shaking.push(k(ms, -14, i % 2 ? 1.7 : -1.7, 1.07 + i * .008, i % 2 ? 2.5 : -2.5));
+  const frames = [k(0, 0, 0, 1), k(b1, -5, 0, 1.01), k(b1 + 60, -8, -3, 1.09), k(b1 + 230, -8, .6, 1.03), k(b2, -10, 0, 1.03), k(b2 + 60, -13, 3.5, 1.13),
+    k(b2 + 230, -12, -.8, 1.05), k(b3, -13, 0, 1.05), k(b3 + 60, -16, -4, 1.17), ...shaking, k(LEGEND_MS, -14, 0, .98)];
+  const moving = [el, fxl].map(e => e.animate(frames, { duration: LEGEND_MS, fill: 'both' }));
+  buzz([0, b1, 40, b2 - b1 - 40, 60, b3 - b2 - 60, 80, 120, ...Array(6).fill([25, 25]).flat()]);
+  // The blast, made now and set off then (burst.js hold): the back's pieces, sparks, a ring, and one more as it lands, the
+  // flash over them.
+  const l = layerOver(r, host), f = document.createElement('div');
+  l.style.setProperty('--c', c);
+  l.innerHTML = sparks('burst', c, 26, 260, 1.1);
+  ring(l, w * 3.2, { ms: 700 });
+  throwPieces(l, pieces, { far: w * 1.25, fall: h * .8, ms: 1200 });
+  throwBits(l, 18, [c, '#fff', `color-mix(in srgb,${c} 55%,#fff)`], { far: w * 1.3, fall: h * 1.1, ms: 1700 });
+  ring(l, w * 2.6, { ms: 560, delay: LAND_MS });
+  f.className = 'flash'; f.style.setProperty('--c', c);
+  l.append(f);
+  hold(l);
+  // The card's front too is drawn a first time now, unseen (turned away, the browser does not draw it): that first time
+  // was most of the hole at the blast.
+  const ahead = layerOver(r, host, 'wait');
+  ahead.innerHTML = cardHTML(card, { mode: 'flat' });
+  const clean = () => { moving.forEach(a => a.cancel()); fxl.remove(); ahead.remove(); heat.remove(); lines.forEach(l => l.remove()); };
+  const timer = setTimeout(() => {
+    clean();
+    if (!el.isConnected) { l.remove(); back.remove(); return then(false); }
     then(true);
-  }, 1100);
+    back.blast();
+    release(l);
+    // The card lands.
+    const stage = el.closest('.stage');
+    uncut(stage, SLAM_MS);
+    setTimeout(() => { if (el.isConnected) kick(stage, 7); }, LAND_MS);
+    setTimeout(() => l.remove(), 1800);
+  }, LEGEND_MS);
+  return () => { clearTimeout(timer); clean(); l.remove(); back.remove(); };
 }
 
 /** A just turned Epic or Legendary: pulsing aura and twinkles in the rarity colour. */
@@ -81,8 +172,8 @@ export function shine(el, card) {
   el.insertAdjacentHTML('beforeend', twinkles(color, card.rarity === LEGEND ? 14 : 9));
 }
 
-/** Vibration on reveal, stronger for rarer cards. */
-export const revealBuzz = card => buzz(card.rarity >= 3 ? [40, 60, 80] : card.rarity >= 2 ? 50 : 20);
+/** Vibration on reveal, stronger for rarer cards (a Legendary: the blast, then the landing). */
+export const revealBuzz = card => buzz(card.rarity === LEGEND && !still() ? [120, LAND_MS - 120, 90] : card.rarity >= 3 ? [40, 60, 80] : card.rarity >= 2 ? 50 : 20);
 
 /**
  * A card floating over its shadow, on a stage (`inner`: the card). The shadow is not in the card's box (.rv-lift) but
@@ -155,7 +246,7 @@ export function swap(stage, html) {
  * false when the card is already turned, so the caller moves on. o = { tag: [class, text], hint, label },
  * the texts shown once it is turned (label: the card's new aria-label).
  * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
- * from: 'below' (it comes up from below) or 'left' (it comes in from the left, as in a battle, and the card before it,
+ * from: 'below' (it comes up from below) or 'burst' (out of the pack that has just blown up, burst.js) or 'left' (it comes in from the left, as in a battle, and the card before it,
  * if still on the stage, leaves to the right: pack opening) or 'here' (the card already on the stage, face down, becomes
  * this one: it moves to its new place with a little jump; crafting, where the card asked for is the one made).
  */
@@ -178,21 +269,33 @@ export function deal(stage, card, { step, glow, from = 'below' }) {
   const el = stage.querySelector('[data-deal]'), $s = sel => stage.querySelector(sel), spot = $s(':scope>.rv-spot:not(.rv-gone)');
   const R = RARITIES[card.rarity];
   let st = 'down';   // down | charging | up | gone
+  let stop = null;   // stops the charge-up
   glow();
   // From the left, a moment after the card before it started leaving, so it comes in under it, not through it.
   if (here) settle(spot, y0 - spot.getBoundingClientRect().top);
-  else if (from === 'left') dealIn(spot, -1, leaving ? AFTER_LEAVE : 0); else rise(spot);
+  else if (from === 'left') dealIn(spot, -1, leaving ? AFTER_LEAVE : 0); else if (from === 'burst') emerge(spot); else rise(spot);
 
-  function flip(o) {
+  // `blast`: its back has just blown up (chargeUp), so it does not turn: its front is there at once, and it lands.
+  function flip(o, blast = false) {
     st = 'up';
-    el.classList.add('flipped');
-    hop(spot);
-    turnShade(el, moverOf(spot.querySelector(':scope>.rv-lift'))?.firstElementChild);
+    if (blast) {
+      const turn = el.querySelector('.in');
+      turn.style.transition = 'none';
+      el.classList.add('flipped');
+      void turn.offsetWidth;
+      turn.style.transition = '';
+      slam(spot);
+    } else {
+      el.classList.add('flipped');
+      hop(spot);
+      turnShade(el, moverOf(spot.querySelector(':scope>.rv-lift'))?.firstElementChild);
+    }
     shine(el, card);
     el.setAttribute('aria-label', o.label);
     const name = $s('.rname');
     name.textContent = rarityName(card.rarity);
     name.style.color = R.color;
+    if (blast) name.animate([{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: LAND_MS, easing: 'ease-out', fill: 'backwards' });
     glow(card.rarity >= 2 ? R.color : '');
     const tag = $s('.tag');
     tag.className = 'tag ' + o.tag[0];
@@ -210,10 +313,10 @@ export function deal(stage, card, { step, glow, from = 'below' }) {
       st = 'charging';
       $s('.hint').innerHTML = '&nbsp;';
       glow(R.color);
-      chargeUp(el, alive => { if (alive && st === 'charging') flip(o); });
+      stop = chargeUp(el, card, alive => { stop = null; if (alive && st === 'charging') flip(o, true); });
       return true;
     },
-    cancel() { st = 'gone'; },
+    cancel() { st = 'gone'; stop?.(); stop = null; },
     /** down | charging | up | gone: holding the card (packs.js) waits for a charge-up, then goes on. */
     state: () => st,
   };

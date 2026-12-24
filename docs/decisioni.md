@@ -273,17 +273,20 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   del colore d'accento (rosso quando sono al massimo) con il loro numero a sinistra dei quadratini.
   Senza pacchetti da aprire, se lo schermo è troppo basso per il pacchetto grigio (a riposo), questo non viene
   tagliato: resta intero e fluttua davanti alla card del timer, sopra di lui.
+  **Il pacchetto esplode, non si strappa**: al tocco si gonfia, trema e si crepa di luce (circa 0,6 s), poi vola in
+  schegge e la prima carta esce dall'esplosione.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
   Con **almeno 10 pacchetti da aprire**, sotto il pacchetto c'è "Apri 10 pacchetti" (`OPEN_MANY`): i 10 pacchetti
-  si strappano uno dopo l'altro (una pila, circa 1 s), poi le 50 carte si girano di fila ("Pacchetto 2 di 10 · Carta
+  esplodono uno dopo l'altro, sempre più in fretta (una pila, circa 1,5 s), poi le 50 carte si girano di fila ("Pacchetto 2 di 10 · Carta
   3 di 5"). Ogni pacchetto conta da solo per le garanzie (benvenuto, Leggendaria dopo 100). Il riepilogo ha una riga
   da 5 carte per pacchetto, con le carte nuove di ciascuno, e scorre; i pulsanti restano sotto.
   **Tenendo premuta la carta** le carte si girano e passano da sole alla massima velocità (una Leggendaria aspetta
-  comunque la sua carica) fino al riepilogo, che resta lì: serve un altro tocco. Nessun testo lo spiega.
+  comunque la sua carica, e poi resta circa 2 s da guardare) fino al riepilogo, che resta lì: serve un altro tocco. Nessun testo lo spiega.
   Il pulsante info (probabilità) in alto **svanisce gradualmente** quando si apre un pacchetto e ricompare allo stesso
   modo quando si torna al pacchetto da aprire (dopo il riepilogo).
-  Una **Leggendaria** non si gira subito: al tocco la carta trema e si illumina d'oro mentre le scintille vengono
-  risucchiate (circa 1 s, tocchi ignorati), poi lampo, esplosione di scintille e la carta si gira.
+  Una **Leggendaria** non si gira subito: al tocco lo schermo si fa buio, la carta si solleva e le scintille vengono
+  risucchiate; a tre battiti il retro si crepa d'oro (in tutto circa 1,8 s, tocchi ignorati), poi lampo, il retro va in
+  frantumi e la carta piomba al suo posto. Dietro restano dei raggi d'oro che girano finché non si passa avanti.
   Le **Epiche e Leggendarie** appena girate hanno un alone che pulsa e lievi scintilline nel colore della rarità
   intorno ai bordi (non sopra la molecola). Con "riduci animazioni" del telefono gli effetti non ci sono.
 - **Molecola sulla carta**: struttura vera (coordinate 2D di PubChem) disegnata come **formula di struttura** dei

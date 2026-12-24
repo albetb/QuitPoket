@@ -81,8 +81,9 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 |---|---|---|---|
 | Pacchetto che ondeggia in attesa, sopra la sua ombra | `packs.css` `.pk-float` (`float`), `.pk-shade` (`pkshade`) | CSS infinito, transform; l'ombra è un elemento sfocato che si sposta e rimpicciolisce | ok (misurato: fermo non ridisegna niente; l'ombra sfocata è disegnata una volta). Prima il ridisegno ogni 30 s riscriveva il pacchetto e faceva ripartire l'ondeggiamento: ora `showIdle` lo riscrive solo se cambia |
 | Pacchetto trascinato | `drag.js` `grab()` | `requestAnimationFrame`: `translate`/`rotate`/`scale` sul pulsante (si sommano al `float`), 3D sul `.pack`, `translate`/opacity sull'ombra; ritorno a molla | ok (misurato: quasi niente raster mentre lo tieni) |
-| Busta strappata | `packs.css` `.bigpack.tear` (`tear`) | CSS a classe, transform + opacity | ok; da rifare (vedi "Da fare") |
-| Pila di pacchetti strappati uno dopo l'altro ("Apri 10") | `packs.css` `.pk-one` | CSS con ritardo per pacchetto | ok |
+| Pacchetto che esplode | `burst.js` `explode()`, da `packs.js` `unpack()` | Web Animations, transform + opacity. Carica (`CHARGE_MS` 620 ms): si schiaccia, si gonfia e trema, si crepa in tre volte con la luce che esce; poi vola in 16 schegge 3D, copie del pacchetto ritagliate con `clip-path` lungo le stesse crepe (`shatter()`, pura e testata), con anello, bagliore e pezzetti, in un livello fisso su `body` (lo stage taglierebbe). Tutto è costruito e disegnato durante la carica, invisibile e in pausa (`hold`/`release`): fatto allo scoppio lasciava un vuoto di 130–170 ms proprio lì. Durante la carica lo stage non taglia (`.uncut`) | ok (24/12/2026), da provare sul telefono. Misurato in Edge headless a 3×: vuoti allo scoppio solo alla prima apertura (50–100 ms), nessuno alle successive con CPU 4× (47 ms al tocco) |
+| Pila di pacchetti che esplodono uno dopo l'altro ("Apri 10") | `burst.js` `pop()`, `packs.js` (`MANY_GAP`) | Web Animations: ognuno in 5 schegge grandi, sempre più in fretta (da 135 a 65 ms), la pila scorre per tenere al centro quello in cima; l'ultimo esplode come un pacchetto solo | ok, da provare sul telefono (è il momento con più livelli insieme) |
+| Prima carta che esce dall'esplosione | `flight.js` `emerge()`, da `reveal.js` `deal(..., { from: 'burst' })` | Web Animations, transform: da piccola e girata a più grande, poi al suo posto; le carte dopo entrano da sinistra come prima | ok, da provare |
 | Carta che entra da sinistra (pacchetti), in 3D sopra la sua ombra | `flight.js` `deal()` su `.rv-lift`/`.rv-shade`, da `reveal.js` `deal(..., { from: 'left' })` | Web Animations, transform; ombra con `translate` + opacity. Parte 120 ms dopo l'uscita della carta prima (`AFTER_LEAVE`), così entra sotto di lei | ok (nuova, da provare sul telefono) |
 | Carta vista che va via a destra (pacchetti, anche l'ultima verso il riassunto) | `flight.js` `leave()`, `reveal.js` `swap()` | Web Animations, transform + opacity, 0,42 s. La carta non è copiata né spostata (l'ondeggiamento ripartirebbe con un salto): resta nello stage, fissata dov'è (`position:absolute`, `.rv-gone`, sopra la nuova), e intorno si sostituisce il resto; parte dalla posizione attuale, anche a metà dell'entrata | ok (nuova, da provare). Misurato su PC, 900 ms intorno al passaggio: 2 Layout (fissarla e la carta nuova), 24 Paint, 19 RasterTask, meno di quanti ne fa il giro della carta in stile (22 contro 82 UpdateLayoutTree). Lo stage ha `overflow-x:hidden`, perché la carta che esce non lo allarghi |
 | Carta che sale dal basso | `flight.js` `rise()` | Web Animations, transform + opacity; non più usata (nella creazione con la polvere la carta della conferma resta e diventa quella da girare dal 23/12/2026: `settle()`, sotto; esce a destra con `leave()` prima che la schermata si chiuda) | ok |
@@ -92,7 +93,9 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Carta della conferma "Crea" che entra dal basso | `packs.css` `.stage>.tcard` (`deal`) | CSS, transform + opacity | ok |
 | Giro della carta | `card.css` `.tcard .in` | transizione 3D di transform, 0,55 s | ok |
 | Etichetta "Nuova" / polvere | `packs.css` `.tag` | transizione di opacity + transform | ok |
-| Carica della Leggendaria: la carta trema | `card.css` `.charge` (`shake`) | CSS, transform | ok |
+| Carica della Leggendaria: la carta sale, tre battiti, trema | `reveal.js` `chargeUp()` (`LEGEND_MS` 1,75 s, `BEATS`) | Web Animations, transform sulla carta e sul livello degli effetti insieme; a ogni battito un anello e nuove crepe d'oro sul retro (`burst.js` `cracks`) | ok (24/12/2026), da provare |
+| Leggendaria: buio e raggi dietro la carta | `reveal.js` `backdrop()`, `card.css` `.lg-back` | opacity del velo; i raggi sono un canvas da 400 px disegnato una volta, che gira (transform, infinito) finché la carta è lì: li toglie `glowIn()` quando il bagliore si spegne | ok, da provare |
+| Leggendaria: il retro va in frantumi e la carta piomba giù | `burst.js`, `flight.js` `slam()` | Web Animations; nessun giro: il fronte c'è già sotto il lampo. Atterra dopo circa 0,4 s (`SLAM_MS` · `SLAM_AT`) con un secondo anello, una scossa dello stage e il nome della rarità. Il fronte è disegnato una prima volta durante la carica (`ahead`) | ok, da provare. Misurato: vuoto allo scoppio da 167 a 50 ms la prima volta, nessuno le successive con CPU 4× |
 | Carica della Leggendaria: alone che cresce | `card.css` `.fxlayer.charge .aura`, `.halo` (`charge`, `chargeHalo`) | CSS, opacity di due ombre fisse: una stretta che appare subito, una larga che appare piano | ok (ottimizzato: prima un `box-shadow` animato da 8 a 60 px; ridisegni durante la carica da circa 130 a 40 al secondo, quasi tutti una volta sola all'inizio, raster da 300 a 50) |
 | Lampo bianco | `card.css` `.flash` | CSS, opacity di un gradiente a tutto schermo | ok (solo opacity) |
 | Scintille che si raccolgono / esplodono | `card.css` `.gather`, `.burst` (`reveal.js`) | CSS, 18–26 elementi, transform + opacity; ognuno ha il suo alone (gradiente radiale) e la stella in un `::after` con `clip-path` | ok (ottimizzato: prima un `drop-shadow` sul contenitore ridisegnava tutte le scintille a ogni fotogramma; raster dell'esplosione da 44 a 1 al secondo) |
@@ -134,7 +137,7 @@ che costa o che può andare a scatti; **bug** = non fa quello che dovrebbe.
 | Carta dell'avversario che salta mentre si gira | `flight.js` `hop()` | Web Animations, transform | ok |
 | Carta vincente in alto, perdente grigia | `duel.css` `.ft-slot.win/.lose` | transizione di transform e opacity dello slot; il grigio (`filter: grayscale`) è sulla faccia della carta e sul valore | ok (ottimizzato: il filtro era sullo slot, sopra la carta che ondeggia, e veniva riapplicato a ogni fotogramma finché la carta restava grigia) |
 | Valore della statistica che compare | `duel.css` `.ft-val` (`pop`) | CSS, `scale` + opacity | ok |
-| Carte che volano nel mazzo o nel piatto | `flight.js` `fly()` | Web Animations, 37 fotogrammi di transform 3D calcolati sulla curva, copia della carta in un livello sopra il campo | ok (nuova, da provare). **Controllare**: il primo fotogramma di una Leggendaria copiata (ha `isolation` e il riflesso) |
+| Carte che volano nel mazzo o nel piatto | `flight.js` `fly()` | Web Animations, 37 fotogrammi di transform 3D calcolati sulla curva, copia della carta in un livello sopra il campo. La carta arriva girata e alta quanto il riquadro: perché gli angoli davanti non escano dall'altro lato, quando la punta è tutta dietro il riquadro (`hiddenAt`, negli ultimi istanti) una maschera fissa (`.fl-mask`) taglia quello che supera il centro del riquadro (24/12/2026) | ok (nuova, da provare). **Controllare**: il primo fotogramma di una Leggendaria copiata (ha `isolation` e il riflesso) |
 | Carte del piatto che volano al vincitore | `flight.js` `fly(…, { kind: 'lob' })` | come sopra, dorsi piccoli | ok |
 | Carte della mano (difesa) e della pila (attacco) trascinate, riordinate, giocate | `hand.js`, `pile.js`, `drag.js` (`held`, `write`, `castShade`) | `requestAnimationFrame`: transform della carta, `translate` + opacity dell'ombra, ognuna su un livello suo già da ferma; il riflesso è in pausa finché qualcosa si muove (`.mv`) | ok (24/12/2026), da provare sul telefono. Misurato trascinando una Leggendaria (Edge headless, 390×844 a 3×, CPU 4×), difesa / attacco: attività di raster per fotogramma da 2,6 / 2,4 a 0,1 / 0,4; passaggi di rendering da 4,4 / 6 a 1,4 / 1,7; GPU da 1,9 / 1,1 a 0,3 / 0,4 ms; thread principale solo da 5,1 / 5,1 a 4,3 / 4,7 ms (è il costo di spostare le carte da JS) |
 | Riquadro del mazzo che pulsa a ogni carta che arriva | `flight.js` `pulse()` | Web Animations, `scale` + `rotate` + **`filter: brightness`** | ok (piccolo) |
@@ -236,8 +239,8 @@ afferra (punti 1 e 2) l'ombra si allontana e si sfuma, come se la carta si solle
 
 ### 4. Apertura delle buste più bella
 
-Oggi: il pacchetto si gonfia e svanisce (`tear`), poi le carte entrano dal basso una alla volta (`deal`) e si girano
-al tocco.
+**Fatto il 24/12/2026**: il pacchetto esplode (`burst.js`, vedi la tabella "Pacchetti"). Le carte entrano una alla volta
+e si girano al tocco.
 
 **Lo scorrimento delle carte — deciso: come ora, ma più belle. Fatto** (`flight.js` `rise()`, `reveal.js`). Sempre una carta alla volta, ma entra in 3D con
 l'ombra, come le carte in battaglia (`flight.js` `deal()`): arriva inclinata e sollevata, si assesta, l'ombra le
@@ -245,7 +248,8 @@ viene sotto; e si gira con lo stesso salto della carta dell'avversario (`hop()`)
 **Poi: entra da sinistra ed esce a destra. Fatto** (`flight.js` `deal()` e `leave()`, `reveal.js` `swap()`): la
 carta presa si solleva e va via a destra, la prossima entra da sinistra sotto di lei, come in battaglia.
 
-**Lo strappo — rimandato**: per ora niente, ci pensi tu. Le idee raccolte, se servono:
+**Lo strappo — scartato**: il pacchetto esplode, non si strappa (in CSS uno strappo non viene bene). Le idee raccolte, delle
+quali resta possibile solo il presagio della rarità:
 
 - **Striscia che vola via**: si strappa la striscia in alto del pacchetto, che vola via ruotando; il pacchetto trema
   un attimo e le carte escono dall'alto.

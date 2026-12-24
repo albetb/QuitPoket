@@ -176,13 +176,13 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   /**
    * A flight from where card c is to `to` ({ x, y, s }), as the cards flying into a deck (flight.js) do it: the card
    * turns to lie along its way (either end first, so it never turns round) and leans back in 3D, lifted off its
-   * shadow; it grows to the slot's size. The way is a single bend, never an S: out of the hand it rises up, already a
-   * little toward the slot (a low arc, more direct), and then turns toward it.
+   * shadow; it grows to the slot's size. The way is a single bend, never an S: out of the hand it rises up, already
+   * toward the slot (a low arc, nearly direct: the closer the two shares of p[1], the straighter), and then turns to it.
    */
   function flight(c, to) {
     const a = { x: c.x, y: c.y }, dx = to.x - a.x, dy = to.y - a.y;
     const side = Math.sign(dx) || 1, dirY = Math.sign(dy) || -1;
-    const p = [a, { x: a.x + dx * .12, y: a.y + dy * .41 }, { x: to.x - dx * .31, y: to.y - dy * .31 }, to];
+    const p = [a, { x: a.x + dx * .21, y: a.y + dy * .39 }, { x: to.x - dx * .31, y: to.y - dy * .31 }, to];
     c.mode = 'fly';
     c.el.style.zIndex = LIFTED;
     c.fly = { path: p, s0: c.s, s1: to.s, r0: c.r, r1: to.r ?? 0, h0: c.h ?? Z, h1: FIELD_Z, side, dirY, t0: performance.now() };

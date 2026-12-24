@@ -87,6 +87,31 @@ export function samples(p, { n = 36, small = .25, pop = .08 } = {}) {
   return out;
 }
 
+/**
+ * When (u) the front of a card, `w` x `h` at full size, is all behind the round middle (radius `r`) of the box where `p`
+ * ends: the last of its steps `ks` before its corners come out on the far side. What is past the box's centre can be cut
+ * away from then on without a trace. 1 when they never come out.
+ */
+export function hiddenAt(p, ks, w, h, r) {
+  const to = p[3], dir = norm({ x: to.x - p[2].x, y: to.y - p[2].y });
+  const inside = k => {
+    // The card's corners from the box's centre: how far past it (f), and to the side (g).
+    const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+      const q = rot({ x: i * w * k.s / 2, y: j * h * k.s / 2 }, k.r * Math.PI / 180);
+      const x = p[0].x + k.x + q.x - to.x, y = p[0].y + k.y + q.y - to.y;
+      return { f: x * dir.x + y * dir.y, g: y * dir.x - x * dir.y };
+    });
+    // The part past the centre: its corners there, and where its sides cross the centre's line.
+    return c.every((a, i) => {
+      const b = c[(i + 1) % 4];
+      if (a.f > 0 && Math.hypot(a.f, a.g) > r) return false;
+      return a.f * b.f >= 0 || Math.abs(a.g + (b.g - a.g) * a.f / (a.f - b.f)) <= r;
+    });
+  };
+  if (inside(ks.at(-1))) return 1;
+  return ks.findLast(inside)?.u ?? 1;
+}
+
 /* ---- in the page ---- */
 
 const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -109,7 +134,11 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const shade = document.createElement('span');
   shade.className = 'fl-shade';
   el.append(shade, node);
-  layer.append(el);
+  // A still box around the flight, for the mask at its end.
+  const mask = document.createElement('div');
+  mask.className = 'fl-mask';
+  mask.append(el);
+  layer.append(mask);
   const ms = kind === 'lob' ? MINI_MS : FLY_MS;
   // It ends about as tall as the box it goes into, so it disappears behind it (the layer is under the scoreboard).
   const small = Math.min(1, to.height * 1.05 / from.height);
@@ -135,6 +164,15 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   const opts = { duration: ms, delay, easing: 'linear', fill: 'backwards' };
   const anim = el.animate(card, opts);
   shade.animate(sh, opts);
+  // It arrives turned: its front corners would show past the box's far side. Once its front is all behind the box, what
+  // is past the box's centre is cut away (a fixed mask, only for the last moments; just around the box, to keep it small).
+  const cut = hiddenAt(p, steps, from.width, from.height, to.height * .48);
+  if (cut < 1) {
+    const d = norm({ x: p[3].x - p[2].x, y: p[3].y - p[2].y }), R = to.height * 4, c = { x: b.x - L.left, y: b.y - L.top };
+    const at = (f, g) => `${(c.x + d.x * f - d.y * g).toFixed(1)}px ${(c.y + d.y * f + d.x * g).toFixed(1)}px`;
+    const clipPath = `polygon(${at(0, -R)},${at(0, R)},${at(-R, R)},${at(-R, -R)})`;
+    mask.animate([{ clipPath }, { clipPath }], { duration: ms * (1 - cut) + 300, delay: delay + ms * cut });
+  }
   // An Epic or Legendary card's molecule (and the Epic's wall) leans with it (parallax, card.css): animations of
   // their own translate (and the Legendary's shadow), so the card's own stays on the compositor.
   const art = still() ? null : node.querySelector?.(':is(.r-3,.r-4) .c-art');
@@ -147,7 +185,7 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   // It lands when the animation ends, or at the latest a moment after its time (an animation that never ends, in a
   // page that stopped drawing, still counts the card).
   let done = false;
-  const land = () => { if (done) return; done = true; el.remove(); onLand?.(side); };
+  const land = () => { if (done) return; done = true; mask.remove(); onLand?.(side); };
   anim.onfinish = land;
   setTimeout(land, delay + ms + 250);
   return delay + ms;
@@ -257,6 +295,55 @@ export function rise(box, delay = 0) {
     { translate: along(p.at, 1.8), opacity: .7, offset: .55 },
     { translate: p.at, opacity: 1, offset: 1 },
   ], { duration: 620, delay, fill: 'backwards' });
+}
+
+/**
+ * The first card of a pack, out of the burst (burst.js explode): small and turned in the middle of the light, it comes
+ * toward you past its size, then falls back to its place, its shadow coming in under it.
+ */
+export function emerge(box) {
+  const p = parts(box, true);
+  if (!p) return;
+  const k = (y, rr, s, rx, ry, offset, easing) => ({ transform: tf(0, y, rr, s, rx, ry), offset, easing });
+  move(p, [
+    k(10, -16, .3, 24, -48, 0, 'cubic-bezier(.15,.7,.3,1)'),
+    k(-14, 3, 1.13, -7, 9, .42, 'ease-in-out'),
+    k(4, -1, .985, 2.5, -3, .72, 'ease-in-out'),
+    k(0, 0, 1, 0, 0, 1),
+  ], { duration: 720 });
+  p.shade.animate([
+    { translate: along(p.at, .5), opacity: 0, offset: 0, easing: 'cubic-bezier(.15,.7,.3,1)' },
+    { translate: along(p.at, 2.6), opacity: .55, offset: .42, easing: 'ease-in-out' },
+    { translate: along(p.at, .9), opacity: 1, offset: .72 },
+    { translate: p.at, opacity: 1, offset: 1 },
+  ], { duration: 720 });
+}
+
+/** How long slam() takes (ms), and the share of it at which the card hits the table. */
+export const SLAM_MS = 860, SLAM_AT = .46;
+/**
+ * A Legendary out of its broken back (reveal.js chargeUp): it hangs close to you, leaning, then drops onto the table,
+ * bounces once and settles; its shadow, far below, closes in as it drops.
+ */
+export function slam(box) {
+  const p = parts(box);
+  if (!p) return;
+  const k = (y, rr, s, rx, ry, offset, easing) => ({ transform: tf(0, y, rr, s, rx, ry), offset, easing });
+  move(p, [
+    k(-14, 0, 1.08, 0, 0, 0, 'cubic-bezier(.1,.8,.3,1)'),
+    k(-30, -5, 1.36, 12, -20, .27, 'cubic-bezier(.6,0,.9,.5)'),
+    k(4, 1.2, .955, -3, 3, SLAM_AT, 'ease-out'),
+    k(-9, -.8, 1.03, 3, -3, .66, 'ease-in-out'),
+    k(1, .2, .996, 0, .5, .86, 'ease-in-out'),
+    k(0, 0, 1, 0, 0, 1),
+  ], { duration: SLAM_MS });
+  p.shade.animate([
+    { translate: along(p.at, 1.5), opacity: .7, offset: 0, easing: 'cubic-bezier(.1,.8,.3,1)' },
+    { translate: along(p.at, 4.2), opacity: .3, offset: .27, easing: 'cubic-bezier(.6,0,.9,.5)' },
+    { translate: along(p.at, .7), opacity: 1, offset: SLAM_AT, easing: 'ease-out' },
+    { translate: along(p.at, 1.4), opacity: .85, offset: .66, easing: 'ease-in-out' },
+    { translate: p.at, opacity: 1, offset: 1 },
+  ], { duration: SLAM_MS });
 }
 
 /**
