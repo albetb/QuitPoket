@@ -50,17 +50,17 @@
 .c-fam{font:900 5.6cqw/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5cqw;white-space:nowrap;color:color-mix(in srgb,var(--rc) 60%,var(--ink));min-height:5.6cqw;margin-top:-1cqw}
 .r-0 .c-fam{color:var(--mute)}
 /* A stat is a square (card.js) that fills from the bottom, one fifth for each point, with its icon over it.
-   All five are always there, each in its place, so what a card lacks is seen from the place. It is all in the ::before:
-   the empty part's colour, the filled part and the icon's colour painted over it (images, card.js), and one mask per
-   stat and value that cuts them between the filled steps and around the icon: the card is seen through the cuts, no
-   line is drawn. Heights and colours are a class (.v1 … .v5, card.js); at 5 it glows a little. The long declarations
+   All five are always there, each in its place, so what a card lacks is seen from the place. The square itself
+   has the empty part's colour; the ::before over it has the filled part and the icon's colour (images, card.js), and one
+   mask per stat and value that cuts them between the filled steps and around the icon: the square is seen through the
+   cuts, not the card, and no line is drawn. Heights and colours are a class (.v1 … .v5, card.js); at 5 it glows a little. The long declarations
    hold no var(), only currentColor: one that does is parsed again for every element, and the stats of a grid took some
    20% of its time for it. */
 .c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3cqw;padding-top:2.6cqw;border-top:.6cqw solid var(--line)}
-.st{position:relative;display:block;aspect-ratio:1;border-radius:2.6cqw}
-.st.off{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.st{position:relative;display:block;aspect-ratio:1;border-radius:2.6cqw;background-color:color-mix(in srgb,var(--ink) 19%,transparent)}
+.st.off{background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
 .st.v5{box-shadow:0 0 2.6cqw color-mix(in srgb,var(--lv5) 55%,transparent)}
-.st:not(.off)::before{content:"";position:absolute;inset:0;border-radius:inherit;background-color:color-mix(in srgb,var(--ink) 19%,transparent);background-repeat:no-repeat;background-position:0 0,0 calc(100% + 1px);-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
+.st:not(.off)::before{content:"";position:absolute;inset:0;border-radius:inherit;background-repeat:no-repeat;background-position:0 0,0 calc(100% + 1px);-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
 .st.off::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:.3;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
 .sbar{position:relative;display:block;border-radius:99px;background:var(--line);overflow:hidden}
 /* its value is a class too, for the colour: the same as on the card */

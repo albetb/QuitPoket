@@ -25,7 +25,8 @@ lista di controllo che ne viene fuori.
   in JavaScript (Web Animations, `element.animate`): quelle devono controllare `still()` da sole. `still()` sta in
   `drag.js`, insieme agli altri pezzi comuni a tutto quello che si muove a mano o vola: `share` (la frazione di strada
   di un fotogramma), `clamp` e `MOVE` (gli 8 px tra tocco e trascinamento). Non ricopiarli in un modulo nuovo.
-- **Come misurare**: Chrome DevTools → Performance (registrare un'apertura di pacchetto o un turno di battaglia),
+- **Come misurare**: per sapere se una modifica ha rallentato qualcosa, `npm run perf` ([prestazioni.md](prestazioni.md)):
+  confronta le animazioni con l'ultimo commit. Per capire perché, a mano: Chrome DevTools → Performance (registrare un'apertura di pacchetto o un turno di battaglia),
   Rendering → "Paint flashing" (in verde quello che si ridisegna). Meglio su un telefono vero e lento, con
   `chrome://inspect`. In Chrome headless le animazioni CSS avanzano, ma la fluidità non si giudica; si contano però
   gli eventi della traccia (`Tracing.start` con `devtools.timeline` via DevTools Protocol) al secondo: `Paint`

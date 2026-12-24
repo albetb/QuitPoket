@@ -6,6 +6,10 @@ paths:
 
 # Prestazioni di stile, impaginazione e animazioni
 
+- **Finita una modifica a questi file, lancia `npm run perf`** (in background: può durare minuti; non far girare altro
+  intanto): prova nel browser solo le scene toccate, contro l'ultimo commit, e dice quali sono più lente e perché. Una
+  scena "PIÙ LENTA" o "DA GUARDARE" va corretta, o detta all'utente con i numeri. Un'animazione nuova importante vuole la sua scena in
+  `tools/perf/scenes.mjs`. Come si legge e come si aggiunge: [docs/prestazioni.md](../../docs/prestazioni.md).
 - **Il costo delle carte è nello stile e nell'impaginazione, non nel JS**: 111 carte impaginate insieme rallentano
   ogni apertura di un popup. La griglia della collezione si costruisce solo con la tab visibile (`route()` la
   ridisegna quando la apri), con le stesse carte riscrive solo le caselle cambiate (chiave per casella: carta,

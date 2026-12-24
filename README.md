@@ -64,6 +64,7 @@ alla sua lista `APP`, altrimenti i telefoni restano sulla versione vecchia.
 | `tools/build-cards.mjs` | Calcola statistiche e rarità dal foglio |
 | `tools/fetch-molecules.mjs` | Scarica da PubChem la struttura di ogni sostanza (per numero CAS) |
 | `tools/i18n.mjs` | Conta il testo da tradurre, controlla le traduzioni, prepara una lingua nuova |
+| `tools/perf.mjs` | Prova in Chrome le animazioni e le schermate pesanti e dice quali sono più lente dell'ultimo commit ([docs/prestazioni.md](docs/prestazioni.md)) |
 | `fonti/` | Elenchi ufficiali IARC e CLP usati per verificare il foglio |
 | `docs/decisioni.md` | Regole del gioco e decisioni di prodotto |
 

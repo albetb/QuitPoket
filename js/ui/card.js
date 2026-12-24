@@ -47,7 +47,7 @@ export const familyName = id => t('family.' + id);
 // only the icon, faint, in the ::after). It was a column, an icon, a bar and the bar's two pseudo-elements, 25 boxes of
 // a card's ~45, and some 40% of the time to build a grid of cards.
 // One mask per stat and value, added once here, cuts out everything: the gaps between the filled steps (none under the
-// empty part), an outline all around the icon, as wide, where the card is seen through, and the icon itself. The icon
+// empty part), an outline all around the icon, as wide, where the square's own colour is seen through (card.css), and the icon itself. The icon
 // must be in the same mask as its outline: as two images, even on the same box, a phone rounds each to the pixel on
 // its own, and the outline came out thicker on one side (measured: up to 2 px). Under the mask the icon's colour is a
 // drawing of it a little larger, that ends inside the outline: there a pixel more or less is not seen.
@@ -68,7 +68,7 @@ if (typeof document !== 'undefined') {
   };
   const cut = (id, v) => {
     const all = 'x="0" y="0" width="100" height="100"', bar = (y, h) => `<rect x="0" y="${n(y)}" width="100" height="${n(h)}"/>`;
-    // the last filled step and the empty part over it are one piece: nothing between them, not even a hairline
+    // the last filled step goes on to the top, over the empty part: no cut at its edge, not even a hairline
     const steps = Array.from({ length: v }, (_, i) => { const y = i === v - 1 ? 0 : 100 + GAP - (i + 1) * STEP; return bar(y, 100 - i * STEP - y); }).join('');
     return url(`${SVG}<mask id="m" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>`
       + `${icon(id, '#000', ICON_W + 2 * GAP / K)}<g transform="translate(${IN} ${IN}) scale(${K})">${holes[id] ?? ''}</g></mask>`

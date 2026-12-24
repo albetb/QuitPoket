@@ -7,6 +7,7 @@
     "cards": "node tools/build-cards.mjs",
     "molecole": "node tools/fetch-molecules.mjs",
     "i18n": "node tools/i18n.mjs",
+    "perf": "node tools/perf.mjs",
     "serve": "python -m http.server 8080"
   }
 }

@@ -90,7 +90,8 @@
 .dk-count>span{grid-area:1/1}
 .dk-count>span:first-child{visibility:hidden}
 .dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
-.dk-count.bump{animation:dkBump .55s ease-in-out}
+/* z-index: its halo over the filter buttons too (.fbar, z-index 3) */
+.dk-count.bump{position:relative;z-index:4;animation:dkBump .55s ease-in-out}
 /* A card tapped with the deck full: the count flashes twice in its own colour (lit up, white halo), no red. */
 @keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:12px 10px;margin:-4px -10px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
