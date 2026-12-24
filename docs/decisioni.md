@@ -351,7 +351,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   all'ultimo gradino pieno: lì niente vuoto (24/12/2026). A 5 il quadrato si illumina appena. A 0 è spento.
   **La barra è ritagliata attorno al simbolo** (24/12/2026): lo stesso vuoto dei gradini gli gira intorno, e anche lì si
   vede la carta. Provato e scartato: il ritaglio che mostra il grigio della parte vuota, meno nitido. Il bordo è spesso uguale
-  in ogni direzione; gli occhielli troppo piccoli per averne uno dentro (nastro, polmoni, catena) sono ritagliati interi.
+  in ogni direzione (per questo simbolo e ritaglio sono una sola immagine); gli occhielli troppo piccoli per averne uno dentro (nastro, polmoni, catena) sono ritagliati interi.
   I cinque **colori** (`--lv1`…`--lv5` in `base.css`, gli stessi nella barra della scheda "i") sono giallo, ambra, arancione,
   rosso e cremisi: prima erano sfumature tra giallo e rosso, troppo simili tra loro.
   Scartate: colonne alte, colonne con il numero, esagoni ad alveare (belli, ma in mano il valore si contava male).

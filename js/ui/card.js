@@ -43,19 +43,21 @@ export const statName = id => t('stat.' + id);
 export const familyName = id => t('family.' + id);
 
 
-// A stat on a card is one element: a square that fills from the bottom (::before) with the icon over it (::after, the
-// drawing of ICONS, a little bolder, as a mask image). It was a column, an icon, a bar and the bar's two
-// pseudo-elements, 25 boxes of a card's ~45, and some 40% of the time to build a grid of cards.
-// The square is cut by a mask, one per stat and value, added once here: the gaps between the filled steps (none under the
-// empty part) and an outline all around the icon, both as wide, where the card is seen through. So the bar looks cut out around its icon.
+// A stat on a card is one element: a square that fills from the bottom with the icon over it, all in its ::before (at 0
+// only the icon, faint, in the ::after). It was a column, an icon, a bar and the bar's two pseudo-elements, 25 boxes of
+// a card's ~45, and some 40% of the time to build a grid of cards.
+// One mask per stat and value, added once here, cuts out everything: the gaps between the filled steps (none under the
+// empty part), an outline all around the icon, as wide, where the card is seen through, and the icon itself. The icon
+// must be in the same mask as its outline: as two images, even on the same box, a phone rounds each to the pixel on
+// its own, and the outline came out thicker on one side (measured: up to 2 px). Under the mask the icon's colour is a
+// drawing of it a little larger, that ends inside the outline: there a pixel more or less is not seen.
 if (typeof document !== 'undefined') {
   const url = svg => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   const ICON_W = 2.5, IN = 14.5;            // the icon's stroke (of its 24 units) and its distance from the square's sides (%)
   const K = (100 - 2 * IN) / 24;            // one unit of the icon in hundredths of the square
   const GAP = 4, STEP = (100 + GAP) / STAT_MAX; // the gap, and a step with its gap, in hundredths of the square
   const n = x => +x.toFixed(2);
-  // The icon at its place in the square. The icon and its cut are the same drawing on the same box: on two boxes, each
-  // rounded to the pixel on its own, the outline came out thicker on one side.
+  // The icon at its place in the square.
   const icon = (id, colour, w) => `<g transform="translate(${IN} ${IN}) scale(${K})" fill="none" stroke="${colour}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round">${ICONS[id].replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
   const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">';
   // The holes of an icon too small for an outline inside them (only a speck of the bar would be left): cut whole.
@@ -70,15 +72,25 @@ if (typeof document !== 'undefined') {
     const steps = Array.from({ length: v }, (_, i) => { const y = i === v - 1 ? 0 : 100 + GAP - (i + 1) * STEP; return bar(y, 100 - i * STEP - y); }).join('');
     return url(`${SVG}<mask id="m" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>`
       + `${icon(id, '#000', ICON_W + 2 * GAP / K)}<g transform="translate(${IN} ${IN}) scale(${K})">${holes[id] ?? ''}</g></mask>`
-      + `<g mask="url(#m)">${steps}</g></svg>`);
+      + `<g mask="url(#m)">${steps}</g>${icon(id, '#000', ICON_W)}</svg>`);
   };
   // The value is a class (.v1 … .vN): the colour of the filled part (--lv1 … --lvN, base.css) and its height, with a
   // pixel more that sticks out below (card.css): rounded, it left a line of the empty colour at the bottom.
   const values = Array.from({ length: STAT_MAX }, (_, i) => i + 1);
-  const drawn = id => url(`${SVG}${icon(id, '#000', ICON_W)}</svg>`);
-  const css = STATS.map(st => `.st-${st.id}::after{-webkit-mask-image:${drawn(st.id)};mask-image:${drawn(st.id)}}`
-    + values.map(v => `.st-${st.id}.v${v}::before{-webkit-mask-image:${cut(st.id, v)};mask-image:${cut(st.id, v)}}`).join('')).join('')
-    + values.map(v => `.st.v${v}::before{color:var(--lv${v});background-size:100% calc(${n(v * STEP - GAP)}% + 1px)}`).join('');
+  const drawn = (id, colour, w) => url(`${SVG}${icon(id, colour, w)}</svg>`);
+  // The bar, or its stripes when the value is estimated, under the icon's colour, dark on the light theme and white on
+  // the dark one (an image cannot follow light-dark(): the rules are written once per theme).
+  const BAR = 'linear-gradient(currentColor,currentColor)';
+  const STRIPES = 'repeating-linear-gradient(-45deg,currentColor 0 1.1cqw,color-mix(in srgb,currentColor 45%,transparent) 1.1cqw 2.2cqw)';
+  const paint = (root, colour) => STATS.map(({ id }) => {
+    const ic = drawn(id, colour, ICON_W + GAP / K);
+    return `${root}.st-${id}::before{background-image:${ic},${BAR}}${root}.st-${id}.est::before{background-image:${ic},${STRIPES}}`;
+  }).join('');
+  const css = STATS.map(({ id }) => `.st-${id}.off::after{-webkit-mask-image:${drawn(id, '#000', ICON_W)};mask-image:${drawn(id, '#000', ICON_W)}}`
+    + values.map(v => `.st-${id}.v${v}::before{-webkit-mask-image:${cut(id, v)};mask-image:${cut(id, v)}}`).join('')).join('')
+    + paint('', '#2b1d12') + paint(':root[data-mode=dark] ', '#fff')
+    + `@media (prefers-color-scheme:dark){${paint(':root:not([data-mode=light]) ', '#fff')}}`
+    + values.map(v => `.st.v${v}::before{color:var(--lv${v});background-size:100% 100%,100% calc(${n(v * STEP - GAP)}% + 1px)}`).join('');
   document.head.insertAdjacentHTML('beforeend', `<style>${css}${hexRules()}</style>`);
 }
 
