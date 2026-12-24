@@ -156,6 +156,9 @@ const slotHTML = card => `<div class="ft-lift"><span class="ft-shade"></span><di
 /** A card face up on the field: its front only (it never turns: its back, the description, was laid out and given
  *  layers of its own for nothing, and copied with it into every flight). */
 const faceUp = id => cardHTML(look(id), { mode: 'flat' });
+/** The same with its mark, between two phones: in defence both cards keep it on the field until they are taken, so
+ *  what was said aloud can be read again while the result waits for a tap. */
+const faceMarked = id => marked(faceUp(id), id);
 /**
  * Put a card on the field in `slot`, its shadow away from the sun where it stands (sun.js). `cls`: of its lift. The
  * slot is measured before the card is in it (it does not change size), so the shadow has its direction before it is
@@ -260,13 +263,14 @@ function tapMark(k) {
     phase = 'stat';
     $('ftMsg').textContent = t('pvp.defendStat', { name: cfg.foe });
     const c = look(id);
-    $('ftAct').innerHTML = foeHandHTML(k) + `<div class="ft-bars">${options(c).map((s, i) => barHTML(s, c.stats[s] || 0, i)).join('')}</div>`;
+    $('ftAct').innerHTML = foeHandHTML(k) + `<div class="ft-bars foe">${options(c).map((s, i) => barHTML(s, c.stats[s] || 0, i, 'foe ask')).join('')}</div>`;
     return;
   }
   if (phase !== 'mark' || b.att !== 'p') return;
   const id = cardOfMark(b, 'e', k);
   if (id === undefined) return;
   move.d = id;
+  $('ftMe').querySelector('.ft-back')?.remove();
   commit();
   buzz(20);
   phase = 'reveal';
@@ -330,7 +334,7 @@ function statButtons(key) {
 }
 
 const ease = u => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
-const PILE_IN = 460, PILE_FLY = 520, PILE_OUT = 420;
+const PILE_IN = 460, PILE_FLY = 520, PILE_OUT = 420, BACK_MS = 320;
 
 function choosePile() {
   phase = 'card';
@@ -408,6 +412,9 @@ function pickPile(key, k) {
         phase = 'mark';
         $('ftMsg').textContent = t('pvp.sayAtt', { mark: markName(b.mark[id]), stat: statName(k) });
         $('ftAct').insertAdjacentHTML('beforeend', foeHandHTML(null, t('pvp.tapFoe', { name: cfg.foe })));
+        // Until then the card in the slot can be tapped to take it back (repick).
+        move.key = key;
+        $('ftMe').insertAdjacentHTML('beforeend', `<button class="ft-back" data-act="repick" aria-label="${t('pvp.restat')}"></button>`);
         return;
       }
       later(150, () => foeCard(move.d));
@@ -461,6 +468,34 @@ function pickPile(key, k) {
   }
 }
 
+/** Between two phones, in attack: the card in the slot tapped before the other's mark. It goes back to the hand (down off
+ *  the screen, with the bar and the other's cards fading) and the pile comes up again, to choose another. Nothing of
+ *  the turn was saved yet. */
+function repick() {
+  if (phase !== 'mark' || b.att !== 'p' || !move?.key) return;
+  phase = 'deal';
+  buzz(12);
+  handKeys.push(move.key); // in the hand again (the hand on screen never lost it: its place is the same)
+  move = null;
+  const slot = $('ftMe'), act = $('ftAct');
+  slot.querySelector('.ft-back').remove();
+  const back = () => {
+    slot.innerHTML = '';
+    act.innerHTML = '';
+    act.style.opacity = '';
+    $('ftUndo').hidden = !cfg.pvp.moves.length;
+    choosePile();
+  };
+  if (still()) { $('ftHoleMe').classList.remove('full'); return back(); }
+  const down = screen().h - slot.getBoundingClientRect().top + 20;
+  $('ftHoleMe').classList.remove('full');
+  act.style.opacity = '0';
+  $('ftMsg').textContent = '';
+  slot.firstElementChild.animate([{ transform: 'none' }, { transform: `translateY(${Math.round(down)}px)` }],
+    { duration: BACK_MS, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+  later(BACK_MS, back);
+}
+
 function chooseCard() {
   phase = 'card';
   $('ftMsg').textContent = t('hand.pick');
@@ -493,7 +528,7 @@ function cpuHand() {
 /** The other's card dealt into its slot: face up when it attacks, face down when it defends (turned at the
  *  comparison). */
 function foeCard(id, up = false) {
-  put($('ftFoe'), up ? faceUp(id) : cardHTML(look(id), { mode: 'deal' }));
+  put($('ftFoe'), up ? faceMarked(id) : cardHTML(look(id), { mode: 'deal' }));
   $('ftFoe').classList.toggle('up', up);
   deal($('ftFoe'), 1);
   // Its empty place goes once the card has slid in over it.
@@ -511,7 +546,7 @@ function onPlay() {
 function onArrive(key) {
   handKeys = handKeys.filter(k => k !== key);
   const id = keyId(key);
-  put($('ftMe'), faceUp(id), 'landed');
+  put($('ftMe'), faceMarked(id), 'landed');
   $('ftHoleMe').classList.add('full');
   move.d = id;
   phase = 'reveal';
@@ -526,7 +561,7 @@ function onArrive(key) {
 
 /* ---- the statistic bars ---- */
 // One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar.
-const barHTML = (k, v, i, cls = '') => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
+const barHTML = (k, v, i, cls = '') => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
 
 /* ---- the comparison ---- */
 const valHTML = (v, k) => `<span class="ft-val">${ICONS[k]}<b>${v}</b></span>`;
@@ -842,12 +877,13 @@ export function init(cat, opts) {
     if (s?.dataset.card) return pickPile(s.dataset.card, s.dataset.stat);
     const mk = e.target.closest('[data-mark]');
     if (mk) return tapMark(+mk.dataset.mark);
-    if (s && !s.classList.contains('foe') && !s.classList.contains('pick')) return defStat(s.dataset.stat);
+    if (s?.classList.contains('ask')) return defStat(s.dataset.stat);
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'tip') return showTip();
     if (act === 'next') return next();
     if (act === 'change') return phase === 'next' && rewind();
     if (act === 'restat') return restat();
+    if (act === 'repick') return repick();
     if (act === 'undo') return askUndo();
     if (act === 'quit') return askQuit();
     if (act === 'back') return close();

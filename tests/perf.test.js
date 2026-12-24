@@ -2,7 +2,9 @@
 // The scenes themselves need Chrome: npm run perf.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { measure } from '../tools/perf/trace.mjs';
 import { METRICS, median, above, compare, unclear, newOnMain } from '../tools/perf/compare.mjs';
 import { report } from '../tools/perf/report.mjs';
@@ -166,6 +168,32 @@ test('perf report: equal scenes are only a line, and a broken one is said', () =
   assert.equal(r.broken, 1);
   assert.match(r.text, /Nessuna scena è più lenta/);
   assert.match(r.text, /rotta: non si riesce a provarla\. manca il pulsante/);
+});
+
+test('perf report: a busy computer is said', () => {
+  const l = busy => [500, 505].map(w => ({ ...played(w), busy })), of = busy => report([{ scene, broken: {}, before: l(busy), now: l(busy) }], { compared: true }).text;
+  assert.match(of(.3), /era occupato da altro \(30%/);
+  assert.doesNotMatch(of(.12), /occupato/);
+});
+
+/* ---- one at a time ---- */
+test('perf alone: the others wait for the first to end, also when it is killed', async () => {
+  const free = createServer();
+  const port = await new Promise(ok => free.listen(0, '127.0.0.1', () => { const p = free.address().port; free.close(() => ok(p)); }));
+  // Each writes when it has the turn and just before it ends, with the clock of the computer.
+  const code = `import { alone } from ${JSON.stringify(new URL('../tools/perf/alone.mjs', import.meta.url).href)};
+    await alone(() => {}, { port: ${port}, every: 10 });
+    const from = Date.now(); process.stdout.write('in ' + from + '\\n');
+    await new Promise(r => setTimeout(r, 150)); process.stdout.write('out ' + Date.now() + '\\n');`;
+  const play = kill => new Promise(done => {
+    const p = spawn(process.execPath, ['--input-type=module', '-e', code]);
+    let said = '';
+    p.stdout.on('data', d => { said += d; if (kill) p.kill('SIGKILL'); });
+    p.on('exit', () => done(Object.fromEntries(said.trim().split('\n').map(l => l.split(' ')).map(([k, t]) => [k, Number(t)]))));
+  });
+  await play(true); // killed with the turn in its hands
+  const turns = (await Promise.all([play(), play(), play()])).sort((a, b) => a.in - b.in);
+  for (let i = 1; i < turns.length; i++) assert.ok(turns[i].in >= turns[i - 1].out, JSON.stringify(turns));
 });
 
 /* ---- the scenes ---- */

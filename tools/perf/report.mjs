@@ -1,5 +1,9 @@
 // What the tests found, in words. Pure: tested in Node (tests/perf.test.js).
-import { METRICS, typical, compare, newOnMain } from './compare.mjs';
+import { METRICS, median, typical, compare, newOnMain } from './compare.mjs';
+
+// The share of the computer's processors in use during a run: with nothing else going on 10-16% (measured), over this
+// something was.
+const BUSY = .18;
 
 const n = v => v >= 9.95 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, '').replace('.', ',');
 const change = (a, b) => a ? ` (${b > a ? '+' : '−'}${Math.round(Math.abs(b - a) / a * 100)}%)` : '';
@@ -33,10 +37,12 @@ export function report(results, { compared }) {
     ...(count.slow ? [`${scenes(count.slow, 'più lenta', 'più lente')} di prima.`] : ['Nessuna scena è più lenta di prima.']),
     ...(count.watch ? [`${scenes(count.watch, 'da guardare', 'da guardare')}: i tempi qui sono gli stessi, ma il browser fa qualcosa in più, che su un telefono può pesare.`] : []),
   ].join(' ');
+  const load = median(results.flatMap(r => [...r.now, ...r.before]).map(r => r.busy ?? 0));
   const text = [
     ...(rows.length ? [line(head), ...rows.map(line), '', 'lavoro, blocco più lungo e grafica in ms (processore rallentato 4 volte); persi: fotogrammi.'] : []),
     ...details.flatMap(d => ['', d]),
     ...(problems.length ? ['', ...problems] : []),
+    ...(load > BUSY ? ['', `Il computer era occupato da altro (${Math.round(load * 100)}% del processore, a riposo 10–16%): i numeri sono più alti e ballano di più. Prima di credere a una scena peggiorata, riprovala da sola a computer libero.`] : []),
     ...(compared && rows.length ? ['', end] : []),
   ].join('\n').trim();
   return { text, worse: count.slow + count.watch, broken };

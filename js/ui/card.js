@@ -131,15 +131,15 @@ function statsRow(c) {
  *  number (docs/decisioni.md): the collection is followed in the binder. */
 export function front(c, stats = statsRow(c)) {
   const len = [...c.name].length;
-  return `<div class="face front">
+  return `<div class="face front"><div class="c-in">
 <div class="c-art">${c.rarity === 2 || c.rarity === 3 ? '<i class="c-wall"></i>' : ''}${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span>${rarMark(c.rarity, { cls: 'c-rar', own: false })}</div>
 <div class="c-name" style="--len:${len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
-<div class="c-stats">${stats}</div></div>`;
+<div class="c-stats">${stats}</div></div></div>`;
 }
 
 export function info(c) {
-  return `<div class="face b info"><h4>${esc(c.full || c.name)}</h4><p>${esc(c.desc)}</p>
-<h5>${t('card.where')}</h5><p>${esc(c.where)}</p></div>`;
+  return `<div class="face b info"><div class="c-in"><h4>${esc(c.full || c.name)}</h4><p>${esc(c.desc)}</p>
+<h5>${t('card.where')}</h5><p>${esc(c.where)}</p></div></div>`;
 }
 
 export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;

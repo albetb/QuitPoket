@@ -204,7 +204,7 @@ export const SCENES = [
   {
     id: 'mazzo-apri', what: 'Aprire l\'editor del mazzo', hash: '#sfida', files: EDITOR,
     ready: app => app.at('[data-edit="0"]'),
-    play: async (app, p) => { await app.tap(p); await app.wait(1500); },
+    play: async (app, p) => { await app.tap(p); await app.wait(2200); },
     after: () => document.getElementById('deckDlg').open && document.querySelectorAll('#dkGrid .tcard').length > 100 && !document.querySelector('#dkGrid .wait'),
   },
   {

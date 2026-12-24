@@ -16,7 +16,7 @@ const GROWN = 6000;
 const CALM = .25;    // share of the processors in use under which the computer is quiet
 const PATIENCE = 20000; // ms it is waited for: then the measure is taken anyway
 const NOISY = .4;    // ...in use on average during a measure, over which something else was going on: played again
-const AGAIN = 2;     // times at most
+const AGAIN = 2;     // times at most, also for one that did not end as it should (on a busy computer a tap can come late)
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -58,7 +58,7 @@ async function play({ scene, app, at, error }, load, keep) {
   } catch (e) { return { error: e.message }; }
 }
 
-/** jobs: [{ scene, server, done(result) }], in order. A run that was disturbed is played again at the end. */
+/** jobs: [{ scene, server, done(result) }], in order. A run that was disturbed, or went wrong, is played again at the end. */
 async function playAll(jobs, load, keep) {
   const queue = [...jobs];
   while (queue.length) {
@@ -67,7 +67,7 @@ async function playAll(jobs, load, keep) {
     if (young) await sleep(young);
     for (const [k, r] of ready.entries()) {
       const job = group[k], res = await play(r, load, keep);
-      if (res.busy > NOISY && (job.again ?? 0) < AGAIN) queue.push({ ...job, again: (job.again ?? 0) + 1 });
+      if ((res.error || res.busy > NOISY) && (job.again ?? 0) < AGAIN) queue.push({ ...job, again: (job.again ?? 0) + 1 });
       else job.done(res);
     }
     // Closing them is work for the computer too: when nothing is being measured.

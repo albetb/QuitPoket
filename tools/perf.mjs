@@ -17,6 +17,7 @@ import { SCENES, ALWAYS } from './perf/scenes.mjs';
 import { serve, commit, changedSince } from './perf/server.mjs';
 import { runScenes } from './perf/run.mjs';
 import { report } from './perf/report.mjs';
+import { alone } from './perf/alone.mjs';
 
 const args = process.argv.slice(2), names = [], opt = {};
 const VALUE = ['contro', 'prove', 'salva'], FLAG = ['solo'];
@@ -62,6 +63,7 @@ if (names.length && !names.includes('tutte')) {
 
 console.log(old ? `Confronto l'app com'è adesso con ${old.id} "${old.title}", ${scenes.length} scene.` : `Misuro l'app com'è adesso, ${scenes.length} scene.`);
 console.log(`${old && !runs ? `Ci vogliono ${lasts(scenes.length)}. ` : ''}Meglio non usare il computer intanto, e tenerlo in carica.\n`);
+await alone(() => console.log('C\'è già un\'altra prova in corso: insieme si disturberebbero, aspetto che finisca.\n'));
 const now = await serve(), before = old ? await serve(old.id) : null, t0 = Date.now(), live = process.stdout.isTTY;
 const results = await runScenes(scenes, {
   now, before, runs, keep: !!opt.salva,

@@ -258,12 +258,12 @@ Ogni telefono è in uno di due ruoli: **attacco** o **difesa**. Le forme si vedo
 
 - Si sceglie dalla **pila**, come contro il computer: un tocco su una statistica sceglie carta e statistica. Le statistiche a 0 sono spente; le due carte tutte a zero (Cumarina, Glicole dietilenico) mostrano **solo Cancro**, con valore 0.
 - La carta vola nello slot e sotto compare la barra della statistica, stile "Persona 5" con la grafica dell'app (parallelogramma inclinato, icona, nome e valore). Il messaggio dice cosa dire ad alta voce: «forma, statistica» (per esempio "triangolo, cancerogeno").
-- Sotto, le 3 carte coperte dell'altro, con le loro forme: quando l'altro dice la forma della carta con cui difende, la si tocca, e il turno si risolve subito. Se si tocca la forma sbagliata, si usa "Rifai il turno".
+- Sotto, le 3 carte coperte dell'altro, con le loro forme: quando l'altro dice la forma della carta con cui difende, la si tocca, e il turno si risolve subito. Fino a quel momento si può toccare la propria carta nello slot per riprenderla: torna la pila e si sceglie un'altra carta o statistica. Se si tocca la forma sbagliata, si usa "Rifai il turno".
 
 ### Difesa
 
-- Si tocca la forma detta dall'altro fra le sue 3 carte coperte: la carta si gira nel suo slot. Poi si tocca la statistica, fra quelle della carta.
-- Arriva la barra rossa con la statistica e il valore, e la mano sale con il valore sopra ogni carta (verde, grigio, rosso), come contro il computer. Si gioca una carta, e il messaggio dice la sua forma da dire ad alta voce.
+- Si tocca la forma detta dall'altro fra le sue 3 carte coperte: la carta si gira nel suo slot. Poi si tocca la statistica, fra quelle della carta: le barre sono rosse e dal lato dell'altro, perché la scelta è sua.
+- Arriva la barra rossa con la statistica e il valore, e la mano sale con il valore sopra ogni carta (verde, grigio, rosso), come contro il computer. Si gioca una carta, e il messaggio dice la sua forma da dire ad alta voce. Le due carte in campo tengono la loro forma anche con il risultato, fino a "Tocca per continuare", così chi difende può rileggerle.
 - Prima di giocare la carta si può ancora toccare un'altra forma o, toccando la barra rossa, tornare a forme e statistiche (un tocco sbagliato).
 
 ### Risultato

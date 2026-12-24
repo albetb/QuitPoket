@@ -318,7 +318,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   quanto serve); sotto il nome la **famiglia chimica** (colonna `famiglia` del foglio: 16
   famiglie, es. Aldeidi, IPA, Metalli), nel colore della rarità; in fondo le statistiche.
 - **Rarità come materiali**: ogni rarità aggiunge qualcosa alla precedente. Tutte: cornice sfumata (più chiara in
-  alto a sinistra) con un filetto chiaro all'interno. Comune: grigio ardesia. Non comune: il riquadro della molecola
+  alto a sinistra) con un filetto chiaro all'interno e gli angoli interni arrotondati quanto quelli esterni. Comune: grigio ardesia. Non comune: il riquadro della molecola
   prende una leggera tinta. Rara: in più un reticolo di esagoni nel riquadro. Epica: cornice olografica (viola e
   blu). Leggendaria: crema e oro nel tema chiaro, oro scuro nel tema scuro, la molecola su tutta la carta senza
   riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. Il colore della Leggendaria è l'oro arancio di sempre (#e0a92a).

@@ -20,13 +20,16 @@
    panel, Rare adds a grid of hexagons to it, Epic a holographic frame, Legendary is cream and gold (dark gold
    on the dark theme) over the whole card. Every colour here comes from --rc, the rarity's (base.css).
    --frame: the border's gradient, lighter top left. --fin: the inner shadows (a thin light filet inside the
-   frame), apart from the drop shadow, so a grid that moves the drop shadow onto .tcard keeps them.
+   frame), on the card inside it (.c-in).
    --art: the molecule's colour (Commons darkened, to read on white). */
 .tcard{--frame:linear-gradient(150deg,color-mix(in srgb,var(--rc) 45%,#fff),var(--rc) 35%,color-mix(in srgb,var(--rc) 78%,#000));
   --fin:inset 0 0 0 .7cqw color-mix(in srgb,var(--rc) 30%,transparent);--art:var(--rc);
   --hex:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2017.32%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M8.66%200%2017.32%205v10L8.66%2020%200%2015V5z%22%2F%3E%3Cpath%20d%3D%22M8.66%2020v10%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .r-0{--art:color-mix(in srgb,var(--rc) 55%,var(--ink))}
-.front,.info{color:var(--ink);border:3.2cqw solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--frame) border-box;box-shadow:var(--fin),0 8px 20px var(--sh);padding:4.6cqw 4.6cqw 5cqw;display:flex;flex-direction:column;gap:2.5cqw}
+/* The face is the frame, .c-in the card inside it, with the same corner radius as the outside (a border's own inner
+   radius would be the outer one less its width: 2.3cqw). */
+.front,.info{color:var(--ink);border:3.2cqw solid transparent;background:var(--frame) border-box;box-shadow:0 8px 20px var(--sh)}
+.c-in{position:absolute;inset:0;border-radius:5.5cqw;background:var(--card);box-shadow:var(--fin);padding:4.6cqw 4.6cqw 5cqw;display:flex;flex-direction:column;gap:2.5cqw}
 .c-rar{--rm:4cqw}
 .c-art{position:relative;flex:1;min-height:0;border-radius:3cqw;background:radial-gradient(circle at 35% 30%,var(--card),var(--inset) 80%);box-shadow:inset 0 1px 4px var(--sh);display:grid;place-items:center;overflow:hidden}
 /* the molecule is the panel's own svg (">"): the Legendary's star in the rarity symbol is an svg in the panel too */
@@ -90,9 +93,10 @@
   --art:light-dark(color-mix(in srgb,var(--rc) 85%,#000),var(--rc));
   --frame:linear-gradient(135deg,color-mix(in srgb,var(--rc) 30%,#fff),var(--rc) 22%,color-mix(in srgb,var(--rc) 62%,#000) 46%,color-mix(in srgb,var(--rc) 55%,#fff) 66%,color-mix(in srgb,var(--rc) 78%,#000) 84%,color-mix(in srgb,var(--rc) 40%,#fff));
   --fin:inset 0 0 0 .7cqw light-dark(rgba(255,250,230,.8),rgba(255,240,200,.55)),inset 0 0 6cqw light-dark(color-mix(in srgb,var(--rc) 12%,transparent),rgba(0,0,0,.5))}
-.r-4 .front{isolation:isolate;box-shadow:var(--fin),0 10px 24px color-mix(in srgb,var(--rc) 35%,transparent);
-  background:radial-gradient(circle at 50% 32%,light-dark(color-mix(in srgb,var(--rc) 2%,#fff),color-mix(in srgb,var(--rc) 25%,#1c1710)),var(--card) 55%,light-dark(color-mix(in srgb,var(--rc) 28%,#fff),#16130e)) padding-box,var(--frame) border-box}
-.r-4 .front::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:light-dark(color-mix(in srgb,var(--rc) 14%,transparent),color-mix(in srgb,var(--rc) 12%,transparent));
+.r-4 .front{box-shadow:0 10px 24px color-mix(in srgb,var(--rc) 35%,transparent)}
+.r-4 .front .c-in{isolation:isolate;
+  background:radial-gradient(circle at 50% 32%,light-dark(color-mix(in srgb,var(--rc) 2%,#fff),color-mix(in srgb,var(--rc) 25%,#1c1710)),var(--card) 55%,light-dark(color-mix(in srgb,var(--rc) 28%,#fff),#16130e))}
+.r-4 .front .c-in::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:light-dark(color-mix(in srgb,var(--rc) 14%,transparent),color-mix(in srgb,var(--rc) 12%,transparent));
   -webkit-mask:var(--hex) center/7cqw 12.12cqw,linear-gradient(#000 15%,rgba(0,0,0,.22));-webkit-mask-composite:source-in;
   mask:var(--hex) center/7cqw 12.12cqw,linear-gradient(#000 15%,rgba(0,0,0,.22));mask-composite:intersect}
 .r-4 .c-art{background:none;box-shadow:none}
@@ -136,7 +140,8 @@
    through it) and a card flying in a battle (.fl, flight.js). */
 :is(.cv-slide,.fl) :is(.r-3,.r-4):not(.flipped) .c-art>svg,:is(.cv-slide,.fl) .r-3:not(.flipped) .c-wall{will-change:translate}
 
-.info{font:600 6cqw/1.35 Nunito,sans-serif;color:var(--ink);overflow-y:auto;gap:3cqw}
+.info{font:600 6cqw/1.35 Nunito,sans-serif}
+.info .c-in{overflow-y:auto;gap:3cqw}
 .info h4{margin:0;font:900 8.5cqw/1.1 Nunito,sans-serif}
 .info h5{margin:0;font:800 5.4cqw/1 Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
 .info p{margin:0}

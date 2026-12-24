@@ -102,7 +102,7 @@
 .dkgrid .tile.wait{aspect-ratio:5/7}
 .dkgrid .tile.wait>*{display:none}
 .dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;transition:transform .15s}
-.dkgrid .tile .front{box-shadow:var(--fin)}
+.dkgrid .tile .front{box-shadow:none}
 .dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 80%,transparent);transform:scale(.95)}
 .dkgrid.full .tile[aria-pressed=false]>.tcard{opacity:.35}
 .dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:var(--accent)}
@@ -173,7 +173,7 @@
 /* A card on the field floats over its own shadow (no drop shadow of its own): the card rocks slowly in 3D, the shadow
    under it falls further and shrinks as the card rises. Dealt (flight.js), the card comes in high and lands. */
 :is(.ft-slot,.fl) .tcard{--w:100%}
-:is(.ft-slot,.fl) .tcard:not(.r-4) .front{box-shadow:var(--fin)}
+:is(.ft-slot,.fl) .tcard:not(.r-4) .front{box-shadow:none}
 :is(.ft-slot,.fl) .cover{box-shadow:inset 0 0 0 3.2cqw rgba(255,255,255,.85)}
 .ft-lift{position:relative}
 .ft-float{position:relative;animation:ftfloat 4.4s ease-in-out infinite}
@@ -189,7 +189,7 @@
 .ft-slot.win{transform:translateY(-6px) scale(1.04)}
 .ft-slot.win .ft-shade{--z:220;opacity:.8}
 .ft-slot.lose .ft-shade{--z:70}
-:is(.ft-slot,.fl).win .tcard .front{box-shadow:var(--fin),0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
+:is(.ft-slot,.fl).win .tcard .front{box-shadow:0 0 0 4px var(--good),0 12px 30px rgba(34,178,106,.45)}
 /* the grey is on the card's face, not on the slot: on the slot it held the floating card (ftfloat) and the filter was
    applied again at every frame for as long as the card stayed grey */
 .ft-slot.lose{opacity:.55;transform:scale(.95)}
@@ -200,7 +200,7 @@
 .ft-slot.win .ft-val{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .ft-slot.tie .ft-val{background:var(--inset)}
 /* the enemy's winning card in its own colour, red */
-:is(.ft-slot,.fl).foe.win .tcard .front{box-shadow:var(--fin),0 0 0 4px var(--bad),0 12px 30px rgba(229,83,75,.45)}
+:is(.ft-slot,.fl).foe.win .tcard .front{box-shadow:0 0 0 4px var(--bad),0 12px 30px rgba(229,83,75,.45)}
 .ft-slot.foe.win .ft-val{background:linear-gradient(180deg,#ff8a80,var(--bad))}
 @keyframes pop{from{scale:.3;opacity:0}}
 .ft-msg{text-align:center;font:900 19px Nunito,sans-serif;min-height:28px;margin-top:12px;flex:none}
@@ -278,7 +278,7 @@
 .hd-c{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;transform-origin:50% 50%;will-change:transform;-webkit-tap-highlight-color:transparent}
 .hd-c.going{pointer-events:none}
 .hd-c .tcard{--w:100%}
-.hd-c .tcard:not(.r-4) .front{box-shadow:var(--fin)}
+.hd-c .tcard:not(.r-4) .front{box-shadow:none}
 .hd-tilt{position:relative}
 .hd-sh{--z:40;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
 /* defence: the card's value in the statistic attacked, over the top of the card (not part of it): green if it wins the
@@ -325,17 +325,20 @@
 /* the chosen bar goes back to the place of the first one before growing: the lower ones, further
    left, would go past the edge of the screen */
 .sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--accent2),var(--accent-hi));color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px color-mix(in srgb,var(--accent2) 45%,transparent)}
-.sb.pick::before{background:#fff}
-.sb.pick svg{color:#fff}
-.sb.pick .sbar{--fill:#fff;background:rgba(255,255,255,.3)}
-.sb.pick .sbar::after{display:none}
+.sb:is(.pick,.ask)::before{background:#fff}
+.sb:is(.pick,.ask) svg{color:#fff}
+.sb:is(.pick,.ask) .sbar{--fill:#fff;background:rgba(255,255,255,.3)}
+.sb:is(.pick,.ask) .sbar::after{display:none}
 @keyframes sbin{from{transform:translateX(115%) skewX(var(--sk));opacity:0}}
 /* the enemy's choice: one red bar from the other side */
 .ft-bars.foe{align-items:flex-start;padding:2px 0 0 6px}
 .sb.foe{--sk:12deg;margin-right:0;animation-name:sbinl;cursor:default}
 .sb.foe::before{left:auto;right:0}
 .sb.foe .sb-in{padding:0 26px 0 16px}
-.sb.foe.pick{--px:10px;--go:1;background:linear-gradient(90deg,#ff8a80,var(--bad));transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px rgba(229,83,75,.4)}
+/* between two phones, the statistics of the other's card, to tap the one it says: red too, they are its choice */
+.sb.foe.ask{margin-left:calc(var(--i) * var(--step));cursor:pointer;color:#fff}
+.sb.foe:is(.pick,.ask){background:linear-gradient(90deg,#ff8a80,var(--bad))}
+.sb.foe.pick{--px:10px;--go:1;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px rgba(229,83,75,.4)}
 @keyframes sbinl{from{transform:translateX(-115%) skewX(var(--sk));opacity:0}}
 /* once the result is shown the chosen bar dashes off, a step back and then away (--go: yours left, the enemy's right) */
 .ft-bars.leave{pointer-events:none;z-index:1}
@@ -472,12 +475,12 @@
 }
 @media (prefers-reduced-motion:reduce){.confetti{display:none}.ft-float,.ft-shade{animation:none}}
 /* between two phones: the mark of a card in hand (fight.js, MARK_D), outlined in a round badge. On your cards at the
-   end of the family's line (in the pile each card shows it under the one in front); in the hand, small, in the
-   corner of the molecule; on the other's hand, face down, in the middle of the back, to tap when the other says it */
+   end of the family's line (in the pile each card shows it under the one in front); in the hand, and on the field in
+   defence, small, in the corner of the molecule; on the other's hand, face down, in the middle of the back, to tap when the other says it */
 .c-fam:has(.mk){display:flex;align-items:center}
 .mk{flex:none;display:grid;place-items:center;width:10cqw;height:10cqw;margin:-2.5cqw 0 -2.5cqw auto;border-radius:50%;background:var(--ink);color:var(--card);box-shadow:0 1px 3px var(--sh)}
 .mk svg{width:72%;height:72%}
-.hd-c .mk{position:absolute;top:4cqw;left:4cqw;width:22cqw;height:22cqw;margin:0}
+:is(.hd-c,.ft-slot,.fl) .mk{position:absolute;top:4cqw;left:4cqw;width:22cqw;height:22cqw;margin:0}
 .fh{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 10px}
 .fh-t{margin:0;font-weight:800;font-size:14px;color:var(--mute);text-align:center}
 .fh-row{display:flex;gap:14px}
@@ -485,7 +488,10 @@
 .fh-c:active{transform:scale(1.06)}
 .fh-c:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
 .fh-c .mk{position:absolute;inset:0;margin:auto;width:34px;height:34px;background:rgba(255,255,255,.94);color:#14202c}
-.fh-c.on{transform:translateY(-6px);outline:3px solid var(--accent);outline-offset:3px}
+.fh-c.on{transform:translateY(-6px);outline:3px solid var(--bad);outline-offset:3px}
 .fh-c.out{opacity:.35}
-.ft-act:has(.fh) .ft-bars{margin-top:4px}
+.ft.hand .ft-act:has(.fh) .ft-bars{margin:4px 0 0}
 .ft-bars[data-act]{cursor:pointer}
+/* in attack, the card in the slot can be tapped to take it back, until the other's mark is tapped (fight.js repick) */
+.ft-back{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:5.5%/3.93%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ft-back:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}

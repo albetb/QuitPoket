@@ -34,7 +34,7 @@ const FLAGS = [
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// The browsers open now ({ proc, dir }): if the tests are stopped halfway (Ctrl+C) none is left running, nor its files.
+// The browsers open now, or whose files are still there ({ proc, dir }): if the tests are stopped halfway (Ctrl+C) none is left running, nor its files.
 const running = new Set();
 process.on('exit', () => {
   for (const b of running) b.proc.kill();
@@ -52,8 +52,8 @@ export async function launch({ show = false } = {}) {
   proc.on('exit', () => { dead = true; });
   const cleanUp = async () => {
     // Its files stay locked for a moment after it has gone.
-    for (let i = 0; i < 20; i++) { try { rmSync(dir, { recursive: true, force: true }); break; } catch { await sleep(100); } }
-    running.delete(me);
+    // (on a busy computer a long one: then it is left to the end of the tests, above).
+    for (let i = 0; i < 20; i++) { try { rmSync(dir, { recursive: true, force: true }); running.delete(me); return; } catch { await sleep(100); } }
   };
   try {
     const file = join(dir, 'DevToolsActivePort');

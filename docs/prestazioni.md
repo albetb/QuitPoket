@@ -6,6 +6,8 @@ veri (trascinare una carta, aprire un pacchetto, giocare un turno) sulla version
 turno, e confronta i numeri. La versione di prima si legge con `git show`: la cartella di lavoro non viene toccata, e
 non c'è nessun file di riferimento da tenere aggiornato.
 
+**I risultati, e su cosa conviene intervenire: [prestazioni-risultati.md](prestazioni-risultati.md).**
+
 ## Come si usa
 
 | Comando | Cosa fa |
@@ -35,8 +37,10 @@ cambiate tutte:
 | `tracker` | 2 | 40 s – 2 min |
 | `tutte` | 31 | 10 – 31 min (misurato: 19 con due versioni uguali) |
 
-Intanto è meglio non usare il computer, e tenerlo in carica. Una prova disturbata da un altro programma viene rifatta, ma
-un computer sempre occupato dà numeri che ballano.
+Intanto è meglio non usare il computer, e tenerlo in carica. Una prova disturbata da un altro programma viene rifatta; se il
+computer è rimasto occupato per tutto il tempo il risultato lo dice, e allora una scena peggiorata va riprovata da sola:
+è già successo che fosse un falso allarme. Due `npm run perf` insieme (due sessioni di Claude Code) non si disturbano: il
+secondo aspetta che finisca il primo.
 
 **Quando**: prima di un commit che tocca `css/` o `js/ui/`. Se il commit è già fatto, `--contro HEAD~1`. Ogni tanto
 conviene un confronto con una versione di qualche settimana prima (`npm run perf -- tutte --contro <commit>`): dieci
@@ -103,6 +107,7 @@ Tutto in `tools/perf/`, senza dipendenze (serve Chrome o Edge; un altro percorso
 - `chrome.mjs`, `server.mjs`: il browser (nuovo a ogni prova, con un profilo vuoto e senza rete) e le due versioni dell'app.
 - `run.mjs`: l'ordine delle prove. Le scene si preparano a quattro alla volta, ma **si misurano una alla volta**, a computer
   tranquillo: insieme i tempi uscivano fino al doppio (misurato).
+- `alone.mjs`: una prova alla volta su questo computer.
 - `trace.mjs`, `compare.mjs`, `report.mjs`: dalla traccia ai numeri, il confronto, il testo. Puri, con i test in
   `tests/perf.test.js`.
 

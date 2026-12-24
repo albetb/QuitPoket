@@ -56,7 +56,7 @@
    (never clipped); the badges are outside the card, in the tile. */
 .agrid .tile>.tcard,.agrid .tile>.miss{content-visibility:auto}
 .agrid .tcard{border-radius:5.5%/3.93%}
-.agrid .tile .front{box-shadow:var(--fin)}
+.agrid .tile .front{box-shadow:none}
 .new-dot{position:absolute;left:-4px;top:-6px;z-index:2;--bh:22px;padding-inline:7px;font-size:11px}
 
 /* card detail sheet */
@@ -79,13 +79,14 @@
 .cv-slide>*{grid-area:1/1}
 .cv-slide .tcard{--w:100%}
 /* your card stands raised over its own shadow (no drop shadow of its own); carried, the shadow falls further */
-.cv-slide .tcard:not(.r-4) :is(.front,.info){box-shadow:var(--fin)}
+.cv-slide .tcard:not(.r-4) :is(.front,.info){box-shadow:none}
 .cv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(9px);--z:150;pointer-events:none}
 /* missing card in the carousel: the rarity's border and symbol, faded */
 /* cqw on the container itself would measure the container above it (on a wide screen, the window): the radius
-   is in % and the frame is drawn by a child, where cqw is the silhouette's width. */
-.miss.rar{border-radius:5.5%/3.93%}
-.miss.rar::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3.2cqw color-mix(in srgb,var(--rc) 30%,transparent),inset 0 2px 6px var(--sh)}
+   is in %. The silhouette is the frame, a child (where cqw is the silhouette's width) the inside, as on the card (.c-in). */
+.miss.rar{border-radius:5.5%/3.93%;background:color-mix(in srgb,var(--rc) 30%,var(--inset));box-shadow:inset 0 2px 6px var(--sh),inset 0 2px 6px var(--sh)}
+.miss.rar::before{content:"";position:absolute;inset:3.2cqw;border-radius:5.5cqw;background:var(--inset)}
+.miss.rar b{position:relative}
 /* where the card puts it (card.css: the frame 3.2 + the padding 4.6 + its place in the panel 3.4 / 3.6), so going
    from a card you have to a missing one in the carousel the symbol stays put */
 .miss.rar .c-rar{position:absolute;top:11.2cqw;right:11.4cqw;opacity:.4}
