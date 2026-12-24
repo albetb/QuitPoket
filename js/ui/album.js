@@ -30,6 +30,7 @@ export function render() {
   const g = state.game; if (!g || !catalog.length) return;
   const own = ownedCount(g, catalog);
   $('alOwned').innerHTML = `${own}<small> / ${catalog.length}</small>`;
+  $('alOwned').classList.toggle('full', own >= catalog.length);
   $('alBar').style.width = own / catalog.length * 100 + '%';
   $('alDust').lastChild.textContent = ' ' + g.dust;
   $('alDust').classList.toggle('max', g.dust >= MAX_DUST);

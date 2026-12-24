@@ -5,14 +5,14 @@
 // a tap (on a statistic: fight.js plays it).
 //
 // As the hand of the defence (hand.js): every card has a place and closes on it by a share of the way each frame (a
-// lerp), the dragged card follows the finger with drag.js's physics. The place is the CSS `translate` (the coming up
-// and the flights of fight.js use `transform`), the lean of the dragged card is the `transform`. Only these move.
-import { held, leverOf, TUNE, still, share, clamp, MOVE } from './drag.js';
+// lerp), the dragged card follows the finger with drag.js's physics, on layers of its own, the sheen waiting
+// (.mv). The place is the CSS `translate` (the coming up and the flights of fight.js use `transform`), the lean of the
+// dragged card is the `transform`. Only these move.
+import { held, leverOf, TUNE, still, share, clamp, MOVE, write, castShade } from './drag.js';
 import { aim, ray, screen } from './sun.js';
 import { lean } from './card.js';
 
 const SPEED = 12;  // the pile closing on its places (per second, as the hand)
-const DRAG = 18;   // the dragged card closing on the finger
 // How much higher a card of the pile is at the top of its lift, for its shadow: as the hand's (hand.js HAND_RISE).
 const PILE_RISE = .8;
 
@@ -42,7 +42,7 @@ function ratios(el, html) {
  */
 export function makePile(el, keys, { html, onOrder }) {
   const reduce = still();
-  const tune = reduce ? { ...TUNE, follow: DRAG * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : { ...TUNE, follow: DRAG };
+  const tune = reduce ? { ...TUNE, follow: TUNE.follow * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : TUNE;
   const cards = new Map();
   let order = [...keys], w = 0, h = 0, top0 = 0, step = 0, raf = 0, last = 0;
   let press = null, drag = null, gone = false, eat = false;
@@ -57,7 +57,7 @@ export function makePile(el, keys, { html, onOrder }) {
   const light = () => {
     for (const c of cards.values()) {
       aim(c.el, { x: R.left + R.width / 2 + c.x, y: R.top + c.y + h / 2 });
-      if (c.lit) { c.sh.style.translate = c.sh.style.opacity = ''; if (c.art) lean(c.art, 0, 0); c.lit = false; }
+      if (c.lit) { write(c, 'shade', c.sh, 'translate', ''); write(c, 'fade', c.sh, 'opacity', ''); if (c.art) lean(c.art, 0, 0); c.lit = false; }
     }
   };
 
@@ -91,19 +91,15 @@ export function makePile(el, keys, { html, onOrder }) {
   }
 
   function draw(c) {
-    c.el.style.translate = `calc(-50% + ${c.x.toFixed(2)}px) ${c.y.toFixed(2)}px`;
-    c.el.style.transform = c.r || c.rx || c.ry || c.s !== 1
-      ? `perspective(700px) rotate(${c.r.toFixed(3)}deg) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg) scale(${c.s.toFixed(4)})` : '';
-    // Moving, the shadow falls away from the sun where the card is now, from higher as it is lifted (sun.js), turned
-    // back into the card's own axes and size (it is inside the card); the Legendary molecule's by the same light
-    // (written only when it changes). Before, both stayed as they were at rest and jumped when the card stopped.
+    write(c, 'at', c.el, 'translate', `calc(-50% + ${c.x.toFixed(2)}px) ${c.y.toFixed(2)}px`);
+    write(c, 'tilt', c.el, 'transform', c.r || c.rx || c.ry || c.s !== 1
+      ? `perspective(700px) rotate(${c.r.toFixed(3)}deg) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg) scale(${c.s.toFixed(4)})` : '');
+    // Moving, the shadow falls away from the sun where the card is now, from higher as it is lifted (sun.js),
+    // and the Legendary molecule's by the same light. Before, both stayed as they were at rest and jumped when the
+    // card stopped.
     if (!c.sh) return;
     if (Z == null) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
-    const l = ray({ x: R.left + R.width / 2 + c.x, y: R.top + c.y + h / 2 }, S.w, S.h), z = Z * (1 + PILE_RISE * c.lift), a = -c.r * Math.PI / 180;
-    const ox = l.x * z / c.s, oy = l.y * z / c.s;
-    c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
-    c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
-    if (c.art) lean(c.art, 0, 0, l);
+    castShade(c, ray({ x: R.left + R.width / 2 + c.x, y: R.top + c.y + h / 2 }, S.w, S.h), Z * (1 + PILE_RISE * c.lift));
     c.lit = true;
   }
 
@@ -128,9 +124,10 @@ export function makePile(el, keys, { html, onOrder }) {
       draw(c);
     }
     raf = moving ? requestAnimationFrame(frame) : 0;
-    if (!raf) light();
+    if (!raf) { light(); el.classList.remove('mv'); }
   }
-  const run = () => { if (!raf && !gone) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // The first frame moves by a whole frame already (`last`), not a moment after the finger.
+  const run = () => { if (!raf && !gone) { last = performance.now() - 1000 / 60; el.classList.add('mv'); raf = requestAnimationFrame(frame); } };
 
   /* ---- the finger ---- */
   // The pile's box, measured when the finger goes down (not at each move, after the frame wrote the styles).
@@ -198,6 +195,8 @@ export function makePile(el, keys, { html, onOrder }) {
   return {
     /** A statistic was chosen: nothing moves any more (the cards fly from where they are). */
     stop() { gone = true; cancelAnimationFrame(raf); raf = 0; unlisten(); press = drag = null; },
+    /** The pile has come up (fight.js, which gave it .mv for the way): the sheen again, unless a card is moving. */
+    up() { if (!raf && !gone) el.classList.remove('mv'); },
     get order() { return order; },
     top: key => R.top + (cards.get(key)?.y ?? 0),
   };

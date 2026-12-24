@@ -10,6 +10,7 @@
 // element's transform, so a CSS animation on transform keeps running).
 
 import { ray, screen } from './sun.js';
+import { lean } from './card.js';
 
 export const TUNE = {
   follow: 26,       // how fast it closes on the finger (per second; lootislife: 18, here quicker under the finger)
@@ -82,6 +83,28 @@ export function back(st, dt, t = TUNE) {
 export const settled = st => Math.hypot(st.x, st.y) < .3 && Math.hypot(st.vx, st.vy) < 5 && Math.abs(st.r) < .05 && Math.abs(st.rx) + Math.abs(st.ry) < .1 && st.lift < .01;
 
 /* ---- in the page ---- */
+
+// The cards moved in a battle (hand.js, pile.js): c = { el, sh: its shadow, art: a Legendary's panel, x, y, r, s, lift… }.
+/** Write a style only when it changes: most cards of a hand stand still while one is dragged, and a style written, even
+ *  the same, is parsed again. What was written is kept on the card (c.css). */
+export function write(c, name, el, prop, v) {
+  c.css ??= {};
+  if (c.css[name] === v) return;
+  c.css[name] = v;
+  el.style[prop] = v;
+}
+// The Legendary molecule's light changes by these steps while its card moves: each change paints the card again (its
+// shadow is a filter). A step is under 1 px of shadow on a card of the hand, 2 on one of the pile. Once the card is
+// still it has the exact light again.
+const MOL_STEP = .03;
+/** The shadow of a moving card, `z` px high, in the light `l` (sun.js ray()): away from the sun, turned back into the
+ *  card's own axes and size (the shadow is inside the turned, grown card). The Legendary molecule's by the same light. */
+export function castShade(c, l, z) {
+  const a = -c.r * Math.PI / 180, ox = l.x * z / c.s, oy = l.y * z / c.s;
+  write(c, 'shade', c.sh, 'translate', `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`);
+  write(c, 'fade', c.sh, 'opacity', (1 - .45 * c.lift).toFixed(3));
+  if (c.art) { const q = v => Math.round(v / MOL_STEP) * MOL_STEP; lean(c.art, 0, 0, { x: q(l.x), y: q(l.y) }); }
+}
 
 /** How much higher than at rest a thing is at the top of its lift, for its shadow (sun.js): 1 + RISE times its height. */
 export const RISE = 1.8;

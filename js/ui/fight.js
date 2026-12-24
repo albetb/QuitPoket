@@ -339,7 +339,8 @@ function choosePile() {
   // running would skip its start. Where each one is and the screen's height come from the pile and from sun.js
   // (measuring the card, or reading innerHeight, laid the new pile out at once).
   if (still()) return;
-  const mine = b, cards = [...$('ftPile').children].map(c => {
+  $('ftPile').classList.add('mv');
+  const mine = b, p = pile, cards = [...$('ftPile').children].map(c => {
     const off = `translateY(${Math.round(screen().h - pile.top(c.dataset.k) + 20)}px)`;
     c.style.transform = off;
     return { c, off };
@@ -350,7 +351,7 @@ function choosePile() {
       const a = c.animate([{ transform: off }, { transform: 'none' }],
         { duration: PILE_IN, delay: i * 60, easing: 'cubic-bezier(.25,.75,.3,1)', fill: 'both' });
       c.style.transform = '';
-      a.onfinish = () => a.cancel();
+      a.onfinish = () => { a.cancel(); if (i === cards.length - 1) p.up(); };
     });
   }));
 }

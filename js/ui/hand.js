@@ -7,9 +7,10 @@
 // the dragged card follows the finger with drag.js's physics (the lever, the turn, the 3D lean, the lift off its
 // shadow). The cards are in a layer over the whole battle screen, so they can fly into the slot; their places come
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
-// and opacity move.
+// and opacity move, on layers that are there from the start (duel.css: the card's face, its shadow), so nothing is
+// painted while they do; the sheen of the Epics and Legendaries waits meanwhile (.mv).
 import { cardHTML, ICONS, lean } from './card.js';
-import { held, leverOf, TUNE, still, share, MOVE } from './drag.js';
+import { held, leverOf, TUNE, still, share, MOVE, write, castShade } from './drag.js';
 import { aim, ray, screen, FIELD_Z } from './sun.js';
 import { point, tangent } from './flight.js';
 
@@ -22,7 +23,6 @@ const DROP = .03;
 const LIFTED = 9;        // z-index of a card dragged or flying, over the hand (the hand's are 1…n, left to right)
 const BOTTOM = 14;       // px under the cards, to the bottom of the room
 const SPEED = 12;        // the hand closing on its places (per second, as in lootislife)
-const DRAG = 18;         // the dragged card closing on the finger
 const FLY_MS = 460;      // a tapped card flying into the slot
 const SLIDE_MS = 420;    // the hand sliding down off the screen, or back up
 // How much higher a card of the hand is at the top of its lift, for its shadow (sun.js): less than a pack (drag.js
@@ -74,7 +74,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   let drag = null; // { c, from (its place before), off, lever, finger, gap }
   let press = null; // a finger down on a card, not yet a drag: { c, x, y, pid }
   const reduce = still();
-  const tune = reduce ? { ...TUNE, follow: DRAG * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : { ...TUNE, follow: DRAG };
+  const tune = reduce ? { ...TUNE, follow: TUNE.follow * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : TUNE;
   const speed = reduce ? SPEED * 2 : SPEED;
 
   const local = r => ({ x: r.left - org.left + r.width / 2, y: r.top - org.top + r.height / 2, w: r.width, h: r.height });
@@ -113,18 +113,13 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
 
   function draw(c) {
     const h = w * 7 / 5;
-    c.el.style.transform = `translate(${(c.x - w / 2).toFixed(2)}px,${(c.y - h / 2).toFixed(2)}px) rotate(${c.r.toFixed(3)}deg) scale(${c.s.toFixed(4)})`;
-    c.tilt.style.transform = c.rx || c.ry ? `perspective(700px) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg)` : '';
-    // Away from the sun where the card is, from higher as it rises; turned back into the card's own axes and size (the
-    // shadow is inside the turned, grown card): its height is the field's, so it lands where the slot's own shadow is.
+    write(c, 'at', c.el, 'transform', `translate(${(c.x - w / 2).toFixed(2)}px,${(c.y - h / 2).toFixed(2)}px) rotate(${c.r.toFixed(3)}deg) scale(${c.s.toFixed(4)})`);
+    write(c, 'tilt', c.tilt, 'transform', c.rx || c.ry ? `perspective(700px) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg)` : '');
+    // Away from the sun where the card is, from higher as it rises: in the slot its height is the field's, so it lands
+    // where the slot's own shadow is. The Legendary molecule's follows the same light, so it is already the slot's as
+    // the card lands, instead of the hand's until then.
     if (!S) { S = screen(); Z = parseFloat(getComputedStyle(c.sh).getPropertyValue('--z')) || 0; }
-    const l = ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), z = (c.h ?? Z) * (1 + HAND_RISE * c.lift), a = -c.r * Math.PI / 180;
-    const ox = l.x * z / c.s, oy = l.y * z / c.s; // in the card's size: on the screen as the slot's, once there
-    c.sh.style.translate = `${(ox * Math.cos(a) - oy * Math.sin(a)).toFixed(2)}px ${(ox * Math.sin(a) + oy * Math.cos(a)).toFixed(2)}px`;
-    c.sh.style.opacity = (1 - .45 * c.lift).toFixed(3);
-    // A Legendary's molecule casts its shadow by the same light while the card moves (written only when it changes),
-    // so it is already the slot's as the card lands, instead of the hand's until then.
-    if (c.art) lean(c.art, 0, 0, l);
+    castShade(c, ray({ x: org.left + c.x, y: org.top + c.y }, S.w, S.h), (c.h ?? Z) * (1 + HAND_RISE * c.lift));
   }
 
   function frame(now) {
@@ -167,10 +162,14 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     }
     // Something changed during the frame (a card landed and the hand goes down): one more.
     raf = moving || dirty ? requestAnimationFrame(frame) : 0;
-    // All still: the Legendary molecules' shadows from where each card stands (once, not while they move).
-    if (!raf) for (const c of cards.values()) { aim(c.el, { x: org.left + c.x, y: org.top + c.y }); if (c.art) lean(c.art, 0, 0); }
+    // All still: the sheen again, and the Legendary molecules' shadows from where each card stands (once, not while
+    // they move).
+    if (raf) return;
+    layer.classList.remove('mv');
+    for (const c of cards.values()) { aim(c.el, { x: org.left + c.x, y: org.top + c.y }); if (c.art) lean(c.art, 0, 0); }
   }
-  const run = () => { dirty = true; if (!raf && room) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // The first frame moves by a whole frame already (`last`), not a moment after the finger.
+  const run = () => { dirty = true; if (!raf && room) { last = performance.now() - 1000 / 60; layer.classList.add('mv'); raf = requestAnimationFrame(frame); } };
 
   const slotAim = () => { const s = slotNow(); return { x: s.x, y: s.y, s: s.w / w }; };
 

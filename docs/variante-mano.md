@@ -139,8 +139,8 @@ Parte da quella di adesso (`js/ui/fight.js`, `css/duel.css`): in alto la X e i t
   occupa **circa un terzo della larghezza**: sono grandi quanto lo spazio permette, in larghezza e in altezza.
 - Con 2 o 1 carta restano della **stessa misura**, centrate, con lo spazio vuoto ai lati.
 - Le carte in mano hanno **l'ombra**, così sembrano sollevate, ma **stanno ferme**: nessuna animazione di
-  galleggiamento (quella resta alle carte negli slot). Sono disegnate da `cardHTML`, senza riflesso né parallasse:
-  sono tre carte in più a schermo a ogni turno.
+  galleggiamento (quella resta alle carte negli slot). Sono disegnate da `cardHTML`, senza parallasse.
+  Il riflesso di Epiche e Leggendarie c'è solo a mano ferma: mentre una carta si muove sfuma via e poi torna.
 - La carta pescata compare alla **fine (a destra)** della mano. L'ordine della mano è solo dell'interfaccia: le regole
   sanno quali carte ci sono, non in che ordine.
 
@@ -152,7 +152,9 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 
 - **Ogni carta ha una posizione obiettivo** e ci va con un **lerp** a ogni fotogramma
   (`pos += (obiettivo - pos) * min(1, velocità * dt)`), così tutti gli spostamenti sono morbidi e si possono
-  interrompere a metà. In LootisLife la velocità della mano è 12 e quella di una carta trascinata è 18.
+  interrompere a metà. In LootisLife la velocità della mano è 12 e quella di una carta trascinata è 18; qui la
+  carta trascinata va a 26 (`TUNE.follow` in `drag.js`, la stessa del pacchetto) dal 24/12/2026: con 18 restava più
+  indietro rispetto al dito (a 1000 px/s circa 55 px invece di 38).
 - **Riordinare la mano**: si trascina una carta lungo la mano. Il posto in cui sta per entrare si calcola dalla x del
   dito (`compute_insert_index`: il posto di cui il dito è nella metà sinistra). Le altre si spostano e lasciano un varco
   in quel posto. Lasciata, la carta va nel varco.
@@ -166,6 +168,11 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   serve (`slotNow`), poi restano in memoria fino alla mano successiva; prima si rileggevano a ogni fotogramma.
   Misurato con CPU 4×, trascinando una carta: i ricalcoli forzati dello stile da 121 a 0 ogni 2 s, il JS dei
   fotogrammi dimezzato.
+- **Mentre si muove non si ridisegna niente** (dal 24/12/2026, mano e pila): ogni carta ha dall'inizio due livelli
+  suoi, la faccia e l'ombra (`will-change` in `duel.css`), così l'ombra dinamica è sfocata una volta sola e poi solo
+  spostata; il riflesso aspetta (`.mv` sul contenitore finché qualcosa si muove, `.go` quando la pila esce); gli stili
+  uguali non si riscrivono (`write` in `drag.js`); la luce sulla molecola Leggendaria cambia a passi più larghi
+  (`MOL_STEP`). L'ombra in movimento è scritta in un posto solo per mano e pila: `castShade` in `drag.js`.
 - Mentre si trascina, la tab non deve scorrere né far scorrere niente: lo schermo della battaglia è già fisso.
 - **Riduci movimento**: niente inclinazione né sollevamento (come nel carosello), gli spostamenti restano ma brevi.
 

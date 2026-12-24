@@ -241,6 +241,16 @@
 /* dragged (ui/pile.js): its buttons neither pressed nor focused-looking while it moves */
 .pl-c.held{cursor:grabbing}
 .pl-c.held .pl-s{transform:none}
+/* A card moved by hand (here and in the defence's hand) is two layers there from the start: its face and its shadow,
+   blurred once. Without its own, the shadow moving under the card had the browser blur it and draw the card again at
+   every frame; given only when a card is taken, they were drawn just then, as it had to start. */
+:is(.hd-tilt,.pl-c>.tcard){will-change:transform}
+:is(.hd-sh,.pl-sh){will-change:translate,opacity}
+/* The sheen of the Epics and Legendaries (card.css) waits while the cards move (.mv: hand.js, pile.js; .go: the pile
+   leaving), fading out and back: blended with what is under it, on the phone's GPU each one costs a few more passes
+   over the card at every frame (measured: 6 passes a frame with it, 1 without). */
+:is(.hd,.pl) .front::after{transition:opacity .15s,visibility .15s}
+:is(.hd.mv,.pl.mv,.pl.go) .front::after{opacity:0;visibility:hidden}
 .pl-c .tcard{--w:100%}
 /* its shadow, like the field's (the card picked flies to the slot with it: fight.js pickPile) */
 .pl-sh{--z:90;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}

@@ -3,6 +3,8 @@
 /* ---- album ---- */
 .album-head{padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
 .album-head .num{font-size:30px;font-weight:900}
+/* the whole collection: the count of your cards takes the accent, the total stays muted */
+.album-head .num.full{color:var(--accent2)}
 .album-head .num small{font-size:16px;color:var(--mute);font-weight:800}
 .album-head .pk-bar{grid-column:1/-1}
 .dust{display:flex;align-items:center;gap:6px;font:900 20px Nunito,sans-serif;color:#8b5cf6}

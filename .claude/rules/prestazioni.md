@@ -50,6 +50,12 @@ paths:
   `opacity`): Chrome non le dà al compositor e le fa sul thread principale per sempre. La seconda va su un elemento
   dentro (`.ft-hint>span`). Una transizione di opacità su molte carte insieme (l'editor del mazzo) ricalcola lo stile
   di tutte a ogni fotogramma: lì il cambio è immediato.
+- **Un elemento sfocato che si muove dentro un livello che si muove** (l'ombra sotto una carta trascinata) senza un
+  livello suo fa rifare la sfocatura e ridisegnare tutta la carta a ogni fotogramma: `will-change` sull'ombra e sulla
+  faccia, dato da ferme (dato alla presa, si disegnano proprio quando la carta deve partire).
+- **`mix-blend-mode` su un livello animato** (il riflesso) costa alla GPU qualche passaggio di rendering in più per
+  carta a ogni fotogramma: mentre le carte si muovono va nascosto con `opacity` + `visibility` (con la sola opacità
+  zero i passaggi restano, in parte). Si contano nella traccia (categoria `viz`: `DirectRenderer::DrawRenderPass`).
 - **Animazioni infinite sulle carte di una griglia** (il riflesso): Chrome non le mette sul compositor sulle carte
   impaginate fuori dallo schermo, e lì girano sul thread principale ridisegnando la pagina a ogni fotogramma. Nelle
   griglie il riflesso gira solo sulle carte visibili (`.lit`, `watchShine()` in `card.js`, da chiamare dopo ogni
