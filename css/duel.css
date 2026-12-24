@@ -237,7 +237,7 @@
 .ft.hand .ft-bars.foe{margin-bottom:auto}
 /* attack: the pile (fight.js, layPile). The slots leave it their room while you choose; the cards one over the other,
    the first in front, and from each other its name and statistics. Each statistic is a button exactly as
-   large as the card's own square, which it holds: only a thin edge around it says it can be tapped (at 0 it is off and
+   large as the card's own square, which it holds: only a pane of glass over it says it can be tapped (at 0 it is off and
    has none), so the card in the pile and the card played are the same card. They come up from under the
    screen (Web Animations on transform, fight.js). */
 .ft.pile .ft-cards{display:none}
@@ -262,8 +262,9 @@
 .pl-s{position:relative;display:block;padding:0;border:0;border-radius:2.6cqw;color:inherit;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
 /* the finger's room: up to the next button and a little over and under it */
 .pl-s::before{content:"";position:absolute;inset:-2.4cqw -.65cqw -4cqw}
-/* its edge. In flight (.plain, fight.js) it fades: nothing else changes between the button and the card's square. */
-.pl-s::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:opacity .2s;box-shadow:0 0 0 .45cqw color-mix(in srgb,var(--ink) 30%,transparent),0 1cqw 0 .3cqw color-mix(in srgb,var(--ink) 20%,transparent)}
+/* Its glass (below). In flight (.plain, fight.js) it goes, in one frame: nothing else changes between the button and the
+   card's square. No fade: each pane took a layer of its own for it (measured: 1.7 render passes a frame in the flight
+   instead of 1.4, and the card painted once more). */
 .pl-c.plain .pl-s::after{opacity:0}
 .pl-s:active{transform:scale(.94)}
 .pl-s:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
@@ -288,13 +289,27 @@
 .hd-val.tie{background:var(--inset);color:var(--ink)}
 @media (max-height:700px){.hd-val{font-size:19px}}
 
-/* defence: the statistic attacked, on every card of the battle (#fight data-hit, fight.js hit()): a thin edge around its
-   square, the others a little faded. On the battle and not on the cards: a card is made again as it lands in the slot
-   and copied as it flies to a deck, and it must look the same all along. */
-:is([data-hit=cancer] .st:not(.st-cancer),[data-hit=lungs] .st:not(.st-lungs),[data-hit=heart] .st:not(.st-heart),[data-hit=repro] .st:not(.st-repro),[data-hit=addict] .st:not(.st-addict)){opacity:.45}
-:is([data-hit=cancer] .st-cancer,[data-hit=lungs] .st-lungs,[data-hit=heart] .st-heart,[data-hit=repro] .st-repro,[data-hit=addict] .st-addict){outline:.55cqw solid color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:.4cqw}
-/* it fades in on the other's card, already on the field */
-.ft-slot .st{transition:opacity .3s}
+/* A pane of clear glass right around a stat's square: a button of the pile (.pl-s) and, in defence, the statistic
+   attacked. Its rim runs just outside the square; two panes side by side do not touch (the gap between squares is 1.3cqw). It is painted (a
+   veil, a bright rim, the light in the upper corner, a soft shadow), with no backdrop-filter: it would blur the icon,
+   and cost a pass over the card at every frame of a flight. */
+.pl-s::after,:is(.ft-slot,[data-hit]) .c-stats::after{content:"";position:absolute;inset:-.3cqw;border-radius:2.9cqw;pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14));
+  box-shadow:inset 0 0 0 .4cqw light-dark(rgba(255,255,255,.75),rgba(255,255,255,.34)),inset .4cqw .6cqw .7cqw rgba(255,255,255,.5),inset -.3cqw -.5cqw .8cqw rgba(255,255,255,.2),0 0 0 .2cqw light-dark(rgba(50,70,100,.3),rgba(0,0,0,.25)),0 1cqw 2.4cqw light-dark(rgba(40,60,90,.3),rgba(0,0,0,.5))}
+/* Defence: the statistic attacked, on every card of the battle (#fight data-hit, fight.js hit()): the glass over its
+   square, the others as they are. On the battle and not on the cards: a card is made again as it lands in the slot
+   and copied as it flies to a deck, and it must look the same all along. The glass is one for the row (.c-stats),
+   placed in the statistic's column. */
+:is(.ft-slot,[data-hit]) .c-stats{position:relative}
+:is(.ft-slot,[data-hit]) .c-stats::after{grid-row:1/2}
+[data-hit=cancer] .c-stats::after{grid-column:1/2}
+[data-hit=lungs] .c-stats::after{grid-column:2/3}
+[data-hit=heart] .c-stats::after{grid-column:3/4}
+[data-hit=repro] .c-stats::after{grid-column:4/5}
+[data-hit=addict] .c-stats::after{grid-column:5/6}
+/* it fades in on the other's card, already on the field; a card made later has it from the start */
+.ft-slot .c-stats::after{opacity:0;transition:opacity .3s}
+[data-hit] .c-stats::after{opacity:1}
 
 /* statistic bars: slanted, sliding in one after the other from the side, each one a step (--step) further left */
 .ft-bars{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:2px 6px 0 0}

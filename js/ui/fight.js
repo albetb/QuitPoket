@@ -383,7 +383,7 @@ function pickPile(key, k) {
   const fl = cards.find(c => c.mine), sh = fl?.el.querySelector('.pl-sh'), mol = fl?.el.querySelector('.r-4 .c-art>svg');
   const z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0, ms = mol && getComputedStyle(mol);
   const sun0 = { x: ms ? parseFloat(ms.getPropertyValue('--sx')) || 0 : 0, y: ms ? parseFloat(ms.getPropertyValue('--sy')) || 0 : 0 };
-  // Nothing can be tapped any more. The buttons still look like buttons: their edge goes in flight (.plain), and the
+  // Nothing can be tapped any more. The buttons still look like buttons: their glass goes in flight (.plain), and the
   // other cards leave the screen with theirs.
   el.classList.add('go');
   move = { a: id, stat: k };
@@ -454,9 +454,9 @@ function pickPile(key, k) {
       const mine = b, end = () => { if (done) return; done = true; c.el.remove(); if (b === mine) land(); };
       c.el.animate(frames, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' }).onfinish = end;
       later(PILE_FLY + 250, end);
-      // Around the middle, where it goes fastest, the edge of its buttons fades (duel.css .plain, 0.2 s): all the rest is
-      // the same as on the card drawn in the slot.
-      later(PILE_FLY * .3, () => c.el.classList.add('plain'));
+      // Halfway, where it goes fastest, the glass of its buttons goes (duel.css .plain): all the rest is the same as on the
+      // card drawn in the slot.
+      later(PILE_FLY / 2, () => c.el.classList.add('plain'));
     }
   }
 }
