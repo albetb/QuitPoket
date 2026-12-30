@@ -1,11 +1,11 @@
 ---
 name: nuovo-evento
-description: Crea un nuovo evento speciale in QuitPoket (popup con titolo e testo che regala pacchetti e/o polvere, in certi giorni o fino a una certa ora), o toglie gli eventi passati. Usala quando l'utente chiede un evento, un regalo temporaneo, un popup di scuse o di ringraziamento, di allegare pacchetti o polvere a un evento, o di togliere eventi scaduti.
+description: Crea un nuovo evento speciale in QuitPoket (popup con titolo e testo che regala bustine e/o polvere, in certi giorni o fino a una certa ora), o toglie gli eventi passati. Usala quando l'utente chiede un evento, un regalo temporaneo, un popup di scuse o di ringraziamento, di allegare bustine o polvere a un evento, o di togliere eventi scaduti.
 ---
 
 # Nuovo evento speciale
 
-Un evento è un popup che regala **pacchetti extra** e/o **polvere** a chi apre l'app in un certo periodo, **una volta
+Un evento è un popup che regala **bustine extra** e/o **polvere** a chi apre l'app in un certo periodo, **una volta
 per giocatore**. Il motore è `js/events.js` (puro), la lista è `EVENTS` in `js/appsettings.js`, il popup è `js/ui/event.js`.
 Regole di prodotto: sezione "Eventi speciali" di `docs/decisioni.md`.
 
@@ -20,7 +20,7 @@ Regole di prodotto: sezione "Eventi speciali" di `docs/decisioni.md`.
    - `from` / `to`: giorni `YYYY-MM-DD` ora locale, compresi. Senza `to` dura un solo giorno.
    - `until` (facoltativo): `'HH:MM'` ora locale; nell'**ultimo giorno** l'evento finisce a quell'ora. Senza `until`
      dura fino a mezzanotte. Un popup già aperto resta e il regalo si può prendere; dopo l'ora non ne compaiono di nuovi.
-   - Premi: `packs: N` (pacchetti extra, fuori dal limite di 4, tetto `MAX_EXTRA`) e/o `dust: N` (polvere, tetto
+   - Premi: `packs: N` (bustine extra, fuori dal limite di 4, tetto `MAX_EXTRA`) e/o `dust: N` (polvere, tetto
      `MAX_DUST`). Almeno uno dei due. Un premio a 0 o assente non viene dato né mostrato.
    - `need` (facoltativo): nome di una condizione in `NEEDS` di `js/events.js`, `(g, today) => boolean`. Il popup appare
      appena è vera, entro i giorni dell'evento. Senza `need` vale per tutti. Oggi `NEEDS` è vuoto: una condizione
@@ -29,7 +29,7 @@ Regole di prodotto: sezione "Eventi speciali" di `docs/decisioni.md`.
 2. **Testi nelle tre lingue** (`locales/it.js`, `en.js`, `es.js`, stesse chiavi, prima l'italiano), vicino alle altre
    chiavi `event.*`:
    - `'event.<id>.title'` e `'event.<id>.text'`. Il testo può usare `{packs}` e `{dust}`, che diventano i numeri.
-   - In app si dice "pacchetto" (in spagnolo "sobre"), non "bustina". Si dà del tu.
+   - In app si dice "bustina" (in inglese "booster", in spagnolo "sobre"), non "pacchetto", che resta per le sigarette. Si dà del tu.
    - Titolo breve (sta su una riga del popup, ~25 caratteri), testo di 1-2 frasi (~150 caratteri): il motivo, poi il
      regalo. Le quantità si vedono già sopra, nei disegni: nel testo non servono.
    - Niente testi nel codice; niente emoji.
@@ -57,9 +57,9 @@ I giocatori che l'avevano preso tengono l'id in `game.events`: non dà fastidio,
 ## Il popup
 
 - In alto un disegno per ogni premio, con il numero e il nome sotto (`event.gift.packs`, `event.gift.dust`): fino a 3
-  pacchetti a ventaglio (dai 3 in su se ne disegnano 3), la stella della polvere. Sotto il titolo, il testo e "Grazie!".
+  bustine a ventaglio (dai 3 in su se ne disegnano 3), la stella della polvere. Sotto il titolo, il testo e "Grazie!".
 - Il regalo si prende col pulsante (`claimEventGift` in `actions.js`, che usa `claimEvent` di `events.js`): con
-  pacchetti porta alla tab Pacchetti, con sola polvere resta dov'è, senza messaggi. Il popup non si chiude in altro modo.
+  bustine porta alla tab Bustine, con sola polvere resta dov'è, senza messaggi. Il popup non si chiude in altro modo.
 - Appare solo dopo il primo avvio (`setup.packsIntro`), dopo il popup della festa e la scelta della domenica.
 - Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
 - Si valuta a ogni `sync()` (ogni 30 s e a ogni salvataggio): scaduto l'orario sparisce da solo.
@@ -92,8 +92,8 @@ document.getElementById('evDlg').showModal();
 ```js
 { id: 'update-sorry', from: '2026-12-23', to: '2026-12-23', until: '17:00', packs: 1 },
 ```
-- it: «Stiamo aggiornando l'app» / «Stiamo aggiornando QuitPoket e ci dispiace se noti qualche disagio. Per scusarci, ecco un pacchetto in regalo.»
-- en: «We are updating the app» / «We are updating QuitPoket, and we are sorry if you run into any trouble. To make up for it, here is a pack as a gift.»
+- it: «Stiamo aggiornando l'app» / «Stiamo aggiornando QuitPoket e ci dispiace se noti qualche disagio. Per scusarci, ecco una bustina in regalo.»
+- en: «We are updating the app» / «We are updating QuitPoket, and we are sorry if you run into any trouble. To make up for it, here is a booster as a gift.»
 - es: «Estamos actualizando la app» / «Estamos actualizando QuitPoket y sentimos si notas alguna molestia. Para compensarlo, aquí tienes un sobre de regalo.»
 
 Nei file i testi sono stringhe JS con l'apostrofo protetto: `'Stiamo aggiornando l\'app'`.

@@ -1,7 +1,7 @@
 // Boot: load data and catalog, wire the views, keep the timer ticking.
 import { load, onChange, state } from './store.js';
 import { $ } from './util.js';
-import { update, packsSeen, newPackArrived, packsIntroSeen, holidayToday, weekOffer } from './actions.js';
+import { update, packsSeen, newPackArrived, packsIntroSeen, holidayToday, weekOffer, weekNews } from './actions.js';
 import { loadCatalog } from './cards.js';
 import { setupI18n, t, lang } from './i18n.js';
 import * as tracker from './ui/tracker.js';
@@ -25,6 +25,8 @@ const LOCKS = {
   sfida: { tab: 'duelTab', locked: () => duel.locked() },
 };
 let current = null;
+// The start screen (index.html): leave() when the app can be used; then(fn) runs fn once it has gone, at once if it has.
+const splash = window.splash || { leave() {}, then: fn => fn() };
 
 // Changing tab: the new page comes in from the side of its tab in the bar, a little way and quickly, fading in; the
 // old page goes at once. The tag above is fixed to the left edge, so it does not follow the direction: its name always
@@ -52,6 +54,16 @@ function tabMotion(from, to, tagWas) {
   slideIn($('title'), -SLIDE.title);
 }
 
+/** A tab pressed: its icon dips and springs back. On the press and not on the click, so a quick tap shows it too. */
+function pressTabs() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const a of document.querySelectorAll('.tabs a')) a.addEventListener('pointerdown', () => {
+    if (still.matches || a.getAttribute('aria-disabled') === 'true') return;
+    a.querySelector('svg').animate([{ transform: 'none' }, { transform: 'scale(.8)', offset: .35 }, { transform: 'scale(1.1)', offset: .7 }, { transform: 'none' }],
+      { duration: 320, easing: 'ease-out' });
+  });
+}
+
 function route() {
   let v = HASH[location.hash] || 'tracker';
   // A link or an old bookmark to a disabled tab: back to the tracker.
@@ -69,12 +81,13 @@ function route() {
   $('title').textContent = t(VIEWS[v]);
   document.body.classList.toggle('lock', v === 'pacchetti');
   $('openSet').hidden = v !== 'tracker';
+  $('alDust').hidden = v !== 'album';
   $('openRates').hidden = v !== 'pacchetti';
   if (v === 'pacchetti') {
     packsSeen();
     packs.ready();
     // First visit after setup: explain cards and packs before the welcome packs are opened.
-    if (state.setup.done && !state.setup.packsIntro && !$('packsIntroDlg').open) $('packsIntroDlg').showModal();
+    splash.then(() => { if (current === 'pacchetti' && state.setup.done && !state.setup.packsIntro && !$('packsIntroDlg').open) $('packsIntroDlg').showModal(); });
   }
   window.scrollTo(0, 0);
   // The shadows of the tab's objects, from where they stand (sun.js): now that it is shown, before it slides in.
@@ -85,14 +98,16 @@ function route() {
 }
 
 /**
- * The holiday gift, then the Sunday choice, then the special event, when there are: one at a time, never over another
- * pop-up or a pack being opened. The event waits for the other two (and, in actions.js, for the end of the first run).
+ * The holiday gift, then the Sunday (the notice of the bonus given without a choice, or the choice), then the special event, when there are: one at a time, never over another
+ * pop-up, a pack being opened or the start screen. The event waits for the other two (and, in actions.js, for the end of the first run).
  */
 function showWeek() {
   const canShow = () => !document.querySelector('dialog[open]:not([data-closing])') && !(current === 'pacchetti' && packs.opening());
-  holiday.maybeShow(canShow);
-  weekly.maybeShow(canShow);
-  event.maybeShow(() => canShow() && !holidayToday() && !weekOffer());
+  splash.then(() => {
+    holiday.maybeShow(canShow);
+    weekly.maybeShow(canShow);
+    event.maybeShow(() => canShow() && !holidayToday() && !weekOffer() && !weekNews());
+  });
 }
 
 /** Extra packs given by a pop-up: go open them, then show the next pop-up, if any. */
@@ -135,7 +150,8 @@ async function boot() {
   settings.init({ onFirstSave: () => { location.hash = '#pacchetti'; keepData(); } });
   // The tracker needs no cards: draw it now instead of after the catalogue (125 kB) has arrived.
   // The other tabs are hidden until route(); their first drawing without cards is redone below.
-  if (!HASH[location.hash]) { $('title').textContent = t(VIEWS.tracker); update(); }
+  // It can be used from here on: the start screen leaves (not on the first run, which starts from the settings).
+  if (!HASH[location.hash]) { if (state.setup.done) splash.leave(); $('title').textContent = t(VIEWS.tracker); update(); }
   let catalog = [];
   try { catalog = await loadCatalog(lang); }
   catch (e) { /* no cards: the tracker works anyway */ }
@@ -148,20 +164,21 @@ async function boot() {
   holiday.init({ onPacks: gotPacks });
   event.init({ onPacks: gotPacks });
   // A pop-up closed without packs (raising the average, a gift of dust only): the next one now, not in 30 s.
-  for (const id of ['holDlg', 'weekDlg', 'evDlg']) $(id).addEventListener('close', () => setTimeout(showWeek));
+  for (const id of ['holDlg', 'weekDlg', 'weekAutoDlg', 'evDlg']) $(id).addEventListener('close', () => setTimeout(showWeek));
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });
   $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
   $('packsIntroDlg').addEventListener('close', () => { packsIntroSeen(); showWeek(); });
   for (const l of Object.values(LOCKS)) $(l.tab).addEventListener('click', e => { if (l.locked()) e.preventDefault(); });
+  pressTabs();
   window.addEventListener('hashchange', route);
+  splash.leave(); // before the drawing below, which measures the page
   update();
   if (!state.setup.done) {
     // First run: settings first, with a short explanation on top.
     if (location.hash) history.replaceState(null, '', location.pathname);
     route();
-    settings.open({ setup: true });
-    $('welcomeDlg').showModal();
+    splash.then(() => { settings.open({ setup: true }); $('welcomeDlg').showModal(); });
   } else {
     route();
     maybeShowPacks();

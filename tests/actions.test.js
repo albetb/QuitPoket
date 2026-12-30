@@ -62,3 +62,37 @@ test('sunday choice: on screen it does not change, and left there past midnight 
     Date.now = realNow;
   }
 });
+
+test('average history and automatic notice: kept by the settings and by a backup, the notice told once', async () => {
+  const { exportJSON, importJSON } = await import('../js/store.js');
+  const { weekNews, weekNewsSeen } = await import('../js/actions.js');
+  let now = new Date(2026, 11, 22, 8, 0).getTime();
+  Date.now = () => now;
+  try {
+    Object.assign(state, { smokes: [], free: {}, game: null, setup: { done: false, packsIntro: false }, cfg: { price: 6, perPack: 20, base: 6, start: '' } });
+    saveCfg({ ...state.cfg, start: '2026-12-22' });
+    assert.deepEqual(state.cfg.bases, []);
+    now = new Date(2026, 11, 27, 9, 0).getTime();
+    update();
+    chooseWeek('down');
+    assert.deepEqual(state.cfg.bases, [{ to: '2026-12-27', base: 6 }]);
+    saveCfg({ price: 7, perPack: 20, base: 99, start: '2026-12-22' });
+    assert.deepEqual(state.cfg.bases, [{ to: '2026-12-27', base: 6 }]);
+    assert.equal(weekNews(), 0);
+    now = new Date(2027, 0, 4, 9, 0).getTime();        // the Sunday of 3 January gone by
+    update();
+    const n = weekNews();
+    assert.ok(n > 0);
+    const before = exportJSON();
+    importJSON(before);
+    update();
+    assert.equal(weekNews(), n);
+    assert.deepEqual(state.cfg.bases, [{ to: '2026-12-27', base: 6 }]);
+    weekNewsSeen();
+    importJSON(exportJSON());
+    update();
+    assert.equal(weekNews(), 0);
+  } finally {
+    Date.now = realNow;
+  }
+});

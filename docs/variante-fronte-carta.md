@@ -5,6 +5,7 @@ Documento di progetto per Claude Code. Descrive una modifica al fronte delle car
 verificata come in "Verifica". Fatto lo stesso giorno anche il componente unico per il simbolo (`rarMark`, `rarGem`,
 blocco `.rmark` di `base.css`, misure da `--rm`: spazio 0,4, raggio 0,22, stella 1,58 volte il lato, alta quanto un
 rombo e centrata dove starebbe un rombo). Senza `title` sul simbolo della carta (l'app è per il telefono).
+Dal 30/12/2026 l'Epica non ha più 4 rombi ma una stella a 4 punte (vedi `decisioni.md`).
 
 ## Cosa cambia
 
@@ -102,7 +103,7 @@ Chrome/Edge headless su `npm run serve`, viewport 390×844 e 320×568:
 - le molecole più vicine all'angolo (Stirene, o-Toluidina, Acido cianidrico, Diacetile, Cresoli, Formaldeide);
 - Epica e Leggendaria inclinate (parallasse) nel carosello del dettaglio;
 - griglia della Collezione, carosello del dettaglio (anche il passaggio a una carta mancante), apertura di un
-  pacchetto, creazione con la polvere, carte nella sfida.
+  bustina, creazione con la polvere, carte nella sfida.
 
 Prove già fatte (pagina di prova fuori dal progetto, con le carte vere e la modifica applicata nel browser):
 `C:/Users/albet/AppData/Local/Temp/claude/s/573921106525/scratchpad/variante-b-epica.png` (una carta per rarità) e

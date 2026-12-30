@@ -11,6 +11,7 @@
 // reached before: going up and down again gives the small one. A Sunday that passes without a
 // choice gives the keep bonus, which follows the week actually smoked when that is higher; Sundays passed in a
 // row without a choice give only the biggest of their bonuses (g.skip). A week counts only if the game started before its Sunday.
+// The packs received without choosing add up in g.autoPacks until the user is told (ui/weekly.js).
 // g.maxBase = highest average ever had: going up from 0 is "starting" only if it was never above 0.
 import { HOUR, key, parse, nextKey } from './util.js';
 import { WEEK_BONUS, BIG, DOWN2_GAP, MAX_EXTRA, MAX_BASE } from './appsettings.js';
@@ -72,12 +73,22 @@ export function settleWeeks(g, now, w) {
     // Missed right after another missed Sunday: the run gives only its biggest bonus, so pay just what this one
     // adds to what the run already gave (also when the app was opened in between).
     const k = keepBonus(w.base, avg), ran = g.skip && g.skip.day === addDays(s, -7) ? g.skip.packs : 0;
-    g.extra = Math.min(MAX_EXTRA, g.extra + Math.max(0, k - ran));
+    unasked(g, () => { g.extra = Math.min(MAX_EXTRA, g.extra + Math.max(0, k - ran)); });
     g.skip = { day: s, packs: Math.max(k, ran) };
     g.week = s;
   }
   return null;
 }
+
+/** Extra packs given without a choice by `give`: what really arrived (MAX_EXTRA) is still to tell. */
+function unasked(g, give) {
+  const before = g.extra;
+  give();
+  if (g.extra > before) g.autoPacks = (g.autoPacks || 0) + g.extra - before;
+}
+
+/** The offer left on screen when its Sunday ended: "keep", to tell like a Sunday gone by. */
+export const autoKeep = (g, o) => unasked(g, () => { choose(g, o, 'keep'); });
 
 /** Apply a choice ('keep' | 'down' | 'down2' | 'up') to an offer. Returns the new average and the packs given. */
 export function choose(g, o, c) {

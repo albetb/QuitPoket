@@ -74,7 +74,7 @@ paths:
   impaginate fuori dallo schermo, e lì girano sul thread principale ridisegnando la pagina a ogni fotogramma. Nelle
   griglie il riflesso gira solo sulle carte visibili (`.lit`, `watchShine()` in `card.js`, da chiamare dopo ogni
   ricostruzione della griglia).
-- **Effetti grandi e brevi (l'esplosione del pacchetto, la Leggendaria): il collo di bottiglia è la scheda grafica, non
+- **Effetti grandi e brevi (l'esplosione della bustina, la Leggendaria): il collo di bottiglia è la scheda grafica, non
   il JS.** Copie di elementi ritagliate con `clip-path`, `filter: blur` su un elemento la cui opacity è animata (sfocato di
   nuovo a ogni fotogramma), gradienti e `box-shadow` grandi: li disegna lei a metà animazione, e la prima volta deve
   anche preparare i programmi per farlo (200–400 ms fermi su un PC, molto di più su un telefono). Si dipingono prima su

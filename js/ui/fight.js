@@ -171,7 +171,7 @@ const put = (slot, card, cls = '') => {
   aim(slot.firstElementChild, at);
 };
 
-/** Defence: the statistic attacked (null: none) lights up a little on every card of the battle (duel.css [data-hit]). */
+/** The statistic attacked (null: none) lights up a little on every card of the battle (duel.css [data-hit]). */
 const hit = k => { if (k) $('fight').dataset.hit = k; else delete $('fight').dataset.hit; };
 
 function nextTurn() {
@@ -466,6 +466,7 @@ function pickPile(key, k) {
   // Nothing can be tapped any more. The buttons still look like buttons: their glass goes in flight (.plain), and the
   // other cards leave the screen with theirs.
   el.classList.add('go');
+  fl?.el.querySelector(`.pl-s[data-stat="${k}"]`)?.classList.add('on'); // its glass stays in flight (duel.css .plain)
   move = { a: id, stat: k };
   if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
   else $('ftUndo').hidden = true; // the card is on its way: undo comes back with the next turn, or "Rifai il turno"
@@ -482,6 +483,7 @@ function pickPile(key, k) {
     const land = () => {
       el.remove();
       put($('ftMe'), faceUp(id), 'landed');
+      hit(k); // the glass on the attacked statistic, on both cards (the other's shows it once face up)
       $('ftHoleMe').classList.add('full');
       // Between two phones: say it aloud, then tap the mark the other says.
       if (cfg.pvp) {
@@ -557,6 +559,7 @@ function repick() {
   slot.querySelector('.ft-back').remove();
   const back = () => {
     slot.innerHTML = '';
+    hit(null);
     act.innerHTML = '';
     act.style.opacity = '';
     $('ftUndo').hidden = !cfg.pvp.moves.length;

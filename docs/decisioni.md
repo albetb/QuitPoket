@@ -7,6 +7,10 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 ## Prodotto
 
 - **Nome**: QuitPoket (manifest, titolo, nome sulla Home).
+- **"Bustine", non "pacchetti"** (30/12/2026): nei testi visibili i pacchetti di carte sono **bustine** in italiano,
+  **booster** in inglese e **sobres** in spagnolo, per non far pensare al pacchetto di sigarette. "Pacchetto" (in
+  inglese "pack") resta solo quando si parla di sigarette: prezzo, sigarette per pacchetto, benvenuto. Nel codice
+  i nomi restano "pack" (variabili, chiavi dei testi, classi CSS, file, l'indirizzo `#pacchetti`).
 - **Distribuzione**: PWA statica su GitHub Pages, si aggiorna da sola a ogni push su `main`. Niente artefatto Claude.
   Il service worker chiede prima la rete e usa la copia salvata solo offline: così la nuova versione arriva alla
   prima apertura. Partire dalla copia salvata sarebbe più veloce, ma ogni aggiornamento richiederebbe due aperture.
@@ -33,12 +37,12 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   fiori, che richiamano vita e benessere. **Niente rosso, arancione o rosa caldo**: l'accento
   sta sui pulsanti con cui si accetta e non deve confondersi col rosso di "cancella" (per questo via Pesca, Corallo e
   Rosa). **Niente colori simili a una rarità** (via Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
-  della Non comune), e niente menta piena (il verde dei pacchetti). Chi aveva un colore tolto torna al Turchese. Si salva
+  della Non comune), e niente menta piena (il verde delle bustine). Chi aveva un colore tolto torna al Turchese. Si salva
   sul telefono e va nel backup.
 
-## Timer e pacchetti
+## Timer e bustine
 
-- Senza fumare un pacchetto ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
+- Senza fumare una bustina ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
 - Ogni sigaretta allunga il timer, e **ogni sigaretta del giorno costa un po' più della precedente**: la i-esima
   costa 12 h / media × (½ + (i − ½) / media), ma **mai più di 12 h** (dal 23/12/2026; dal 21/12/2026 il tetto era 3 h). Con media 10 la 1ª costa
   40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6. Una giornata alla media costa 12 h
@@ -47,20 +51,20 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Così fumare meno rende di più e fumare di più pesa di più. Il costo dipende solo da quante sigarette ha il giorno,
   quindi vale anche per quelle aggiunte dal calendario: registrarle dopo, o tutte insieme, non fa risparmiare niente.
   La curva vale dal 20/12/2026: i giorni già addebitati non sono stati ricalcolati.
-- **Tetto di 12 h per pacchetto**: il timer di un pacchetto (6 h + la sua penalità) non supera mai 12 h; il tempo
+- **Tetto di 12 h per bustina**: il timer di una bustina (6 h + la sua penalità) non supera mai 12 h; il tempo
   già passato conta sempre (6 h, passa 1 h, +30 min → timer di 6 h 30, ne mancano 5 h 30). La penalità che non ci
-  sta passa ai pacchetti successivi, ognuno sempre entro le 12 h; oltre **4 pacchetti** di penalità (24 h) il resto
+  sta passa alle bustine successive, ognuna sempre entro le 12 h; oltre **4 bustine** di penalità (24 h) il resto
   non conta. Così registrare 10 sigarette insieme non dà mai un timer lunghissimo. Conseguenza voluta: arrivano
-  sempre almeno **2 pacchetti al giorno**; sopra la media un giorno pesante pesa sui pacchetti successivi, ma
+  sempre almeno **2 bustine al giorno**; sopra la media un giorno pesante pesa sulle bustine successive, ma
   fumare di più tutti i giorni non scende sotto 2 (il gioco premia lo scendere sotto la media).
-- La penalità in attesa per i pacchetti successivi non si mostra mai.
-- I giorni **prima di "Conta a partire dal"** non contano per i pacchetti: le sigarette aggiunte lì dal calendario
+- La penalità in attesa per le bustine successive non si mostra mai.
+- I giorni **prima di "Conta a partire dal"** non contano per le bustine: le sigarette aggiunte lì dal calendario
   non danno penalità, e spostare la data in avanti non restituisce penalità già date.
-- Massimo **4 pacchetti in attesa**: il timer si ferma, ma le sigarette fumate intanto contano comunque
-  (così non conviene tenere pacchetti chiusi per fumare "gratis"). I **pacchetti extra** (benvenuto e domenica)
+- Massimo **4 bustine in attesa**: il timer si ferma, ma le sigarette fumate intanto contano comunque
+  (così non conviene tenere bustine chiuse per fumare "gratis"). Le **bustine extra** (benvenuto e domenica)
   si contano a parte, senza limite, e non fermano il timer; si aprono prima quelli del timer.
 - Le penalità si applicano **quando la sigaretta viene registrata**, mai riscrivendo il passato:
-  i pacchetti già ottenuti non si perdono mai.
+  le bustine già ottenute non si perdono mai.
 - Un giorno senza registrazioni **vale zero sigarette** (dal 21/12/2026; prima valeva la media e costava 12 h:
   quelle penalità già date restano). Non c'è più il pulsante "giornata senza fumo".
   Un rimborso (una sigaretta cancellata) annulla prima le ultime sigarette del giorno e ognuna restituisce
@@ -80,7 +84,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - La media si sceglie **una volta sola**, al primo avvio (da 0 a 99, `MAX_BASE`), nella stessa card di prezzo, sigarette per
   pacchetto (al massimo 999, `MAX_PER_PACK`) e "Conta a partire dal". Dopo il primo avvio non compare più nelle impostazioni: si vede nel Tracker,
   in una pill nella casella "Media", sulla riga della scritta, a destra (solo il numero, es. "12"; la scritta "Media" si rimpicciolisce per farle spazio), tinta col colore della rarità della sua fascia:
-  0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. Toccandola si apre la tabella dei pacchetti
+  0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. Toccandola si apre la tabella delle bustine
   della domenica per ogni media: ogni riga ha sul lato sinistro un bordo spesso e arcuato del colore della sua fascia, e la riga della media attuale è tutta colorata.
 - **Ogni domenica** si apre una finestra che resta finché non si sceglie:
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
@@ -88,7 +92,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
     fuma 3 al giorno prende il premio di 3. Vale anche per la domenica passata senza scelta.
   - **Abbassa di 1**: premio grande. Offerta solo se la media della settimana è **strettamente minore di
     media + 1** e la media non è già 0.
-  - **Abbassa di 2**: i pacchetti della settimana una volta sola (premio piccolo della media di arrivo) più il
+  - **Abbassa di 2**: le bustine della settimana una volta sola (premio piccolo della media di arrivo) più il
     bonus di ogni passo, cioè 2 × il premio piccolo di quella media, solo se mai raggiunta. In tutto 5 volte il
     premio piccolo, non 6: è una domenica sola, non due. Es. da 10 a 8: 3 + 2×3 + 2×3 = 15; da 3 a 1: 6 + 2×5 + 2×6 = 28. Offerta solo se la media della settimana è **strettamente minore di media − 2**
     (`DOWN2_GAP`): con media 10 serve meno di 8, quindi solo da media 3 in su. Sta sopra "Abbassa di 1", che
@@ -100,10 +104,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   domenica: dalle 9 della domenica prima), o dalla data "Conta a partire dal", se è dopo. Le sigarette di oggi contano
   solo se registrate prima che il popup appaia; mentre è aperto i numeri non cambiano. Se il popup non è mai apparso, i 7 giorni finiscono alla mezzanotte
   tra domenica e lunedì. I giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
-- Premio piccolo per media: 0 → 8, 1 → 6, 2–3 → 5, 4–6 → 4, 7–10 → 3, 11–20 → 2, 21 e oltre → 1. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più pacchetti.
+- Premio piccolo per media: 0 → 8, 1 → 6, 2–3 → 5, 4–6 → 4, 7–10 → 3, 11–20 → 2, 21 e oltre → 1. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più bustine.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
-- Abbassare o alzare chiede conferma ("Sei sicuro?" con una frase sulle conseguenze); restare no. Il pulsante per
+- **Ogni scelta chiede conferma** ("Sei sicuro?" con una frase sulle conseguenze), anche "Resta" (dal 30/12/2026).
+  Alzando la media la conferma ha l'etichetta "Sconsigliato" (anche da 1 in su). Nelle scelte la media è testo normale (scartata la pill colorata del Tracker: lì non stava bene). Il pulsante per
   abbassare è tinto di verde con una freccia giù, quello per alzare tinto di rosso con una freccia su.
 - Passare da 1 a 0 e da 0 a 1 ha parole proprie. Da 1 a 0 il pulsante è "Smetti di fumare" e la conferma
   "Vuoi smettere di fumare?" con i benefici dello smettere: non una festa, ma la scelta più sensata sotto ogni
@@ -112,20 +117,35 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   fumare" / "Vuoi ricominciare a fumare?"; sopra c'è l'etichetta "Sconsigliato" e il testo dice in modo oggettivo
   che non porta nessun beneficio. Mai rimprovero né senso di colpa.
 - Se il popup è **ancora aperto a mezzanotte** tra domenica e lunedì, si chiude da solo e vale come "Resta": il premio
-  piccolo mostrato arriva subito (al massimo dopo 30 secondi, o quando si riapre l'app) e l'app porta alla tab Pacchetti.
+  piccolo mostrato arriva subito (al massimo dopo 30 secondi, o quando si riapre l'app) e l'app porta alla tab Bustine.
 - Se la domenica passa senza scelta e senza il popup aperto, il lunedì arriva da solo il premio piccolo. Più domeniche **di fila** senza
   scelta danno **un solo premio, il più grande** fra i loro (cambia con la settimana fumata), anche se l'app è stata
   aperta in mezzo: per ognuna si aggiunge solo quanto supera quello già dato (`game.skip`). Una scelta chiude la serie.
-- I premi vanno nei **pacchetti extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e
+- **Avviso della scelta automatica** (dal 30/12/2026): quando le bustine arrivano senza scegliere (domenica passata, o
+  popup lasciato aperto fino a mezzanotte), alla prima occasione un popup dice che la media resta quella e quante
+  bustine sono arrivate davvero (il totale, se le domeniche sono più di una; con il tetto `MAX_EXTRA`). Si conta in
+  `game.autoPacks` e sparisce quando si preme il pulsante, che porta alla tab Bustine: ricaricando o importando un
+  backup non torna. Se non è arrivato niente non appare. Ordine: festa, avviso, scelta della domenica, eventi. I
+  salvataggi di prima non hanno il campo: nessun avviso per domeniche già passate e pagate.
+- I premi vanno nelle **bustine extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e
   battaglie: oltre si perdono). La polvere arriva al massimo a 99999 (`MAX_DUST`). Nessun avviso: al massimo il
-  numero (riquadro degli extra nella tab Pacchetti, polvere nella Collezione) diventa rosso. Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
-  tab Pacchetti, senza messaggi: i pacchetti appena ricevuti sono subito lì da aprire. Lo stesso per
-  il "Grazie!" delle feste (`gotPacks` in `main.js`). Alzare la media non dà pacchetti e non sposta.
+  numero rosso (riquadro degli extra nella tab Bustine) o tutta rossa la pill della polvere (Collezione). Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
+  tab Bustine, senza messaggi: le bustine appena ricevute sono subito lì da aprire. Lo stesso per
+  il "Grazie!" delle feste (`gotPacks` in `main.js`). Alzare la media non dà bustine e non sposta.
 - I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
 - Se la media dichiarata all'inizio è 0 non c'è una spesa da confrontare: il risparmio è una **simulazione** di chi
   fuma 10 sigarette al giorno (`SIM_CIGS`), meno quelle registrate. L'etichetta diventa "Risparmio su 10 al giorno" e
   in alto a destra della casella c'è un "?" che apre un popup con la spiegazione e un campo per cambiare il numero
   (numeri interi da 0 a 99, `SIM_MIN`/`SIM_MAX`, `cfg.sim`; con 0 il risparmio resta a 0 €). 10 è arbitrario, ma rende facile fare il conto per 20.
+- **Colore di un giorno** (calendario, barre degli ultimi 7 giorni, cerchio): da verde (0 sigarette) a rosso (la media).
+  **Sopra la media** è sempre lo stesso rosso scuro, quello delle statistiche a 5 (`--lv5`), di quanto la si superi.
+- **I giorni passati non si ricolorano** quando la media cambia: ognuno ha il colore della media di quel giorno, anche se
+  corretto dopo (`cfg.bases`, come `cfg.prices`; la domenica della scelta usa già la media nuova). Per i dati di prima
+  vale la media in vigore al primo cambio.
+- **Sopra la media il cerchio** attorno al pulsante ha un secondo giro rosso scuro, sopra il primo (che resta rosso),
+  dalla media al doppio; oltre resta pieno. Con media 0 è pieno dalla prima sigaretta. Ha un bordo sottile del colore
+  del fondo, perché i due rossi si distinguano.
+- **Oggi** nel calendario è sotto un vetro, lo stesso delle statistiche in battaglia (senza sottolineatura).
 - Il **calendario** mostra settimane intere: la prima e l'ultima riga sono completate con i giorni del mese prima e di
   quello dopo, semitrasparenti ma con il loro colore, e si toccano come gli altri (i giorni futuri restano non toccabili).
 - Il riquadro "Media" del Tracker è la media degli **ultimi 7 giorni** (gli stessi del grafico), non del mese.
@@ -137,55 +157,55 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 ## Feste
 
 - A **Natale, Pasqua, Ferragosto e Halloween**, chi apre l'app quel giorno o nei **2 giorni dopo** riceve un popup
-  di auguri (testo diverso per ogni festa) con **10 pacchetti extra**, una volta per festa (l'anno dopo di nuovo).
+  di auguri (testo diverso per ogni festa) con **10 bustine extra**, una volta per festa (l'anno dopo di nuovo).
   Se passano anche i 2 giorni dopo senza aprire l'app, il regalo non arriva più.
-- Il popup resta finché non si preme "Grazie!", che dà i pacchetti. Se è anche domenica, prima la festa, poi la
+- Il popup resta finché non si preme "Grazie!", che dà le bustine. Se è anche domenica, prima la festa, poi la
   scelta della domenica (Pasqua lo è sempre).
 
 ## Eventi speciali
 
-- Un evento regala **pacchetti extra e/o polvere** a chi apre l'app tra il giorno `from` e il giorno `to` (compresi,
+- Un evento regala **bustine extra e/o polvere** a chi apre l'app tra il giorno `from` e il giorno `to` (compresi,
   fino alla mezzanotte di `to`), **una volta per evento**. Gli eventi sono una lista in `appsettings.js` (`EVENTS`):
   per crearne uno si aggiunge una riga con un `id` nuovo (mai riusarlo: segna l'evento come preso, `game.events`) e
   i due testi `event.<id>.title` e `event.<id>.text` nelle tre lingue.
 - Un evento può chiedere di aver fatto qualcosa nell'app (`need`, una condizione in `NEEDS` di `events.js`): il
   popup appare appena la condizione è vera, entro i giorni dell'evento. Senza `need` vale per tutti.
-- Il popup ha il titolo e il testo dell'evento e, sopra, un disegno per ogni premio (pacchetti, polvere) con la
-  quantità. Resta finché non si preme "Grazie!", che dà i premi. Con dei pacchetti porta alla tab Pacchetti e
+- Il popup ha il titolo e il testo dell'evento e, sopra, un disegno per ogni premio (bustine, polvere) con la
+  quantità. Resta finché non si preme "Grazie!", che dà i premi. Con delle bustine porta alla tab Bustine e
   non mostra messaggi, come le feste; con solo polvere resta dov'è.
-- Ordine: gli eventi non appaiono prima della fine del primo avvio (spiegazione della tab Pacchetti vista) e
+- Ordine: gli eventi non appaiono prima della fine del primo avvio (spiegazione della tab Bustine vista) e
   aspettano la festa e la scelta della domenica. Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
 - Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, a mezzanotte).
   Il popup già aperto resta e il regalo si può prendere; dopo quell'ora non ne compaiono di nuovi.
 - Evento in corso: **"La sfida è aperta!"** (`friend-duel`), dal 24/12/2026 al 31/12/2026 compreso (fino a
-  mezzanotte), 1 pacchetto, per tutti: annuncia la sfida e invita a leggere il testo sullo schermo mentre si gioca.
+  mezzanotte), 1 bustina, per tutti: annuncia la sfida e invita a leggere il testo sullo schermo mentre si gioca.
 - Un evento passato si toglie dalla lista, insieme ai suoi testi, e il suo `id` va in `PAST_EVENTS` (`appsettings.js`):
   non si riusa mai, e un test lo controlla.
 - Eventi passati (tolti dall'app):
-  - **"Grazie per i tuoi test!"** (`test-thanks`): solo il 22/12/2026, 3 pacchetti e 25 polvere.
-  - **"Stiamo aggiornando l'app"** (`update-sorry`): 23/12/2026 fino alle 17:00, 1 pacchetto, con le scuse per i disagi.
+  - **"Grazie per i tuoi test!"** (`test-thanks`): solo il 22/12/2026, 3 bustine e 25 polvere.
+  - **"Stiamo aggiornando l'app"** (`update-sorry`): 23/12/2026 fino alle 17:00, 1 bustina, con le scuse per i disagi.
 
 ## Benvenuto e primo avvio
 
 1. Al primo avvio si aprono le impostazioni (prezzo e media vuoti e obbligatori) con sopra un pop-up di benvenuto.
    Non si chiudono finché non si salva (o non si importa un backup).
-2. Il primo salvataggio crea il gioco con **5 pacchetti di benvenuto**, come pacchetti extra (il timer parte
-   subito), e porta alla tab Pacchetti.
-3. Alla prima visita della tab Pacchetti un pop-up spiega carte e pacchetti.
-4. L'**ultima carta del quinto pacchetto** aperto è sempre Leggendaria. È nascosto all'utente.
-5. Se all'apertura del **quarto pacchetto** l'utente non ha ancora nessuna Epica e il pacchetto non ne contiene,
+2. Il primo salvataggio crea il gioco con **5 bustine di benvenuto**, come bustine extra (il timer parte
+   subito), e porta alla tab Bustine.
+3. Alla prima visita della tab Bustine un pop-up spiega carte e bustine.
+4. L'**ultima carta della quinta bustina** aperta è sempre Leggendaria. È nascosto all'utente.
+5. Se all'apertura del **quarta bustina** l'utente non ha ancora nessuna Epica e la bustina non ne contiene,
    la sua **quinta carta è Epica**. Anche questo è nascosto all'utente.
 
 ## Carte e rarità
 
 - 111 carte = le 111 sostanze della lista FDA HPHC (93 del 2012 + 18 di aprile 2026).
-- 5 carte per pacchetto. Pull rate per posizione:
+- 5 carte per bustina. Pull rate per posizione:
   - carte 1–3: sempre Comune;
   - carta 4: Leggendaria 0,2% · Epica 1% · Rara 5% · resto Non comune;
   - carta 5: Leggendaria 1% · Epica 10% · resto Rara.
   Le carte si rivelano dalla meno rara alla più rara.
-- **Leggendaria garantita dopo 100 pacchetti**: il 100° pacchetto di fila senza Leggendaria ne ha una come 5ª carta.
-  Il conteggio riparte da ogni Leggendaria trovata in un pacchetto (anche quella del benvenuto), non da quelle
+- **Leggendaria garantita dopo 100 bustine**: la 100ª bustina di fila senza Leggendaria ne ha una come 5ª carta.
+  Il conteggio riparte da ogni Leggendaria trovata in una bustina (anche quella del benvenuto), non da quelle
   create con la polvere. Non si mostra all'utente. Le partite già in corso iniziano a contare dal 21/12/2026.
 - Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **29 / 29 / 28 / 20 / 5**,
   assegnate per classifica di pericolosità (somma delle 5 statistiche). A pari punteggio vince chi ha più punti
@@ -193,9 +213,16 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   cambiato rarità). Chi ha già una carta la tiene con la rarità nuova; la polvere già ricevuta non cambia. Correzioni a mano possibili dalla colonna
   `rarita` del foglio; per ora solo l'Ammoniaca, fissata a Rara: con le statistiche 0–5 sarebbe diventata
   Epica al posto dell'Ossido di propilene (24/12/2026: la scala nuova non cambia la rarità di nessuna carta).
-- Simulazione: l'album si completa in circa 400 pacchetti con la polvere (≈4,5 mesi a 3 al giorno), circa 970 senza.
+- **Simbolo della rarità**: Comune, Non comune e Rara hanno 1, 2 e 3 rombi; l'**Epica** una sola **stella a 4 punte**
+  (dal 30/12/2026; prima 4 rombi) e la Leggendaria una stella a 5 punte, ognuna nel colore della sua rarità
+  (`rarMark`/`rarGem` in `card.js`). Una sola e non quattro: sulla carta piccola quattro stelline si impastavano.
+- Simulazione: l'album si completa in circa 400 bustine con la polvere (≈4,5 mesi a 3 al giorno), circa 970 senza.
 
 ## Polvere
+
+- Il numero si vede solo nella Collezione, in una **pill viola** (`--dust`) in alto a destra, al posto che nel Tracker ha
+  l'ingranaggio (stesso centro, stesso bordo destro; dal 30/12/2026, prima stava nel riquadro dei progressi, che ora è
+  su una riga: conto e barra). Al limite la pill diventa rossa. Toccandola si apre la spiegazione.
 
 - Ogni doppione diventa polvere, polvere unica: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
@@ -232,18 +259,18 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   da 60 (i boss). Con le statistiche fino a 6 erano 24/40/60/80: quelle nuove, una ogni 15, danno lo stesso colore al 93% dei mazzi.
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
-- 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 pacchetto extra** alla prima vittoria di ognuna;
-  l'ultima (il boss del giorno, a turno tra tre) dà 1 pacchetto al giorno al massimo. Sono gli unici pacchetti che non
+- 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 bustina extra** alla prima vittoria di ognuna;
+  l'ultima (il boss del giorno, a turno tra tre) dà 1 bustina al giorno al massimo. Sono le uniche bustine che non
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
 - **La tab Sfida è disattivata (grigia) finché non si hanno 8 carte diverse**, così non ci si entra prima di aver
-  aperto i pacchetti di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
+  aperto le bustine di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia (la Griglia: i
   fumetti compaiono finché non la si gioca fino alla fine una volta).
 - **Il cambio di regole** (Mano di 3): chi aveva già vinto la prima battaglia, la prima volta che torna nella tab
   Sfida, trova un messaggio (una volta sola) che spiega che le regole sono cambiate e propone di rigiocare la prima
-  battaglia, il tutorial nuovo, per **un pacchetto in più** ("Gioca" apre la Griglia, "Più tardi" chiude). Il
-  pacchetto della Griglia torna disponibile per loro una volta sola, che accettino o no; chi non l'aveva mai vinta
-  ha solo il suo pacchetto della prima vittoria, come sempre.
+  battaglia, il tutorial nuovo, per **una bustina in più** ("Gioca" apre la Griglia, "Più tardi" chiude). La
+  bustina della Griglia torna disponibile per loro una volta sola, che accettino o no; chi non l'aveva mai vinta
+  ha solo la sua bustina della prima vittoria, come sempre.
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
   nessun premio, sbloccata dalla prima vittoria contro il computer. Ha le regole della Mano di 3: ogni carta in mano ha
   una forma (cerchio, triangolo, quadrato) che si dice a voce. Chi difende vede la carta dell'altro solo dopo aver
@@ -263,10 +290,26 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 
 ## Interfaccia
 
-- **Quattro tab**: Tracker, Pacchetti (badge teal con i pacchetti da aprire: non rosso, tenere pacchetti da parte non è un allarme), Collezione (punto per le carte nuove), Sfida.
+- **Schermata di avvio** (dal 30/12/2026): un telo verde con l'icona al centro, il reticolo di esagoni e il nome
+  nell'etichetta storta dei titoli; con il tema scuro il verde è notturno. Quando l'app è pronta il telo sale e il suo
+  bordo storto diventa la fascia verde in alto. **Non allunga mai l'avvio**: nessuna attesa minima, i tocchi passano già
+  mentre esce, e il Tracker si scopre appena è usabile, senza aspettare le carte. I popup (benvenuto, festa, domenica,
+  eventi) si aprono dopo. Sparisce sempre, anche con un errore (o dopo 8 s se non parte niente). Scartate: la bustina
+  che viene incontro, il reticolo di grafene che si attraversa: belle, ma staccate dalla schermata del telefono.
+  - **Android** (`background_color` del manifest): il verde della fascia, `#17c98a`. Il manifest ha un colore solo, senza
+    tema scuro: il bianco di prima lampeggiava a chi usa il tema scuro, il verde va bene con tutti e due ed è lo stesso
+    della barra in alto. Il primo fotogramma del telo è identico (verde piatto, icona a 128 px), poi si anima.
+  - **iPhone**: 11 immagini in `icons/start/` (una per misura di schermo, ogni telefono scarica solo la sua), con lo
+    stesso fotogramma: senza, iOS mostra il bianco. Le fa `node tools/start-images.mjs`, da rilanciare se cambia la
+    schermata o esce un iPhone di un'altra misura (fino ad allora lì resta il bianco). Una serie sola per chiaro e
+    scuro: il tema si sceglie nell'app, e iOS conosce solo quello del telefono. Non vanno in `APP` di `sw.js`.
+- **Quattro tab**: Tracker, Bustine (badge teal con le bustine da aprire: non rosso, tenere bustine da parte non è un allarme), Collezione (punto per le carte nuove), Sfida.
+- **Pulsanti in basso solo con l'icona** (dal 30/12/2026; il nome resta per i lettori di schermo): quello selezionato
+  è nel colore d'accento (`--accent2`) con l'interno dell'icona pieno dello stesso colore al 65% (le parti da riempire
+  hanno la classe `tf` in `index.html`). Alla pressione l'icona si stringe e rimbalza. La barra è alta 58px (`--navh`).
 - **Tab disattivate finché sono vuote** (grigie; toccandole non succede niente, senza avvisi, e un link diretto riporta al Tracker):
   la **Collezione** fino alla prima carta, la **Sfida** fino a 8 carte diverse (vedi sopra).
-- L'app salta da sola sulla tab Pacchetti all'apertura **solo se è arrivato un pacchetto nuovo** dall'ultima volta
+- L'app salta da sola sulla tab Bustine all'apertura **solo se è arrivata una bustina nuova** dall'ultima volta
   che la tab è stata vista (non a ogni apertura: registrare una sigaretta deve restare immediato).
 - Ingranaggio delle impostazioni **solo nella tab Tracker**.
 - **I pannelli dal basso si chiudono trascinando la maniglia in giù**: il pannello segue il dito e lo sfondo
@@ -274,30 +317,30 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   si chiude, altrimenti torna su. Solo dalla maniglia (il contenuto scorre), e non nelle impostazioni del primo avvio.
 - Come in un'app nativa, **tenendo premuto non si seleziona il testo** (né si apre il menu di iOS); nei campi da
   compilare invece sì.
-- **Tracker**: riga sottile con il timer; pacchetto piccolo grigio se non ce ne sono, verde se ce ne sono,
+- **Tracker**: riga sottile con il timer; bustina piccola grigia se non ce ne sono, verde se ce ne sono,
   numero sopra solo da 2 in su (teal come il badge della tab). Al tocco del pulsante grande appare "+x min" rosso (senza pill, solo ombra).
   Sotto il pulsante, una riga centrata (si sposta a sinistra solo se non ci sta accanto al pulsante Annulla, che
   resta al suo posto): vuota finché non c'è nessuna sigaretta, poi "Ultima: 5 min fa" (minuti senza zero davanti).
   Per 2,6 s mostra solo i messaggi del tracker: "Registrata alle 14:32" e "Annullata". **Mai la parola
   "sigaretta" nei testi visibili sullo schermo principale**: chi sta smettendo non deve leggerla, e chi è
-  vicino nemmeno (privacy). Nessun messaggio per impostazioni salvate, pacchetti o polvere ricevuti.
-- **Pacchetti**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
-  orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono pacchetti extra, un piccolo riquadro
+  vicino nemmeno (privacy). Nessun messaggio per impostazioni salvate, bustine o polvere ricevuti.
+- **Bustine**: la pagina non scorre mai, su nessuno schermo. Contatore a destra del timer: 4 quadratini in
+  orizzontale sopra "N da aprire" (N conta anche gli extra); se ci sono bustine extra, un piccolo riquadro
   del colore d'accento (rosso quando sono al massimo) con il loro numero a sinistra dei quadratini.
-  Senza pacchetti da aprire, se lo schermo è troppo basso per il pacchetto grigio (a riposo), questo non viene
-  tagliato: resta intero e fluttua davanti alla card del timer, sopra di lui.
-  **Il pacchetto esplode, non si strappa**: al tocco si gonfia, trema e si rompe in schegge irregolari, con la
+  Senza bustine da aprire, se lo schermo è troppo basso per la bustina grigia (a riposo), questa non viene
+  tagliata: resta intera e fluttua davanti alla card del timer, sopra di lei.
+  **La bustina esplode, non si strappa**: al tocco si gonfia, trema e si rompe in schegge irregolari, con la
   luce nelle fessure (mai linee disegnate sopra; circa 0,6 s), poi vola in
   schegge e la prima carta esce dall'esplosione.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
-  Con **almeno 10 pacchetti da aprire**, sotto il pacchetto c'è "Apri 10 pacchetti" (`OPEN_MANY`): i 10 pacchetti
-  esplodono uno dopo l'altro, sempre più in fretta (una pila, circa 1,5 s), poi le 50 carte si girano di fila ("Pacchetto 2 di 10 · Carta
-  3 di 5"). Ogni pacchetto conta da solo per le garanzie (benvenuto, Leggendaria dopo 100). Il riepilogo ha una riga
-  da 5 carte per pacchetto, con le carte nuove di ciascuno, e scorre; i pulsanti restano sotto.
+  Con **almeno 10 bustine da aprire**, sotto la bustina c'è "Aprle 10 bustine" (`OPEN_MANY`): le 10 bustine
+  esplodono una dopo l'altra, sempre più in fretta (una pila, circa 1,5 s), poi le 50 carte si girano di fila ("Bustina 2 di 10 · Carta
+  3 di 5"). Ogni bustina conta da sola per le garanzie (benvenuto, Leggendaria dopo 100). Il riepilogo ha una riga
+  da 5 carte per bustina, con le carte nuove di ciascuna, e scorre; i pulsanti restano sotto.
   **Tenendo premuta la carta** le carte si girano e passano da sole alla massima velocità (una Leggendaria aspetta
   comunque la sua carica, e poi resta circa 2 s da guardare) fino al riepilogo, che resta lì: serve un altro tocco. Nessun testo lo spiega.
-  Il pulsante info (probabilità) in alto **svanisce gradualmente** quando si apre un pacchetto e ricompare allo stesso
-  modo quando si torna al pacchetto da aprire (dopo il riepilogo).
+  Il pulsante info (probabilità) in alto **svanisce gradualmente** quando si apre una bustina e ricompare allo stesso
+  modo quando si torna alla bustina da aprire (dopo il riepilogo).
   Una **Leggendaria** non si gira subito: al tocco lo schermo si fa buio, la carta si solleva e le scintille vengono
   risucchiate; a tre battiti il retro si rompe in schegge con la luce d'oro nelle fessure (in tutto circa 1,8 s, tocchi ignorati), poi lampo, il retro va in
   frantumi e la carta piomba al suo posto. Dietro restano dei raggi d'oro che girano finché non si passa avanti.
@@ -346,13 +389,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Colore d'accento**: turchese di partenza (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; il turchese
   non deve somigliare a nessun colore di rarità (per questo la Rara è blu: prima era dello stesso turchese). Gli altri
-  8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde dei pacchetti resta il suo.
+  8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
   sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, rinomina il mazzo, "i"
   del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;
   ogni posto sceglie solo la misura. I pulsanti turchesi usano la stessa sfumatura (`--accent-hi`,
   `--accent` al 45%, `--accent2`).
-- **Pallini** (pacchetti da aprire nella tab e nel Tracker, carte nuove, "NUOVA", spunte del mazzo e dei nemici battuti):
+- **Pallini** (bustine da aprire nella tab e nel Tracker, carte nuove, "NUOVA", spunte del mazzo e dei nemici battuti):
   un semplice pallino in tinta unita, senza bordo bianco, sfumatura né ombra, col testo centrato in altezza.
 - **Statistiche sulla carta** (dal 24/12/2026; prima erano barrette sotto le icone, alte meno di 3 px nella mano):
   cinque **quadrati**, sempre tutti e cinque e ognuno al suo posto, così dalla posizione si vede anche che cosa manca.
@@ -410,17 +453,17 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; quando
   si gira per mostrare il retro **l'ombra si gira con lei** (si stringe fino a una striscia a metà giro e torna); le
   carte non trovate scorrono come prima, senza effetti. Mentre una carta si gira, un altro tocco su di lei non fa nulla.
-- **Pacchetto da aprire** (tab Pacchetti): ondeggia sopra la sua ombra; premuto e trascinato **non si apre**, segue
-  il dito inclinandosi secondo dove lo si è preso (`drag.js`) e lasciato torna al suo posto con un piccolo rimbalzo.
-  Un tocco lo apre.
-- **Carta da girare** (pacchetti e creazione con la polvere): ondeggia sopra la sua ombra come le carte in battaglia
-  e fa un piccolo salto mentre si gira. **Aprendo un pacchetto** entra da sinistra come le carte in battaglia e,
+- **Bustina da aprire** (tab Bustine): ondeggia sopra la sua ombra; premuta e trascinata **non si apre**, segue
+  il dito inclinandosi secondo dove la si è presa (`drag.js`) e lasciata torna al suo posto con un piccolo rimbalzo.
+  Un tocco la apre.
+- **Carta da girare** (bustine e creazione con la polvere): ondeggia sopra la sua ombra come le carte in battaglia
+  e fa un piccolo salto mentre si gira. **Aprendo una bustina** entra da sinistra come le carte in battaglia e,
   toccata dopo averla vista, viene presa e **va via a destra** (passa sopra la carta dopo, che entra sotto di lei);
-  anche l'ultima, mentre arriva il riassunto. **Nella creazione** sale dal basso, come se uscisse dal pacchetto. In tutti i giri di carta (collezione, pacchetti,
+  anche l'ultima, mentre arriva il riassunto. **Nella creazione** sale dal basso, come se uscisse dalla bustina. In tutti i giri di carta (collezione, bustine,
   creazione, la carta dell'altro in battaglia) **l'ombra si gira con la carta** (`turnShade` in `flight.js`).
-- **Creare una carta con la polvere** apre una schermata intera, come l'apertura di un pacchetto: prima la carta
+- **Creare una carta con la polvere** apre una schermata intera, come l'apertura di una bustina: prima la carta
   coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta
-  si gira al tocco con gli stessi effetti dei pacchetti (carica della Leggendaria, alone e scintille di Epiche e
+  si gira al tocco con gli stessi effetti delle bustine (carica della Leggendaria, alone e scintille di Epiche e
   Leggendarie), poi un tocco chiude. Nella griglia non c'è più il segno ✦ sulle carte che si possono creare.
 - **Statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il

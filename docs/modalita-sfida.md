@@ -57,14 +57,14 @@ Partono da Top Quartetto (si confronta una statistica, il valore più alto prend
   - vince subito chi prende tutte le carte dell'avversario (mazzo e mano);
   - altrimenti la partita dura al massimo **20 turni** (`HAND_TURNS`), e vince chi ha **più carte in tutto** (mazzo più mano), anche se il 20° turno finisce pari;
   - se dopo 20 turni le carte sono tante quante c'è lo **spareggio**: vince **chi vince il turno successivo** (i pareggi lo allungano).
-- **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Pacchetti e Collezione (la barra in basso passa a 4 colonne).
-- Per giocare servono **almeno 8 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola non succede niente (nessun avviso), e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto i pacchetti di benvenuto.
+- **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Bustine e Collezione (la barra in basso passa a 4 colonne).
+- Per giocare servono **almeno 8 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola non succede niente (nessun avviso), e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto le bustine di benvenuto.
 - Alla fine dei 20 turni le carte nel **piatto non contano** per nessuno.
 - **Lingue diverse**: due telefoni in lingue diverse possono sfidarsi. Il QR contiene solo numeri e ognuno vede le carte nella propria lingua.
 - **Statistiche giocabili: le 5 della carta** (cancro, polmoni, cuore, riproduzione, dipendenza), senza il totale, e solo quelle sopra 0 (le carte tutte a zero: solo Cancro, con valore 0).
 - **Mazzo libero**: 8 carte diverse della propria collezione, senza limiti di rarità.
 - **Mazzi mescolati** a inizio partita (tra due telefoni con il seme comune): nessuno sa quale carta esce.
-- **Nessuna ricompensa nella sfida tra due giocatori**: è solo per divertimento (niente polvere né pacchetti, così non si può giocare contro se stessi con due telefoni per accumularli). I premi ci sono solo contro il computer (vedi sotto).
+- **Nessuna ricompensa nella sfida tra due giocatori**: è solo per divertimento (niente polvere né bustine, così non si può giocare contro se stessi con due telefoni per accumularli). I premi ci sono solo contro il computer (vedi sotto).
 - La sfida tra due giocatori è **bloccata finché non si vince la prima battaglia contro il computer** (vedi "Sblocco").
 
 ## Battaglie contro il computer
@@ -74,26 +74,26 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
 ### Le 10 battaglie
 
 - **10 battaglie di difficoltà crescente**, da giocare in ordine: la successiva si sblocca vincendo la precedente. Una battaglia persa si può rigiocare subito, quante volte si vuole.
-- **Premio: 1 pacchetto** la prima volta che si vince ognuna (10 pacchetti in tutto).
+- **Premio: 1 bustina** la prima volta che si vince ognuna (10 bustine in tutto).
 - Le battaglie già vinte (dalla 1 alla 9) **restano giocabili**, ma senza premio.
-- **L'ultima battaglia si può rivincere ogni giorno**: dopo averla vinta la prima volta, vincerla di nuovo dà **1 pacchetto al giorno al massimo**. Il giorno si azzera a mezzanotte (ora locale, come il resto dell'app). Le vittorie successive nello stesso giorno non danno niente.
-- I pacchetti premio sono **pacchetti extra** (`game.extra`, come quelli della domenica e delle feste): fuori dal limite di 4, non fermano il timer.
-- **Il cambio di regole** (23/12/2026): chi aveva già vinto la prima battaglia (`duel.won` > 0 nei giochi di prima) ha `duel.redo`: la Griglia torna a dare il suo pacchetto, una volta sola (`rewardState` la dà come `'first'`, `winBattle` toglie `redo` senza toccare `won`). La prima volta che apre la tab dopo il cambio, un messaggio (`redoDlg`, `seen.redo`, una volta sola) spiega che le regole sono cambiate e che rigiocando la prima battaglia riceve un altro pacchetto: "Gioca" apre il foglio della Griglia (senza mazzo, quello chiede di crearne uno), "Più tardi" chiude e il pacchetto resta lì. Alla fine della battaglia rivinta non compare "sbloccato" (non si apre niente di nuovo).
+- **L'ultima battaglia si può rivincere ogni giorno**: dopo averla vinta la prima volta, vincerla di nuovo dà **1 bustina al giorno al massimo**. Il giorno si azzera a mezzanotte (ora locale, come il resto dell'app). Le vittorie successive nello stesso giorno non danno niente.
+- Le bustine premio sono **bustine extra** (`game.extra`, come quelle della domenica e delle feste): fuori dal limite di 4, non fermano il timer.
+- **Il cambio di regole** (23/12/2026): chi aveva già vinto la prima battaglia (`duel.won` > 0 nei giochi di prima) ha `duel.redo`: la Griglia torna a dare la sua bustina, una volta sola (`rewardState` la dà come `'first'`, `winBattle` toglie `redo` senza toccare `won`). La prima volta che apre la tab dopo il cambio, un messaggio (`redoDlg`, `seen.redo`, una volta sola) spiega che le regole sono cambiate e che rigiocando la prima battaglia riceve un'altra bustina: "Gioca" apre il foglio della Griglia (senza mazzo, quello chiede di crearne uno), "Più tardi" chiude e la bustina resta lì. Alla fine della battaglia rivinta non compare "sbloccato" (non si apre niente di nuovo).
 
 ### Nella lista delle battaglie
 
 - **Ordine**: in alto le battaglie sbloccate, dalla più difficile alla più facile (così la più difficile, alla fine il boss, è sempre in cima senza scorrere); sotto una linea quelle ancora bloccate, dalla prossima da sbloccare all'ultima. La linea c'è solo se ci sono tutti e due i gruppi.
-- Accanto al pulsante di ogni battaglia che **deve ancora dare il premio** c'è il simbolo di un **pacchetto** (lo stesso disegno dei pacchetti dell'app, in piccolo).
+- Accanto al pulsante di ogni battaglia che **deve ancora dare il premio** c'è il simbolo di una **bustina** (lo stesso disegno delle bustine dell'app, in piccolo).
 - Le battaglie già vinte non hanno il simbolo; quelle ancora bloccate hanno un lucchetto.
-- **Ultima battaglia, premio del giorno già preso**: al posto del pacchetto colorato c'è un **pacchetto grigio** con un **timer circolare** (tipo spinner, come quello dei pacchetti in arrivo) che si riempie fino a mezzanotte, senza numeri sopra (le ore che mancano sono solo nel title). A mezzanotte torna il pacchetto colorato.
-- **Prima di combattere il boss, con il premio di oggi già preso**: nel riquadro del premio c'è il tempo che manca a mezzanotte, solo nell'unità più grande e arrotondato per difetto: "5H" da un'ora in su, "59M" sotto l'ora, e "1M" anche nell'ultimo minuto, mai i secondi (`leftUnit` in `util.js`). Si aggiorna ogni 30 secondi finché il riquadro è aperto (non serve che sia preciso); dopo mezzanotte torna il pacchetto.
+- **Ultima battaglia, premio del giorno già preso**: al posto della bustina colorata c'è una **bustina grigia** con un **timer circolare** (tipo spinner, come quello delle bustine in arrivo) che si riempie fino a mezzanotte, senza numeri sopra (le ore che mancano sono solo nel title). A mezzanotte torna la bustina colorata.
+- **Prima di combattere il boss, con il premio di oggi già preso**: nel riquadro del premio c'è il tempo che manca a mezzanotte, solo nell'unità più grande e arrotondato per difetto: "5H" da un'ora in su, "59M" sotto l'ora, e "1M" anche nell'ultimo minuto, mai i secondi (`leftUnit` in `util.js`). Si aggiorna ogni 30 secondi finché il riquadro è aperto (non serve che sia preciso); dopo mezzanotte torna la bustina.
 - **Senza mazzi**, nello stesso riquadro a sinistra c'è comunque il riquadro del mazzo, grigio, con "Nessun mazzo"; il pulsante a destra è "Crea mazzo" (corto, per stare su una riga anche a 320px).
 - Il **nome del nemico** in quel riquadro sta sempre su una riga: se non ci sta, il carattere si rimpicciolisce (fino a 15px).
 - In battaglia, **accanto al punteggio**, il nome del nemico non si taglia con i puntini: se intero non ci sta, si usa la sua forma corta (`enemy.<id>.short`: il titolo per i boss, "Lord"; il nome della famiglia senza articolo e senza aggettivo, "Metalli", "Famiglia N"), e se non ci sta neanche quella il carattere si rimpicciolisce (fino a 11px). Nei messaggi e altrove resta intero.
 
 ### Mazzi dei nemici
 
-- **Mazzi fissi, scritti a mano da noi** (in `js/enemies.js`, non generati), uno per battaglia, di difficoltà crescente. La prima ha solo carte deboli, così si vince con le carte dei pacchetti di benvenuto.
+- **Mazzi fissi, scritti a mano da noi** (in `js/enemies.js`, non generati), uno per battaglia, di difficoltà crescente. La prima ha solo carte deboli, così si vince con le carte delle bustine di benvenuto.
 - **Battaglia finale: tre mazzi** di potenza più o meno uguale. Ognuno ha **3 Leggendarie e 5 tra Epiche e Rare**: deve essere difficile da battere.
 - Ogni giorno la battaglia finale usa **uno dei tre boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
   - Il boss dipende **solo dalla data del calendario**: tutti quelli che giocano nello stesso giorno trovano lo stesso boss, e ricaricare l'app o perdere e rigiocare non lo cambia.
@@ -142,7 +142,7 @@ Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app
 
 ### Difficoltà
 
-Vittorie del giocatore per battaglia, dalla simulazione con le regole di adesso: in [variante-mano.md](variante-mano.md#il-computer). In breve: le prime tre sono quasi regalate (servono a imparare e a ricevere i primi pacchetti), poi la percentuale scende fino ai boss, difficili anche con le carte migliori, come voluto. Con le sole Comuni e Non comuni la salita è ripida: da tenere d'occhio provando.
+Vittorie del giocatore per battaglia, dalla simulazione con le regole di adesso: in [variante-mano.md](variante-mano.md#il-computer). In breve: le prime tre sono quasi regalate (servono a imparare e a ricevere le prime bustine), poi la percentuale scende fino ai boss, difficili anche con le carte migliori, come voluto. Con le sole Comuni e Non comuni la salita è ripida: da tenere d'occhio provando.
 
 ### Il turno contro il computer
 
@@ -154,7 +154,7 @@ Vittorie del giocatore per battaglia, dalla simulazione con le regole di adesso:
 
 ## Primo ingresso e spiegazioni
 
-Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna nello stato che è stata vista).
+Come per la tab Bustine, ogni spiegazione compare **una volta sola** (si segna nello stato che è stata vista).
 
 1. **Prima apertura della tab Sfida**: un pop-up spiega le battaglie e porta a creare il primo mazzo. Non parla del numero di carte: la tab si apre solo con 8 carte diverse (prima è disattivata), quindi chi la apre le ha già, e il contatore dell'editor mostra quante ne servono.
 2. **Prima apertura dell'editor del mazzo**: una breve spiegazione: stai scegliendo le carte che porti in battaglia; le carte che vinci valgono solo durante la partita e restano sempre tue; puoi salvare fino a 4 mazzi.
@@ -170,11 +170,11 @@ Come per la tab Pacchetti, ogni spiegazione compare **una volta sola** (si segna
 ## Fine partita
 
 - **Schermata di vittoria**: titolo dorato con raggi lenti e coriandoli, "Hai battuto <nemico>", il **tabellone**
-  (carte tue e del nemico, una barra divisa tra i due colori, i turni), il **premio** in un riquadro (il pacchetto,
-  "+1 pacchetto!", pulsante Pacchetti) e, alla prima vittoria, la pillola della battaglia sbloccata. Niente medaglie
+  (carte tue e del nemico, una barra divisa tra i due colori, i turni), il **premio** in un riquadro (la bustina,
+  "+1 bustina!", pulsante Bustine) e, alla prima vittoria, la pillola della battaglia sbloccata. Niente medaglie
   o altri disegni sopra il titolo.
-- Se il premio non c'è, lo stesso riquadro col pacchetto grigio e una spunta, "Già preso", e la frase dipende dal
-  motivo: **il boss** ("Premio di oggi": un pacchetto al giorno, torna domani), **le altre battaglie** (nessuna frase: solo
+- Se il premio non c'è, lo stesso riquadro con la bustina grigia e una spunta, "Già preso", e la frase dipende dal
+  motivo: **il boss** ("Premio di oggi": una bustina al giorno, torna domani), **le altre battaglie** (nessuna frase: solo
   "Già preso"). Un solo pulsante, Battaglie. Nella sfida tra due
   giocatori una riga dice che non ci sono premi.
 - **Schermata di sconfitta** che non fa sentire in colpa: titolo argento, "Questa volta ha vinto <nemico>", lo stesso
@@ -281,9 +281,9 @@ Ogni telefono è in uno di due ruoli: **attacco** o **difesa**. Le forme si vedo
 
 ### Grafica
 
-- Deve essere curata: animazioni brevi e fluide, nello stile delle animazioni già presenti (apertura dei pacchetti, carica della Leggendaria).
+- Deve essere curata: animazioni brevi e fluide, nello stile delle animazioni già presenti (apertura delle bustine, carica della Leggendaria).
 - Le carte entrano dai lati, galleggiano sopra la loro ombra e volano nel mazzo di chi vince: vedi [decisioni.md](decisioni.md#sfida) e `js/ui/flight.js`.
-- Come nella tab Pacchetti, la schermata di partita **non deve scorrere**: altezze in `dvh`, la carta si adatta allo spazio.
+- Come nella tab Bustine, la schermata di partita **non deve scorrere**: altezze in `dvh`, la carta si adatta allo spazio.
 
 ## Requisiti di determinismo
 
@@ -321,7 +321,7 @@ Tutti e due i telefoni devono eseguire **la stessa logica sugli stessi dati**. Q
 
 1. Logica di gioco pura, con test sul determinismo: due simulazioni con gli stessi input devono dare lo stesso stato.
 2. Tab Sfida e mazzi: preparazione, salvataggio (fino a 4), con le carte della collezione; spiegazioni del primo ingresso; pulsante della sfida tra due giocatori disattivato ("Prossimamente").
-3. Battaglie contro il computer: mazzi dei nemici (anche i tre finali) e strategie dei 10 livelli (puri, testati), lista delle battaglie con pacchetti e timer, schermata di partita, tutorial, vittoria e premi.
+3. Battaglie contro il computer: mazzi dei nemici (anche i tre finali) e strategie dei 10 livelli (puri, testati), lista delle battaglie con bustine e timer, schermata di partita, tutorial, vittoria e premi.
 4. Logica pura della sfida tra due giocatori, con test: ruoli A e B, seme comune, codifica e lettura dei dati del QR (con la versione del protocollo), codice di controllo, annullamento, rivincita.
 5. Schermata della partita tra due telefoni, generazione e lettura del QR con la fotocamera, messaggi di errore, pop-up della prima volta, testi in it/en/es.
 6. La "Mano di 3" (23/12/2026), prima contro il computer e poi tra due telefoni, al posto delle regole di una carta alla volta: [variante-mano.md](variante-mano.md).

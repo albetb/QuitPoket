@@ -105,6 +105,10 @@ export default {
   'week.sure.quit': 'Es la elección más sensata en todos los aspectos. A los 20 minutos sin fumar bajan el pulso y la presión, a las 12 horas el monóxido de carbono en la sangre vuelve a la normalidad. En pocas semanas mejoran la respiración y la circulación, al cabo de un año el riesgo de infarto se reduce a la mitad. Y el dinero de los cigarrillos se queda contigo.\n\nTu media pasa a 0: desde ahora cada cigarrillo retrasa más la llegada de los sobres. Podrás cambiarla solo el domingo que viene.',
   'week.sure.start': 'Empezar a fumar no aporta ningún beneficio, en ningún aspecto: ni para la salud, ni para la respiración, ni para el bolsillo.\n\nTu media pasa a {n} y esta semana no hay sobres extra.',
   'week.sure.restart': 'Volver a fumar no aporta ningún beneficio, en ningún aspecto: ni para la salud, ni para la respiración, ni para el bolsillo.\n\nTu media pasa a {n} y esta semana no hay sobres extra.',
+  'week.sure.keep': { one: 'Tu media sigue en {base} y recibes ahora {n} sobre extra. Solo podrás cambiarla el próximo domingo.', other: 'Tu media sigue en {base} y recibes ahora {n} sobres extra. Solo podrás cambiarla el próximo domingo.' },
+  'week.auto.title': 'Premio del domingo',
+  'week.auto.text': { one: 'El domingo pasó sin elegir: tu media sigue en {base} y has recibido {n} sobre extra.', other: 'El domingo pasó sin elegir: tu media sigue en {base} y has recibido {n} sobres extra.' },
+  'week.auto.ok': 'Vale',
   'week.yes': 'Sí, confirmar',
   'week.back': 'Atrás',
   'tracker.basePillLabel': 'Tu media: {n} cigarrillos al día. Ver los sobres del domingo',
@@ -256,7 +260,6 @@ export default {
   'duel.pvp': 'Desafía a un amigo',
   'duel.pvpLocked': 'Gana la primera batalla para desbloquearlo',
   'duel.pvpNoDeck': 'Crea un mazo para jugar',
-  'duel.pvpHint': 'Dos teléfonos, en la misma habitación',
   'duel.pvpResume': 'Partida en curso: toca para seguir',
 
   'deck.title': 'Mazo {n}',

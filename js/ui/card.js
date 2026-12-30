@@ -21,20 +21,23 @@ export const ICONS = {
 };
 
 /* ---- the rarity's symbol: the only place it is drawn (style: the .rmark block of base.css) ---- */
-// One diamond per level; the Legendary (top level) is a single rounded star with a light facet. Its colour is --rc:
+// One diamond per level up to the Rare; the Epic is a single star with four points and the Legendary (top level) one
+// with five, both rounded and with a light facet. Its colour is --rc:
 // a card sets it already, elsewhere the symbol sets it on itself.
-const LEGEND = RARITIES.length - 1;
+const LEGEND = RARITIES.length - 1, EPIC = LEGEND - 1;
 const star = (attrs = '') => `<svg class="rm-star" viewBox="0 0 24 24" aria-hidden="true"${attrs}><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/></svg>`;
+// Deep hollows between its points: at 10px it must not pass for the five-pointed one.
+const star4 = (attrs = '') => `<svg class="rm-star" viewBox="0 0 24 24" aria-hidden="true"${attrs}><path d="M12 2.6 14.7 9.3 21.4 12 14.7 14.7 12 21.4 9.3 14.7 2.6 12 9.3 9.3Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2" stroke-linejoin="round"/><path d="M12 2.6 9.3 9.3 2.6 12 9.3 14.7 12 21.4Z" fill="#fff" opacity=".28"/></svg>`;
 const rc = r => ` style="--rc:${RARITIES[r].color}"`;
 
 /** The whole symbol of rarity r, in its box (.rmark). cls: classes added (the place's size, --rm). own: false inside
  *  a card, which gives the colour already (one inline style less on every card of a grid). */
 export const rarMark = (r, { cls = '', own = true } = {}) =>
-  `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${r === LEGEND ? star() : '<i></i>'.repeat(r + 1)}</span>`;
+  `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${r === LEGEND ? star() : r === EPIC ? star4() : '<i></i>'.repeat(r + 1)}</span>`;
 
-/** One piece of the symbol: a diamond in the rarity's colour, or (star) the star of the Legendary. For the filters
- *  (a diamond for every rarity: star false) and the deck's gems (one per card). */
-export const rarGem = (r, { star: s = true } = {}) => r === LEGEND && s ? star(rc(r)) : `<i class="rgem"${rc(r)}></i>`;
+/** One piece of the symbol: a diamond in the rarity's colour, or the star of the Epic or of the Legendary. For the
+ *  filters and the deck's gems (one per card). */
+export const rarGem = r => r === LEGEND ? star(rc(r)) : r === EPIC ? star4(rc(r)) : `<i class="rgem"${rc(r)}></i>`;
 
 const pad3 = n => String(n).padStart(3, '0');
 
@@ -91,7 +94,9 @@ if (typeof document !== 'undefined') {
     + paint('', '#2b1d12') + paint(':root[data-mode=dark] ', '#fff')
     + `@media (prefers-color-scheme:dark){${paint(':root:not([data-mode=light]) ', '#fff')}}`
     + values.map(v => `.st.v${v}::before{color:var(--lv${v});background-size:100% 100%,100% calc(${n(v * STEP - GAP)}% + 1px)}`).join('');
-  document.head.insertAdjacentHTML('beforeend', `<style>${css}${hexRules()}</style>`);
+  // At the end of the body, not in the head: the stylesheets are in the body (index.html, after the start screen), and
+  // these rules must come after card.css, whose `mask` and `background` shorthands would reset their images.
+  document.body.insertAdjacentHTML('beforeend', `<style>${css}${hexRules()}</style>`);
 }
 
 /** The hexagons of the Rare and Epic panels (card.css, --hexes), in the rarity's colour as base.css gives it (read

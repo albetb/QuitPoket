@@ -80,7 +80,7 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
   "admin" si può usare per giocare. Lo stato del gioco non cambia struttura: niente `GAME_VERSION` da alzare.
   - Con la variante accesa la potenza dei mazzi nella tab e nel foglio prima della battaglia è calcolata sulle 8 carte
     che si giocano (nell'editor resta sulle 10: si scelgono ancora 10 carte).
-- **Progressi e premi**: **gli stessi della modalità attuale** (`duel.won`, un pacchetto alla prima vittoria di ogni
+- **Progressi e premi**: **gli stessi della modalità attuale** (`duel.won`, una bustina alla prima vittoria di ogni
   battaglia, il boss una volta al giorno). Le battaglie già sbloccate restano sbloccate; quelle nuove si giocano con la
   variante e danno gli stessi premi. Quando la variante sostituirà la modalità attuale, nessuno perde niente.
 - **Sfida tra due telefoni**: per ora **resta sulla modalità normale**, anche con il mazzo "admin". La variante a due
@@ -153,7 +153,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
 - **Ogni carta ha una posizione obiettivo** e ci va con un **lerp** a ogni fotogramma
   (`pos += (obiettivo - pos) * min(1, velocità * dt)`), così tutti gli spostamenti sono morbidi e si possono
   interrompere a metà. In LootisLife la velocità della mano è 12 e quella di una carta trascinata è 18; qui la
-  carta trascinata va a 26 (`TUNE.follow` in `drag.js`, la stessa del pacchetto) dal 24/12/2026: con 18 restava più
+  carta trascinata va a 26 (`TUNE.follow` in `drag.js`, la stessa della bustina) dal 24/12/2026: con 18 restava più
   indietro rispetto al dito (a 1000 px/s circa 55 px invece di 38).
 - **Riordinare la mano**: si trascina una carta lungo la mano. Il posto in cui sta per entrare si calcola dalla x del
   dito (`compute_insert_index`: il posto di cui il dito è nella metà sinistra). Le altre si spostano e lasciano un varco
@@ -192,7 +192,7 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   gli slot sono nascosti e la pila prende tutto lo spazio sotto il messaggio ("Scegli una statistica").
   - Ogni statistica è un **pulsante**, grande esattamente quanto il quadrato della carta: **un tocco sceglie carta e
     statistica insieme**. Lo dice solo una **lastrina di vetro** trasparente intorno al
-    quadrato (la stessa della statistica attaccata in difesa), leggera apposta; il dito ha un po' di spazio in più intorno.
+    quadrato (la stessa della statistica attaccata), leggera apposta; il dito ha un po' di spazio in più intorno.
     Le statistiche a 0 sono spente, senza vetro (una carta tutta a 0 gioca Cancro, come ora).
   - La pila **sale dal basso**, una carta dopo l'altra; parte due fotogrammi dopo essere stata disegnata (il primo è
     lungo, e un'animazione già partita ne saltava l'inizio: sembrava uno scatto). Toccata una statistica, il volo
@@ -200,8 +200,8 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
     **quasi dritta** (un arco appena accennato e una piccola inclinazione, con la testa verso dove va: la curva del volo
     dalla mano qui sembrava innaturale; fino al 24/12/2026 si inclinava dalla parte opposta, e sembrava entrare nello
     slot sgommando). **I pulsanti non si vedono sparire** (dal 24/12/2026): la carta della pila e quella nello slot hanno
-    le stesse misure, e l'unica differenza, il vetro dei pulsanti, sparisce in un fotogramma a metà del volo, dove la carta va più veloce
-    (`.plain`). Le altre carte escono con il loro vetro. Prima i riquadri sparivano al tocco e a metà volo le statistiche cambiavano misura,
+    le stesse misure, e l'unica differenza, il vetro dei pulsanti non scelti, sparisce in un fotogramma a metà del volo, dove la carta va più veloce
+    (`.plain`). Il pulsante scelto tiene il suo vetro, che resta nello slot. Le altre carte escono con il loro vetro. Prima i riquadri sparivano al tocco e a metà volo le statistiche cambiavano misura,
     mentre le altre **scendono sotto lo schermo**. Ognuna resta al suo posto nell'ordine della pila: quelle davanti
     alla carta scelta le passano davanti mentre cadono (portarla davanti di colpo sembrava un salto). Gli slot tornano
     e sotto c'è la **barra stile Persona** della statistica scelta, fissata dov'è: "Tocca per continuare" compare sotto
@@ -245,11 +245,13 @@ ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si sollev
   ("Il Gruppo 1 sceglie", poi "Scegli una carta") arriva la sua **barra rossa** con la statistica e il valore, come
   nella modalità normale, in alto nello spazio dei pulsanti; la mano sta in fondo, sotto la barra. Scegli una carta: **appena arriva nello slot parte il confronto**,
   senza conferma e senza poterci ripensare.
-  - **La statistica attaccata si evidenzia** su tutte le carte della battaglia (dal 24/12/2026), in modo leggero: una
+  - **La statistica attaccata si evidenzia** su tutte le carte della battaglia, in difesa (dal 24/12/2026) e in attacco
+    (dal 30/12/2026; la carta dell'altro la mostra solo quando è girata), in modo leggero: una
     lastrina di vetro trasparente intorno al suo quadrato; le altre restano come sono. Il vetro è dipinto (velo, bordo
     lucido, riflesso, ombra), senza `backdrop-filter`: sfocherebbe il simbolo e peserebbe durante i voli. Sta su `#fight` (`data-hit`, `hit()` in `fight.js`) e non
     sulle carte, perché la carta giocata viene ridisegnata nello slot e copiata nel volo verso il mazzo, e deve restare
-    uguale; si spegne al turno dopo, quando non c'è più nessuna carta.
+    uguale; si spegne al turno dopo, quando non c'è più nessuna carta (e se tra due telefoni si riprende la carta
+    dallo slot o si annulla il turno).
   - **Il valore sopra ogni carta**: con 3 carte affiancate le icone e i numeri delle statistiche sono troppo piccoli,
     quindi sopra ogni carta della mano compare un **numero grande**: il suo valore nella statistica scelta
     dall'attaccante (con l'icona di quella statistica). È un'etichetta che sta sopra la carta, non dentro:
@@ -325,7 +327,7 @@ Fatto il 23/12/2026 (non ancora in un commit al momento di scrivere):
 - la Mano di 3 è il gioco base contro il computer, con i mazzi da 8;
 - le fasce della potenza sono 24/40/60/80 (15/30/45/60 dal 24/12/2026, con le statistiche 0–5);
 - il tutorial è la prima battaglia;
-- il messaggio e il pacchetto in più per chi aveva già vinto la Griglia;
+- il messaggio e la bustina in più per chi aveva già vinto la Griglia;
 - "Sfida un amico" mostrava "Prossimamente", tranne per il mazzo "admin" (tolto il 24/12/2026: ora è aperta a tutti).
 
 I dettagli sono in [modalita-sfida.md](modalita-sfida.md).

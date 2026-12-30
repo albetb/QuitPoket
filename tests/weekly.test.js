@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame } from '../js/packs.js';
 import { WELCOME_PACKS, BIG } from '../js/appsettings.js';
-import { bonus, bonusRows, weekAvg, offer, settleWeeks, choose, sundayOf } from '../js/weekly.js';
+import { bonus, bonusRows, weekAvg, offer, settleWeeks, choose, autoKeep, sundayOf } from '../js/weekly.js';
 import { HOUR, key, parse, nextKey } from '../js/util.js';
 import { world, close } from './world.js';
 
@@ -147,4 +147,39 @@ test('sunday bonus: Sundays missed in a row give only the biggest of their bonus
   const f = g.extra;
   settleWeeks(g, am('2027-02-01'), { ...wk, countIn: daily(() => 10) });
   assert.equal(g.extra, f + bonus(10));
+});
+
+test('automatic bonus: what arrives without a choice adds up, to be told once', () => {
+  const w = world(10); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);
+  const wk = { base: 10, startK: '2026-12-22', countIn: daily(() => 0) };
+  assert.equal(g.autoPacks, undefined);
+  settleWeeks(g, am('2027-01-11'), wk);                      // three Sundays missed in a row: one bonus
+  assert.equal(g.autoPacks, bonus(10));
+  delete g.autoPacks;                                        // told
+  settleWeeks(g, am('2027-01-11'), wk);
+  settleWeeks(g, am('2027-01-18'), wk);                      // same run, nothing more to give: nothing to tell
+  assert.equal(g.autoPacks, undefined);
+});
+
+test('automatic bonus: only what really arrives under MAX_EXTRA is told', async () => {
+  const { MAX_EXTRA } = await import('../js/appsettings.js');
+  const w = world(10); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);
+  g.extra = MAX_EXTRA - 1;
+  settleWeeks(g, am('2027-01-04'), { base: 10, startK: '2026-12-22', countIn: daily(() => 0) });
+  assert.equal(g.autoPacks, 1);
+});
+
+test('automatic bonus: a save from before, with a run of missed Sundays, has nothing to tell', () => {
+  const w = world(10); const g = newGame(new Date(2026, 11, 22, 9).getTime(), w.ctx);
+  g.week = '2027-01-03'; g.skip = { day: '2027-01-03', packs: bonus(10) };
+  settleWeeks(g, am('2027-01-05'), { base: 10, startK: '2026-12-22', countIn: daily(() => 0) });
+  assert.equal(g.autoPacks, undefined);
+});
+
+test('automatic bonus: the offer left on screen is told too', () => {
+  const g = { extra: 3, minBase: 10, week: '2026-12-20' };
+  autoKeep(g, offer(SUN, 10, 10, 2));
+  assert.equal(g.autoPacks, bonus(10));
+  assert.equal(g.extra, 3 + bonus(10));
+  assert.equal(g.week, SUN);
 });

@@ -1,5 +1,5 @@
 /* Theme, surfaces, buttons, sheets and navigation shared by every view. */
-:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:68px;--banh:100px;
+:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:58px;--banh:100px;
   /* The packs' green (packs, card backs, the pack counters): its own colours, they do not follow the accent */
   --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;
   /* The five values of a statistic (the squares on the cards, the bars), from yellow to crimson: each one apart from
@@ -95,7 +95,8 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 .popin p b{color:var(--ink)}
 .popin>.btn{margin-top:8px}
 .popin .row{margin-top:8px}
-.topbtns{display:flex;gap:8px;align-items:center}
+/* as tall as a round button, so what is in it (also the dust alone) has the same centre in every tab */
+.topbtns{display:flex;gap:8px;align-items:center;min-height:46px}
 /* The info button of the packs tab fades out while a pack is opened (js/ui/packs.js) and back in afterwards. */
 #openRates{transition:opacity .35s ease,transform .35s cubic-bezier(.3,.7,.3,1),visibility 0s}
 body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .35s ease,visibility 0s .35s}
@@ -212,20 +213,25 @@ html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:10
 /* will-change: a layer of its own, so a slow page under it (the collection's grid) never takes it away for a frame. */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;will-change:transform;transition:transform .35s cubic-bezier(.3,.7,.3,1);display:flex;justify-content:center;padding:0 16px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px var(--sh)}
 .tabs nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px;height:var(--navh)}
-.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-weight:800;font-size:13px;position:relative}
+.tabs a{display:flex;align-items:center;justify-content:center;color:var(--mute);text-decoration:none;position:relative}
+/* Icons only: the name stays for screen readers, out of sight. */
+.tabs a>span[data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The tab in use: in the accent, the inside of its icon (.tf, index.html) filled with the same colour at 65%. A press
+   makes the icon dip and spring back (main.js). */
 .tabs a[aria-current=page]{color:var(--accent2)}
-.tabs a svg{width:26px;height:26px}
+.tabs a svg{width:30px;height:30px}
+.tabs a[aria-current=page] .tf{fill:currentColor;fill-opacity:.65}
 .tabs a[aria-disabled=true]{opacity:.4}
 /* Slides down out of the screen while a pack is being opened (js/ui/packs.js), and back up afterwards. */
 body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
-@media (max-width:360px){.tabs{padding:0 6px env(safe-area-inset-bottom)}.tabs a{font-size:12px}}
-.tabs .badge.dot{--bh:12px;width:12px;padding:0;font-size:0;top:10px;left:calc(50% + 10px)}
+@media (max-width:360px){.tabs{padding:0 6px env(safe-area-inset-bottom)}}
+.tabs .badge.dot{--bh:12px;width:12px;padding:0;font-size:0;top:9px;left:calc(50% + 11px)}
 /* Every badge (packs to open, "new" cards) is a plain dot of the accent: no ring, no shadow. Each place sets only its
    height (--bh), font size and side padding. The text is centred on its capitals and digits, not on the line of the
    font (which leaves them a little high): text-box where the browser has it, else a slightly taller line. */
 .tabs .badge,.pk-n,.new-dot{box-sizing:border-box;min-width:var(--bh);height:var(--bh);border-radius:99px;background:var(--accent);color:#fff;font-family:Nunito,sans-serif;font-weight:900;line-height:calc(var(--bh) + .05em);text-align:center;white-space:nowrap}
 @supports (text-box:trim-both cap alphabetic){.tabs .badge,.pk-n,.new-dot{text-box:trim-both cap alphabetic;padding-block:calc((var(--bh) - 1cap) / 2)}}
-.tabs .badge{--bh:20px;position:absolute;top:8px;left:calc(50% + 6px);padding-inline:6px;font-size:12px}
+.tabs .badge{--bh:20px;position:absolute;top:5px;left:calc(50% + 7px);padding-inline:6px;font-size:12px}
 #setTitle{text-transform:none}
 .f input:disabled{opacity:.6;pointer-events:none}
 .wk-opts{display:flex;flex-direction:column;gap:10px;margin-top:8px}

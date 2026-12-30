@@ -1,24 +1,28 @@
 /* Collezione: progress, filters, the card grid, the card detail carousel and the statistics sheet. */
 
 /* ---- album ---- */
-.album-head{padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.album-head{padding:12px 18px;margin-bottom:12px;display:flex;gap:16px;align-items:center}
 .album-head .num{font-size:30px;font-weight:900}
 /* the whole collection: the count of your cards takes the accent, the total stays muted */
 .album-head .num.full{color:var(--accent2)}
 .album-head .num small{font-size:16px;color:var(--mute);font-weight:800}
-.album-head .pk-bar{grid-column:1/-1}
-.dust{display:flex;align-items:center;gap:6px;font:900 20px Nunito,sans-serif;color:#8b5cf6}
-.dust svg{width:22px;height:22px}
-.dust.max span{color:var(--bad)}
+.album-head .pk-bar{flex:1}
+/* The dust: a violet pill in the banner, where the settings button is in the tracker (red at the limit). */
+.dust{position:relative;display:flex;align-items:center;gap:5px;height:40px;padding:0 14px 0 11px;border-radius:99px;font:900 18px Nunito,sans-serif;color:#fff;background:var(--dust);box-shadow:0 4px 12px color-mix(in srgb,var(--dust) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.3);text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.dust::after{content:"";position:absolute;inset:-3px 0}
+.dust svg{width:20px;height:20px}
+.dust.max{background:var(--bad);box-shadow:0 4px 12px color-mix(in srgb,var(--bad) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.3)}
 /* Filters (ui/filters.js), in the collection and in the deck editor: one row, the tick ("Ottenute", "Nel mazzo"; round) and
    the Rarità and Effetti buttons, raised as .btn. Chosen: the accent's ring on its tint (as a chosen deck). A button
    with something chosen shows the symbols, side by side 2px apart; when they do not fit they come closer, the right
    one over the left, each with a thin edge in the button's colour (--fbg) that parts it from the one under it.
    z-index 3: over the badges of the cards under it (.new-dot, .dk-check, z-index 2), and over them its open menu. */
-.fbar{position:relative;z-index:3;display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px;--rm:11px}
-.fb{display:flex;align-items:center;justify-content:center;min-width:0;height:44px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap;transition:background-color .2s,box-shadow .2s}
+.fbar{position:relative;z-index:3;display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px;--rm:11px}
+.fb{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap;transition:background-color .2s,box-shadow .2s}
 .fb.on{--fbg:color-mix(in srgb,var(--accent) 11%,var(--card));background:var(--fbg);color:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 22%,transparent)}
 .fb[data-f=on]{padding:0}
+/* the touch area is 44px tall: 3px more above and below, over the empty room between the rows */
+.fb::after{content:"";position:absolute;inset:-3px 0}.fb[data-f=on]::after{inset:-3px}
 .fb svg{flex:none;width:20px;height:20px}
 .fbar .rm-star{filter:none}
 .flabel{overflow:hidden;text-overflow:ellipsis}
@@ -30,8 +34,8 @@
    As wide as its longest name, with the same room right of it as left of the symbols. Chosen: the whole row in a box
    of the accent's tint with a thin edge; its corners follow the menu's (20px less the 6px padding), and the gap
    keeps the boxes of two rows in a row apart. */
-.fmenu{position:absolute;top:52px;width:max-content;max-width:calc(100% - 52px);display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:6px;border-radius:20px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:30% 0;animation:fmenu .22s cubic-bezier(.3,.7,.3,1.2)}
-.fmenu.rar{left:52px}
+.fmenu{position:absolute;top:46px;width:max-content;max-width:calc(100% - 46px);display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:6px;border-radius:20px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:30% 0;animation:fmenu .22s cubic-bezier(.3,.7,.3,1.2)}
+.fmenu.rar{left:46px}
 .fmenu.stat{right:0;transform-origin:70% 0}
 @keyframes fmenu{from{opacity:0;transform:translateY(-6px) scale(.94)}}
 .fmi{display:flex;align-items:center;gap:11px;width:100%;height:40px;padding:0 10px;border-radius:14px;font-weight:800;font-size:15px;color:var(--ink);text-align:left;transition:background-color .15s,box-shadow .15s}

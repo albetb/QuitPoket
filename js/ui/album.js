@@ -34,6 +34,7 @@ export function render() {
   $('alBar').style.width = own / catalog.length * 100 + '%';
   $('alDust').lastChild.textContent = ' ' + g.dust;
   $('alDust').classList.toggle('max', g.dust >= MAX_DUST);
+  $('alDust').setAttribute('aria-label', `${t('album.dust')}: ${g.dust}`);
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;

@@ -1,6 +1,6 @@
 # QuitPoket
 
-Un contatore di sigarette che diventa una collezione di carte: **meno fumi, più pacchetti ricevi**.
+Un contatore di sigarette che diventa una collezione di carte: **meno fumi, più bustine ricevi**.
 Ogni carta è una delle 111 sostanze dannose che FDA ha individuato nel tabacco e nel suo fumo:
 davanti si riconosce, dietro si impara cos'è e cosa fa al corpo.
 
@@ -9,8 +9,8 @@ davanti si riconosce, dietro si impara cos'è e cosa fa al corpo.
 - **Tracker**: un tocco sul pulsante grande registra una sigaretta. Mostra quanto risparmi rispetto alla tua media,
   gli ultimi 7 giorni e un calendario che colora ogni giorno dal verde al rosso. I giorni non registrati valgono la
   media finché non li correggi o li segni senza fumo.
-- **Pacchetti**: senza fumare ne arriva uno ogni 6 ore; ogni sigaretta allunga l'attesa del prossimo.
-  Ogni pacchetto contiene 5 carte, che si girano una alla volta.
+- **Bustine**: senza fumare ne arriva una ogni 6 ore; ogni sigaretta allunga l'attesa della prossima.
+  Ogni bustina contiene 5 carte, che si girano una alla volta.
 - **Collezione**: l'album delle 111 carte, con filtri (possedute, rarità, organo colpito). I doppioni diventano
   polvere, con cui si creano le carte mancanti.
 
@@ -24,7 +24,7 @@ L'app è una PWA statica pubblicata con GitHub Pages (Settings → Pages → Dep
 1. Apri l'indirizzo di GitHub Pages con il browser del telefono.
 2. Menu → **Aggiungi a schermata Home**: si installa come app "QuitPoket" e funziona anche offline.
 3. Al primo avvio inserisci prezzo del pacchetto, sigarette per pacchetto e media giornaliera: dopo il salvataggio
-   arrivano 5 pacchetti di benvenuto.
+   arrivano 5 bustine di benvenuto.
 
 Ogni push su `main` aggiorna il sito in 1–2 minuti (stato nella tab **Actions** del repo). L'app installata prende la
 versione nuova alla prima apertura con internet.
@@ -50,12 +50,12 @@ alla sua lista `APP`, altrimenti i telefoni restano sulla versione vecchia.
 
 | Cartella / file | Cosa c'è |
 | --- | --- |
-| `js/packs.js` | Motore del timer dei pacchetti (puro, testato) |
+| `js/packs.js` | Motore del timer delle bustine (puro, testato) |
 | `js/cards.js` | Rarità, pull rate, doppioni e polvere |
 | `js/stats.js` | Conteggi, giorni stimati, risparmio |
 | `js/store.js` | Stato, salvataggio nel browser, backup JSON, eliminazione dati |
 | `js/actions.js` | Ogni modifica ai dati passa da qui, così il timer è sempre aggiornato |
-| `js/ui/` | Le viste: tracker, pacchetti, collezione, impostazioni, carta |
+| `js/ui/` | Le viste: tracker, bustine, collezione, impostazioni, carta |
 | `js/i18n.js` | Lingua, `t()` per i testi, traduzione dell'HTML statico |
 | `locales/it.js` | **Tutti i testi dell'interfaccia**, in italiano (la lingua di riferimento) |
 | `data/sostanze.tsv` | **Il foglio** delle 111 sostanze (si apre con Excel o Google Sheets) |
@@ -64,6 +64,7 @@ alla sua lista `APP`, altrimenti i telefoni restano sulla versione vecchia.
 | `tools/build-cards.mjs` | Calcola statistiche e rarità dal foglio |
 | `tools/fetch-molecules.mjs` | Scarica da PubChem la struttura di ogni sostanza (per numero CAS) |
 | `tools/i18n.mjs` | Conta il testo da tradurre, controlla le traduzioni, prepara una lingua nuova |
+| `tools/start-images.mjs` | Disegna le schermate di avvio per iPhone (`icons/start/`) da quella dell'app; da rilanciare se cambia o se esce un iPhone di un'altra misura |
 | `tools/perf.mjs` | Prova in Chrome le animazioni e le schermate pesanti e dice quali sono più lente dell'ultimo commit ([docs/prestazioni.md](docs/prestazioni.md)) |
 | `fonti/` | Elenchi ufficiali IARC e CLP usati per verificare il foglio |
 | `docs/decisioni.md` | Regole del gioco e decisioni di prodotto |

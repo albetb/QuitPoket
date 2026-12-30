@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 QuitPoket: PWA in italiano per contare le sigarette, che diventa una collezione di carte (le 111 sostanze FDA del fumo):
-meno fumi, più pacchetti ricevi. Tutte le decisioni di gioco e di prodotto sono in [docs/decisioni.md](docs/decisioni.md):
+meno fumi, più bustine ricevi. Tutte le decisioni di gioco e di prodotto sono in [docs/decisioni.md](docs/decisioni.md):
 leggile prima di cambiare regole, testi o interfaccia. Le regole del foglio delle sostanze sono nel [README](README.md).
 Tutte le animazioni, cosa ricontrollare e quelle da fare: [docs/animazioni.md](docs/animazioni.md).
 
@@ -27,12 +27,12 @@ delle feste, impostazioni predefinite): si cambiano lì, non nei moduli, e la re
 **Il motore del timer (`packs.js`) è puro** e testato in Node: lavora su un oggetto `game` e un `ctx`
 (`charge(dayKey, now)`, `media`). Non ricalcola la storia: tiene in `game.charged` cosa è già stato addebitato a ogni sigaretta di ogni
 giorno e a ogni `tick` addebita o rimborsa solo la differenza (`reconcile`). È questo che garantisce che le penalità
-valgano dal momento della registrazione e che i pacchetti ottenuti non si perdano. `tick` avanza giorno per giorno
+valgano dal momento della registrazione e che le bustine ottenute non si perdano. `tick` avanza giorno per giorno
 (ogni giorno è addebitato com'era alla sua mezzanotte). `stats.js` fornisce `dayCharge`/`dayVal` (un giorno non
 registrato vale zero; prima di "Conta a partire dal" è fuori dal conteggio).
 **Premio della domenica (`weekly.js`, puro)**: la media (`cfg.base`) si sceglie solo al primo avvio e poi cambia
-solo con la scelta della domenica; i premi vanno in `game.extra`, pacchetti extra fuori dal limite di 4.
-**Feste (`holidays.js`, puro)**: a Natale, Pasqua, Ferragosto e Halloween un popup regala pacchetti extra
+solo con la scelta della domenica; i premi vanno in `game.extra`, bustine extra fuori dal limite di 4.
+**Feste (`holidays.js`, puro)**: a Natale, Pasqua, Ferragosto e Halloween un popup regala bustine extra
 (`game.holiday` = l'ultima festa presa); in `main.js` il popup della festa viene prima di quello della domenica.
 **Eventi speciali (`events.js`, puro)**: la lista è `EVENTS` in `appsettings.js` (giorni, premi, condizione `need`
 in `NEEDS`), i presi in `game.events`; i tipi di premio sono in `GIVE` (un tipo nuovo va lì e in `ART` di
@@ -45,15 +45,15 @@ un gioco di versione diversa viene ricreato da zero.
 **Catalogo delle carte**: `data/sostanze.tsv` → `npm run cards` → `data/sostanze.json`, caricato a runtime
 (dettagli in `.claude/rules/catalogo.md`).
 
-**Carte e pacchetti (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
-garantita del benvenuto è decisa in `actions.openPacks`, insieme a quella dopo 100 pacchetti senza
+**Carte e bustine (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
+garantita del benvenuto è decisa in `actions.openPacks`, insieme a quella dopo 100 bustine senza
 Leggendarie (`game.dry`, `pityDue`/`countDry`).
-La carta da girare (in un pacchetto e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
+La carta da girare (in una bustina e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
 (carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
-Quello che esplode (il pacchetto, il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura.
-Tutte le immagini (schegge, luci, aloni) sono canvas dipinti prima da `js/ui/paint.js`, nei momenti liberi mentre il pacchetto o la
-carta aspettano (`ahead()`; `prepare()` per il pacchetto, `legendKit()` per la Leggendaria): l'animazione le sposta e basta.
-Gli stili: `card.css` (carta, pacchetto, effetti), `packs.css`, `album.css`.
+Quello che esplode (la bustina, il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura.
+Tutte le immagini (schegge, luci, aloni) sono canvas dipinti prima da `js/ui/paint.js`, nei momenti liberi mentre la bustina o la
+carta aspettano (`ahead()`; `prepare()` per la bustina, `legendKit()` per la Leggendaria): l'animazione le sposta e basta.
+Gli stili: `card.css` (carta, bustina, effetti), `packs.css`, `album.css`.
 **Sfida (battaglie a carte)**: regole pure in `hand.js` (stesso seme e scelte = stessa partita; i pezzi comuni, `rng`, `shuffle`, `options`, `winOdds`, in `battle.js`), nemici e boss del
 giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e
 `ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
@@ -63,7 +63,7 @@ opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).
 la direzione sta in `--sx`/`--sy` sugli elementi che la usano, le ombre e la molecola Leggendaria (`USERS`; scritta
 da `aim`, mai a ogni fotogramma; non ereditate, `@property` in `base.css`), l'altezza in
 `--z` di ogni ombra; chi muove un oggetto a ogni fotogramma scrive il `translate` dell'ombra da `ray()`. La griglia
-del mazzo ha tutte le ombre in un solo livello (`shadeGrid`), come l'apertura dei pacchetti (`liftHTML` in `reveal.js`: due ombre che si incrociano restano una); quella della collezione non ha ombre. Dettagli in [docs/animazioni.md](docs/animazioni.md). La sfida tra due telefoni:
+del mazzo ha tutte le ombre in un solo livello (`shadeGrid`), come l'apertura delle bustine (`liftHTML` in `reveal.js`: due ombre che si incrociano restano una); quella della collezione non ha ombre. Dettagli in [docs/animazioni.md](docs/animazioni.md). La sfida tra due telefoni:
 `pvp.js` (puro: QR, partita ricalcolata dalle mosse, codice di controllo) e `ui/pvp.js` (QR e fotocamera, con le due
 librerie di `js/vendor/`, script classici caricati solo lì: non vanno nei `modulepreload`, ma sì in `APP` di `sw.js`). Dettagli in
 [docs/modalita-sfida.md](docs/modalita-sfida.md). Si gioca con la "Mano di 3" (mazzi da 8, 3 carte in mano):
@@ -77,7 +77,7 @@ Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (ce
   va protetto: il carosello del dettaglio della collezione (`album.js`: la traccia si costruisce solo all'apertura,
   con le carte disegnate solo vicino a quella corrente, `NEAR`; poi si ridisegna solo la carta la cui firma è
   cambiata, conservando il lato girato e la posizione, e mai la carta trascinata: `rail.js`) e la sequenza di apertura (`packs.js`: con `res` impostato `render()` non tocca lo stage, anche durante il salvataggio dentro
-  `openPacks`) e il pacchetto da aprire (`showIdle` lo riscrive solo se l'HTML cambia, mai mentre è trascinato:
+  `openPacks`) e la bustina da aprire (`showIdle` la riscrive solo se l'HTML cambia, mai mentre è trascinata:
   `drag.js`) e la barra dei filtri con il suo menu aperto (`filters.js`, collezione ed editor del mazzo: costruita
   una volta, il render non la tocca). Una nuova vista con stato temporaneo deve fare lo stesso.
 - **`dialog.close()` non chiude subito**: `sheet.js` lo avvolge per l'animazione di uscita (0,26 s). Durante
@@ -85,7 +85,7 @@ Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (ce
   `dialog[open]:not([data-closing])`; l'evento `close` arriva alla fine. Per chiudere senza animazione: `closeNow`.
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
   tab torna visibile.
-- **La tab Pacchetti non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si
+- **La tab Bustine non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si
   adatta (`flex:1; min-height:0`). Su telefono `100vh` è più alto dello schermo visibile: usa `dvh`.
 - **Service worker (`sw.js`)**: a ogni modifica di file dell'app cambia il nome di `CACHE` (`quitpoket-vN`),
   e aggiungi i file nuovi alla lista `APP`, altrimenti i telefoni restano sulla versione vecchia o perdono l'offline.
@@ -95,7 +95,7 @@ Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (ce
   `en.js` ed `es.js` con le stesse chiavi (`npm run i18n` le controlla) e si usa con `t('chiave', { valori })` da `js/i18n.js`, o con `data-i18n*` in `index.html`. Plurali come
   `{ one, other }`, numeri e date con `lang`/`fmtDate`, non con `'it-IT'`. Non chiamare `t` una variabile locale in
   un modulo che importa `t`. `npm test` fallisce se il codice usa una chiave che non esiste.
-- L'italiano è la lingua di partenza: si scrive `it.js`, poi si traduce. In spagnolo i pacchetti sono "sobres".
+- L'italiano è la lingua di partenza: si scrive `it.js`, poi si traduce. In inglese le bustine sono "boosters", in spagnolo "sobres"; nel codice i nomi restano "pack" e "pacchetto" si dice solo delle sigarette.
 - Il debito del timer non va mai mostrato all'utente (vedi decisioni).
 
 Regole che si caricano solo per i file che toccano: prestazioni di CSS e animazioni in

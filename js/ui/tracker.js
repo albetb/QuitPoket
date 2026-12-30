@@ -1,7 +1,7 @@
 // Tracker view: smoke button, savings, last 7 days, calendar and the day sheet.
 import { state } from '../store.js';
 import { $, pad, key, parse, eur, fmt1, nowHM, buzz } from '../util.js';
-import { countOn, dayVal, color, savings, weekAvg, perCig, startKey, isSim, simCigs } from '../stats.js';
+import { countOn, dayVal, color, rings, savings, weekAvg, perCig, startKey, isSim, simCigs } from '../stats.js';
 import { addSmoke, delSmoke, setSim } from '../actions.js';
 import { RARITIES } from '../cards.js';
 import { BASE_TIERS, SIM_MIN, SIM_MAX } from '../appsettings.js';
@@ -85,9 +85,12 @@ export function render() {
   renderPill();
   const nT = countOn(tk);
   $('todayN').textContent = nT;
-  const C = 282.7, ratio = cfg.base ? Math.min(nT / cfg.base, 1) : (nT ? 1 : 0);
-  $('ring').style.strokeDashoffset = C * (1 - ratio);
-  $('ring').style.stroke = color(nT);
+  const C = 282.7, r = rings(nT);
+  $('ring').style.strokeDashoffset = C * (1 - r.ratio);
+  $('ring').style.stroke = r.color;
+  // Above the average: the second ring, over the first (hidden at 0, where its round ends would leave a dot).
+  $('over').classList.toggle('on', r.over > 0);
+  for (const c of $('over').children) c.style.strokeDashoffset = C * (1 - r.over);
   if (!tt) renderSub();
   renderUndo();
 
@@ -111,7 +114,7 @@ export function render() {
   });
   const wmax = Math.max(cfg.base || 1, ...wk.map(w => w.v.n), 1);
   // The bar's height is a share (--h) of the room its column leaves it, under the number and over the day (B1).
-  draw('week', wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><span><em>${v.kind === 'off' ? '–' : v.n}</em><i style="--h:${v.kind === 'off' ? 0 : v.n / wmax};background:${v.kind === 'off' ? 'var(--line)' : color(v.n)}"></i></span>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join(''));
+  draw('week', wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><span><em>${v.kind === 'off' ? '–' : v.n}</em><i style="--h:${v.kind === 'off' ? 0 : v.n / wmax};background:${v.kind === 'off' ? 'var(--line)' : color(v.n, key(d))}"></i></span>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join(''));
 
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
   $('monthTitle').textContent = fmtDate(view, { month: 'long', year: 'numeric' });
@@ -121,8 +124,8 @@ export function render() {
   let h = '';
   for (let i = 1 - lead; i <= cells - lead; i++) {
     const date = new Date(y, m, i), d = date.getDate(), out = i < 1 || i > dim, k = key(date), v = dayVal(k);
-    const cls = ['day', out ? 'out' : '', v.kind !== 'off' ? 'on' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : '', k === sel ? 'sel' : ''].join(' ');
-    const st = v.kind !== 'off' ? `background-color:${color(v.n)}` : '';
+    const cls = ['day', out ? 'out' : '', v.kind !== 'off' ? 'on' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : ''].join(' ');
+    const st = v.kind !== 'off' ? `background-color:${color(v.n, k)}` : '';
     const label = v.kind === 'off' ? '' : v.n;
     h += `<button class="${cls}" data-k="${k}" style="${st}" aria-label="${t('tracker.calDay', { day: out ? fmtDate(date, { day: 'numeric', month: 'long' }) : d, n: v.n })}"><span class="d">${d}</span><span class="c">${label}</span></button>`;
   }

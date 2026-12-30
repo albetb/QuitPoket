@@ -1,9 +1,9 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
 import { state, commit, newId } from './store.js';
-import { recount, dayCharge, countIn, startKey, priceHistory } from './stats.js';
+import { recount, dayCharge, countIn, startKey, priceHistory, baseHistory } from './stats.js';
 import { tick, newGame, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
 import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
-import { settleWeeks, choose } from './weekly.js';
+import { settleWeeks, choose, autoKeep } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { eventToday, claimEvent } from './events.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew } from './cards.js';
@@ -34,7 +34,7 @@ function sync(now = Date.now()) {
   state.game.maxBase ??= Math.max(state.cfg.base0, state.cfg.base);
   tick(state.game, now, ctx);
   // The choice was still on screen when its Sunday ended: it is taken as "keep".
-  if (asked && asked.day < key(now)) { choose(state.game, asked, 'keep'); asked = null; }
+  if (asked && asked.day < key(now)) { autoKeep(state.game, asked); asked = null; }
   offer = asked ?? settleWeeks(state.game, now, { base: state.cfg.base, startK: startKey(), countIn });
   gift = holidayGift(state.game, key(now));
   // Special events only after the packs tab has been explained (the end of the first run).
@@ -83,8 +83,24 @@ export function chooseWeek(c) {
   const o = offer;
   asked = null;
   let packs = 0;
-  change(() => { const r = choose(state.game, o, c); state.cfg.base = r.base; packs = r.packs; });
+  change(() => {
+    const r = choose(state.game, o, c);
+    // The days before this Sunday keep the colour of the average they had (stats.color).
+    state.cfg.bases = baseHistory(state.cfg, r.base, o.day);
+    state.cfg.base = r.base;
+    packs = r.packs;
+  });
   return packs;
+}
+
+/** Extra packs given by Sundays gone by without a choice and not yet told to the user (see weekly.js). */
+export const weekNews = () => state.game?.autoPacks || 0;
+
+/** The user has been told. */
+export function weekNewsSeen() {
+  if (!state.game?.autoPacks) return;
+  delete state.game.autoPacks;
+  update();
 }
 
 /** Bring everything up to date, save and re-render. */
@@ -124,8 +140,8 @@ export function saveCfg(cfg) {
   const first = !state.setup.done;
   change(() => {
     // The old price keeps applying to the days before the change (see stats.perCig).
-    state.cfg = first ? { ...cfg, base0: cfg.base, prices: [], sim: state.cfg.sim }
-      : { ...cfg, base: state.cfg.base, base0: state.cfg.base0, sim: state.cfg.sim, prices: priceHistory(state.cfg, cfg, key(Date.now())) };
+    state.cfg = first ? { ...cfg, base0: cfg.base, bases: [], prices: [], sim: state.cfg.sim }
+      : { ...cfg, base: state.cfg.base, base0: state.cfg.base0, bases: state.cfg.bases, sim: state.cfg.sim, prices: priceHistory(state.cfg, cfg, key(Date.now())) };
     state.setup.done = true;
   });
   return first;

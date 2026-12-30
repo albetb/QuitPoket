@@ -1,7 +1,8 @@
 // The Sunday choice: a pop-up that stays until the user picks one option, or until the Sunday ends: then it closes
 // by itself and the keep bonus is given (actions.js; see weekly.js).
 import { $, fmt1 } from '../util.js';
-import { weekOffer, weekShown, chooseWeek } from '../actions.js';
+import { weekOffer, weekShown, chooseWeek, weekNews, weekNewsSeen } from '../actions.js';
+import { state } from '../store.js';
 import { t } from '../i18n.js';
 
 /**
@@ -14,10 +15,20 @@ const kind = (c, o) => c !== 'up' ? (o[c].to === 0 ? 'quit' : 'down')
 let day = null;      // the Sunday of the offer on screen
 let packsGiven;      // init's onPacks
 
-/** Show this Sunday's offer, if there is one still to choose and canShow() allows it now. */
+/**
+ * Tell about the Sundays gone by without a choice, if there is something to tell; else show this Sunday's offer, if
+ * there is one still to choose. Only when canShow() allows it now.
+ */
 export function maybeShow(canShow) {
   const o = weekOffer(), dlg = $('weekDlg');
   if (dlg.open && o?.day !== day) { dlg.close(); packsGiven(); return; }   // its Sunday is over, the bonus is given
+  const news = weekNews(), auto = $('weekAutoDlg');
+  if (news) {
+    if (auto.open || !canShow()) return;
+    $('weekAutoTxt').textContent = t('week.auto.text', { n: news, base: state.cfg.base });
+    auto.showModal();
+    return;
+  }
   if (!o || dlg.open || !canShow()) return;
   weekShown();
   day = o.day;
@@ -35,17 +46,18 @@ export function maybeShow(canShow) {
   dlg.showModal();
 }
 
-/** Show the question "are you sure?" for choice c ('down' | 'down2' | 'up'), or the choices again (c = null). */
+/** Show the question "are you sure?" for choice c ('keep' | 'down' | 'down2' | 'up'), or the choices again (c = null). */
 function ask(c) {
   const o = weekOffer();
-  const k = c && o ? kind(c, o) : null;
+  const k = !c || !o ? null : c === 'keep' ? c : kind(c, o);
   $('weekDlg').dataset.ask = c || '';
-  $('weekT').textContent = t(!c ? 'week.title' : k === 'down' || k === 'up' ? 'week.sure' : `week.ask.${k}`);
+  $('weekT').textContent = t(!c ? 'week.title' : ['keep', 'down', 'up'].includes(k) ? 'week.sure' : `week.ask.${k}`);
   $('weekMain').hidden = !!c;
   $('weekAsk').hidden = !c;
-  $('weekTag').hidden = k !== 'start' && k !== 'restart';
+  $('weekTag').hidden = !['up', 'start', 'restart'].includes(k);
   $('weekTag').textContent = t('week.notAdvised');
-  if (k) $('weekAskTxt').textContent = t(`week.sure.${k}`, { n: c === 'up' ? o.up : o[c].to });
+  if (k === 'keep') $('weekAskTxt').textContent = t('week.sure.keep', { n: o.keep, base: o.base });
+  else if (k) $('weekAskTxt').textContent = t(`week.sure.${k}`, { n: c === 'up' ? o.up : o[c].to });
 }
 
 export function init({ onPacks }) {
@@ -60,10 +72,19 @@ export function init({ onPacks }) {
   };
   $('weekOpts').addEventListener('click', e => {
     const b = e.target.closest('[data-c]');
-    if (!b) return;
-    if (b.dataset.c === 'keep') pick('keep');                 // taking the packs needs no confirmation
-    else ask(b.dataset.c);
+    if (b) ask(b.dataset.c);
   });
   $('weekYes').addEventListener('click', () => pick(dlg.dataset.ask));
   $('weekBack').addEventListener('click', () => ask(null));
+
+  // The notice of the automatic bonus: told once it is dismissed, then to the packs.
+  const auto = $('weekAutoDlg');
+  auto.dataset.locked = '1';
+  auto.addEventListener('cancel', e => e.preventDefault());
+  $('weekAutoOk').addEventListener('click', () => {
+    const n = weekNews();
+    weekNewsSeen();
+    auto.close();
+    if (n) onPacks(n);
+  });
 }

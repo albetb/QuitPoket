@@ -66,10 +66,54 @@ export function dayCharge(k) {
   return { n: countOn(k) };
 }
 
-/** Green (0) to red (>= average). */
-export function color(n) {
-  const r = Math.min(n / Math.max(1, state.cfg.base), 1), s = Math.sin(Math.PI * r);
+/**
+ * The average in force on day k (cfg.bases holds the old ones, each with `to`, the first day it no longer applied);
+ * without k, or after the last change, today's average. Data saved before the history has none: every day takes the
+ * average of now, until it changes.
+ */
+export function baseOn(k) {
+  const c = state.cfg, old = k && (c.bases || []).find(e => k < e.to);
+  return old ? old.base : c.base;
+}
+
+/**
+ * The average history when it becomes `next` on day `today`: the old one ends today (which takes the new one).
+ * A second change on the same day keeps the average the days before had.
+ */
+export function baseHistory(cur, next, today) {
+  const bases = cur.bases || [];
+  if (cur.base === next) return bases;
+  if (bases.length && bases[bases.length - 1].to === today) return bases;
+  return [...bases, { to: today, base: cur.base }];
+}
+
+// Green (no cigarettes) to red (the average).
+function shade(r) {
+  const s = Math.sin(Math.PI * r);
   return `hsl(${145 - 143 * r} ${62 + 26 * s}% ${44 + 6 * s}%)`;
+}
+
+/**
+ * The colour of n cigarettes on day k, against the average of that day: green to red up to the average, one dark
+ * red above it (the statistics' 5), however far.
+ */
+export function color(n, k) {
+  const base = baseOn(k);
+  return n > base ? 'var(--lv5)' : shade(Math.min(n / Math.max(1, base), 1));
+}
+
+/**
+ * The two rings around the smoke button, against today's average: how full the first is (up to the average, red at
+ * most) and how full the second, dark red, drawn over it (from the average to twice it; with an average of 0, full
+ * from the first cigarette).
+ */
+export function rings(n) {
+  const base = state.cfg.base;
+  return {
+    ratio: base ? Math.min(n / base, 1) : (n ? 1 : 0),
+    color: n > base ? shade(1) : color(n),
+    over: n > base ? (base ? Math.min((n - base) / base, 1) : 1) : 0,
+  };
 }
 
 /**

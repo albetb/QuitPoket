@@ -4,15 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QuitPoket</title>
-<meta name="description" content="Conta le sigarette, guarda quanto risparmi e colleziona le carte delle sostanze del fumo: meno fumi, più pacchetti ricevi." data-i18n-attr="content:app.description">
+<meta name="description" content="Conta le sigarette, guarda quanto risparmi e colleziona le carte delle sostanze del fumo: meno fumi, più bustine ricevi." data-i18n-attr="content:app.description">
 <meta name="theme-color" content="#17c98a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<!-- start images: the iPhone's start screens, written by tools/start-images.mjs -->
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start/750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/1260x2736.png">
+<!-- /start images -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QuitPoket">
 <meta name="application-name" content="QuitPoket">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- The theme and the accent saved on this device (ui/settings.js, the keys of PREFS in store.js), before the first
+     paint: set later by the modules, a dark theme or another colour came after a flash of the default. -->
+<script>try{const d=document.documentElement,m=localStorage.getItem('sig-theme'),a=localStorage.getItem('qp-accent');if(m==='light'||m==='dark')d.dataset.mode=m;if(a)d.dataset.accent=a}catch(e){}</script>
+<!-- The stylesheets are after the start screen, in the body: asked for from here, before the modules, or the app would
+     be ready later. A new one goes here too. -->
+<link rel="preload" as="style" href="css/base.css">
+<link rel="preload" as="style" href="css/tracker.css">
+<link rel="preload" as="style" href="css/card.css">
+<link rel="preload" as="style" href="css/packs.css">
+<link rel="preload" as="style" href="css/album.css">
+<link rel="preload" as="style" href="css/duel.css">
+</head>
+<body>
+
+<!-- The start screen, in line and before the stylesheets (they are after it, in the body: in the head nothing would
+     be drawn until all of them had arrived), so it is the first thing painted, with no request of its own.
+     It leaves as soon as the app can be used: main.js calls splash.leave() and opens its pop-ups in splash.then(). It
+     also leaves on an error, or after 8 s if the app has not started; sp-end is the same limit without any script (its
+     !important wins over base.css's rule for reduced motion, which would stop it). While it covers the page (.on) the
+     page under it is not laid out: that is the time its own drawing takes.
+     Its first frame is the phone's own start screen (the manifest's background_color, icons/icon-512.png at 128 px in
+     the centre), then the band's gradient and the name appear. Leaving, the green sheet goes up until its slanted edge is
+     the banner's band (base.css .banner::before: same slope, same gradient, 80px). -->
+<style>
+:root{color-scheme:light dark}:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+#splash.on:not(.out)~:is(.banner,.views,.tabs){content-visibility:hidden}
+#splash{position:fixed;inset:0;z-index:50;overflow:hidden;animation:sp-end 0s 9s forwards!important}
+#splash.out{pointer-events:none;animation:sp-fade .1s .32s linear forwards!important}
+.sp-s{--h:calc(100vh + 60px);--d:calc(.1736 * (var(--h) - 80px));--l:calc(98.48vw + 14px);position:absolute;inset:0 0 auto;height:var(--h);clip-path:polygon(0 0,100% 0,100% calc(100% - 48px),0 100%);background:linear-gradient(100deg,#17c98a var(--d),#7ee8a0 calc(var(--d) + .6 * var(--l)),#b6f2a4 calc(var(--d) + var(--l)));will-change:transform}
+.sp-s::before,.sp-s::after{content:"";position:absolute;inset:0}
+.sp-s::before{background:#17c98a}
+.sp-s::after{background:radial-gradient(circle at 50% 50vh,light-dark(transparent,rgba(13,84,72,.82)),light-dark(transparent,rgba(12,32,41,.95)) 62vh)}
+.sp-s::before,.sp-s::after,.sp-h{transition:opacity .35s ease-out}
+.sp-h{position:absolute;z-index:1;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45.03 78' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='M22.5 0V13L0 26V52L22.5 65V78M22.5 13 45 26V52L22.5 65'/%3E%3C/svg%3E") 50% calc(50vh - 39px)/45.03px 78px;-webkit-mask-image:radial-gradient(circle at 50% 50vh,transparent 100px,#000 62vh);mask-image:radial-gradient(circle at 50% 50vh,transparent 100px,#000 62vh)}
+.sp-s::after,.sp-h,:is(.in,.out) .sp-s::before{opacity:0}
+.in:not(.out) .sp-s::after{opacity:1}.in:not(.out) .sp-h{opacity:.3}:root[data-mode=dark] .in:not(.out) .sp-h{opacity:.15}
+.sp-c{position:absolute;z-index:1;left:0;right:0;top:50vh;top:50dvh;height:0}
+.sp-i{position:absolute;left:50%;top:-64px;width:128px;height:128px;margin-left:-64px;animation:sp-breath 1.6s 1s ease-in-out infinite alternate}
+.sp-n{position:absolute;left:50%;top:92px;width:190px;margin-left:-95px;box-sizing:border-box;padding:11px 20px 10px 18px;border-radius:14px;background:light-dark(#fff,#1e2733);color:light-dark(#3a4656,#e6edf5);box-shadow:0 8px 22px rgba(8,70,60,.28);opacity:0;transform:translateX(-26px) rotate(-6deg);transition:opacity .25s ease-out,transform .4s cubic-bezier(.2,.9,.3,1.2)}
+.in .sp-n{opacity:1;transform:rotate(-6deg)}
+.sp-n svg{display:block;width:100%;fill:currentColor}
+.out .sp-s{animation:sp-up .34s cubic-bezier(.5,0,.25,1) forwards}
+@keyframes sp-end{to{visibility:hidden}}
+@keyframes sp-fade{to{opacity:0}}
+@keyframes sp-breath{to{transform:scale(1.05)}}
+@keyframes sp-up{to{transform:translateY(calc(20px - 100vh))}}
+@media (prefers-reduced-motion:reduce){#splash *,#splash ::before,#splash ::after{animation:none!important;transition:none!important}}
+</style>
+<div id="splash" aria-hidden="true"><div class="sp-s"><i class="sp-h"></i><div class="sp-c">
+<svg class="sp-i" viewBox="0 0 512 512"><defs><linearGradient id="sp-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee8a0"/><stop offset=".45" stop-color="#17c98a"/><stop offset="1" stop-color="#12a9c4"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#sp-g)"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256) scale(21.5) translate(-12 -12)"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8v6.6M20 16.6l-5.7-3.3M4 16.6l5.7-3.3"/></g></svg>
+<div class="sp-n"><svg viewBox="8 -120 812 162" aria-hidden="true"><path d="M109 14Q111 19 109 23Q108 27 104 30Q100 32 95 33Q91 34 87 32Q84 31 82 26L75 7Q74 4 71 3Q69 2 64 2L88 -6Q95 -6 100 -4Q104 -1 106 5ZM64 2Q47 2 36 -6Q25 -13 21 -26Q17 -39 21 -56Q25 -70 32 -80Q38 -91 48 -99Q57 -106 69 -110Q80 -115 93 -115Q110 -115 121 -107Q133 -100 136 -87Q140 -74 136 -56Q133 -43 126 -33Q119 -22 110 -14Q100 -6 89 -2Q77 2 64 2ZM70 -23Q79 -23 86 -27Q93 -31 98 -38Q103 -46 105 -56Q109 -72 105 -81Q100 -90 87 -90Q79 -90 72 -86Q65 -82 60 -75Q55 -67 52 -56Q48 -41 53 -32Q58 -23 70 -23ZM167 2Q157 2 152 -2Q146 -6 145 -13Q143 -21 146 -32L154 -66Q156 -73 161 -77Q165 -80 172 -80Q179 -80 182 -77Q185 -73 183 -66L174 -32Q173 -26 175 -23Q176 -20 181 -20Q187 -20 192 -24Q197 -28 198 -35L206 -66Q208 -73 212 -77Q217 -80 224 -80Q231 -80 233 -77Q236 -73 234 -66L221 -13Q218 1 204 1Q197 1 194 -2Q192 -6 193 -13L196 -22L196 -14Q191 -7 183 -2Q176 2 167 2ZM249 1Q243 1 240 -3Q237 -7 239 -14L252 -65Q254 -72 258 -76Q263 -80 270 -80Q277 -80 279 -76Q282 -72 280 -65L268 -14Q266 -7 261 -3Q256 1 249 1ZM273 -92Q265 -92 262 -95Q259 -99 260 -105Q262 -112 267 -115Q272 -119 279 -119Q287 -119 290 -115Q293 -112 292 -105Q290 -99 285 -95Q280 -92 273 -92ZM322 2Q310 2 304 -2Q297 -6 295 -13Q293 -20 296 -32L302 -58H297Q292 -58 289 -60Q287 -63 289 -68Q290 -73 293 -76Q297 -79 302 -79H307L310 -89Q312 -96 316 -99Q321 -103 328 -103Q335 -103 337 -99Q340 -96 338 -89L336 -79H349Q354 -79 356 -76Q358 -73 357 -68Q356 -63 352 -60Q349 -58 344 -58H331L324 -33Q323 -27 325 -24Q327 -21 333 -21Q335 -21 338 -22Q340 -22 341 -22Q344 -22 345 -21Q346 -19 345 -13Q344 -8 342 -5Q339 -2 335 0Q333 1 329 1Q325 2 322 2ZM367 1Q360 1 357 -2Q354 -6 356 -13L377 -98Q379 -105 384 -109Q389 -113 396 -113H435Q454 -113 462 -103Q470 -93 466 -76Q462 -59 449 -49Q436 -39 417 -39H392L385 -13Q384 -6 379 -2Q374 1 367 1ZM397 -61H417Q425 -61 431 -65Q436 -69 438 -76Q440 -83 436 -87Q433 -90 424 -90H405ZM499 2Q486 2 478 -3Q469 -8 466 -17Q463 -27 466 -39Q468 -49 473 -57Q478 -64 485 -70Q493 -75 501 -78Q510 -80 520 -80Q533 -80 541 -76Q550 -71 553 -61Q556 -52 553 -39Q551 -30 546 -22Q541 -15 534 -9Q527 -4 518 -1Q509 2 499 2ZM505 -19Q509 -19 513 -21Q517 -24 520 -28Q523 -32 524 -39Q527 -50 524 -55Q521 -60 515 -60Q510 -60 506 -57Q503 -55 499 -51Q496 -47 495 -39Q492 -29 495 -24Q498 -19 505 -19ZM571 1Q564 1 561 -2Q559 -6 560 -13L582 -100Q584 -107 589 -111Q593 -114 600 -114Q607 -114 610 -111Q612 -107 611 -100L597 -47H598L623 -71Q628 -76 632 -78Q636 -80 642 -80Q648 -80 651 -77Q653 -74 652 -70Q651 -66 647 -61L619 -36L622 -46L638 -17Q640 -12 639 -8Q637 -4 633 -1Q629 1 624 1Q617 1 614 -1Q611 -3 608 -8L594 -33H594L589 -13Q585 1 571 1ZM693 2Q679 2 670 -3Q661 -8 657 -18Q654 -27 657 -40Q660 -52 668 -61Q676 -70 686 -75Q697 -80 709 -80Q718 -80 724 -78Q731 -75 734 -70Q738 -64 739 -57Q740 -49 737 -40Q737 -37 734 -35Q732 -34 729 -34H680L683 -47H718L715 -45Q717 -51 716 -55Q715 -58 713 -60Q710 -62 706 -62Q701 -62 696 -60Q692 -57 689 -53Q686 -48 684 -42L684 -40Q681 -29 685 -24Q689 -19 699 -19Q703 -19 708 -20Q713 -21 717 -23Q722 -24 724 -23Q727 -22 728 -20Q729 -17 729 -14Q728 -11 726 -8Q723 -5 719 -3Q713 -1 706 0Q700 2 693 2ZM782 2Q770 2 763 -2Q756 -6 754 -13Q752 -20 755 -32L761 -58H756Q751 -58 749 -60Q747 -63 748 -68Q749 -73 753 -76Q756 -79 761 -79H767L769 -89Q771 -96 775 -99Q780 -103 787 -103Q794 -103 797 -99Q799 -96 798 -89L795 -79H808Q813 -79 816 -76Q818 -73 816 -68Q815 -63 812 -60Q808 -58 803 -58H790L784 -33Q782 -27 784 -24Q786 -21 792 -21Q795 -21 797 -22Q799 -22 801 -22Q803 -22 804 -21Q806 -19 804 -13Q803 -8 801 -5Q798 -2 794 0Q792 1 788 1Q784 2 782 2Z"/></svg></div>
+</div></div></div>
+<script>
+(() => {
+ const el = document.getElementById('splash'), waiting = [];
+ let seen = false, left = false;
+ const gone = () => { el.remove(); for (const f of waiting.splice(0)) f(); };
+ const leave = () => {
+  if (left) return;
+  left = true;
+  el.classList.add('out');
+  // Never painted, not looked at or no motion wanted: away at once.
+  if (!seen || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return gone();
+  requestAnimationFrame(() => setTimeout(gone, 430));
+ };
+ el.classList.add('on');
+ setTimeout(leave, 8000);
+ // The first frame is the phone's start screen; the rest (.in) comes in from there, only if there is a wait: an app
+ // ready at once neither draws it nor shows it for a moment.
+ requestAnimationFrame(() => { seen = true; setTimeout(() => { if (!left) el.classList.add('in'); }, 100); });
+ window.splash = { leave, then: f => { if (el.isConnected) waiting.push(f); else f(); } };
+ addEventListener('error', e => { if (e.target === window || e.target.tagName === 'SCRIPT') leave(); }, true);
+ addEventListener('unhandledrejection', leave);
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
@@ -21,9 +110,6 @@
 <link rel="stylesheet" href="css/packs.css">
 <link rel="stylesheet" href="css/album.css">
 <link rel="stylesheet" href="css/duel.css">
-<!-- The theme and the accent saved on this device (ui/settings.js, the keys of PREFS in store.js), before the first
-     paint: set later by the modules, a dark theme or another colour came after a flash of the default. -->
-<script>try{const d=document.documentElement,m=localStorage.getItem('sig-theme'),a=localStorage.getItem('qp-accent');if(m==='light'||m==='dark')d.dataset.mode=m;if(a)d.dataset.accent=a}catch(e){}</script>
 <script type="module" src="js/main.js"></script>
 <!-- Every module and the catalogue are requested at once, not one import level at a time (each level was a
      round trip on a phone). A new module goes here too. -->
@@ -71,12 +157,11 @@
 <link rel="modulepreload" href="js/ui/odds.js">
 <link rel="modulepreload" href="js/ui/sheet.js">
 <link rel="preload" href="data/sostanze.json" as="fetch" crossorigin>
-</head>
-<body>
 
 <header class="banner"><div class="wrap top">
  <h1><span id="title"></span></h1>
  <div class="topbtns">
+ <button type="button" class="dust" id="alDust" hidden data-i18n-attr="title:album.dust"></button>
  <button class="icon" id="openRates" hidden data-i18n-attr="aria-label:rates.open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></svg></button>
  <button class="icon" id="openSet" data-i18n-attr="aria-label:settings.title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
@@ -87,7 +172,7 @@
 <div id="view-tracker">
  <div class="wrap hero">
   <div class="ringbox">
-   <svg viewBox="0 0 100 100"><circle id="ringBg" cx="50" cy="50" r="45"/><circle id="ring" cx="50" cy="50" r="45" stroke="#22b26a" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>
+   <svg viewBox="0 0 100 100"><circle id="ringBg" cx="50" cy="50" r="45"/><circle id="ring" cx="50" cy="50" r="45" stroke="#22b26a" stroke-dasharray="282.7" stroke-dashoffset="282.7"/><g id="over"><circle id="overEdge" cx="50" cy="50" r="45" stroke-dasharray="282.7" stroke-dashoffset="282.7"/><circle id="overRing" cx="50" cy="50" r="45" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></g></svg>
    <button class="smoke" id="smoke" data-i18n-attr="aria-label:tracker.smoke"><div class="num" id="todayN">0</div></button>
   </div>
   <div class="subrow"><span class="sub" id="sub" aria-live="polite"></span><button class="icon undo" id="undo" disabled data-i18n-attr="aria-label:tracker.undo;title:tracker.undoTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
@@ -101,7 +186,7 @@
   </a>
 
   <section class="top2">
-   <div class="soft save"><div class="lbl" id="savedLbl" data-i18n="tracker.saved"></div><button class="sim-help" id="simHelp" hidden data-i18n-attr="aria-label:sim.help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.6h.01"/></svg></button><div class="num" id="saved">€0,00</div></div>
+   <div class="soft save"><div class="avg-head"><div class="lbl" id="savedLbl" data-i18n="tracker.saved"></div><button class="sim-help" id="simHelp" hidden data-i18n-attr="aria-label:sim.help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.6h.01"/></svg></button></div><div class="num" id="saved">€0,00</div></div>
    <div class="soft avg"><div class="avg-head"><div class="lbl" data-i18n="tracker.avg"></div><button class="basepill" id="basePill" hidden></button></div><div class="num" id="sAvg">0</div></div>
   </section>
 
@@ -143,7 +228,6 @@
  <main class="wrap">
   <section class="album-head soft">
    <div class="num" id="alOwned">0</div>
-   <div class="dust" id="alDust" data-i18n-attr="title:album.dust"></div>
    <div class="pk-bar"><i id="alBar"></i></div>
   </section>
   <div class="fbar" id="fBar"></div>
@@ -158,10 +242,10 @@
 </div>
 
 <div class="tabs"><nav data-i18n-attr="aria-label:app.sections">
- <a href="#" data-v="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="4"/></svg><span data-i18n="tab.tracker"></span></a>
- <a href="#pacchetti" data-v="pacchetti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 6.5h14M5 17.5h14"/><path d="M12 9.2l2.4 1.4v2.8L12 14.8l-2.4-1.4v-2.8z"/></svg><span data-i18n="tab.packs"></span><span class="badge" id="pkBadge" hidden></span></a>
- <a href="#collezione" data-v="album" id="albumTab" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.1" y="4.75" width="11" height="15.5" rx="2.3" transform="rotate(-14 8.6 12.5)" stroke-dasharray="21.9 27.15" stroke-dashoffset="-31.1"/><rect x="9.7" y="4.25" width="11" height="15.5" rx="2.3" transform="rotate(9 15.2 12)"/></svg><span data-i18n="tab.album"></span><span class="badge dot" id="alBadge" hidden></span></a>
- <a href="#sfida" data-v="sfida" id="duelTab" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg><span data-i18n="tab.duel"></span></a>
+ <a href="#" data-v="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tf" fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span data-i18n="tab.tracker"></span></a>
+ <a href="#pacchetti" data-v="pacchetti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tf" fill-rule="evenodd" d="M7.5 3h9A2.5 2.5 0 0 1 19 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5v-13A2.5 2.5 0 0 1 7.5 3zM12 9.2l2.4 1.4v2.8L12 14.8l-2.4-1.4v-2.8z"/><path d="M5 6.5h14M5 17.5h14"/></svg><span data-i18n="tab.packs"></span><span class="badge" id="pkBadge" hidden></span></a>
+ <a href="#collezione" data-v="album" id="albumTab" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="tabCut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="9.7" y="4.25" width="11" height="15.5" rx="2.3" transform="rotate(9 15.2 12)" fill="#000" stroke="none"/></mask><g mask="url(#tabCut)"><rect class="tf" x="3.1" y="4.75" width="11" height="15.5" rx="2.3" transform="rotate(-14 8.6 12.5)"/></g><rect class="tf" x="9.7" y="4.25" width="11" height="15.5" rx="2.3" transform="rotate(9 15.2 12)"/></svg><span data-i18n="tab.album"></span><span class="badge dot" id="alBadge" hidden></span></a>
+ <a href="#sfida" data-v="sfida" id="duelTab" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tf" d="M14.5 17.5 3 6V3h3l11.5 11.5z"/><path class="tf" d="M12 9l6-6h3v3l-6 6"/><path class="tf" d="M9 12l-3 3 3 3 3-3"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg><span data-i18n="tab.duel"></span></a>
 </nav></div>
 
 <!-- ============ Sheets ============ -->
@@ -299,6 +383,15 @@
    <button class="btn pri" id="weekYes" data-i18n="week.yes"></button>
    <button class="btn ghost" id="weekBack" data-i18n="week.back"></button>
   </div>
+ </div>
+</dialog>
+
+<dialog id="weekAutoDlg" class="pop" aria-labelledby="weekAutoT">
+ <div class="popin">
+  <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#art-t-gold"/><g fill="#fff" filter="url(#art-gsh)"><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M31 23.2C28.6 18 22.8 15.2 20.6 17.4 18.4 19.6 21.6 23 31 23.2Z"/><path d="M33 23.2C35.4 18 41.2 15.2 43.4 17.4 45.6 19.6 42.4 23 33 23.2Z"/></g><path d="M29.5 24H16.6A2.6 2.6 0 0 0 14 26.6V31A2.6 2.6 0 0 0 16.6 33.6H29.5ZM34.5 24H47.4A2.6 2.6 0 0 1 50 26.6V31A2.6 2.6 0 0 1 47.4 33.6H34.5Z"/><path d="M29.5 35.6H16.6V48.6A2.8 2.8 0 0 0 19.4 51.4H29.5ZM34.5 35.6H47.4V48.6A2.8 2.8 0 0 1 44.6 51.4H34.5Z" opacity=".82"/></g></svg></div>
+  <h3 id="weekAutoT" tabindex="-1" autofocus data-i18n="week.auto.title"></h3>
+  <p id="weekAutoTxt"></p>
+  <button class="btn pri" id="weekAutoOk" data-i18n="week.auto.ok"></button>
  </div>
 </dialog>
 

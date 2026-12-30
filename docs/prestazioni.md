@@ -2,7 +2,7 @@
 
 `npm run perf` risponde a una domanda: **l'app com'è adesso è più lenta dell'ultimo commit?** Apre l'app in Chrome
 (senza finestra, 390×844 a 3×, processore rallentato 4 volte: circa un telefono di fascia media), ripete i gesti
-veri (trascinare una carta, aprire un pacchetto, giocare un turno) sulla versione di adesso e su quella del commit, a
+veri (trascinare una carta, aprire una bustina, giocare un turno) sulla versione di adesso e su quella del commit, a
 turno, e confronta i numeri. La versione di prima si legge con `git show`: la cartella di lavoro non viene toccata, e
 non c'è nessun file di riferimento da tenere aggiornato.
 
@@ -100,7 +100,7 @@ metà più bassa delle prove: un disturbo può solo aggiungerne.
 Tutto in `tools/perf/`, senza dipendenze (serve Chrome o Edge; un altro percorso si dà con la variabile `CHROME`).
 
 - `scenes.mjs`: **le scene**, l'unico file da toccare di solito.
-- `world.mjs`: il giocatore di prova (105 carte su 111, tre mazzi, 32 pacchetti) e la pagina resa ripetibile: l'orologio
+- `world.mjs`: il giocatore di prova (105 carte su 111, tre mazzi, 32 bustine) e la pagina resa ripetibile: l'orologio
   parte da un mercoledì fisso (niente feste né domenica), i numeri casuali da un seme, il ridisegno ogni 30 secondi non
   parte da solo.
 - `app.mjs`: l'app aperta come su un telefono, e il dito (tocchi e trascinamenti veri, 120 punti al secondo).

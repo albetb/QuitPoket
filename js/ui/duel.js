@@ -1,7 +1,7 @@
 // Sfida tab: the decks, the list of battles with their packs, the deck editor and the sheet before a battle.
 // The battle itself is in fight.js. Rules in docs/modalita-sfida.md.
 import { state } from '../store.js';
-import { $, key, esc, nextMidnight, startOfDay, HOUR, leftUnit } from '../util.js';
+import { $, key, esc, nextMidnight, HOUR, leftUnit } from '../util.js';
 import { RARITIES } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
 import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
@@ -32,7 +32,7 @@ export const locked = () => !state.game || !canPlay(state.game);
 /** A deck's name: the one given, else "Mazzo N". */
 const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
-/** Eight diamonds (a star for the Legendary) in the colours of the deck's rarities, rarest first (four a row). */
+/** Eight symbols (a diamond; a star for the Epic and the Legendary) in the colours of the deck's rarities, rarest first (four a row). */
 const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
   .map(c => rarGem(c.rarity)).join('');
 
@@ -65,11 +65,11 @@ function decksHTML(d) {
 
 /** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
 function pvpHTML(d) {
-  const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span><small>${small}</small></button>`;
+  const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span>${small ? `<small>${small}</small>` : ''}</button>`;
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game)) return btn(t('duel.pvpNoDeck'));
-  return btn(t('duel.pvpHint'), { on: true });
+  return btn('', { on: true });
 }
 
 /** The mark on the right of a battle: pack still to win, done, locked, or today's boss pack already taken. */
@@ -77,13 +77,9 @@ function markHTML(r) {
   if (r === 'locked') return `<span class="bt-mark lock" title="${t('duel.locked')}">${LOCK}</span>`;
   if (r === 'first' || r === 'daily') return `<span class="bt-mark pk" title="${t('duel.reward', { n: BATTLE_PACKS })}">${packHTML()}</span>`;
   if (r === 'none') return `<span class="bt-mark ok" title="${t('duel.won')}">${ICONS.owned}</span>`;
-  // 'done': grey pack and a ring filling up until midnight; the hours left (rounded up) are in the title.
-  // The day's real length: 23 or 25 hours on the days the clocks change.
-  const now = Date.now(), end = nextMidnight(now), h = Math.ceil((end - now) / HOUR);
-  const elapsed = 1 - (end - now) / (end - startOfDay(now));
-  // The ring is an SVG stroke, so its ends are rounded (pathLength 100: the dash is the percentage).
-  const ring = `<svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle class="on" cx="23" cy="23" r="21" pathLength="100" stroke-dasharray="${(elapsed * 100).toFixed(1)} 100"/></svg>`;
-  return `<span class="bt-mark wait" title="${t('duel.nextPack', { n: h })}">${ring}${packHTML()}</span>`;
+  // 'done': the grey pack; the hours left (rounded up) are in the title.
+  const now = Date.now(), h = Math.ceil((nextMidnight(now) - now) / HOUR);
+  return `<span class="bt-mark wait" title="${t('duel.nextPack', { n: h })}">${packHTML()}</span>`;
 }
 
 function battlesHTML(d) {

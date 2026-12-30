@@ -136,33 +136,33 @@ La riga bianca in alto doveva dare profondità, ma sembra solo una riga bianca (
 
 ## 3. Modifiche all'interfaccia
 
-### I3. [H] Calendario: niente bordo quando si tocca un giorno (25/12 11:00 e 26/12 15:05)
+### ✅ I3. (fatto il 30/12) [H] Calendario: niente bordo quando si tocca un giorno (25/12 11:00 e 26/12 15:05)
 Togliere il bordo che appare attorno al giorno toccato, sia mentre il dettaglio è aperto sia dopo averlo chiuso (`.day.sel` in `css/tracker.css`, più il focus che torna sul pulsante).
 
-### I9. [H] Sfida: pulizia
+### ✅ I9. (fatto il 30/12) [H] Sfida: pulizia
 - Togliere la scritta sotto il pulsante del pvp (24/12 22:19): `pvpHTML()` in `js/ui/duel.js`. Vale per il testo normale. Quando il pulsante è bloccato, senza mazzo o c'è una partita da riprendere, la scritta spiega perché: in quei casi lasciarla.
 - Togliere il timer tondo attorno alla bustina nella riga del boss (26/12 21:31): `.ring` in `js/ui/duel.js` e `css/duel.css`. La bustina grigia resta.
 
-### I12. [H] 👁 Pulsanti dei filtri più sottili (24/12 22:21)
-Oggi sono alti 44px (`.fb` in `css/album.css`). Renderli più sottili, devono diventare alti 36px, lasciando comoda l'area da toccare.
+### ✅ I12. (fatto il 30/12) [H] 👁 Pulsanti dei filtri più sottili (24/12 22:21)
+Oggi sono alti 44px (`.fb` in `css/album.css`). Renderli più sottili, devono diventare alti 38px (deciso il 30/12), con il pulsante della spunta sempre tondo, lasciando comoda l'area da toccare.
 
-### I1. [S] "Pacchetti" diventa "bustine" (26/12 15:12)
+### ✅ I1. (fatto il 30/12) [S] "Pacchetti" diventa "bustine" (26/12 15:12)
 - **Perché:** evitare il collegamento con il pacchetto di sigarette.
 - **Italiano:** "bustina/bustine" ovunque. Cambia il genere: "Prossima bustina", "La 100ª bustina… garantita", "un'altra bustina".
 - **Inglese:** "pack" diventa **"booster"**. **Spagnolo:** è già "sobre", non cambia.
 - **Resta "pacchetto" quando si parla di sigarette:** `settings.price`, `settings.perPack` e la prima parte di `welcome.p1` (e le voci inglesi corrispondenti).
 - Sono circa 65 righe per lingua. Aggiornare anche la descrizione in `index.html` e la documentazione. I nomi nel codice e l'indirizzo `#pacchetti` possono restare.
 
-### I2. [S] 👁 Pulsanti in basso (26/12 15:02)
+### ✅ I2. (fatto e confermato il 30/12) [S] 👁 Pulsanti in basso (26/12 15:02)
 - Togliere la scritta sotto le icone, tenendo il nome per chi usa un lettore di schermo.
 - Leggera animazione quando si premono.
 - Quello selezionato prende il colore d'accento, e l'interno dell'icona si riempie dello stesso colore con circa il 65% di opacità.
 - Dove: `.tabs` in `index.html` e `css/base.css`. Ricontrollare la posizione dei badge.
 
-### I4. [S] Calendario: il giorno in corso con l'effetto vetro (24/12 22:54)
+### ✅ I4. (fatto e confermato il 30/12) [S] Calendario: il giorno in corso con l'effetto vetro (24/12 22:54)
 Evidenziare oggi con lo stesso effetto vetro usato in battaglia sulle statistiche (`css/duel.css`, "A pane of clear glass"). Oggi il numero è solo sottolineato (`.day.today`).
 
-### I5. [S] Sopra la media il colore è rosso scurissimo (28/12 11:07)
+### ✅ I5. (fatto il 30/12) [S] Sopra la media il colore è rosso scurissimo (28/12 11:07)
 - Se in un giorno si fuma **più** della media, il giorno prende il rosso scuro delle statistiche a 5 (`--lv5`). È un colore unico: non cambia con quanto si supera.
 - Dove: `color()` in `js/stats.js`. La stessa funzione colora calendario, barre degli ultimi 7 giorni e cerchio.
 - **Colori e cambio di media (deciso il 30/12, sostituisce la scelta del 27/12):** quando la media cambia, i giorni passati **non si ricolorano**: ogni giorno tiene il colore calcolato con la media che valeva allora. Vale per il calendario e per le barre degli ultimi 7 giorni.
@@ -172,30 +172,30 @@ Evidenziare oggi con lo stesso effetto vetro usato in battaglia sulle statistich
   - **Dati di prima:** le medie passate non sono salvate, quindi i giorni già registrati si colorano con la media in vigore all'aggiornamento e da lì restano fermi.
   - Correggere un giorno passato lo ricolora con la media di **quel** giorno. Aggiungere i test e aggiornare `docs/decisioni.md`.
 
-### I6. [S] Seconda barra attorno al pulsante delle sigarette (28/12 11:15)
+### ✅ I6. (fatto e confermato il 30/12) [S] Seconda barra attorno al pulsante delle sigarette (28/12 11:15)
 - Superata la media, sopra il cerchio rosso ne parte un altro in rosso scuro (`--lv5`), che si riempie dalla media fino al **doppio** della media. Oltre resta pieno.
 - Il cerchio sotto deve restare rosso: usa anche lui `color()`, che con I5 diventerebbe rosso scuro e i due si confonderebbero.
 - Con media 0, dalla prima sigaretta il cerchio è tutto rosso scuro.
 - 👁 Se non si distingue bene dal rosso sotto, provare un bordo o qualcosa di simile e farlo vedere.
 - Dove: `#ring` in `index.html` e `js/ui/tracker.js`.
 
-### I7. [S] Polvere in una pill viola in alto a destra (28/12 08:16)
+### ✅ I7. (fatto e confermato il 30/12) [S] Polvere in una pill viola in alto a destra (28/12 08:16)
 Nella **Collezione** spostare il numero della polvere in alto a destra, dove nel Tracker c'è il pulsante delle impostazioni, dentro una pill viola (`--dust`). Va tolto dal riquadro dei progressi (`#alDust`). Il numero al limite deve restare riconoscibile.
 
-### I8. [S] Popup della domenica
-- **Pill colorate attorno alle medie** (27/12 08:34) 👁: le medie nelle opzioni hanno la stessa pill colorata del Tracker (`.basepill`, `tierColor()`), così si vede che il colore può cambiare.
+### ✅ I8. (fatto il 30/12) [S] Popup della domenica
+- **SCARTATO il 30/12 (provate, non ci stanno bene): pill colorate attorno alle medie** (27/12 08:34): le medie nelle opzioni hanno la stessa pill colorata del Tracker (`.basepill`, `tierColor()`), così si vede che il colore può cambiare.
 - **"Sconsigliato" anche per +1** (27/12 10:09): la pill che oggi appare solo per iniziare o ricominciare a fumare (`#weekTag`) va mostrata anche nella conferma di "Alza la media".
 - **Conferma anche per "Resta"** (27/12 10:09): oggi è l'unica scelta senza conferma. Serve un testo nuovo (`week.sure.keep`).
 - **Avviso quando la scelta è automatica** (27/12 10:10): se la domenica passa senza scegliere, le bustine arrivano in silenzio. Alla prima apertura mostrare un popup: sei rimasto nella media e hai ricevuto X bustine. `game.skip` registra già giorno e premio, va aggiunto se l'avviso è stato visto. Con più domeniche saltate, un solo popup con il totale.
 - Dove: `js/ui/weekly.js`, `js/weekly.js`.
 
-### I10. [S] Effetto vetro sulla statistica anche in attacco (24/12 22:57 e 27/12 08:54)
+### ✅ I10. (fatto il 30/12) [S] Effetto vetro sulla statistica anche in attacco (24/12 22:57 e 27/12 08:54)
 Quando si attacca, la statistica scelta deve restare evidenziata con l'effetto vetro **su tutte e due le carte**, come già succede in difesa. Dove: `hit()` e `data-hit` in `js/ui/fight.js`.
 
-### I11. [S] Nuovo simbolo delle Epiche (26/12 12:16)
+### ✅ I11. (fatto e confermato il 30/12) [S] Nuovo simbolo delle Epiche (26/12 12:16)
 Una stella a 4 punte al posto del simbolo attuale, ovunque appaia la rarità. Dove: `rarGem()` in `js/ui/card.js`. Deve distinguersi bene dalla stella a 5 punte delle Leggendarie anche a 10-12px.
 
-### I13. [O] 👁 Splash screen (25/12 07:44)
+### ✅ I13. (fatto e confermato il 30/12) [O] 👁 Splash screen (25/12 07:44)
 Rifare la schermata di avvio "se possibile". Nota tecnica: su Android la crea il sistema da `manifest.webmanifest` (solo icona, nome e colore di sfondo); su iPhone servono immagini dedicate. Per qualcosa di più bello serve una schermata interna all'app, che non deve allungare l'avvio.
 
 ---

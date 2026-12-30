@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { state } from '../js/store.js';
-import { recount, savings, perCig, priceHistory } from '../js/stats.js';
+import { recount, savings, perCig, priceHistory, color, rings, baseOn, baseHistory } from '../js/stats.js';
 import { close } from './world.js';
 
 const NOW = new Date(2026, 11, 10, 20, 0).getTime();     // 10 December, evening
@@ -64,4 +64,43 @@ test('price history: the old price ends on the day of the change, once a day', (
 test('price history: data saved before it existed uses today\'s price everywhere', () => {
   setup({ prices: undefined });
   close(perCig('2026-01-01'), 0.3);
+});
+
+test('colour: above the average of that day one dark red, however far; the average itself is still plain red', () => {
+  setup({ base: 10 });
+  assert.equal(color(11, '2026-12-05'), 'var(--lv5)');
+  assert.equal(color(40, '2026-12-05'), 'var(--lv5)');
+  assert.equal(color(10, '2026-12-05'), 'hsl(2 62% 44%)');
+  assert.equal(color(0, '2026-12-05'), 'hsl(145 62% 44%)');
+  state.cfg.base = 0;
+  assert.equal(color(0), 'hsl(145 62% 44%)');
+  assert.equal(color(1), 'var(--lv5)');
+});
+
+test('average history: the days before a change keep their colour, also when corrected later', () => {
+  setup({ base: 12, bases: undefined });                    // data saved before the history: the average of now
+  const before = color(8, '2026-12-05');
+  assert.equal(baseOn('2026-12-05'), 12);
+  state.cfg.bases = baseHistory(state.cfg, 7, '2026-12-06'); state.cfg.base = 7;
+  assert.deepEqual(state.cfg.bases, [{ to: '2026-12-06', base: 12 }]);
+  assert.equal(color(8, '2026-12-05'), before);
+  assert.equal(color(8, '2026-12-06'), 'var(--lv5)');        // the Sunday of the choice takes the new one
+  assert.equal(color(8), 'var(--lv5)');
+  state.cfg.bases = baseHistory(state.cfg, 9, '2026-12-13'); state.cfg.base = 9;
+  assert.deepEqual(['2026-12-05', '2026-12-06', '2026-12-12', '2026-12-13'].map(baseOn), [12, 7, 7, 9]);
+  // Nothing changed, or changed twice the same day: the history stays.
+  assert.equal(baseHistory(state.cfg, 9, '2026-12-20'), state.cfg.bases);
+  assert.equal(baseHistory(state.cfg, 8, '2026-12-13'), state.cfg.bases);
+});
+
+test('rings: the first up to the average and never dark, the second from the average to twice it', () => {
+  setup({ base: 10 });
+  assert.deepEqual(rings(5), { ratio: .5, color: color(5), over: 0 });
+  assert.deepEqual(rings(10), { ratio: 1, color: 'hsl(2 62% 44%)', over: 0 });
+  assert.deepEqual(rings(15), { ratio: 1, color: 'hsl(2 62% 44%)', over: .5 });
+  assert.equal(rings(20).over, 1);
+  assert.equal(rings(31).over, 1);
+  state.cfg.base = 0;
+  assert.deepEqual(rings(0), { ratio: 0, color: 'hsl(145 62% 44%)', over: 0 });
+  assert.deepEqual(rings(1), { ratio: 1, color: 'hsl(2 62% 44%)', over: 1 });
 });

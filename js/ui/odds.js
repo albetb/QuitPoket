@@ -32,7 +32,7 @@ export function init() {
     $('ratesDlg').showModal();
   });
   $('ratesOk').addEventListener('click', () => $('ratesDlg').close());
-  // The dust is not drawn as a button: it just answers a tap.
+  // The dust's pill in the banner (collection): a tap says what it is for.
   $('alDust').addEventListener('click', () => {
     $('dustBody').innerHTML = dustHTML();
     $('dustDlg').showModal();
