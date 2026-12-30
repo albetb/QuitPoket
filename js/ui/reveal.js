@@ -6,7 +6,7 @@ import { t } from '../i18n.js';
 import { cardHTML, rarityName } from './card.js';
 import { rise, emerge, slam, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE, SLAM_MS, SLAM_AT } from './flight.js';
 import { rnd, breakKit, breakUp, throwPieces, throwBits, ring, centred, kick, hold, release, uncut, layerOver, afterBlow, BUILD_AT } from './burst.js';
-import { ahead, coverArt, ringArt, heatArt, haloArt, raysArt, sparkArt, disc, colorOf, tint, CARD_R } from './paint.js';
+import { ahead, coverArt, ringArt, heatArt, haloArt, raysArt, sparkArt, disc, colorOf, tint } from './paint.js';
 import { screen, restRect } from './sun.js';
 import { still } from './drag.js';
 
@@ -62,7 +62,7 @@ const LAND_MS = SLAM_MS * SLAM_AT;
 function* legendKit(el, card) {
   const w = el.offsetWidth, h = el.offsetHeight, color = colorOf(`--r${LEGEND + 1}`), art = coverArt(w, h);
   yield;
-  const kit = yield* breakKit(art, w, h, { n: 20, radius: CARD_R, light: tint(color, .6), soft: tint(color, .8) });
+  const kit = yield* breakKit(art, w, h, { n: 20, light: tint(color, .6), soft: tint(color, .8) });
   kit.aura = haloArt(w, h, 12, 2, color); kit.halo = haloArt(w, h, 60, 22, color);
   yield;
   kit.rays = raysArt(color, rnd); kit.heat = heatArt(color);

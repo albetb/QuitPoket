@@ -322,10 +322,17 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   famiglie, es. Aldeidi, IPA, Metalli), nel colore della rarità; in fondo le statistiche.
 - **Rarità come materiali**: ogni rarità aggiunge qualcosa alla precedente. Tutte: cornice sfumata (più chiara in
   alto a sinistra) con un filetto chiaro all'interno e gli angoli interni arrotondati quanto quelli esterni (così anche il
-  dorso verde e il pacchetto, che hanno la cornice bianca). Comune: grigio ardesia. Non comune: il riquadro della molecola
+  retro verde, che ha la cornice chiara). Comune: grigio ardesia. Non comune: il riquadro della molecola
   prende una leggera tinta. Rara: in più un reticolo di esagoni nel riquadro. Epica: cornice olografica (viola e
   blu). Leggendaria: crema e oro nel tema chiaro, oro scuro nel tema scuro, la molecola su tutta la carta senza
   riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. Il colore della Leggendaria è l'oro arancio di sempre (#e0a92a).
+- **Retro delle carte** (`.cover`, `.fl-back`): uguale per tutte, la rarità non si deve capire prima del giro. Cornice chiara
+  come quella del fronte, un reticolo di esagoni (il grafene) che sfuma verso il centro e, al centro, solo il simbolo dell'app;
+  nella mano dell'avversario al posto del simbolo c'è il gettone con la forma. Scartato: un anello come una molecola
+  attorno al simbolo.
+- **Bustina**: angoli tondi, senza cornice; i due lembi sono una saldatura a righe chiare sul colore della bustina, solo due toni (15 righe intere, quella di
+  mezzo al centro: uguali a sinistra e a destra). Scartati: il bordo tagliato a dentini, la linguetta chiara. È lo stesso disegno in tre posti: `card.css`, `paint.js`
+  (l'esplosione) e `art-pk0` in `index.html` (i popup).
 - **Parallasse della molecola** (Epica e Leggendaria): la molecola sta su un altro piano rispetto alla carta e,
   quando la carta si inclina o si muove, si sposta in modo diverso. Epica: il riquadro è una **finestra su un fondo**:
   la molecola sta dietro, gli esagoni ancora più dietro (si spostano al contrario, più della molecola, tagliati dal

@@ -3,11 +3,9 @@
 
 /* ---- pack graphic ---- */
 .pack{position:relative;width:var(--pw,64px);aspect-ratio:5/7;border-radius:12%/9%;background:linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c));box-shadow:0 8px 18px color-mix(in srgb,var(--pack-c) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08);display:grid;place-items:center;overflow:hidden;container-type:inline-size}
-/* the teeth of its two ends, then its white frame. A frame whose inner corners are as round as the outer ones (packs,
-   card backs): a box as large as the inside, whose spread shadow is the frame, cut outside by the object's own corners
-   (an inset shadow's inner corners would be the outer ones less its width). */
-.pack::before{content:"";position:absolute;inset:0;--teeth:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 6%,transparent 6% 12%);background:var(--teeth) top/100% 7% no-repeat,var(--teeth) bottom/100% 7% no-repeat}
-.pack::after{content:"";position:absolute;inset:3.2cqw;border-radius:12cqw/12.6cqw;box-shadow:0 0 0 9cqw rgba(255,255,255,.85);pointer-events:none}
+/* its two ends: a seal of 15 light ribs and a line, in one tone over the pack's colour, the middle rib on the axis; the same in paint.js (packArt) and index.html (art-pk0) */
+.pack::before,.pack::after{content:"";position:absolute;left:0;right:0;top:0;height:9.52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 12' preserveAspectRatio='none'%3E%3Cpath stroke='%23fff' stroke-opacity='.5' stroke-width='3' d='M3 0V9.4M9 0V9.4M15 0V9.4M21 0V9.4M27 0V9.4M33 0V9.4M39 0V9.4M45 0V9.4M51 0V9.4M57 0V9.4M63 0V9.4M69 0V9.4M75 0V9.4M81 0V9.4M87 0V9.4'/%3E%3Cpath fill='%23fff' fill-opacity='.5' d='M0 9.4H90V10.6H0z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.pack::after{top:auto;bottom:0;transform:scaleY(-1)}
 .pack svg{width:52%;height:auto;color:#fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
 .pack .band{position:absolute;left:0;right:0;bottom:18%;text-align:center;font:900 11cqw/1.6 Nunito,sans-serif;color:#fff;background:rgba(255,255,255,.18);letter-spacing:.5px;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 
@@ -32,7 +30,7 @@
 /* The face is the frame, .c-in the card inside it, with the same corner radius as the outside (a border's own inner
    radius would be the outer one less its width: 2.3cqw). */
 .front,.info{color:var(--ink);border:3.2cqw solid transparent;background:var(--frame) border-box;box-shadow:0 8px 20px var(--sh)}
-.c-in{position:absolute;inset:0;border-radius:5.5cqw;background:var(--card);box-shadow:var(--fin);padding:4.6cqw 4.6cqw 5cqw;display:flex;flex-direction:column;gap:2.5cqw}
+.c-in{position:absolute;inset:0;border-radius:5.5cqw;background:var(--card);box-shadow:var(--fin);padding:4.6cqw;display:flex;flex-direction:column;gap:2.5cqw}
 .c-rar{--rm:4cqw}
 .c-art{position:relative;flex:1;min-height:0;border-radius:3cqw;background:radial-gradient(circle at 35% 30%,var(--card),var(--inset) 80%);box-shadow:inset 0 1px 4px var(--sh);display:grid;place-items:center;overflow:hidden}
 /* the molecule is the panel's own svg (">"): the Legendary's star in the rarity symbol is an svg in the panel too */
@@ -55,6 +53,8 @@
 .c-name{font:900 min(9.5cqw,calc(84cqw / (var(--len,10) * .6)))/1.1 Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-height:10.5cqw;display:flex;align-items:flex-end}
 .c-fam{font:900 5.6cqw/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5cqw;white-space:nowrap;color:color-mix(in srgb,var(--rc) 60%,var(--ink));min-height:5.6cqw;margin-top:-1cqw}
 .r-0 .c-fam{color:var(--mute)}
+/* The squares are as far from the card's sides as from its bottom (.c-in's padding); the line above them (.c-stats) is
+   halfway between the family's letters (which end about .8cqw above their box, over the gap of 2.5) and the squares, hence the -.2. */
 /* A stat is a square (card.js) that fills from the bottom, one fifth for each point, with its icon over it.
    All five are always there, each in its place, so what a card lacks is seen from the place. The square itself
    has the empty part's colour; the ::before over it has the filled part and the icon's colour (images, card.js), and one
@@ -62,7 +62,7 @@
    cuts, not the card, and no line is drawn. Heights and colours are a class (.v1 … .v5, card.js); at 5 it glows a little. The long declarations
    hold no var(), only currentColor: one that does is parsed again for every element, and the stats of a grid took some
    20% of its time for it. */
-.c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3cqw;padding-top:2.6cqw;border-top:.6cqw solid var(--line)}
+.c-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3cqw;margin-top:-.2cqw;padding-top:3.3cqw;border-top:.6cqw solid var(--line)}
 .st{position:relative;display:block;aspect-ratio:1;border-radius:2.6cqw;background-color:color-mix(in srgb,var(--ink) 19%,transparent)}
 .st.off{background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
 .st.v5{box-shadow:0 0 2.6cqw color-mix(in srgb,var(--lv5) 55%,transparent)}
@@ -81,10 +81,15 @@
    where the white would otherwise vanish. The band starts and ends fully outside the card
    (positions worked out for the 115deg diagonal of a 5:7 card), so the loop never jumps.
    The band is a layer 2.5 cards wide that slides (transform, run by the compositor): moving a background
-   instead redid style and paint of every shining card at every frame. */
-.r-3 .front::after,.r-4 .front::after{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;--sheen:rgba(255,255,255,.95);background:linear-gradient(115deg,transparent 35%,var(--sheen) 50%,transparent 65%);transform:translateX(-90%);animation:sheen 3.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:soft-light}
-:root[data-mode=dark] :is(.r-3,.r-4) .front::after{--sheen:rgba(255,255,255,.45)}
-@media (prefers-color-scheme:dark){:root:not([data-mode=light]) :is(.r-3,.r-4) .front::after{--sheen:rgba(255,255,255,.45)}}
+   instead redid style and paint of every shining card at every frame.
+   It is cut by the inside of the card (.c-in), round as the frame's inner corners: the face would cut it with its
+   own inner radius (the outer one less the border's width). The clip is moved there, not added: one rounded clip over
+   the moving band, as before. */
+:is(.r-3,.r-4) .front{overflow:visible}
+:is(.r-3,.r-4) .front .c-in{overflow:hidden}
+.r-3 .front .c-in::after,.r-4 .front .c-in::after{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;--sheen:rgba(255,255,255,.95);background:linear-gradient(115deg,transparent 35%,var(--sheen) 50%,transparent 65%);transform:translateX(-90%);animation:sheen 3.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:soft-light}
+:root[data-mode=dark] :is(.r-3,.r-4) .front .c-in::after{--sheen:rgba(255,255,255,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) :is(.r-3,.r-4) .front .c-in::after{--sheen:rgba(255,255,255,.45)}}
 /* Epic: a holographic frame, the rarity's violet running through a blue. */
 .r-3{--frame:linear-gradient(135deg,color-mix(in srgb,var(--rc) 30%,#fff),var(--rc) 22%,#5b8cff 45%,color-mix(in srgb,var(--rc) 70%,#fff) 62%,color-mix(in srgb,var(--rc) 80%,#000) 80%,color-mix(in srgb,var(--rc) 35%,#fff))}
 /* Legendary: cream and gold on the light theme, dark gold on the dark one; the molecule over the whole card,
@@ -104,7 +109,7 @@
   mask:var(--hex) center/7cqw 12.12cqw,linear-gradient(#000 15%,rgba(0,0,0,.22));mask-composite:intersect}
 .r-4 .c-art{background:none;box-shadow:none}
 /* In a grid only the cards on screen shine (.lit, card.js watchShine): off screen they have no sheen running. */
-:is(.agrid,.dkgrid) :is(.r-3,.r-4):not(.lit) .front::after{animation:none}
+:is(.agrid,.dkgrid) :is(.r-3,.r-4):not(.lit) .front .c-in::after{animation:none}
 @keyframes sheen{0%{transform:translateX(-90%)}60%,100%{transform:translateX(30%)}}
 /* Parallax (docs/animazioni.md): the Epic panel is a window onto a hollow, the Legendary molecule stands raised
    over the card. A fake 3D (a real translateZ needs preserve-3d, which the panel's overflow and the faces flatten):
@@ -154,11 +159,14 @@
 .info a{color:var(--accent2);font-weight:800}
 
 /* card back used while a pack is being opened */
-.cover{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),repeating-linear-gradient(60deg,rgba(255,255,255,.12) 0 3cqw,transparent 3cqw 9cqw),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c));box-shadow:0 10px 24px color-mix(in srgb,var(--pack-c) 35%,transparent);display:grid;place-items:center}
-/* its frame, as the pack's; in a box of its own that cuts it, as the back lets its loose pieces out (reveal.js) */
-.cv-ring{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
-.cv-ring::before{content:"";position:absolute;inset:3.2cqw;border-radius:5.5cqw;box-shadow:0 0 0 6cqw rgba(255,255,255,.85)}
-.cover svg{width:38%;color:#fff;opacity:.95}
+/* The back of a card (packs opening, crafting, a card face down in a battle) and, without the symbol, of the cards in the
+   other's hand and the pot's (.fl-back, duel.css): a lattice of hexagons (graphene) that fades toward the middle, in
+   the light frame of a card.
+   It looks the same whatever the card. The same drawing, shape by shape, is painted in paint.js (coverArt: a Legendary's
+   back that blows up); tests/burst.test.js checks it. */
+.cover,.fl-back{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3CradialGradient id='d' gradientUnits='userSpaceOnUse' cx='50' cy='70' r='80'%3E%3Cstop offset='0' stop-color='rgb(0,80,95)' stop-opacity='0'/%3E%3Cstop offset='0.4' stop-color='rgb(0,80,95)' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='rgb(0,70,95)' stop-opacity='.42'/%3E%3C/radialGradient%3E%3CradialGradient id='l' gradientUnits='userSpaceOnUse' cx='50' cy='70' r='80'%3E%3Cstop offset='0' stop-color='rgb(255,255,255)' stop-opacity='0'/%3E%3Cstop offset='0.38' stop-color='rgb(255,255,255)' stop-opacity='0'/%3E%3Cstop offset='0.6' stop-color='rgb(255,255,255)' stop-opacity='.34'/%3E%3Cstop offset='1' stop-color='rgb(255,255,255)' stop-opacity='.5'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='url(%23d)' d='M0 0H100V140H0z'/%3E%3Cpath fill='none' stroke='url(%23l)' stroke-width='.9' d='M-19.28 -10v-8l6.93 -4l6.93 4M-5.43 -10v-8l6.93 -4l6.93 4M8.43 -10v-8l6.93 -4l6.93 4M22.29 -10v-8l6.93 -4l6.93 4M36.14 -10v-8l6.93 -4l6.93 4M50 -10v-8l6.93 -4l6.93 4M63.86 -10v-8l6.93 -4l6.93 4M77.71 -10v-8l6.93 -4l6.93 4M91.57 -10v-8l6.93 -4l6.93 4M105.43 -10v-8l6.93 -4l6.93 4M-12.35 2v-8l6.93 -4l6.93 4M1.5 2v-8l6.93 -4l6.93 4M15.36 2v-8l6.93 -4l6.93 4M29.22 2v-8l6.93 -4l6.93 4M43.07 2v-8l6.93 -4l6.93 4M56.93 2v-8l6.93 -4l6.93 4M70.78 2v-8l6.93 -4l6.93 4M84.64 2v-8l6.93 -4l6.93 4M98.5 2v-8l6.93 -4l6.93 4M-19.28 14v-8l6.93 -4l6.93 4M-5.43 14v-8l6.93 -4l6.93 4M8.43 14v-8l6.93 -4l6.93 4M22.29 14v-8l6.93 -4l6.93 4M36.14 14v-8l6.93 -4l6.93 4M50 14v-8l6.93 -4l6.93 4M63.86 14v-8l6.93 -4l6.93 4M77.71 14v-8l6.93 -4l6.93 4M91.57 14v-8l6.93 -4l6.93 4M105.43 14v-8l6.93 -4l6.93 4M-12.35 26v-8l6.93 -4l6.93 4M1.5 26v-8l6.93 -4l6.93 4M15.36 26v-8l6.93 -4l6.93 4M29.22 26v-8l6.93 -4l6.93 4M43.07 26v-8l6.93 -4l6.93 4M56.93 26v-8l6.93 -4l6.93 4M70.78 26v-8l6.93 -4l6.93 4M84.64 26v-8l6.93 -4l6.93 4M98.5 26v-8l6.93 -4l6.93 4M-19.28 38v-8l6.93 -4l6.93 4M-5.43 38v-8l6.93 -4l6.93 4M8.43 38v-8l6.93 -4l6.93 4M22.29 38v-8l6.93 -4l6.93 4M36.14 38v-8l6.93 -4l6.93 4M50 38v-8l6.93 -4l6.93 4M63.86 38v-8l6.93 -4l6.93 4M77.71 38v-8l6.93 -4l6.93 4M91.57 38v-8l6.93 -4l6.93 4M105.43 38v-8l6.93 -4l6.93 4M-12.35 50v-8l6.93 -4l6.93 4M1.5 50v-8l6.93 -4l6.93 4M15.36 50v-8l6.93 -4l6.93 4M29.22 50v-8l6.93 -4l6.93 4M43.07 50v-8l6.93 -4l6.93 4M56.93 50v-8l6.93 -4l6.93 4M70.78 50v-8l6.93 -4l6.93 4M84.64 50v-8l6.93 -4l6.93 4M98.5 50v-8l6.93 -4l6.93 4M-19.28 62v-8l6.93 -4l6.93 4M-5.43 62v-8l6.93 -4l6.93 4M8.43 62v-8l6.93 -4l6.93 4M22.29 62v-8l6.93 -4l6.93 4M36.14 62v-8l6.93 -4l6.93 4M50 62v-8l6.93 -4l6.93 4M63.86 62v-8l6.93 -4l6.93 4M77.71 62v-8l6.93 -4l6.93 4M91.57 62v-8l6.93 -4l6.93 4M105.43 62v-8l6.93 -4l6.93 4M-12.35 74v-8l6.93 -4l6.93 4M1.5 74v-8l6.93 -4l6.93 4M15.36 74v-8l6.93 -4l6.93 4M29.22 74v-8l6.93 -4l6.93 4M43.07 74v-8l6.93 -4l6.93 4M56.93 74v-8l6.93 -4l6.93 4M70.78 74v-8l6.93 -4l6.93 4M84.64 74v-8l6.93 -4l6.93 4M98.5 74v-8l6.93 -4l6.93 4M-19.28 86v-8l6.93 -4l6.93 4M-5.43 86v-8l6.93 -4l6.93 4M8.43 86v-8l6.93 -4l6.93 4M22.29 86v-8l6.93 -4l6.93 4M36.14 86v-8l6.93 -4l6.93 4M50 86v-8l6.93 -4l6.93 4M63.86 86v-8l6.93 -4l6.93 4M77.71 86v-8l6.93 -4l6.93 4M91.57 86v-8l6.93 -4l6.93 4M105.43 86v-8l6.93 -4l6.93 4M-12.35 98v-8l6.93 -4l6.93 4M1.5 98v-8l6.93 -4l6.93 4M15.36 98v-8l6.93 -4l6.93 4M29.22 98v-8l6.93 -4l6.93 4M43.07 98v-8l6.93 -4l6.93 4M56.93 98v-8l6.93 -4l6.93 4M70.78 98v-8l6.93 -4l6.93 4M84.64 98v-8l6.93 -4l6.93 4M98.5 98v-8l6.93 -4l6.93 4M-19.28 110v-8l6.93 -4l6.93 4M-5.43 110v-8l6.93 -4l6.93 4M8.43 110v-8l6.93 -4l6.93 4M22.29 110v-8l6.93 -4l6.93 4M36.14 110v-8l6.93 -4l6.93 4M50 110v-8l6.93 -4l6.93 4M63.86 110v-8l6.93 -4l6.93 4M77.71 110v-8l6.93 -4l6.93 4M91.57 110v-8l6.93 -4l6.93 4M105.43 110v-8l6.93 -4l6.93 4M-12.35 122v-8l6.93 -4l6.93 4M1.5 122v-8l6.93 -4l6.93 4M15.36 122v-8l6.93 -4l6.93 4M29.22 122v-8l6.93 -4l6.93 4M43.07 122v-8l6.93 -4l6.93 4M56.93 122v-8l6.93 -4l6.93 4M70.78 122v-8l6.93 -4l6.93 4M84.64 122v-8l6.93 -4l6.93 4M98.5 122v-8l6.93 -4l6.93 4M-19.28 134v-8l6.93 -4l6.93 4M-5.43 134v-8l6.93 -4l6.93 4M8.43 134v-8l6.93 -4l6.93 4M22.29 134v-8l6.93 -4l6.93 4M36.14 134v-8l6.93 -4l6.93 4M50 134v-8l6.93 -4l6.93 4M63.86 134v-8l6.93 -4l6.93 4M77.71 134v-8l6.93 -4l6.93 4M91.57 134v-8l6.93 -4l6.93 4M105.43 134v-8l6.93 -4l6.93 4M-12.35 146v-8l6.93 -4l6.93 4M1.5 146v-8l6.93 -4l6.93 4M15.36 146v-8l6.93 -4l6.93 4M29.22 146v-8l6.93 -4l6.93 4M43.07 146v-8l6.93 -4l6.93 4M56.93 146v-8l6.93 -4l6.93 4M70.78 146v-8l6.93 -4l6.93 4M84.64 146v-8l6.93 -4l6.93 4M98.5 146v-8l6.93 -4l6.93 4M-19.28 158v-8l6.93 -4l6.93 4M-5.43 158v-8l6.93 -4l6.93 4M8.43 158v-8l6.93 -4l6.93 4M22.29 158v-8l6.93 -4l6.93 4M36.14 158v-8l6.93 -4l6.93 4M50 158v-8l6.93 -4l6.93 4M63.86 158v-8l6.93 -4l6.93 4M77.71 158v-8l6.93 -4l6.93 4M91.57 158v-8l6.93 -4l6.93 4M105.43 158v-8l6.93 -4l6.93 4'/%3E%3Cpath fill='%23f3fbf8' fill-rule='evenodd' d='M0 0H100V140H0zM8.7 3.2A5.5 5.5 0 0 0 3.2 8.7V131.3A5.5 5.5 0 0 0 8.7 136.8H91.3A5.5 5.5 0 0 0 96.8 131.3V8.7A5.5 5.5 0 0 0 91.3 3.2z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c))}
+.cover{box-shadow:0 10px 24px color-mix(in srgb,var(--pack-c) 35%,transparent);display:grid;place-items:center}
+.cover svg{width:38%;color:#fff}
 
 /* ---- reveal effects (reveal.js) ---- */
 /* Epic and Legendary reveal: sparks are 4-point stars in the rarity colour (--c). */

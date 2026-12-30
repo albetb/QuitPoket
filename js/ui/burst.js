@@ -9,7 +9,7 @@
 // Animations API, transform and opacity only. What is thrown is in a fixed layer over everything (the stage scrolls: it
 // would cut it). Never made with "reduce motion" (the callers check still()).
 import { buzz } from '../util.js';
-import { ahead, packArt, splinter, hollow, bleed, disc, ringArt, blazeArt, heatArt, colorOf, tint, PACK_R } from './paint.js';
+import { ahead, packArt, splinter, hollow, bleed, disc, ringArt, blazeArt, heatArt, colorOf, tint } from './paint.js';
 
 export const rnd = (a, b, rng = Math.random) => a + rng() * (b - a);
 
@@ -128,11 +128,11 @@ const named = (c, cls) => { c.className = cls; return c; };
 const beatOf = p => p.far < .4 ? 0 : p.far < .7 ? 1 : 2;
 
 /**
- * The pictures of `art` (w × h, its corners `radius`) broken into `n` splinters: { s: how (shatter), pieces: [{ el, dx,
+ * The pictures of `art` (w × h) broken into `n` splinters: { s: how (shatter), pieces: [{ el, dx,
  * dy: where it is from the blow }], hollows, bleeds: the light, for each beat }. `light`: its colour in the gaps, `soft`:
  * over their edges. A generator (paint.js ahead()): a few splinters at each step.
  */
-export function* breakKit(art, w, h, { n, radius, light, soft }) {
+export function* breakKit(art, w, h, { n, light, soft }) {
   const s = shatter(w, h, { n }), pieces = [], hollows = [], bleeds = [];
   yield;
   for (const p of s.pieces) {
@@ -142,7 +142,7 @@ export function* breakKit(art, w, h, { n, radius, light, soft }) {
   }
   for (let k = 0; k < 3; k++) {
     const mine = s.pieces.filter(p => beatOf(p) === k);
-    hollows.push(named(hollow(mine, s.o, w, h, radius, light), 'bx-full'));
+    hollows.push(named(hollow(mine, s.o, w, h, art, light), 'bx-full'));
     bleeds.push(named(bleed(mine, w, h, soft), 'bx-full'));
     yield;
   }
@@ -274,7 +274,7 @@ const TREMBLE = [[.42, -1.2, 1.02], [.5, 1.4, 1.03], [.58, -1.8, 1.05], [.65, 2.
 function* packKit(w, h, label) {
   const color = colorOf('--pack-a'), art = packArt(w, h, label);
   yield;
-  const kit = yield* breakKit(art, w, h, { n: 18, radius: PACK_R, light: tint('#d8ffd0', .6), soft: tint('#e9ffb8', .8) });
+  const kit = yield* breakKit(art, w, h, { n: 18, light: tint('#d8ffd0', .6), soft: tint('#e9ffb8', .8) });
   return Object.assign(kit, { heat: heatArt(color), ring: ringArt(color), blaze: blazeArt(color), glow: disc([[0, tint(color, .85)], [.35, tint(color, .85)], [1, tint(color, .85, 0)]]) });
 }
 // The kit of the next pack to open: made while it waits, used once.

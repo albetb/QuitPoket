@@ -51,13 +51,6 @@ const packFill = (g, w, h) => linear(g, w, h, 160, [[0, colorOf('--pack-a')], [.
 /** The corners of the two objects, as shares of their width and height. */
 export const PACK_R = [.12, .09], CARD_R = [.055, .0393];
 
-/** The white frame, 3.2% of the width, its inner corners as round as the outer ones. */
-function frame(g, w, h, rx, ry) {
-  const b = w * .032;
-  g.beginPath(); g.rect(0, 0, w, h); box(g, b, b, w - 2 * b, h - 2 * b, rx, ry);
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.fill('evenodd');
-}
-
 /** The pack (.pack with its band's `label`). */
 export function packArt(w, h, label) {
   const { c, g } = sheet(w, h), [rx, ry] = [w * PACK_R[0], h * PACK_R[1]];
@@ -66,32 +59,35 @@ export function packArt(w, h, label) {
   for (const [dy, col] of [[2, 'rgba(255,255,255,.5)'], [-4, 'rgba(0,0,0,.08)']]) { // the light and dark filets
     g.beginPath(); g.rect(-1, -9, w + 2, h + 18); box(g, 0, dy, w, h, rx, ry); g.fillStyle = col; g.fill('evenodd');
   }
-  g.fillStyle = 'rgba(255,255,255,.55)';
-  for (let x = 0; x < w; x += w * .12) for (const y of [0, h * .93]) g.fillRect(x, y, w * .06, h * .07);
+  for (const y of [0, h]) { // its two ends, the lower one upside down: the drawing of card.css (.pack::before)
+    g.save();
+    g.translate(0, y); g.scale(w / 90, (y ? -w : w) / 90);
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.stroke(new Path2D('M3 0V9.4M9 0V9.4M15 0V9.4M21 0V9.4M27 0V9.4M33 0V9.4M39 0V9.4M45 0V9.4M51 0V9.4M57 0V9.4M63 0V9.4M69 0V9.4M75 0V9.4M81 0V9.4M87 0V9.4'));
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 9.4, 90, 1.2);
+    g.restore();
+  }
   hexagon(g, w / 2, h / 2, w * .52);
   const size = w * .11, bh = size * 1.6, y = h * .82 - bh;
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, w, bh);
   g.font = `900 ${size}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
   g.fillText(label, w / 2, y + bh / 2 + size * .04);
-  frame(g, w, h, rx, ry);
   return c;
 }
 
 /** The back of a card (.cover). */
 export function coverArt(w, h) {
-  const { c, g } = sheet(w, h), q = w / 100, r = w * CARD_R[0];
+  const { c, g } = sheet(w, h), r = w * CARD_R[0], P = d => new Path2D(d);
   g.beginPath(); box(g, 0, 0, w, h, r); g.clip();
   g.fillStyle = packFill(g, w, h); g.fillRect(0, 0, w, h);
-  g.save(); // the slanted stripes
-  g.translate(w / 2, h / 2); g.rotate(-Math.PI / 6);
-  g.fillStyle = 'rgba(255,255,255,.12)';
-  for (let l = w * .866 + h * .5, x = -l / 2; x < l / 2; x += 9 * q) g.fillRect(x, -h, 3 * q, h * 2);
+  g.save(); g.scale(w / 100, h / 140); // from here on, the drawing of card.css
+  const dark = g.createRadialGradient(50, 70, 0, 50, 70, 80);
+  for (const [at, col] of [[0, 'rgba(0,80,95,0)'], [0.4, 'rgba(0,80,95,.08)'], [1, 'rgba(0,70,95,.42)']]) dark.addColorStop(at, col);
+  const light = g.createRadialGradient(50, 70, 0, 50, 70, 80);
+  for (const [at, col] of [[0, 'rgba(255,255,255,0)'], [0.38, 'rgba(255,255,255,0)'], [0.6, 'rgba(255,255,255,.34)'], [1, 'rgba(255,255,255,.5)']]) light.addColorStop(at, col);
+  g.fillStyle = dark; g.fillRect(0, 0, 100, 140);
+  g.strokeStyle = light; g.lineWidth = .9; g.stroke(P('M-19.28 -10v-8l6.93 -4l6.93 4M-5.43 -10v-8l6.93 -4l6.93 4M8.43 -10v-8l6.93 -4l6.93 4M22.29 -10v-8l6.93 -4l6.93 4M36.14 -10v-8l6.93 -4l6.93 4M50 -10v-8l6.93 -4l6.93 4M63.86 -10v-8l6.93 -4l6.93 4M77.71 -10v-8l6.93 -4l6.93 4M91.57 -10v-8l6.93 -4l6.93 4M105.43 -10v-8l6.93 -4l6.93 4M-12.35 2v-8l6.93 -4l6.93 4M1.5 2v-8l6.93 -4l6.93 4M15.36 2v-8l6.93 -4l6.93 4M29.22 2v-8l6.93 -4l6.93 4M43.07 2v-8l6.93 -4l6.93 4M56.93 2v-8l6.93 -4l6.93 4M70.78 2v-8l6.93 -4l6.93 4M84.64 2v-8l6.93 -4l6.93 4M98.5 2v-8l6.93 -4l6.93 4M-19.28 14v-8l6.93 -4l6.93 4M-5.43 14v-8l6.93 -4l6.93 4M8.43 14v-8l6.93 -4l6.93 4M22.29 14v-8l6.93 -4l6.93 4M36.14 14v-8l6.93 -4l6.93 4M50 14v-8l6.93 -4l6.93 4M63.86 14v-8l6.93 -4l6.93 4M77.71 14v-8l6.93 -4l6.93 4M91.57 14v-8l6.93 -4l6.93 4M105.43 14v-8l6.93 -4l6.93 4M-12.35 26v-8l6.93 -4l6.93 4M1.5 26v-8l6.93 -4l6.93 4M15.36 26v-8l6.93 -4l6.93 4M29.22 26v-8l6.93 -4l6.93 4M43.07 26v-8l6.93 -4l6.93 4M56.93 26v-8l6.93 -4l6.93 4M70.78 26v-8l6.93 -4l6.93 4M84.64 26v-8l6.93 -4l6.93 4M98.5 26v-8l6.93 -4l6.93 4M-19.28 38v-8l6.93 -4l6.93 4M-5.43 38v-8l6.93 -4l6.93 4M8.43 38v-8l6.93 -4l6.93 4M22.29 38v-8l6.93 -4l6.93 4M36.14 38v-8l6.93 -4l6.93 4M50 38v-8l6.93 -4l6.93 4M63.86 38v-8l6.93 -4l6.93 4M77.71 38v-8l6.93 -4l6.93 4M91.57 38v-8l6.93 -4l6.93 4M105.43 38v-8l6.93 -4l6.93 4M-12.35 50v-8l6.93 -4l6.93 4M1.5 50v-8l6.93 -4l6.93 4M15.36 50v-8l6.93 -4l6.93 4M29.22 50v-8l6.93 -4l6.93 4M43.07 50v-8l6.93 -4l6.93 4M56.93 50v-8l6.93 -4l6.93 4M70.78 50v-8l6.93 -4l6.93 4M84.64 50v-8l6.93 -4l6.93 4M98.5 50v-8l6.93 -4l6.93 4M-19.28 62v-8l6.93 -4l6.93 4M-5.43 62v-8l6.93 -4l6.93 4M8.43 62v-8l6.93 -4l6.93 4M22.29 62v-8l6.93 -4l6.93 4M36.14 62v-8l6.93 -4l6.93 4M50 62v-8l6.93 -4l6.93 4M63.86 62v-8l6.93 -4l6.93 4M77.71 62v-8l6.93 -4l6.93 4M91.57 62v-8l6.93 -4l6.93 4M105.43 62v-8l6.93 -4l6.93 4M-12.35 74v-8l6.93 -4l6.93 4M1.5 74v-8l6.93 -4l6.93 4M15.36 74v-8l6.93 -4l6.93 4M29.22 74v-8l6.93 -4l6.93 4M43.07 74v-8l6.93 -4l6.93 4M56.93 74v-8l6.93 -4l6.93 4M70.78 74v-8l6.93 -4l6.93 4M84.64 74v-8l6.93 -4l6.93 4M98.5 74v-8l6.93 -4l6.93 4M-19.28 86v-8l6.93 -4l6.93 4M-5.43 86v-8l6.93 -4l6.93 4M8.43 86v-8l6.93 -4l6.93 4M22.29 86v-8l6.93 -4l6.93 4M36.14 86v-8l6.93 -4l6.93 4M50 86v-8l6.93 -4l6.93 4M63.86 86v-8l6.93 -4l6.93 4M77.71 86v-8l6.93 -4l6.93 4M91.57 86v-8l6.93 -4l6.93 4M105.43 86v-8l6.93 -4l6.93 4M-12.35 98v-8l6.93 -4l6.93 4M1.5 98v-8l6.93 -4l6.93 4M15.36 98v-8l6.93 -4l6.93 4M29.22 98v-8l6.93 -4l6.93 4M43.07 98v-8l6.93 -4l6.93 4M56.93 98v-8l6.93 -4l6.93 4M70.78 98v-8l6.93 -4l6.93 4M84.64 98v-8l6.93 -4l6.93 4M98.5 98v-8l6.93 -4l6.93 4M-19.28 110v-8l6.93 -4l6.93 4M-5.43 110v-8l6.93 -4l6.93 4M8.43 110v-8l6.93 -4l6.93 4M22.29 110v-8l6.93 -4l6.93 4M36.14 110v-8l6.93 -4l6.93 4M50 110v-8l6.93 -4l6.93 4M63.86 110v-8l6.93 -4l6.93 4M77.71 110v-8l6.93 -4l6.93 4M91.57 110v-8l6.93 -4l6.93 4M105.43 110v-8l6.93 -4l6.93 4M-12.35 122v-8l6.93 -4l6.93 4M1.5 122v-8l6.93 -4l6.93 4M15.36 122v-8l6.93 -4l6.93 4M29.22 122v-8l6.93 -4l6.93 4M43.07 122v-8l6.93 -4l6.93 4M56.93 122v-8l6.93 -4l6.93 4M70.78 122v-8l6.93 -4l6.93 4M84.64 122v-8l6.93 -4l6.93 4M98.5 122v-8l6.93 -4l6.93 4M-19.28 134v-8l6.93 -4l6.93 4M-5.43 134v-8l6.93 -4l6.93 4M8.43 134v-8l6.93 -4l6.93 4M22.29 134v-8l6.93 -4l6.93 4M36.14 134v-8l6.93 -4l6.93 4M50 134v-8l6.93 -4l6.93 4M63.86 134v-8l6.93 -4l6.93 4M77.71 134v-8l6.93 -4l6.93 4M91.57 134v-8l6.93 -4l6.93 4M105.43 134v-8l6.93 -4l6.93 4M-12.35 146v-8l6.93 -4l6.93 4M1.5 146v-8l6.93 -4l6.93 4M15.36 146v-8l6.93 -4l6.93 4M29.22 146v-8l6.93 -4l6.93 4M43.07 146v-8l6.93 -4l6.93 4M56.93 146v-8l6.93 -4l6.93 4M70.78 146v-8l6.93 -4l6.93 4M84.64 146v-8l6.93 -4l6.93 4M98.5 146v-8l6.93 -4l6.93 4M-19.28 158v-8l6.93 -4l6.93 4M-5.43 158v-8l6.93 -4l6.93 4M8.43 158v-8l6.93 -4l6.93 4M22.29 158v-8l6.93 -4l6.93 4M36.14 158v-8l6.93 -4l6.93 4M50 158v-8l6.93 -4l6.93 4M63.86 158v-8l6.93 -4l6.93 4M77.71 158v-8l6.93 -4l6.93 4M91.57 158v-8l6.93 -4l6.93 4M105.43 158v-8l6.93 -4l6.93 4'));
+  g.fillStyle = '#f3fbf8'; g.fill(P('M0 0H100V140H0zM8.7 3.2A5.5 5.5 0 0 0 3.2 8.7V131.3A5.5 5.5 0 0 0 8.7 136.8H91.3A5.5 5.5 0 0 0 96.8 131.3V8.7A5.5 5.5 0 0 0 91.3 3.2z'), 'evenodd');
   g.restore();
-  const x = w * .3, y = h * .25, f = g.createRadialGradient(x, y, 0, x, y, Math.hypot(w - x, h - y) * .45);
-  f.addColorStop(0, 'rgba(255,255,255,.35)'); f.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = f; g.fillRect(0, 0, w, h);
-  frame(g, w, h, r, r);
-  g.globalAlpha = .95;
   hexagon(g, w / 2, h / 2, w * .38);
   return c;
 }
@@ -121,14 +117,14 @@ export function splinter(art, { pts, inner }, w, h, lit, k) {
   return c;
 }
 
-/** The light inside the object, seen where `pieces` have come off: white near the blow `o`, then `color`. */
-export function hollow(pieces, o, w, h, [rx, ry], color) {
+/** The light inside the object `art`, seen where `pieces` have come off: white near the blow `o`, then `color`. */
+export function hollow(pieces, o, w, h, art, color) {
   const { c, g } = sheet(w, h, 1), f = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, h * .7);
   f.addColorStop(.45, '#fff'); f.addColorStop(1, color);
-  g.beginPath(); box(g, 0, 0, w, h, w * rx, h * ry); g.clip();
   g.fillStyle = g.strokeStyle = f; g.lineWidth = .7;
   g.beginPath(); for (const p of pieces) { trace(g, p.pts); g.closePath(); }
   g.fill(); g.stroke();
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(art, 0, 0, w, h); // no light past the object's own edge
   return c;
 }
 

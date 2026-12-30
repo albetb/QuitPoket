@@ -98,38 +98,38 @@ Regole pratiche:
 
 ## 2. Inconsistenze grafiche
 
-### G2. [H] Bustina: angoli interni come prima (25/12 11:56)
+### ✅ G2. (fatto il 30/12) [H] Bustina: angoli interni come prima (25/12 11:56)
 Togliere alla **bustina** gli angoli interni arrotondati e tornare alla versione precedente (commit `3bbe09f`: `.pack::before` e `.pack::after` in `css/card.css`, più la parte in `js/ui/paint.js`). Le carte tengono i loro angoli nuovi. Il retro delle carte viene rifatto con G4.
 
-### G9. [H] Carte bloccate nel tema scuro (26/12 21:39)
+### ✅ G9. (fatto il 30/12) [H] Carte bloccate nel tema scuro (26/12 21:39)
 Nel dettaglio della collezione, le carte che mancano hanno il bordo superiore più scuro. Nel tema chiaro va bene, in quello scuro il bordo sembra più sottile. Ridurre l'ombra solo nel tema scuro (`.miss.rar` in `css/album.css`).
 
-### G10. [H] Spazio ai lati nei menu dei filtri (24/12 22:21)
+### ✅ G10. (controllato il 30/12: lo spazio era già uguale, 16 px per lato, nessuna modifica) [H] Spazio ai lati nei menu dei filtri (24/12 22:21)
 Controllare che lo spazio a sinistra e a destra sia uguale (`.fmenu`, `.fmi` in `css/album.css`), nella collezione e nel mazzo.
 
-### G1. [S] Riflesso di Epiche e Leggendarie (24/12 18:58)
+### ✅ G1. (fatto il 30/12) [S] Riflesso di Epiche e Leggendarie (24/12 18:58)
 Il riflesso che scorre (`.front::after`, `css/card.css`) non segue gli angoli interni arrotondati della cornice, introdotti il 24/12. Deve rispettarli.
 
-### G5. [S] Margini delle statistiche sulla carta (24/12 23:53)
+### ✅ G5. (fatto il 30/12) [S] Margini delle statistiche sulla carta (24/12 23:53)
 I quadrati delle statistiche devono avere lo stesso margine a destra, a sinistra e **sotto**. Si ottiene spostandoli più in basso, quindi aumenta lo spazio sopra. Dove: `.c-in` e `.c-stats` in `css/card.css`. L'effetto vetro della battaglia deve restare allineato.
 
-### G6. [S] Riga sopra le statistiche (24/12 23:54)
+### ✅ G6. (fatto il 30/12) [S] Riga sopra le statistiche (24/12 23:54)
 La riga deve stare a metà tra il testo del gruppo e le statistiche. Oggi è il bordo superiore di `.c-stats`. Da fare insieme a G5.
 
-### G7. [S] Schermata di fine partita: riquadro del punteggio (28/12 08:12 e 08:13)
+### ✅ G7. (fatto il 30/12) [S] Schermata di fine partita: riquadro del punteggio (28/12 08:12 e 08:13)
 - "VS" non è centrato nel suo cerchio, né in orizzontale né in verticale: è in corsivo, quindi va compensato a occhio.
 - Il cerchio deve essere allineato in verticale con la riga dei numeri del punteggio.
 - Il nome dell'avversario oggi viene tagliato ("BARONESSA NI…"): lo spazio c'è, deve leggersi intero. Provare con il nome più lungo nelle tre lingue e con quelli del pvp.
 - L'orologio deve essere allineato in verticale con il testo "20 turni".
 - **Dove:** `.es-*` in `css/duel.css`, `end()` in `js/ui/fight.js`.
 
-### G3. [O] 👁 Bustina: lembi in alto e in basso (24/12 19:32)
+### ✅ G3. (fatto il 30/12, scelta la C, saldatura a righe, semplificata a due toni) [O] 👁 Bustina: lembi in alto e in basso (24/12 19:32)
 Ridisegnare i dentini dei due bordi, più curati e centrati: oggi il motivo parte da sinistra e finisce tagliato in modo diverso a destra. Da fare insieme a G2. Vale ovunque compaia la bustina, anche piccola e nelle immagini dell'esplosione (`js/ui/paint.js`).
 
-### G4. [O] 👁 Retro delle carte fatto bene (25/12 11:01)
+### ✅ G4. (fatto il 30/12, scelta la A senza l'anello: esagoni, simbolo e cornice) [O] 👁 Retro delle carte fatto bene (25/12 11:01)
 Disegnare un vero retro (`.cover`, `css/card.css`). Si vede quando si apre una bustina, quando crei una carta con la polvere nella collezione e nella mano dell'avversario (`.fl-back`).
 
-### G8. [O] 👁 Riquadro del premio dopo una vittoria (28/12 08:14)
+### ✅ G8. (fatto il 30/12, scelta la C: bustina grande che esce dal riquadro) [O] 👁 Riquadro del premio dopo una vittoria (28/12 08:14)
 La riga bianca in alto doveva dare profondità, ma sembra solo una riga bianca (`.ep` in `css/duel.css`). Ripensare come dare profondità.
 
 ---
@@ -165,7 +165,12 @@ Evidenziare oggi con lo stesso effetto vetro usato in battaglia sulle statistich
 ### I5. [S] Sopra la media il colore è rosso scurissimo (28/12 11:07)
 - Se in un giorno si fuma **più** della media, il giorno prende il rosso scuro delle statistiche a 5 (`--lv5`). È un colore unico: non cambia con quanto si supera.
 - Dove: `color()` in `js/stats.js`. La stessa funzione colora calendario, barre degli ultimi 7 giorni e cerchio.
-- **Colori e cambio di media (deciso, 27/12 08:25):** quando la media cambia, tutto il calendario si ricolora, come adesso. Non serve salvare la media di ogni giorno.
+- **Colori e cambio di media (deciso il 30/12, sostituisce la scelta del 27/12):** quando la media cambia, i giorni passati **non si ricolorano**: ogni giorno tiene il colore calcolato con la media che valeva allora. Vale per il calendario e per le barre degli ultimi 7 giorni.
+  - **Come:** uno storico delle medie in `cfg`, uguale a quello dei prezzi (`cfg.prices`, `priceHistory()` e `perCig(k)` in `js/stats.js`): si salva solo la media vecchia e il giorno in cui smette di valere. `color()` riceve anche il giorno. La media cambia solo in `chooseWeek` / `choose()` (domenica) in `js/actions.js`.
+  - **La domenica della scelta** usa già la media nuova, come il cerchio; restano fermi i giorni prima.
+  - **Attenzione:** salvando le impostazioni `cfg` viene ricostruito (`js/actions.js`): lo storico va conservato, come `base0`. Deve entrare anche nel backup.
+  - **Dati di prima:** le medie passate non sono salvate, quindi i giorni già registrati si colorano con la media in vigore all'aggiornamento e da lì restano fermi.
+  - Correggere un giorno passato lo ricolora con la media di **quel** giorno. Aggiungere i test e aggiornare `docs/decisioni.md`.
 
 ### I6. [S] Seconda barra attorno al pulsante delle sigarette (28/12 11:15)
 - Superata la media, sopra il cerchio rosso ne parte un altro in rosso scuro (`--lv5`), che si riempie dalla media fino al **doppio** della media. Oltre resta pieno.

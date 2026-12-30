@@ -217,9 +217,7 @@
 .fl.lose .tcard{filter:grayscale(.6)}
 /* the pot's cards: small backs */
 .fl.mini .fl-shade{inset:6%;filter:blur(3px)}
-.fl-back{--fw:2.5px;position:absolute;inset:0;overflow:hidden;border-radius:12%/9%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c))}
-/* its white frame (card.css .pack::after) */
-.fl-back::after{content:"";position:absolute;inset:var(--fw);border-radius:12%/9%;box-shadow:0 0 0 12px rgba(255,255,255,.85)}
+.fl-back{position:absolute;inset:0;overflow:hidden;border-radius:5.5%/3.93%}
 
 /* the "Mano di 3" variant (ui/hand.js): the hand in the room of the buttons, in a layer over the whole screen so a card
    can fly into the slot. The cards stand still over their shadows (no floating, no shine: three more cards on screen) */
@@ -257,8 +255,8 @@
 /* The sheen of the Epics and Legendaries (card.css) waits while the cards move (.mv: hand.js, pile.js; .go: the pile
    leaving), fading out and back: blended with what is under it, on the phone's GPU each one costs a few more passes
    over the card at every frame (measured: 6 passes a frame with it, 1 without). */
-:is(.hd,.pl) .front::after{transition:opacity .15s,visibility .15s}
-:is(.hd.mv,.pl.mv,.pl.go) .front::after{opacity:0;visibility:hidden}
+:is(.hd,.pl) .front .c-in::after{transition:opacity .15s,visibility .15s}
+:is(.hd.mv,.pl.mv,.pl.go) .front .c-in::after{opacity:0;visibility:hidden}
 .pl-c .tcard{--w:100%}
 /* its shadow, like the field's (the card picked flies to the slot with it: fight.js pickPile) */
 .pl-sh{--z:90;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
@@ -421,27 +419,34 @@
 /* scoreboard: you and the foe, a bar split by the cards each holds, the turns */
 .es,.ep{width:100%;max-width:360px;border-radius:22px;background:var(--card);box-shadow:0 10px 26px var(--sh),inset 0 1px 0 var(--hi)}
 .es{padding:14px 18px 12px}
-.es-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.es-side{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.es-side.foe{align-items:flex-end}
-.es-side b{font:900 40px/1 Nunito,sans-serif;letter-spacing:-1px}
-.es-side span{max-width:100%;font-size:12.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* "VS" leans right (italic) and the letters sit above the middle of their line: the padding and the 1px of the clock
+   set them by eye (measured on the pixels) */
+.es-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2px 8px}
+/* two rows of one grid: the numbers with "VS" centred on them, and under them the two names, each with the room of the
+   whole row (the other's name is long, yours is short: it keeps clear of it, and wraps only if it still does not fit) */
+.es-side{display:contents}
+.es-side b{grid-area:1/1;justify-self:start;font:900 40px/1 Nunito,sans-serif;letter-spacing:-1px}
+.es-side.foe b{grid-area:1/3;justify-self:end}
+.es-side span{grid-area:2/1/auto/-1;align-self:start;justify-self:start;font-size:12.5px;line-height:1.3;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.es-side.foe span{justify-self:end;margin-left:48px;min-width:0;text-align:right;overflow-wrap:anywhere}
 .win .es-side:not(.foe) b{color:var(--accent)}
 .lose .es-side.foe b{color:var(--bad)}
 .win .es-side.foe b,.lose .es-side:not(.foe) b{color:var(--mute);opacity:.6}
-.es-vs{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--inset);font:900 italic 13px Nunito,sans-serif;color:var(--mute)}
+.es-vs{grid-area:1/2;position:relative;top:-.5px;display:grid;place-items:center;width:34px;height:34px;padding:1px 3.5px 0 0;border-radius:50%;background:var(--inset);font:900 italic 13px Nunito,sans-serif;color:var(--mute)}
 .es-bar{display:flex;gap:3px;height:8px;margin-top:12px;border-radius:99px;overflow:hidden;background:var(--inset)}
 .es-bar i{border-radius:99px}
 .es-bar .p{background:linear-gradient(90deg,var(--accent2),var(--accent-hi))}
 .es-bar .e{background:linear-gradient(90deg,#ff8a80,var(--bad))}
 .es-turns{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--mute)}
-.es-turns svg{width:15px;height:15px}
+.es-turns svg{width:15px;height:15px;translate:0 -1px}
 /* the prize: the pack and three lines; taken = no pack this time (grey, with a check) */
-.ep{position:relative;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;text-align:left;overflow:hidden}
-.ep:not(.taken){box-shadow:0 10px 26px var(--sh),inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,#e0a92a 35%,transparent)}
-.ep:not(.taken)::before{content:"";position:absolute;left:-40px;top:50%;width:200px;height:200px;margin-top:-100px;background:radial-gradient(closest-side,rgba(126,232,160,.28),transparent)}
-.ep-pack{position:relative}
-.ep-pack .pack{--pw:78px;transform:rotate(-6deg)}
+/* The pack is larger than the box and lies over it, with its shadow on it. */
+.ep{position:relative;padding:14px 18px;margin:12px 0 8px;min-height:104px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;text-align:left;box-shadow:0 10px 26px var(--sh)}
+.ep:not(.taken){background:linear-gradient(105deg,color-mix(in srgb,var(--pack-b) 26%,var(--card)),color-mix(in srgb,var(--pack-a) 9%,var(--card)) 45%,var(--card) 75%)}
+.ep-pack{position:relative;width:88px;margin:-28px 0 -20px}
+.ep-pack::before{content:"";position:absolute;inset:8% -2% -6% 8%;border-radius:12%/9%;rotate:-6deg;background:light-dark(rgba(10,70,80,.38),rgba(0,0,0,.6));filter:blur(8px)}
+.ep-pack .pack{--pw:88px;transform:rotate(-6deg);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
+.taken .ep-pack::before{inset:0;background:var(--card);filter:none}
 .taken .ep-pack .pack{filter:grayscale(1);opacity:.4;box-shadow:none}
 .ep-ok{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#fff}
 .ep-ok svg{width:17px;height:17px;stroke-width:3}
@@ -462,9 +467,11 @@
 .end-btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .end-btns .btn svg{width:20px;height:20px;flex:none}
 .end-wide{width:100%}
+/* narrow screens: "+1 pacchetto!" stays on one line */
+@media (max-width:359px){.ep{gap:14px}.ep-v{font-size:21px;white-space:nowrap}}
 /* short screens: tighter */
 @media (max-height:640px){
-  .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:32px}.es{padding:10px 16px}.ep{padding:10px 14px}.ep-pack .pack{--pw:56px}
+  .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:32px}.es{padding:10px 16px}.ep{padding:10px 14px;min-height:84px}.ep-pack{width:68px;margin:-22px 0 -16px}.ep-pack .pack{--pw:68px}
 }
 /* z-index: in front of everything of the end (the title, the prize and the foe's score make their own layers) */
 .confetti{position:absolute;z-index:2;inset:-40px -18px 0;overflow:hidden;pointer-events:none}
@@ -491,8 +498,8 @@
 .fh-row{display:flex;gap:12px}
 /* alone (defence, before a card is tapped) they stand a little over the middle; the bars then push them up (fight.js) */
 .fh:only-child{margin-bottom:66px}
-/* held as a light fan, each as the back of a card: its stripes, its light, its white edge; the mark in a coin */
-.fh-c{position:relative;width:84px;aspect-ratio:5/7;padding:0;border:0;border-radius:12%/8.57%;background:none;cursor:pointer;box-shadow:0 8px 18px color-mix(in srgb,var(--pack-c) 32%,transparent),0 2px 4px var(--sh);transition:transform .22s cubic-bezier(.3,.7,.3,1.4),opacity .2s;animation:fhin .36s cubic-bezier(.2,.8,.3,1.1) both;-webkit-tap-highlight-color:transparent}
+/* held as a light fan, each as the back of a card: the mark in a coin inside its ring */
+.fh-c{position:relative;width:84px;aspect-ratio:5/7;padding:0;border:0;border-radius:5.5%/3.93%;background:none;cursor:pointer;box-shadow:0 8px 18px color-mix(in srgb,var(--pack-c) 32%,transparent),0 2px 4px var(--sh);transition:transform .22s cubic-bezier(.3,.7,.3,1.4),opacity .2s;animation:fhin .36s cubic-bezier(.2,.8,.3,1.1) both;-webkit-tap-highlight-color:transparent}
 .fh-c:first-child{rotate:-4deg;translate:0 4px}
 .fh-c:nth-child(2){animation-delay:60ms}
 .fh-c:nth-child(3){rotate:4deg;translate:0 4px;animation-delay:.12s}
@@ -500,11 +507,10 @@
 .fh-c:nth-child(2):last-child{rotate:4deg;translate:0 4px}
 .fh-c:only-child{rotate:none;translate:none}
 @keyframes fhin{from{opacity:0;translate:0 28px}}
-.fh-c .fl-back{--fw:4px;border-radius:inherit;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 50%),repeating-linear-gradient(60deg,rgba(255,255,255,.13) 0 4px,transparent 4px 12px),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c))}
-.fh-c .fl-back::after{box-shadow:0 0 0 12px rgba(255,255,255,.92),inset 0 0 0 1px color-mix(in srgb,var(--pack-c) 35%,transparent)}
+.fh-c .fl-back{border-radius:inherit}
 .fh-c:active{transform:scale(1.06)}
 .fh-c:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
-.fh-c .mk{position:absolute;inset:0;margin:auto;width:50px;height:50px;background:linear-gradient(180deg,#fff,#e9f6f3);color:color-mix(in srgb,var(--pack-c) 45%,#14202c);box-shadow:0 0 0 4px rgba(255,255,255,.35),0 4px 10px rgba(10,50,60,.28)}
+.fh-c .mk{position:absolute;inset:0;margin:auto;width:50px;height:50px;background:linear-gradient(180deg,#fff,#e9f6f3);color:color-mix(in srgb,var(--pack-c) 45%,#14202c);box-shadow:0 3px 8px rgba(10,50,60,.3)}
 .fh-c .mk svg{width:66%;height:66%}
 .fh-c.on{transform:translateY(-6px) scale(1.05);outline:3px solid var(--bad);outline-offset:3px}
 .fh-c.out{opacity:.35}

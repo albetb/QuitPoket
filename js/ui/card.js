@@ -163,7 +163,7 @@ export function fitBack(card) {
   }
 }
 
-export const cover = () => `<div class="face b cover"><i class="cv-ring"></i>${ICONS.hex}</div>`;
+export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
 
 /**
  * Full card. mode 'album': front + info back. mode 'deal': cover first, front on flip.

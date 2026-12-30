@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { shatter, massOf, toss } from '../js/ui/burst.js';
 
 const W = 200, H = 280;
@@ -36,4 +37,11 @@ test('burst: a piece flies the way it is thrown, falls, and is gone at the end',
   assert.deepEqual(at(k.at(-1)), [100, 80]);
   assert.equal(k[0].opacity, 1);
   assert.equal(k.at(-1).opacity, 0);
+});
+
+test('burst: the card back that blows up is painted with the same shapes as the one on the page', () => {
+  const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), paint = read('js/ui/paint.js');
+  const back = /\n\.cover,\.fl-back\{[^\n]*/.exec(read('css/card.css'))[0], shapes = [...back.matchAll(/ d='([^']{40,})'/g)].map(m => m[1]);
+  assert.ok(shapes.length >= 2);
+  for (const d of shapes) assert.ok(paint.includes(d), d.slice(0, 60));
 });
