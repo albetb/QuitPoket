@@ -7,10 +7,11 @@
 //   nonce: a random 32-bit number. The lower one is player A (attacks first in the first game); the two together
 //          are the seed of the shuffle. name: the deck's name ('' = the default one: the other sees "Avversario").
 //   The statistics travel too, so both phones compare the same numbers even with different versions of the catalogue.
-// match = { proto, mine, theirs, game, moves }
+// match = { proto, mine, theirs, game, moves, turned? }
 //   proto: PROTO when it was made (a game saved by another version is dropped); mine, theirs: the two offers; game:
 //   games played before this one (rematches); moves: the turns played, each [attacker's mark, statistic, defender's
-//   mark] (what the players say aloud: the same on both phones).
+//   mark] (what the players say aloud: the same on both phones); turned: only while this phone defends and the
+//   attacker's card has been turned, its [mark, statistic]: a reload finds it turned, not to be chosen again.
 //
 // Each phone plays from its own side: its own deck is 'p' in hand.js, the other's 'e' (the rules are the same seen
 // from either side). The other's card ids are shifted by FOE, so the same card can be in both decks.
@@ -19,7 +20,7 @@
 // which card they play without showing it ("triangle, cancer"). The mark is the card's, not its place's: reordering the hand on
 // screen changes nothing. The first hand gets them in the order it was drawn; a card drawn takes a mark free in its
 // side's hand, the one of the card just played first: the three are always different.
-import { rng } from './battle.js';
+import { rng, options } from './battle.js';
 import { newHand, playHand } from './hand.js';
 import { STATS, STAT_MAX } from './cards.js';
 import { DECK_SIZE, DECK_NAME_MAX } from './appsettings.js';
@@ -144,6 +145,13 @@ function markHands(h, first = {}) {
     const free = MARKS.map((_, k) => k).filter(k => !used.has(k)).sort((x, y) => (y === first[side]) - (x === first[side]));
     for (const id of h.hand[side]) if (h.mark[id] === undefined) h.mark[id] = free.shift();
   }
+}
+
+/** Can the attacker have said this: a card of its hand with mark `am`, that can be played on `stat`? The defender's
+ *  phone asks before it turns the card (a wrong tap, or a statistic at 0, is not a move). */
+export function canAttack(h, am, stat, byId) {
+  const a = cardOfMark(h, h.att, am);
+  return a !== undefined && options(byId(a)).includes(stat);
 }
 
 /**

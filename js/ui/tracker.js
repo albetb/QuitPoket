@@ -110,7 +110,8 @@ export function render() {
     return { d, v: dayVal(key(d)) };
   });
   const wmax = Math.max(cfg.base || 1, ...wk.map(w => w.v.n), 1);
-  draw('week', wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><em>${v.kind === 'off' ? '–' : v.n}</em><i style="height:${v.kind === 'off' ? 0 : Math.max(3, v.n / wmax * 80)}%;background:${v.kind === 'off' ? 'var(--line)' : color(v.n)}"></i>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join(''));
+  // The bar's height is a share (--h) of the room its column leaves it, under the number and over the day (B1).
+  draw('week', wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><span><em>${v.kind === 'off' ? '–' : v.n}</em><i style="--h:${v.kind === 'off' ? 0 : v.n / wmax};background:${v.kind === 'off' ? 'var(--line)' : color(v.n)}"></i></span>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join(''));
 
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
   $('monthTitle').textContent = fmtDate(view, { month: 'long', year: 'numeric' });

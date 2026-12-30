@@ -337,8 +337,11 @@
 .sb.foe{--sk:12deg;margin-right:0;animation-name:sbinl;cursor:default}
 .sb.foe::before{left:auto;right:0}
 .sb.foe .sb-in{padding:0 26px 0 16px}
-/* between two phones, the statistics of the other's card, to tap the one it says: red too, they are its choice */
+/* between two phones, all the statistics, to tap the one the other says: red too, they are its choice */
 .sb.foe.ask{margin-left:calc(var(--i) * var(--step));cursor:pointer;color:#fff}
+/* the one tapped, until the card turns: it can still be changed */
+.sb.foe.ask.on{box-shadow:inset 0 0 0 3px #fff,0 10px 26px rgba(229,83,75,.4)}
+.ft-bars:has(.on) .ask:not(.on){opacity:.5}
 .sb.foe:is(.pick,.ask){background:linear-gradient(90deg,#ff8a80,var(--bad))}
 .sb.foe.pick{--px:10px;--go:1;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px rgba(229,83,75,.4)}
 @keyframes sbinl{from{transform:translateX(-115%) skewX(var(--sk));opacity:0}}
@@ -493,6 +496,8 @@
 .fh-c:first-child{rotate:-4deg;translate:0 4px}
 .fh-c:nth-child(2){animation-delay:60ms}
 .fh-c:nth-child(3){rotate:4deg;translate:0 4px;animation-delay:.12s}
+/* two cards: the fan is mirrored, so the pair stays centred (B9) */
+.fh-c:nth-child(2):last-child{rotate:4deg;translate:0 4px}
 .fh-c:only-child{rotate:none;translate:none}
 @keyframes fhin{from{opacity:0;translate:0 28px}}
 .fh-c .fl-back{--fw:4px;border-radius:inherit;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 50%),repeating-linear-gradient(60deg,rgba(255,255,255,.13) 0 4px,transparent 4px 12px),linear-gradient(160deg,var(--pack-a),var(--pack-b) 40%,var(--pack-c))}
@@ -504,11 +509,19 @@
 .fh-c.on{transform:translateY(-6px) scale(1.05);outline:3px solid var(--bad);outline-offset:3px}
 .fh-c.out{opacity:.35}
 .ft.hand .ft-act:has(.fh) .ft-bars{margin:4px 0 0}
+/* in defence all five statistics are always there: they get lower where the screen (or a message of two lines) leaves
+   them less room */
+.fh{flex:none}
+.ft-bars:has(.ask){flex:0 1 auto;min-height:0}
+.sb.ask{--step:8px;flex:0 1 46px;min-height:28px}
+.sb.ask .sb-in{height:100%;min-height:0}
 .ft-bars.after .sb{animation-delay:calc(.16s + var(--i) * 70ms)}
 @media (max-height:700px){.fh{margin:8px 0}.fh-c{width:62px}.fh-c .mk{width:38px;height:38px}.fh:only-child{margin-bottom:40px}}
 @media (max-height:620px){.fh{margin:14px 0 6px}.fh-c{width:50px}.fh-c .mk{width:32px;height:32px}.fh-c.on{transform:none}}
+/* ...and in defence (no words over them) the cards are smaller from the start, for the five bars under them */
+@media (max-height:700px){.ft-bars:has(.ask){gap:4px}.fh:has(+.ft-bars .ask){margin:4px 0 2px}
+  .fh:not(:has(.fh-t)) .fh-c{width:44px}.fh:not(:has(.fh-t)) .mk{width:30px;height:30px}}
 @media (prefers-reduced-motion:reduce){.fh-c{animation:none}}
-.ft-bars[data-act]{cursor:pointer}
 /* in attack, the card in the slot can be tapped to take it back, until the other's mark is tapped (fight.js repick) */
 .ft-back{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:5.5%/3.93%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ft-back:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}

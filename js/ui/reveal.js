@@ -7,7 +7,7 @@ import { cardHTML, rarityName } from './card.js';
 import { rise, emerge, slam, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE, SLAM_MS, SLAM_AT } from './flight.js';
 import { rnd, breakKit, breakUp, throwPieces, throwBits, ring, centred, kick, hold, release, uncut, layerOver, afterBlow, BUILD_AT } from './burst.js';
 import { ahead, coverArt, ringArt, heatArt, haloArt, raysArt, sparkArt, disc, colorOf, tint, CARD_R } from './paint.js';
-import { screen } from './sun.js';
+import { screen, restRect } from './sun.js';
 import { still } from './drag.js';
 
 export const EPIC = 3, LEGEND = 4;
@@ -124,7 +124,10 @@ function backdrop(el, r, kit) {
  * They go in a fixed layer over the card, in the open dialog if there is one (the top layer would hide the body).
  */
 export function chargeUp(el, ready, then) {
-  const c = RARITIES[LEGEND].color, host = el.closest('dialog') || document.body, r = el.getBoundingClientRect();
+  const c = RARITIES[LEGEND].color, host = el.closest('dialog') || document.body;
+  // Where the card stands at rest (its place, which does not move), not where it is now: tapped while it comes in or
+  // floats, the rays stayed for good around a point that was not the card's.
+  const r = restRect(el.closest('.rv-spot') ?? el);
   const w = el.offsetWidth, h = el.offsetHeight, kit = ready.get(), back = backdrop(el, r, kit), fxl = layerOver(r, host, 'charge');
   // The glow grows: a small aura and a wide halo fade in one after the other.
   kit.aura.className = 'aura'; kit.halo.className = 'aura halo';

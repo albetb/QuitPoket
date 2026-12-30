@@ -264,13 +264,15 @@ function deckState() {
   $('dkSave').disabled = !validDeck(state.game, [...pick]);
 }
 
-/** A card tapped with the deck full: the count flashes (the class goes at the end, or it would restart). */
+/** A card tapped with the deck full: the count flashes. A flash already running is left to finish, so taps one after
+ *  the other give a regular blink (B3). The class goes at the end, or it would restart when shown again. */
 function bump() {
   const c = $('dkCount');
+  if (c.getAnimations().some(a => a.animationName === 'dkBump')) return;
   c.classList.remove('bump');
-  void c.offsetWidth; // restart it if it is still running
+  void c.offsetWidth; // ended, or cut by the editor closing: from the start
   c.classList.add('bump');
-  c.addEventListener('animationend', () => c.classList.remove('bump'), { once: true });
+  c.onanimationend = () => c.classList.remove('bump');
 }
 
 function toggleCard(b) {

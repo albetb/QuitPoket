@@ -84,6 +84,13 @@ function close(v) {
 function showModal() {
   if (going.has(this)) { stopGoing(this); return rise(this); } // opened again on its way out: it stays
   nativeShow.call(this);
+  // showModal() gives the focus to the first button, which then shows its ring (B2): the title takes it, if it comes
+  // before every control, else the dialog itself, so that Tab still starts from the first control. No ring on either
+  // (base.css).
+  const top = this.querySelector('h3, button, input, select, a[href]');
+  const first = top?.matches('h3') && top.getClientRects().length ? top : this;
+  if (!first.hasAttribute('tabindex')) first.tabIndex = -1;
+  first.focus({ preventScroll: true });
   rise(this);
 }
 

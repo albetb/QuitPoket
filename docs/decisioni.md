@@ -1,7 +1,7 @@
 # Decisioni di QuitPoket
 
 Le scelte prese finora, con il motivo quando non è ovvio. Il progetto originale del gioco è in
-[Tracker collezione di carte.md](../Tracker%20collezione%20di%20carte.md); dove questo file è diverso, vale questo file.
+[Tracker collezione di carte.md](Tracker%20collezione%20di%20carte.md); dove questo file è diverso, vale questo file.
 Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono nel [README](../README.md).
 
 ## Prodotto
@@ -246,7 +246,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   ha solo il suo pacchetto della prima vittoria, come sempre.
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
   nessun premio, sbloccata dalla prima vittoria contro il computer. Ha le regole della Mano di 3: ogni carta in mano ha
-  una forma (cerchio, triangolo, quadrato) che si dice a voce. Dal 24/12/2026 è aperta a tutti
+  una forma (cerchio, triangolo, quadrato) che si dice a voce. Chi difende vede la carta dell'altro solo dopo aver
+  scelto forma e statistica, e da lì non può più cambiarle (così non sbircia la mano). Dal 24/12/2026 è aperta a tutti
   (prima era "Prossimamente").
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
 - **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
@@ -361,7 +362,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Barra di una statistica** (scheda "i", battaglia): la parte piena finisce dritta (tonda solo quando arriva a 5), senza tacca in fondo.
   Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
   "i" del dettaglio.
-- **Carta**: retro con solo descrizione e "dove si trova".
+- **Carta**: retro con solo descrizione e "dove si trova". Il retro non scorre mai (un'area che scorre si prende il
+  dito e la carta girata non si trascinava): il nome va a capo, di preferenza dopo trattini, virgole e parentesi, e
+  se il testo non ci sta il carattere si restringe quando la carta si gira (`fitBack`, non sotto i 4,6cqw: circa
+  10 px sul telefono più stretto).
   Statistiche e fonti non stanno sul retro: nel dettaglio della carta (collezione) c'è un pulsante tondo **"i"**
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
   (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).
@@ -398,7 +402,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   sfondo (non se il pannello scorre, perché salterebbe in cima); lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una
   carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; quando
   si gira per mostrare il retro **l'ombra si gira con lei** (si stringe fino a una striscia a metà giro e torna); le
-  carte non trovate scorrono come prima, senza effetti.
+  carte non trovate scorrono come prima, senza effetti. Mentre una carta si gira, un altro tocco su di lei non fa nulla.
 - **Pacchetto da aprire** (tab Pacchetti): ondeggia sopra la sua ombra; premuto e trascinato **non si apre**, segue
   il dito inclinandosi secondo dove lo si è preso (`drag.js`) e lasciato torna al suo posto con un piccolo rimbalzo.
   Un tocco lo apre.

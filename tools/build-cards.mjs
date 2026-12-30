@@ -8,7 +8,8 @@
 //   repro:  FDA RDT 2 + CLP Repr (1A +2, 1B +1) + abbreviated list; without FDA RDT: any CLP Repr 1
 //   addict: FDA AD 2 + abbreviated list
 //   column "valori" overrides a level: "heart=~3" is an estimate (striped bar), "addict=5" a fixed value.
-// Rarity: cards ranked by total score; top 5 R5, next 20 R4, then 28 R3, 29 R2, 29 R1.
+// Rarity: cards ranked by total score and split by the shares of the first set (111 cards: top 5 R5, next 20 R4,
+// then 28 R3, 29 R2, 29 R1); with another number of cards the quotas scale (quotas()).
 // Ties: more points outside cancer first (cancer is the most common statistic, so the weakest), then highest value.
 // Column "rarita" (1-5) forces a card's rarity; quotas still hold.
 // Column "famiglia": the chemical family's id (e.g. aldehydes); its name is a text of the interface ('family.<id>').
@@ -20,7 +21,7 @@
 import fs from 'node:fs';
 
 const SRC = 'data/sostanze.tsv', OUT = 'data/sostanze.json';
-const QUOTA = [29, 29, 28, 20, 5]; // R1..R5
+const SHARE = [29, 29, 28, 20, 5]; // R1..R5, out of the 111 cards of the first set
 const STATS = ['cancer', 'lungs', 'heart', 'repro', 'addict'];
 const FDA_URL = 'https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs';
 const CLP_URL = 'https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp';
@@ -38,6 +39,15 @@ function readTSV(file) {
 }
 const rows = readTSV(SRC);
 for (const r of rows) if (!/^[a-z_]+$/.test(r.famiglia || '')) throw new Error(`Famiglia mancante o non valida: ${r.n} ${r.nome}`);
+
+/** Cards per rarity for n cards: SHARE scaled, the cards left by rounding down go to the largest remainders. */
+function quotas(n) {
+  const tot = SHARE.reduce((a, b) => a + b, 0);
+  const q = SHARE.map(s => Math.floor(s * n / tot));
+  const rest = SHARE.map((s, r) => [s * n % tot, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let k = 0, over = n - q.reduce((a, b) => a + b, 0); k < over; k++) q[rest[k][1]]++;
+  return q;
+}
 
 const clamp = v => Math.max(0, Math.min(5, v));
 
@@ -89,7 +99,7 @@ const cards = rows.map(r => {
     stats, est, why, iarc: r.iarc === '-' ? null : r.iarc,
     cas: r.cas, desc: r.descrizione, where: r.dove, note: r.note || undefined,
     sources: [
-      { id: 'fda', url: FDA_URL },
+      ...(r.fda ? [{ id: 'fda', url: FDA_URL }] : []), // empty column: not on the FDA list
       ...(r.iarc !== '-' ? [{ id: 'iarc', url: IARC_URL }] : []),
       ...(r.carc !== '-' || r.repr !== '-' || +r.inal ? [{ id: 'clp', url: CLP_URL }] : []),
     ],
@@ -98,7 +108,7 @@ const cards = rows.map(r => {
 });
 
 // ---- rarity by ranking, with manual overrides ----
-const left = [...QUOTA];
+const left = quotas(cards.length);
 for (const c of cards) if (c._force !== null) { c.rarity = c._force; left[c._force]--; }
 if (left.some(n => n < 0)) throw new Error('Troppe rarità forzate per una quota');
 const free = cards.filter(c => c._force === null)
@@ -121,6 +131,7 @@ fs.writeFileSync(OUT, '[\n' + out.map(c => JSON.stringify(c)).join(',\n') + '\n]
 const names = ['R1', 'R2', 'R3', 'R4', 'R5'];
 for (let r = 4; r >= 0; r--) {
   const l = out.filter(c => c.rarity === r).sort((a, b) => b.score - a.score);
+  if (!l.length) continue; // a very small sheet
   const sc = l.map(c => c.score);
   console.log(`${names[r]} (${l.length}) punteggio ${Math.min(...sc)}-${Math.max(...sc)}, media ${(sc.reduce((a, b) => a + b, 0) / l.length).toFixed(1)}`);
   if (r >= 3) console.log('   ' + l.map(c => `${c.name} ${c.score}`).join(', '));

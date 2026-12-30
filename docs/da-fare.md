@@ -1,0 +1,454 @@
+# QuitPoket: cose da fare
+
+Raccolta dagli appunti del 24-29 dicembre 2026, controllata sul codice (commit `3dec272`) e completata con le risposte date il 29/12.
+Le idee su cui riflettere ancora stanno in `idee-gioco.md`, non qui.
+
+## Come usare questo file
+
+- Prima di iniziare leggi `CLAUDE.md` e `docs/decisioni.md`. Dopo ogni modifica di regole o testi aggiorna `docs/decisioni.md`.
+- I testi vanno cambiati in tutte e tre le lingue (`locales/it.js`, `en.js`, `es.js`).
+- I numeri del gioco stanno in `js/appsettings.js`. 
+- **SOLO se specificato dall'utente**, dopo modifiche a `css/` o `js/ui/` lancia `npm run perf`.
+- **👁 Da vedere prima**: la richiesta è aperta o è questione di gusto. Prepara una o più versioni, falle vedere all'utente e **non pubblicare senza il suo sì**.
+- **Causa trovata** = verificata leggendo il codice. **Causa probabile** = da confermare provando.
+- La data tra parentesi è quella dell'appunto originale.
+
+## Quale modello usare
+
+Ogni punto porta una sigla: **[H]** Haiku, **[S]** Sonnet, **[O]** Opus. Serve a non spendere i crediti di Opus su lavori che non lo richiedono.
+
+- **[H] Haiku** — modifiche piccole e già decise: una regola CSS, un testo, un controllo in più. Il punto dice già quale file toccare.
+- **[S] Sonnet** — lavori medi: più file, qualche scelta da fare, test da scrivere o aggiornare, testi in tre lingue.
+- **[O] Opus** — cause ancora da trovare, regole che si incastrano tra loro, bilanciamento con simulazioni, animazioni da riprogettare, ricerche.
+
+Regole pratiche:
+- Se un punto [H] o [S] si rivela più intricato del previsto, **fermati e passalo a un modello più grande** invece di tirare a indovinare. Vale soprattutto quando il punto dice "causa probabile".
+- I punti con 👁 vanno comunque mostrati all'utente prima di pubblicare, qualunque modello li abbia fatti.
+- Dentro ogni sezione i punti sono raggruppati per modello: prima [H], poi [S], poi [O]. L'ordine di lavoro consigliato resta quello qui sotto.
+- **Da fare insieme, stesso modello:** B6 con B7, G5 con G6. G2 va fatta prima di G3, ma può uscire da sola.
+- **Dipendenze tra modelli diversi:** I6 dopo I5. In R1 [S] le voci delle alternative e della segreta si completano con N1 e N2 [O]. Tutto ciò che esce con l'azzeramento (vedi sotto) va ricontrollato insieme da [O] prima di pubblicare.
+- Le sigle sono un punto di partenza, non un vincolo: se l'utente preferisce fare tutto con un modello solo, va bene lo stesso.
+
+## Ordine consigliato
+
+1. **Bug** (sezione 1): sono indipendenti tra loro.
+2. **Il pacchetto dell'azzeramento**, tutto nella stessa versione, perché l'azzeramento si fa una volta sola: R1, R2, R3, R4, R5, R6, N1 e N2.
+3. Giornata fino alle 4 (R9), premi della domenica (R7, R8) e bustine (I1).
+4. Grafica e animazioni (sezioni 2, 3 e 4), una alla volta con approvazione.
+5. Studi (sezione 7). I catalizzatori (N3) arrivano **dopo** aver provato il mazzo a 20 punti.
+
+---
+
+## 1. Bug
+
+### ✅ B2. (fatto il 30/12) [H] Nel popup della domenica la prima opzione appare già evidenziata (27/12 08:25)
+- **Causa trovata:** `showModal()` mette il focus sul primo pulsante, che prende il bordo di `button:focus-visible` (`css/base.css`).
+- **Da fare:** dare il focus al titolo o al dialog, come già si fa con `.sheet h3:focus`. Il bordo deve restare per chi usa la tastiera. Controllare anche gli altri popup.
+
+### ✅ B5. (fatto il 30/12) [H] Una carta che si sta girando nella collezione si può ritoccare (24/12 22:15)
+- **Dove:** il `click` su `track` in `js/ui/album.js`; il giro dura 0,55s (`.tcard .in`).
+- **Da fare:** ignorare i tocchi finché il giro non è finito.
+
+### ✅ B9. (fatto il 30/12) [H] In pvp, quando all'avversario restano due carte non sono centrate (25/12 19:09)
+- **Dove:** `foeHandHTML()` in `js/ui/fight.js`, `.fh-row` in `css/duel.css`. Controllare anche il caso con una carta sola.
+
+### ✅ B1. (fatto il 30/12) [S] Le barre degli ultimi 7 giorni hanno la stessa altezza con numeri diversi (27/12 11:20)
+- **Si vede così:** con media 9, i giorni da 7 e da 8 sigarette hanno barre identiche.
+- **Causa trovata:** in `js/ui/tracker.js` l'altezza è `v.n / wmax * 80%` di tutta la colonna, ma nella colonna (`.bar`, circa 112px) ci sono anche il numero e il giorno. Restano circa 67px: ogni barra che ne chiede di più viene schiacciata dal flex alla stessa altezza.
+- **Non è un errore di calcolo della media.** Abbassarla lo rende solo più visibile, perché le percentuali salgono.
+- **Da fare:** dare alla barra un contenitore suo con lo spazio che resta e calcolare la percentuale su quello.
+- **Fatto quando:** 7 e 8 si distinguono, e il valore massimo riempie lo spazio senza coprire il numero.
+
+### ✅ B3. (fatto il 30/12) [S] La pill del conteggio nel mazzo lampeggia troppo in fretta (24/12 18:53)
+- **Quando:** mazzo pieno e tocchi ripetuti su altre carte.
+- **Causa trovata:** `bump()` in `js/ui/duel.js` toglie e rimette la classe a ogni tocco, quindi l'animazione `dkBump` riparte sempre da capo.
+- **Da fare:** se l'animazione è in corso lasciarla finire. Tocchi continui devono dare un lampeggio regolare, che poi si chiude normalmente.
+
+### ✅ B6. (fatto il 30/12) [S] Le carte girate non si trascinano nella collezione (25/12 00:24)
+- **Causa probabile:** il retro (`.info .c-in`) ha `overflow-y:auto`, quindi è un'area che scorre. Lì il `touch-action:none` della carta non vale e il browser si prende il gesto.
+- **Da fare insieme a B7**, che toglie lo scorrimento dal retro.
+
+### ✅ B7. (fatto il 30/12) [S] Sul retro, un nome lungo crea una barra di scorrimento orizzontale (24/12 23:57)
+- **Dove:** `.info .c-in` e `.info h4` in `css/card.css`.
+- **Da fare:** il nome va a capo comunque (anche senza spazi), nessuno scorrimento sul retro, e se il testo non ci sta il carattere si restringe fino a una dimensione minima leggibile.
+- **Esempi per provare:** NMEA (n. 87, "N-Nitrosometiletilammina (NMEA)") e i 9 nomi con un pezzo oltre 25 caratteri senza spazi: n. 18, 59, 60, 66, 71, 76, 95, 106, 107. Il peggiore è Glu-P-1 (n. 59), 50 caratteri di fila.
+- **Dove spezzare:** meglio dopo trattini, virgole e parentesi, che nei nomi chimici sono i punti naturali; in mezzo a una parola solo se non basta.
+- **Controllare** tutte le carte nelle tre lingue: togliendo lo scorrimento nessun testo deve restare tagliato.
+
+### ✅ B4. (fatto il 30/12) [O] I raggi sotto una Leggendaria a volte non sono centrati (24/12 19:27)
+- **Dove:** `chargeUp()` e `backdrop()` in `js/ui/reveal.js`.
+- **Causa probabile:** il centro viene misurato con `getBoundingClientRect()` al momento del tocco. Se la carta sta ancora arrivando o fluttua, il punto è sbagliato.
+- **Da fare:** usare il centro della posizione finale della carta. Provare toccando subito, durante l'arrivo, e anche nella creazione con la polvere.
+
+### ✅ B8. (fatto il 30/12) [O] In pvp chi difende può sbirciare la mano dell'altro (24/12 22:59)
+- **Oggi:** toccando una forma la carta avversaria si gira subito, poi appaiono solo le sue statistiche. Si può tornare indietro e provarne un'altra.
+- **Deve diventare:**
+  1. Chi difende tocca la forma: la carta resta **coperta**.
+  2. Compaiono **tutte e 5** le statistiche, sempre uguali.
+  3. Solo quando forma e statistica sono scelte, la carta si gira.
+  4. **Prima** che si giri si può cambiare forma e statistica. **Dopo** no: si corregge solo con "Rifai il turno".
+- **Caso da gestire:** se la carta scelta ha 0 in quella statistica la mossa è impossibile (`playHand` dà errore). Non girare la carta: mostrare un messaggio come "Non torna: ricontrolla con l'altro giocatore".
+- **Dove:** `foeMarks`, `tapMark`, `defStat`, `restat`, `commit` in `js/ui/fight.js`. Aggiornare `docs/variante-mano.md`, che descrive il vecchio flusso.
+
+### ✅ B10. (fatto il 30/12, da confermare su un iPhone vero) [O] Su Safari le ombre sopra le carte fanno un effetto strano mentre si apre una bustina (25/12 11:09)
+- **Dove:** `liftHTML()` in `js/ui/reveal.js`, `.rv-shade` e `.rv-cast` in `css/packs.css`. Sono ombre sfocate dentro un riquadro che taglia, un punto delicato per Safari.
+- **Da fare:** riprodurlo su un iPhone vero e correggerlo senza cambiare l'aspetto su Chrome.
+
+---
+
+## 2. Inconsistenze grafiche
+
+### G2. [H] Bustina: angoli interni come prima (25/12 11:56)
+Togliere alla **bustina** gli angoli interni arrotondati e tornare alla versione precedente (commit `3bbe09f`: `.pack::before` e `.pack::after` in `css/card.css`, più la parte in `js/ui/paint.js`). Le carte tengono i loro angoli nuovi. Il retro delle carte viene rifatto con G4.
+
+### G9. [H] Carte bloccate nel tema scuro (26/12 21:39)
+Nel dettaglio della collezione, le carte che mancano hanno il bordo superiore più scuro. Nel tema chiaro va bene, in quello scuro il bordo sembra più sottile. Ridurre l'ombra solo nel tema scuro (`.miss.rar` in `css/album.css`).
+
+### G10. [H] Spazio ai lati nei menu dei filtri (24/12 22:21)
+Controllare che lo spazio a sinistra e a destra sia uguale (`.fmenu`, `.fmi` in `css/album.css`), nella collezione e nel mazzo.
+
+### G1. [S] Riflesso di Epiche e Leggendarie (24/12 18:58)
+Il riflesso che scorre (`.front::after`, `css/card.css`) non segue gli angoli interni arrotondati della cornice, introdotti il 24/12. Deve rispettarli.
+
+### G5. [S] Margini delle statistiche sulla carta (24/12 23:53)
+I quadrati delle statistiche devono avere lo stesso margine a destra, a sinistra e **sotto**. Si ottiene spostandoli più in basso, quindi aumenta lo spazio sopra. Dove: `.c-in` e `.c-stats` in `css/card.css`. L'effetto vetro della battaglia deve restare allineato.
+
+### G6. [S] Riga sopra le statistiche (24/12 23:54)
+La riga deve stare a metà tra il testo del gruppo e le statistiche. Oggi è il bordo superiore di `.c-stats`. Da fare insieme a G5.
+
+### G7. [S] Schermata di fine partita: riquadro del punteggio (28/12 08:12 e 08:13)
+- "VS" non è centrato nel suo cerchio, né in orizzontale né in verticale: è in corsivo, quindi va compensato a occhio.
+- Il cerchio deve essere allineato in verticale con la riga dei numeri del punteggio.
+- Il nome dell'avversario oggi viene tagliato ("BARONESSA NI…"): lo spazio c'è, deve leggersi intero. Provare con il nome più lungo nelle tre lingue e con quelli del pvp.
+- L'orologio deve essere allineato in verticale con il testo "20 turni".
+- **Dove:** `.es-*` in `css/duel.css`, `end()` in `js/ui/fight.js`.
+
+### G3. [O] 👁 Bustina: lembi in alto e in basso (24/12 19:32)
+Ridisegnare i dentini dei due bordi, più curati e centrati: oggi il motivo parte da sinistra e finisce tagliato in modo diverso a destra. Da fare insieme a G2. Vale ovunque compaia la bustina, anche piccola e nelle immagini dell'esplosione (`js/ui/paint.js`).
+
+### G4. [O] 👁 Retro delle carte fatto bene (25/12 11:01)
+Disegnare un vero retro (`.cover`, `css/card.css`). Si vede quando si apre una bustina, quando crei una carta con la polvere nella collezione e nella mano dell'avversario (`.fl-back`).
+
+### G8. [O] 👁 Riquadro del premio dopo una vittoria (28/12 08:14)
+La riga bianca in alto doveva dare profondità, ma sembra solo una riga bianca (`.ep` in `css/duel.css`). Ripensare come dare profondità.
+
+---
+
+## 3. Modifiche all'interfaccia
+
+### I3. [H] Calendario: niente bordo quando si tocca un giorno (25/12 11:00 e 26/12 15:05)
+Togliere il bordo che appare attorno al giorno toccato, sia mentre il dettaglio è aperto sia dopo averlo chiuso (`.day.sel` in `css/tracker.css`, più il focus che torna sul pulsante).
+
+### I9. [H] Sfida: pulizia
+- Togliere la scritta sotto il pulsante del pvp (24/12 22:19): `pvpHTML()` in `js/ui/duel.js`. Vale per il testo normale. Quando il pulsante è bloccato, senza mazzo o c'è una partita da riprendere, la scritta spiega perché: in quei casi lasciarla.
+- Togliere il timer tondo attorno alla bustina nella riga del boss (26/12 21:31): `.ring` in `js/ui/duel.js` e `css/duel.css`. La bustina grigia resta.
+
+### I12. [H] 👁 Pulsanti dei filtri più sottili (24/12 22:21)
+Oggi sono alti 44px (`.fb` in `css/album.css`). Renderli più sottili, devono diventare alti 36px, lasciando comoda l'area da toccare.
+
+### I1. [S] "Pacchetti" diventa "bustine" (26/12 15:12)
+- **Perché:** evitare il collegamento con il pacchetto di sigarette.
+- **Italiano:** "bustina/bustine" ovunque. Cambia il genere: "Prossima bustina", "La 100ª bustina… garantita", "un'altra bustina".
+- **Inglese:** "pack" diventa **"booster"**. **Spagnolo:** è già "sobre", non cambia.
+- **Resta "pacchetto" quando si parla di sigarette:** `settings.price`, `settings.perPack` e la prima parte di `welcome.p1` (e le voci inglesi corrispondenti).
+- Sono circa 65 righe per lingua. Aggiornare anche la descrizione in `index.html` e la documentazione. I nomi nel codice e l'indirizzo `#pacchetti` possono restare.
+
+### I2. [S] 👁 Pulsanti in basso (26/12 15:02)
+- Togliere la scritta sotto le icone, tenendo il nome per chi usa un lettore di schermo.
+- Leggera animazione quando si premono.
+- Quello selezionato prende il colore d'accento, e l'interno dell'icona si riempie dello stesso colore con circa il 65% di opacità.
+- Dove: `.tabs` in `index.html` e `css/base.css`. Ricontrollare la posizione dei badge.
+
+### I4. [S] Calendario: il giorno in corso con l'effetto vetro (24/12 22:54)
+Evidenziare oggi con lo stesso effetto vetro usato in battaglia sulle statistiche (`css/duel.css`, "A pane of clear glass"). Oggi il numero è solo sottolineato (`.day.today`).
+
+### I5. [S] Sopra la media il colore è rosso scurissimo (28/12 11:07)
+- Se in un giorno si fuma **più** della media, il giorno prende il rosso scuro delle statistiche a 5 (`--lv5`). È un colore unico: non cambia con quanto si supera.
+- Dove: `color()` in `js/stats.js`. La stessa funzione colora calendario, barre degli ultimi 7 giorni e cerchio.
+- **Colori e cambio di media (deciso, 27/12 08:25):** quando la media cambia, tutto il calendario si ricolora, come adesso. Non serve salvare la media di ogni giorno.
+
+### I6. [S] Seconda barra attorno al pulsante delle sigarette (28/12 11:15)
+- Superata la media, sopra il cerchio rosso ne parte un altro in rosso scuro (`--lv5`), che si riempie dalla media fino al **doppio** della media. Oltre resta pieno.
+- Il cerchio sotto deve restare rosso: usa anche lui `color()`, che con I5 diventerebbe rosso scuro e i due si confonderebbero.
+- Con media 0, dalla prima sigaretta il cerchio è tutto rosso scuro.
+- 👁 Se non si distingue bene dal rosso sotto, provare un bordo o qualcosa di simile e farlo vedere.
+- Dove: `#ring` in `index.html` e `js/ui/tracker.js`.
+
+### I7. [S] Polvere in una pill viola in alto a destra (28/12 08:16)
+Nella **Collezione** spostare il numero della polvere in alto a destra, dove nel Tracker c'è il pulsante delle impostazioni, dentro una pill viola (`--dust`). Va tolto dal riquadro dei progressi (`#alDust`). Il numero al limite deve restare riconoscibile.
+
+### I8. [S] Popup della domenica
+- **Pill colorate attorno alle medie** (27/12 08:34) 👁: le medie nelle opzioni hanno la stessa pill colorata del Tracker (`.basepill`, `tierColor()`), così si vede che il colore può cambiare.
+- **"Sconsigliato" anche per +1** (27/12 10:09): la pill che oggi appare solo per iniziare o ricominciare a fumare (`#weekTag`) va mostrata anche nella conferma di "Alza la media".
+- **Conferma anche per "Resta"** (27/12 10:09): oggi è l'unica scelta senza conferma. Serve un testo nuovo (`week.sure.keep`).
+- **Avviso quando la scelta è automatica** (27/12 10:10): se la domenica passa senza scegliere, le bustine arrivano in silenzio. Alla prima apertura mostrare un popup: sei rimasto nella media e hai ricevuto X bustine. `game.skip` registra già giorno e premio, va aggiunto se l'avviso è stato visto. Con più domeniche saltate, un solo popup con il totale.
+- Dove: `js/ui/weekly.js`, `js/weekly.js`.
+
+### I10. [S] Effetto vetro sulla statistica anche in attacco (24/12 22:57 e 27/12 08:54)
+Quando si attacca, la statistica scelta deve restare evidenziata con l'effetto vetro **su tutte e due le carte**, come già succede in difesa. Dove: `hit()` e `data-hit` in `js/ui/fight.js`.
+
+### I11. [S] Nuovo simbolo delle Epiche (26/12 12:16)
+Una stella a 4 punte al posto del simbolo attuale, ovunque appaia la rarità. Dove: `rarGem()` in `js/ui/card.js`. Deve distinguersi bene dalla stella a 5 punte delle Leggendarie anche a 10-12px.
+
+### I13. [O] 👁 Splash screen (25/12 07:44)
+Rifare la schermata di avvio "se possibile". Nota tecnica: su Android la crea il sistema da `manifest.webmanifest` (solo icona, nome e colore di sfondo); su iPhone servono immagini dedicate. Per qualcosa di più bello serve una schermata interna all'app, che non deve allungare l'avvio.
+
+---
+
+## 4. Animazioni da rifare
+
+### A3. [H] Pausa sulle Epiche quando si scorre veloce (27/12 08:39)
+Tenendo premuto le carte passano da sole. Su un'Epica fermarsi circa **1 secondo**, come già si fa con le Leggendarie (1,8 s, `HOLD_LEGEND` in `js/ui/packs.js`). Vale anche per le versioni alternative.
+
+### A4. [S] Apertura della carta nella collezione scattosa (25/12 00:25)
+Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e alleggerirla se serve. È anzitutto un lavoro di prestazioni: l'aspetto non deve cambiare.
+
+### A1. [O] 👁 Apertura della bustina singola (25/12 10:59)
+- Le linee con cui si rompe: più belle e realistiche.
+- Si rompe **a partire dal punto toccato**.
+- Le carte dentro sono **impilate**, non arrivano da sinistra.
+- Si può toccare **qualsiasi punto dello schermo** per andare avanti.
+- Nel riepilogo (solo bustina singola) le carte arrivano **in volo da sinistra**. L'ultima carta vista vola invece dalla sua posizione direttamente al suo posto nel riepilogo.
+- Dove: `js/ui/burst.js`, `js/ui/paint.js`, `js/ui/reveal.js`, `js/ui/packs.js`. Le schegge sono dipinte prima del tocco (`prepare()`): se il punto di rottura dipende dal dito, il disegno anticipato va ripensato senza creare scatti.
+
+### A2. [O] 👁 Apertura di 10 bustine (27/12 08:38)
+È brutta e scattosa: rifarla da capo (`unpack()` in `js/ui/packs.js`, `popper` in `js/ui/burst.js`). Misurarla prima e dopo.
+
+---
+
+## 5. Regole ed economia
+
+### R3. [H] Limite di polvere a 8.000
+`MAX_DUST` da 99.999 a 8.000. Oltre il limite la polvere si perde, come oggi.
+
+### R1. [S] Nuove probabilità della 5ª carta (26/12 12:16)
+- 50% Non comune, 39% Rara, 10% Epica, 1% Leggendaria. Oggi la quinta è sempre almeno Rara.
+- Le prime quattro posizioni non cambiano. Alla 4ª e alla 5ª si aggiungono le alternative (N1) e la segreta (N2); quello che si aggiunge si toglie alla Non comune.
+- **Tabella completa:**
+
+| | Carte 1-3 | Carta 4 | Carta 5 |
+|---|---|---|---|
+| Comune | 100% | | |
+| Non comune | | 93,57% | 47,7% |
+| Rara | | 5% | 39% |
+| Epica | | 1% | 10% |
+| Epica alternativa | | 0,2% | 2% |
+| Leggendaria | | 0,2% | 1% |
+| Leggendaria alternativa | | 0,02% | 0,2% |
+| Segreta | | 0,01% | 0,1% |
+
+- Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`), ma va adattata alle nuove voci.
+
+### R2. [S] Prezzi in polvere (26/12 12:16)
+- Epica: da 10 a **16 doppioni**, cioè 1.024. Leggendaria: da 5 a **8 doppioni**, cioè 2.048.
+- Comune, Non comune e Rara restano a 10 doppioni (10 / 40 / 160).
+- Dove: `CRAFT_DUPES` e `LEGEND_CRAFT_DUPES`; serve una costante a parte per le Epiche. Aggiornare `docs/decisioni.md`, "Polvere".
+
+### R7. [S] Premi della domenica più bassi (26/12 14:02)
+
+| Media | Oggi | Nuovo |
+|---|---|---|
+| 0 | 8 | 5 |
+| 1 | 6 | 4 |
+| 2-3 | 5 | 4 |
+| 4-6 | 4 | 3 |
+| 7-10 | 3 | 3 |
+| 11-20 | 2 | 2 |
+| 21 o più | 1 | 1 |
+
+`WEEK_BONUS = [[0, 5], [3, 4], [10, 3], [20, 2], [null, 1]]`. L'appunto diceva "20+", ma 20 è già nella fascia 11-20. Le fasce ora coincidono con i colori di `BASE_TIERS`: ogni colore ha un solo premio.
+
+### R8. [S] Premio per chi abbassa la media (27/12 16:56)
+- **-1:** 3 volte il premio della media **attuale**, non di quella nuova.
+- **-2:** 3 volte il premio della media attuale **più** 2 volte quello della media meno 1.
+- Esempi con i premi di R7: da 10 a 9 = 9; da 10 a 8 = 9 + 6 = 15; da 1 a 0 = 12; da 3 a 1 = 12 + 8 = 20.
+- Resta la regola che il premio grande si prende solo per una media mai raggiunta prima; altrimenti vale il premio semplice, anche questo sulla media attuale.
+- Dove: `offer()` in `js/weekly.js`, i test e gli esempi in `docs/decisioni.md`.
+
+### R4. [O] Garanzie dei nuovi giocatori (27/12 11:18, corretto il 29/12 09:40)
+- **Tolta** la Leggendaria garantita alla 5ª bustina (`WELCOME_TOP_AT`, `game.topGiven`).
+- **Epica garantita alla 5ª bustina**, non più alla 4ª, solo se non ne è ancora uscita una, normale o alternativa (`WELCOME_EPIC_AT`). È sempre in versione normale.
+- **Prima si tira normalmente:** se esce una carta più rara dell'Epica resta quella, e la garanzia non serve. Oggi `rollPack` sovrascriverebbe l'ultima carta.
+- **La serie senza Leggendarie parte da 90** (`game.dry = 90`), quindi la Leggendaria arriva al massimo alla 10ª bustina. L'appunto del 27/12 diceva 70: vale 90.
+- **Bustina garantita (100ª di fila):** prima si tira normalmente. Se esce una Leggendaria, normale o alternativa, resta quella. Solo se non esce, l'ultima carta diventa una Leggendaria **normale**.
+- La serie riparte da zero con qualsiasi Leggendaria trovata, anche alternativa o segreta.
+- **Non dire ai giocatori** che la serie parte da 90: resta una sorpresa a loro favore. Se un giorno si vendono bustine, ricontrollare le regole degli store sulle probabilità.
+
+### R5. [O] Azzeramento una volta sola (26/12 12:22)
+Si fa al primo avvio della nuova versione, **senza alzare `GAME_VERSION`**, con un segno nel salvataggio per non ripeterlo.
+- **Si azzerano:** carte, segni "nuova", polvere, conteggi delle bustine aperte, mazzi e battaglie vinte.
+- **Non si toccano:** sigarette, impostazioni, media, timer e ritardi, premi della domenica, feste ed eventi già presi.
+- **Si ridanno** tutte le bustine già aperte, **meno una per ogni battaglia diversa vinta** (`game.duel.won`), perché rivincendole si riprendono. Le bustine del boss vinte più volte non si tolgono.
+- **Conto:** `extra nuove = opened + xOpened + extra − duel.won`, tra 0 e 999. Le bustine del timer in attesa restano com'erano. Poi `opened` e `xOpened` tornano a 0, con `earned` uguale alle bustine del timer in attesa.
+- **Non** ridare le 5 di benvenuto: sono già dentro quelle aperte.
+- Dopo, valgono le garanzie dei nuovi giocatori (R4): Epica alla 5ª bustina e serie che parte da 90.
+- **Messaggio** che spiega cosa è successo e quante bustine sono state ridate.
+- Un backup vecchio importato dopo deve essere azzerato allo stesso modo.
+- Scrivere un test con un salvataggio di prima.
+
+### R6. [O] Mazzo con un massimo di 20 punti (29/12 09:38)
+Le Comuni oggi sono inutili quasi subito: con il limite diventano ciò che permette di giocare le carte forti.
+- Costo per rarità: Comune 1, Non comune 2, Rara 3, Epica 4, Leggendaria 5. Il mazzo resta di 8 carte e non può superare **20 punti**. Le alternative costano come le normali.
+- **Attivo subito per tutti**, poi si valuta. Tenere costi e limite in `js/appsettings.js`, così si cambiano o si tolgono facilmente.
+- Nell'editor mostrare i punti usati (per esempio 17/20) accanto al numero di carte, e rendere chiaro quali carte non ci stanno più.
+- Il limite vale anche in pvp: controllare il mazzo dell'altro e alzare `PROTO` in `js/pvp.js`, così le versioni vecchie non si mischiano.
+- Dove: `validDeck()` in `js/duel.js`, editor in `js/ui/duel.js`.
+- **Avversari:** i nemici normali rispettano i 20 punti, i boss ne hanno **un po' di più** (partire da 24 e ritarare). Oggi i boss ne valgono circa 30. Rifare i mazzi in `js/enemies.js` e simulare la difficoltà prima di pubblicare. Rivedere anche le soglie `POWER_TIERS`.
+- Nelle simulazioni i mazzi migliori avevano in media 3 Comuni, ma i costi premiano un po' gli estremi (5 Comuni e 3 Leggendarie: 68% di vittorie).
+
+### R9. [O] La giornata finisce alle 4 di notte (27/12 08:33)
+Le sigarette fumate tra mezzanotte e le 4 contano per il giorno prima.
+- Alle 4 si spostano anche: il segno "nuova" sulle carte (oggi alle 6), il boss del giorno, la chiusura della scelta della domenica, feste ed eventi.
+- Una sola costante in `js/appsettings.js`, che sostituisce anche `NEW_RESET_HOUR`.
+- **Attenzione:** `key()` in `js/util.js` è usata in 9 file e riceve sia momenti reali sia date a mezzanotte (`parse()`, `nextKey()`). Se si sottraggono 4 ore a tutto, le date a mezzanotte slittano al giorno prima. Servono due funzioni distinte: "giorno di un momento" e "chiave di una data".
+- `nextMidnight()` e `startOfDay()` vanno spostate allo stesso modo. Provare anche i cambi di ora legale.
+- Aggiungendo a mano una sigaretta alle 02:00 nel dettaglio di un giorno, va salvata alla notte **dopo** quel giorno. Nell'elenco degli orari le ore dopo mezzanotte vanno in fondo.
+- Al passaggio, le sigarette già registrate tra mezzanotte e le 4 cambiano giorno: non deve partire nessun addebito o rimborso sul timer.
+- Controllare i testi che dicono "mezzanotte".
+
+### Effetto sui tempi dell'album
+Simulazione con R1, R2, R3, R4 e N1, spendendo la polvere solo in carte: per 111 carte servono circa **320 bustine** (oggi circa 240), per un set da 60 circa 165. A 3 al giorno sono circa 3 mesi e mezzo e 2 mesi. La prima Leggendaria arriva in media alla 9ª bustina.
+
+---
+
+## 6. Nuove funzioni
+
+### N5. [S] 👁 Scorrere tra i giorni nel dettaglio del calendario (26/12 21:28)
+Nel dettaglio di un giorno, trascinando a destra o a sinistra si passa al giorno prima o dopo. L'ideale è un vero carosello (`js/ui/rail.js` fa già qualcosa di simile per le carte). Non si va oltre oggi. Attenzione a non confonderlo con il gesto che chiude il foglio.
+
+### N6. [S] 👁 Quante carte corrispondono a ogni filtro (28/12 08:17)
+Nel menu dei filtri mostrare, accanto a ogni voce, quante carte la rispettano. Da vedere come viene. Il numero **tiene conto degli altri filtri attivi**: dice quante carte si vedrebbero scegliendo quella voce.
+
+### N1. [O] Carte alternative (26/12 12:16)
+Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, aspetto diverso.
+- **Probabilità:** quella delle carte normali non cambia, le alternative si aggiungono. Alla 5ª carta: Epica alternativa 2%, Leggendaria alternativa 0,2% (1/5 delle normali). Alla 4ª: un decimo della 5ª, cioè 0,2% e 0,02%. Tabella completa in R1.
+- **Possono uscire anche nelle prime 5 bustine** di un nuovo giocatore.
+- **Non si comprano** con la polvere: escono solo dalle bustine. (L'appunto diceva "costa il doppio": superato.)
+- **Doppioni** contati a parte; danno il **doppio** della polvere (Epica 128, Leggendaria 512).
+- **Non sbloccano** la carta normale, ma si possono giocare anche senza averla. In un mazzo ci sta **una sola** delle due versioni.
+- **Contatori separati:** per l'album contano solo le normali. Delle alternative si mostra solo quante ne hai, senza totale.
+- **Nessuno slot vuoto:** quando ne trovi una compare accanto alla normale, con una sigla come 75B.
+- L'avversario in pvp vede la versione che usi: il QR deve portarla, quindi alzare `PROTO`.
+- La tabella delle probabilità le mostra come rarità a parte.
+- 👁 **Aspetto e nome:** preparare più stili diversi, solo in CSS e SVG, e mostrare gli screenshot all'utente, che sceglie il migliore. Il nome si decide insieme allo stile. Spunti: Fluorescenti (sfondo scuro, colori accesi), Negativi (colori invertiti), Cristalli, stile 3D (S2). Provarli nel tema chiaro e scuro, piccoli e grandi.
+- 👁 **Simbolo nella tabella delle probabilità:** anche qui più opzioni con screenshot, per esempio colori invertiti, alone o solo contorno.
+- **Nel codice:** `game.coll` usa numeri come chiavi in molti punti (`ownedIds`, `validDeck`, `ownedCount`). Conviene un elenco a parte, per esempio `game.alt`.
+
+### N2. [O] Carta segreta
+- Una sola per set, sulla carta più importante. È la più rara e non si compra con la polvere.
+- Stesse statistiche della normale, stesse regole delle alternative per mazzo e contatori.
+- Nessun indizio nell'album finché non si trova.
+- Nella tabella delle probabilità compare con il simbolo delle Leggendarie modificato e la percentuale. Il simbolo deve cambiare anche nella forma, non solo nel colore.
+- **Probabilità:** 0,1% alla 5ª carta e 0,01% alla 4ª. In tutto circa 1 bustina su 900: la trova circa il 36% dei giocatori entro 400 bustine.
+- **Set 1 (confermata):** (R)-nicotina, la forma speculare della nicotina, rara anche in natura. Sigla 80R, disegno specchiato con il legame a cuneo.
+- **Disegno della 80R:** `js/ui/molecule.js` oggi non sa disegnare i cunei, va aggiunto. Il cuneo va sul carbonio che unisce i due anelli, l'unico che distingue la forma R dalla S. Specchiare il disegno piatto non basta: controllare il verso con la struttura della (R)-nicotina su PubChem.
+- **Testi:** nome, descrizione e curiosità della 80R nelle tre lingue. Nel tabacco la nicotina è quasi tutta nella forma S.
+- 👁 Deve avere anche un **effetto particolare**, che nessun'altra carta usa: proporre alcune versioni con screenshot.
+- Se esce quando scatta una garanzia (R4), resta lei.
+- **Proposta per i set futuri:** ogni segreta nasconde una curiosità scientifica vera.
+
+### N3. [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
+Oltre al mazzo si scelgono fino a 3 effetti passivi, comprati con la polvere. **Si iniziano dopo aver provato il mazzo a 20 punti (R6).**
+
+**Deciso**
+- I 3 slot sono aperti da subito: il limite è non avere ancora comprato gli effetti.
+- Prezzi diversi, nessuna rarità. I più complicati costano di più.
+- Circa 10-15 per espansione, **non simmetrici**: ogni espansione punta su alcune statistiche.
+- Le statistiche non superano mai 5, nemmeno con gli effetti.
+- Niente sinergie basate sulle famiglie delle carte: diventerebbero troppe (oggi 16, forse 35-40).
+- **Tipo della carta:** è la statistica più alta; con due o più pari la carta ha tutti quei tipi. Nel set 1: 71 Cancro, 36 Polmoni, 6 Riproduzione, 5 Cuore, 4 Dipendenza. Quindi il set 1 regge solo effetti su Cancro e Polmoni. Due carte hanno tutto a 0 e non hanno tipo.
+- **Si usa solo il tipo**, non la forma della carta (una, due o più statistiche, carta debole o estrema): scartata.
+- **Primo effetto:** non regalato, ma a costo molto basso.
+- **Costo totale** per espansione: circa **2.500** polvere, cioè circa 80 bustine ad album pieno. Prezzi indicativi da 50 a 500.
+
+**Effetti proposti e risultati.** Un effetto contro nessuno, mazzi della stessa rarità, senza il limite di 20 punti. Senza effetti si vince il 50%.
+
+| Effetto | Vittorie |
+|---|---|
+| +2 alla seconda stat più bassa (tra quelle sopra 0) | 94% |
+| +2 Dipendenza a chi non ce l'ha / minimo 2 | 88% |
+| +1 Dipendenza | 84% |
+| Minimo 1 a tutte le stat | 83% |
+| +1 alla stat più alta | 79% |
+| +1 a tutte dal turno 16 | 79% |
+| +1 a una stat (tranne Dipendenza) | 66-71% |
+| Vinci le parità di una stat (tranne Dipendenza) | 59-63% |
+| Primo pareggio: ritocca a te | 60% |
+| Con una stat pareggi anche con -1 | 52-60% |
+| +1 a tutte nei primi 3 turni | 58% |
+| Leggendarie avversarie: -1 alla stat più alta | 55% |
+| Perdi un piatto di 4 o più: riprendi una carta | 51% |
+| +1 contro 2 rarità in più / con 2 carte in mano / dopo una serie di 3 avversaria | 49-51% |
+
+Dalla lista originale manca il test di: le carte con 1 o 2 in una stat valgono il doppio.
+
+- Obiettivo proposto: 55-60% per effetto. Indebolire quelli sopra il 75% e rifare le prove con il limite di 20 punti.
+- "Due carte in mano" scatta di rado: la mano torna a 3 finché c'è il mazzo.
+- "+1 a tutte le carte Cancro" toccherebbe quasi due carte su tre: meglio restringerlo.
+
+**Combo proposte.** Per ogni strategia, un effetto che crea una situazione e uno che la sfrutta:
+- **Pareggi:** pareggi con -1 + ritocca a te + riprendi una carta dal piatto.
+- **Versatile:** +1 se attacchi con una stat diversa dall'ultima + un bonus alle carte con due tipi.
+- **Piatto ricco:** quando vinci un piatto, +1 alla carta successiva.
+- **Sacrificio:** quando perdi una Comune, la prossima carta ha +1. Con il mazzo a 20 punti le Comuni ci sono sempre.
+
+**Nomi proposti:** Equilibrio (vinci le parità), Combustione (primi 3 turni), Bioaccumulo (ultimi turni), Dose soglia (valore minimo), Residuo (riprendi una carta), Antidoto (-1 alle Leggendarie avversarie), Reazione a catena (bonus dopo una vittoria).
+
+### N4. [O] Nuovo boss: il conte di Montecicco (26/12 15:08)
+- **Quarto boss** nella rotazione giornaliera: `BOSSES` in `js/enemies.js`. La rotazione usa la lunghezza dell'elenco, quindi si adatta da sola.
+- Servono nome, descrizione e disegno nello stile degli altri, più i testi in tre lingue.
+- Il mazzo va scelto dopo R6, con il limite di punti dei boss, e simulato perché abbia la stessa difficoltà degli altri tre.
+
+---
+
+## 7. Da provare o studiare
+
+### S1. [S] 👁 Trascinare le carte mentre si apre una bustina (25/12 16:47)
+Provare se è piacevole muoverle con il dito, come nella collezione. Da valutare insieme ad A1: il tocco ovunque per andare avanti e il tener premuto usano lo stesso gesto.
+
+### S3. [S] 👁 Effetto dei pulsanti quando si premono (26/12 16:48)
+Trovare un effetto alla pressione. Va guardato pulsante per pulsante.
+
+### S4. [S] Rivedere il pvp schermata per schermata (25/12 11:01)
+Dopo B8 e B9, passare tutte le schermate della sfida tra due telefoni e fare un elenco di cosa non va, con le immagini. Provarla su due telefoni veri, anche in lingue diverse.
+
+### S2. [O] 👁 Molecole a palline e bastoncini in 3D per le alternative (26/12 15:14)
+Un prototipo dello stile 3D come immagine delle carte alternative. Verificare che si legga anche sulle carte piccole e quanto pesa nell'album.
+- **Servono dati nuovi:** `data/molecole.json` ha solo coordinate piatte e senza la maggior parte degli idrogeni. PubChem offre anche strutture 3D: in `tools/fetch-molecules.mjs` la richiesta usa `record_type=2d`. Bastano le 25 Epiche e Leggendarie, in un file a parte.
+- **9 carte su 25 sono un solo atomo** (n. 17, 28, 31, 36, 38, 70, 79, 108, 109): niente bastoncini. Per loro serve un'altra idea, per esempio una sfera lucida o un piccolo reticolo di atomi.
+- **Prove consigliate:** nicotina (n. 80), benzene (n. 21), benzo[a]pirene (n. 25, la più grande con 20 atomi), monossido di carbonio (n. 33, la più piccola con 2) e cadmio (n. 31, un atomo).
+- Disegnarle in SVG con sfumature, ferme: niente librerie 3D. I colori degli atomi possono seguire quelli usati di solito in chimica (carbonio grigio, ossigeno rosso, azoto blu).
+
+### S5. [O] Partita già decisa: regola dei vantaggi (25/12 19:09)
+Deciso di **non** chiudere la partita in anticipo. Va studiata una regola che tenga vivi gli ultimi turni, dando a chi è sotto una possibilità di recupero.
+Dato utile: ogni turno sposta la differenza di carte al massimo di 2. Una partita è già decisa quando il vantaggio supera `2 × turni rimasti + carte nel piatto`. Per prima cosa misurare quanto spesso succede e a che turno.
+
+### S6. [O] Psicologia dello smettere di fumare (26/12 15:13)
+Ricerca su cosa aiuta davvero, con fonti affidabili, per proporre meccaniche nuove e controllare quelle attuali. Guardare anche i rischi: premi che spingono a non registrare le sigarette, senso di colpa dopo una ricaduta.
+
+### S7. [O] Cosa serve per pubblicare l'app (26/12 15:48)
+Ricerca, da confermare con un professionista per la parte legale:
+- **GDPR:** cosa cambia se l'app registra un dato sulla salute. Oggi i dati restano solo sul telefono, senza server.
+- **Salute:** se può essere classificata come app di salute o dispositivo medico, e quali frasi evitare.
+- **Store:** come pubblicare una PWA, costi, età consigliata, regole sulle probabilità.
+- **Già visto nel codice:** i caratteri vengono caricati da Google Fonts, quindi ogni telefono contatta Google. Conviene includerli nell'app: aiuta con la privacy e funziona anche offline.
+
+---
+
+## 8. Pulizia
+
+- ✅ **P1.** (fatto il 30/12) [H] Nel `README.md` il link a `Tracker collezione di carte.md` è rotto: il file sta in `docs/`.
+- ✅ **P2.** (fatto il 30/12) [H] `pack-dopo-320.png` e `pack-dopo-390.png` nella cartella principale sono screenshot di prova: **cancellarli** (confermato).
+- ✅ **P3.** (fatto il 30/12) [S] `tools/build-cards.mjs` ha quote di rarità fisse per 111 carte e mette la FDA come fonte su ogni carta, sbagliato per le sostanze che la FDA non elenca. Va sistemato prima del secondo set.
+
+---
+
+## Decisioni che si prendono strada facendo
+
+Tutto il resto è deciso. Queste si scelgono guardando le prove:
+
+1. Stile, nome e simbolo delle carte alternative, con gli screenshot (N1).
+2. Effetto particolare della carta segreta, con gli screenshot (N2).
+3. Punti esatti dei boss, partendo da 24, con le simulazioni (R6).
+4. Se tenere il mazzo a 20 punti, dopo averlo provato tutti (R6).
+5. Quali 10-15 catalizzatori fare e con quali valori, dopo R6 (N3).

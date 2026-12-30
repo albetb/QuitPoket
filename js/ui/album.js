@@ -5,7 +5,7 @@ import { craftCost, ownedCount } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
 import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
-import { cardHTML, missingHTML, ICONS, watchShine } from './card.js';
+import { cardHTML, missingHTML, ICONS, watchShine, fitBack } from './card.js';
 import { filterBar, showTiles } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { deal, glowIn, liftHTML } from './reveal.js';
@@ -147,7 +147,8 @@ function renderCard() {
     sigs[k] = sig;
     const flipped = s[k].querySelector('.tcard.flipped');
     s[k].innerHTML = slideHTML(c);
-    if (flipped) s[k].querySelector('.tcard')?.classList.add('flipped');
+    const card = flipped && s[k].querySelector('.tcard');
+    if (card) { fitBack(card); card.classList.add('flipped'); }
   });
   const c = open, n = g.coll[c.id] || 0, cost = craftCost(c.rarity);
   // The card's number in the whole collection, not its place among the filtered cards.
@@ -237,6 +238,10 @@ export function init(cat) {
     const i = +sl.dataset.i;
     if (i !== cur) return row.go(i, true); // a neighbour's edge: bring it to the centre
     const card = sl.querySelector('.tcard');
+    // A card still turning ignores the tap (B5). Read from the live transition, so it never stays locked: with reduced
+    // motion there is none, and a card drawn again has none either.
+    if (card?.querySelector('.in')?.getAnimations().length) return;
+    fitBack(card); // before its back is seen (B7)
     card?.classList.toggle('flipped');
     // The shadow turns with the card, except on a card being carried (rail.js owns its shadow then).
     if (!sl.classList.contains('held')) turnShade(card, sl.querySelector('.cv-shade'));

@@ -144,9 +144,12 @@
 :is(.cv-slide,.fl) :is(.r-3,.r-4):not(.flipped) .c-art>svg,:is(.cv-slide,.fl) .r-3:not(.flipped) .c-wall{will-change:translate}
 
 .info{font:600 6cqw/1.35 Nunito,sans-serif}
-.info .c-in{overflow-y:auto;gap:3cqw}
-.info h4{margin:0;font:900 8.5cqw/1.1 Nunito,sans-serif}
-.info h5{margin:0;font:800 5.4cqw/1 Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
+/* No scrolling on a back (a scroll container takes the finger: the card could not be dragged, and a long name scrolled
+   sideways): the text wraps even without spaces, and every size is in em, so that fitBack() (card.js) can shrink it
+   all from the font size of .c-in until it fits. */
+.info .c-in{gap:.5em;overflow-wrap:anywhere}
+.info h4{margin:0;font:900 1.42em/1.1 Nunito,sans-serif}
+.info h5{margin:0;font:800 .9em/1 Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
 .info p{margin:0}
 .info a{color:var(--accent2);font-weight:800}
 

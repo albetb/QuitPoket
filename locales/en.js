@@ -368,6 +368,7 @@ export default {
   'pvp.sayAtt': 'Say it out loud: “{mark}, {stat}”',
   'pvp.tapFoe': 'Then tap the shape {name} says',
   'pvp.defendStat': 'Now tap the statistic {name} says',
+  'pvp.wrong': 'That doesn’t add up: check with the other player',
   'pvp.play': 'Play a card',
   'pvp.sayDef': 'Say it out loud: “{mark}”',
   'pvp.restat': 'Change card or statistic',

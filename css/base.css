@@ -159,6 +159,8 @@ html.covered :is(.banner,.views,.tabs){visibility:hidden}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .sheet{padding:10px 18px 22px}
 .sheet h3:focus{outline:none}
+/* nor the title or dialog that take the focus on opening (sheet.js) */
+dialog:focus,dialog h3:focus{outline:none}
 .grab{position:relative;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px;touch-action:none;cursor:grab}
 /* the handle is dragged to close the sheet (ui/sheet.js): a touch area much larger than the line */
 .grab::before{content:"";position:absolute;inset:-10px -90px -12px}

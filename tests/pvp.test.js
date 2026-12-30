@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { options } from '../js/battle.js';
-import { PROTO, FOE, MARKS, b45encode, b45decode, makeOffer, encode, decode, pairError, newMatch, isA, matchCards, replay, checkCode, stateHash, cardOfMark } from '../js/pvp.js';
+import { PROTO, FOE, MARKS, b45encode, b45decode, makeOffer, encode, decode, pairError, newMatch, isA, matchCards, replay, checkCode, stateHash, cardOfMark, canAttack } from '../js/pvp.js';
 import { HAND_SIZE } from '../js/appsettings.js';
 import { DECK_SIZE, DECK_NAME_MAX } from '../js/appsettings.js';
 
@@ -169,4 +169,30 @@ test('pvp: a move with a mark not in hand, or a statistic the card cannot play, 
   assert.throws(() => replay({ ...ma, moves: [[3, options(map.get(a))[0], 0]] }));
   if (bad) assert.throws(() => replay({ ...ma, moves: [[b.mark[a], bad, 0]] }));
   assert.equal(newMatch(ma.mine, ma.theirs).proto, PROTO);
+});
+
+test('pvp: the defender can tell a move that cannot be played before turning the card', () => {
+  const STATS = ['cancer', 'lungs', 'heart', 'repro', 'addict'];
+  let [, mb] = phones(), no = 0;
+  for (let turn = 0; turn < 12; turn++) {
+    const h = replay(mb), map = matchCards(mb), look = id => map.get(id);
+    if (h.over) break;
+    const d = h.mark[h.hand[h.att === 'p' ? 'e' : 'p'][0]];
+    // The same answer as playing it.
+    for (const am of [0, 1, 2, 3]) for (const stat of STATS) {
+      const can = canAttack(h, am, stat, look), play = () => replay({ ...mb, moves: [...mb.moves, [am, stat, d]] });
+      if (can) play(); else { assert.throws(play); no++; }
+    }
+    mb = { ...mb, moves: [...mb.moves, pick(mb)] };
+  }
+  assert.ok(no > 0);
+  // A card all at 0 plays Cancro, as in the pile.
+  const h = { att: 'e', hand: { p: [], e: [5] }, mark: { 5: 1 } }, zero = () => ({ stats: {} });
+  assert.equal(canAttack(h, 1, 'cancer', zero), true);
+  assert.equal(canAttack(h, 1, 'lungs', zero), false);
+});
+
+test('pvp: a card turned but not answered yet changes nothing of the game', () => {
+  const [ma] = phones();
+  assert.deepEqual(replay({ ...ma, turned: [0, 'cancer'] }), replay(ma));
 });

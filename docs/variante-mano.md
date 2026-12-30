@@ -338,13 +338,19 @@ Resta questo, in ordine.
 l'utente:
 
 - **Il turno**: chi attacca sceglie dalla pila, come contro il computer, e dice «forma, statistica». Chi difende tocca
-  quella forma fra le 3 carte coperte dell'altro: la carta si gira nel suo posto. Poi tocca la statistica, fra quelle
-  della carta, e gioca una sua carta dalla mano. Infine dice la forma della sua carta, che chi attacca tocca. Ogni
+  quella forma fra le 3 carte coperte dell'altro e la carta va nel suo posto, **ancora coperta**. Poi tocca la
+  statistica, fra **tutte e 5**, sempre uguali e senza valori. Scelte tutte e due, dopo un secondo la carta si gira, e
+  chi difende gioca una sua carta dalla mano. Infine dice la forma della sua carta, che chi attacca tocca. Ogni
   telefono mostra il risultato appena sa tutto.
 - **Le forme**: la mano usa cerchio, triangolo e quadrato, contornati in un tondo. Il codice di controllo ora usa altre
   forme, piene e colorate: stella, rombo, croce, cuore, luna e goccia.
-- **Gli errori**: chi difende, prima di giocare la sua carta, può toccare un'altra forma o, toccando la barra rossa,
-  tornare a forme e statistiche. Dopo il risultato c'è "Rifai il turno" (l'ex "Cambia statistica"), e a inizio turno
+- **Non si sbircia** (dal 30/12/2026; prima la carta si girava appena toccata la forma, comparivano solo le sue
+  statistiche e se ne poteva provare un'altra): chi difende può cambiare forma e statistica solo **prima** che la carta si
+  giri (ogni cambio fa ripartire il secondo di attesa, `TURN_WAIT`); dopo no, nemmeno ricaricando la pagina. Finché è
+  coperta, nella pagina c'è solo un dorso, uguale per tutte.
+- **La mossa impossibile**: se la carta scelta non può giocare quella statistica (vale 0) non si gira e compare "Non torna:
+  ricontrolla con l'altro giocatore". La statistica si toglie, la forma resta, e si corregge quella sbagliata.
+- **Gli errori**: girata la carta, chi difende corregge solo con "Rifai il turno". Dopo il risultato c'è "Rifai il turno" (l'ex "Cambia statistica"), e a inizio turno
   "Annulla ultimo turno". Per chi attacca, il tocco sulla forma dell'altro risolve subito il turno: se sbaglia, usa
   "Rifai il turno".
 
@@ -354,9 +360,11 @@ Nel codice:
   forma di chi difende]`, cioè quello che si dice a voce, uguale sui due telefoni. Il codice di controllo comprende le
   mani e le loro forme. `PROTO` è 7 (6 prima delle statistiche 0–5), e una partita salvata ha `proto`: quelle delle regole vecchie vengono scartate
   (`playable` in `ui/pvp.js`).
-- `ui/fight.js`: `foeMarks`, `tapMark`, `defStat`, `restat`, `commit`; `marked()` mette la forma sulle carte della
+- `pvp.js`, `canAttack`: la forma e la statistica dette sono una mossa possibile? Lo chiede chi difende prima di girare
+  la carta. La carta già girata sta nella partita salvata (`turned`: forma e statistica) finché il turno non è giocato o rifatto.
+- `ui/fight.js`: `foeMarks`, `tapMark`, `defStat`, `waitTurn`, `turnFoe`, `defend`, `commit`; `marked()` mette la forma sulle carte della
   pila e della mano (`face` di `makeHand`).
-- I testi sono `pvp.*` (sayAtt, tapFoe, defendStat, play, sayDef, restat, foeHand, mark.*) e la spiegazione
+- I testi sono `pvp.*` (sayAtt, tapFoe, defendStat, wrong, play, sayDef, restat, foeHand, mark.*) e la spiegazione
   `pvp.introP2`.
 
 **Resta**:

@@ -15,7 +15,7 @@ davanti si riconosce, dietro si impara cos'è e cosa fa al corpo.
   polvere, con cui si creano le carte mancanti.
 
 Le regole del gioco e tutte le scelte fatte finora sono in [docs/decisioni.md](docs/decisioni.md).
-Il progetto iniziale è in [Tracker collezione di carte.md](Tracker%20collezione%20di%20carte.md).
+Il progetto iniziale è in [Tracker collezione di carte.md](docs/Tracker%20collezione%20di%20carte.md).
 
 ## Usarla sul telefono
 
@@ -103,7 +103,7 @@ formula di PubChem coincida con quella del foglio.
 | --- | --- |
 | `cas` | Numero CAS, usato per incrociare il foglio con gli elenchi ufficiali |
 | `famiglia` | Famiglia chimica, come identificativo (es. `aldehydes`, `pah`, `metals`); il nome mostrato è il testo `family.<id>` in `locales/` |
-| `fda` | Categorie FDA: CA cancro, RT vie respiratorie, CT cuore e vasi, RDT riproduzione, AD dipendenza |
+| `fda` | Categorie FDA: CA cancro, RT vie respiratorie, CT cuore e vasi, RDT riproduzione, AD dipendenza. Vuoto = la FDA non elenca la sostanza, e la carta non la cita tra le fonti |
 | `iarc` | Gruppo IARC: 1, 2A, 2B, 3 oppure `-` |
 | `carc`, `repr` | Classificazione CLP (UE) armonizzata come cancerogeno / tossico per la riproduzione: 1A, 1B, 2 oppure `-` |
 | `inal` | Tossicità per inalazione CLP: 2 = mortale se inalato (H330), 1 = tossico se inalato (H331) o sensibilizzante respiratorio |
@@ -130,6 +130,7 @@ formula di PubChem coincida con quella del foglio.
 Le carte sono ordinate per punteggio totale (somma delle cinque statistiche): le prime 5 sono Leggendarie, le 20
 successive Epiche, poi 28 Rare, 29 Non comuni e 29 Comuni. A pari punteggio vince chi ha più punti fuori dal
 cancro (la statistica più diffusa, quindi la più debole), poi il valore più alto, poi la lista ridotta.
+Con un numero diverso di carte le quote si adattano in proporzione.
 
 ### Fonti
 

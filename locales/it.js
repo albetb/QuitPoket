@@ -368,6 +368,7 @@ export default {
   'pvp.sayAtt': 'Di’ ad alta voce: «{mark}, {stat}»',
   'pvp.tapFoe': 'Poi tocca la forma che dice {name}',
   'pvp.defendStat': 'Ora tocca la statistica che dice {name}',
+  'pvp.wrong': 'Non torna: ricontrolla con l’altro giocatore',
   'pvp.play': 'Gioca una carta',
   'pvp.sayDef': 'Di’ ad alta voce: «{mark}»',
   'pvp.restat': 'Cambia carta o statistica',

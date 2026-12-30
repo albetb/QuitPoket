@@ -92,10 +92,15 @@
 .rv-ground{position:absolute;inset:0;opacity:.34;pointer-events:none}
 @media (prefers-color-scheme:dark){:root:not([data-mode=light]) .rv-ground{opacity:.62}}
 :root[data-mode=dark] .rv-ground{opacity:.62}
-.rv-gm{position:absolute;inset:0}
+/* The transparent box-shadow draws nothing: it is for Safari. While the box moves, WebKit leaves the blur of the shadow in it
+   out of the size of the layer with one opacity (.rv-ground), and cut the shadow with a straight edge on the left and
+   at the top; this makes the box larger all around by more than the blur, without changing the layout. */
+.rv-gm{position:absolute;inset:0;box-shadow:0 0 0 40px transparent}
 .rv-shade{position:absolute;inset:0;border-radius:5.5%/3.93%;background:var(--float-shc);filter:blur(10px);--z:170;animation:ftshade 4.4s ease-in-out infinite;pointer-events:none}
-/* the shadow of the card leaving where it falls on the next card (reveal.js cast): cut to the card */
-.rv-cast{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:5.5%/3.93%;pointer-events:none}
+/* the shadow of the card leaving where it falls on the next card (reveal.js cast): cut to the card.
+   With clip-path, not overflow and border-radius: Safari 26.4 does not round those on a blurred child (WebKit bug
+   312584), so the shadow would come out at the card's corners. */
+.rv-cast{position:absolute;inset:0;z-index:1;clip-path:inset(0 round 5.5%/3.93%);pointer-events:none}
 .rv-cast>i{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);transform-origin:0 0}
 .rv-lift .tcard:not(.r-4) .front{box-shadow:none}
 .rv-lift .cover{box-shadow:none}

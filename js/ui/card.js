@@ -137,9 +137,30 @@ export function front(c, stats = statsRow(c)) {
 <div class="c-stats">${stats}</div></div></div>`;
 }
 
+/** A chemical name may break after a hyphen, a comma or a closing bracket, and before an opening one; in the middle of
+ *  a word only if it still does not fit (card.css, overflow-wrap). */
+const breakable = name => esc(name).replace(/([-,)\]])(?!\s)/g, '$1<wbr>').replace(/(?<=\S)([([])/g, '<wbr>$1');
+
 export function info(c) {
-  return `<div class="face b info"><div class="c-in"><h4>${esc(c.full || c.name)}</h4><p>${esc(c.desc)}</p>
+  return `<div class="face b info"><div class="c-in"><h4>${breakable(c.full || c.name)}</h4><p>${esc(c.desc)}</p>
 <h5>${t('card.where')}</h5><p>${esc(c.where)}</p></div></div>`;
+}
+
+// The back's font size, in cqw (of the card, so what fits at one width fits at all): as card.css has it, and the least
+// it shrinks to, about 10 px on the narrowest phone's card (211 px).
+const BACK_FONT = 6, BACK_MIN = 4.6;
+
+/** Shrink the text of a card's back until it all shows (it does not scroll). Once for each card drawn, as it is first
+ *  turned: it reads the layout, so never while a card moves. */
+export function fitBack(card) {
+  const box = card?.querySelector('.info .c-in');
+  if (!box || box.dataset.fit) return;
+  box.dataset.fit = '1';
+  const last = box.lastElementChild, end = box.clientHeight - parseFloat(getComputedStyle(box).paddingBottom);
+  for (let size = BACK_FONT; size > BACK_MIN && last.offsetTop + last.offsetHeight > end;) {
+    size = Math.max(BACK_MIN, size - .2);
+    box.style.fontSize = `${size.toFixed(1)}cqw`;
+  }
 }
 
 export const cover = () => `<div class="face b cover"><i class="cv-ring"></i>${ICONS.hex}</div>`;

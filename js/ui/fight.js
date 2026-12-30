@@ -4,21 +4,21 @@
 // them (card and statistic in one tap); in defence the hand of ui/hand.js, where you play a card; the tutorial
 // bubbles of the first battle, and the pack. Between two phones (cfg.pvp: pvp.js): every card in a hand
 // has a mark (circle, triangle, square); in attack you play from the pile and say mark and statistic aloud, then tap the
-// mark the other says; in defence you tap the other's mark and statistic (its card turns face up), play a card and say
-// its mark. Then the check code, "Rifai il turno", "Annulla ultimo turno" and the rematch. The rules are pure; this
+// mark the other says; in defence you tap the other's mark and statistic (then its card turns face up), play a card and
+// say its mark. Then the check code, "Rifai il turno", "Annulla ultimo turno" and the rematch. The rules are pure; this
 // module only draws and times them.
 import { $, esc, buzz, key } from '../util.js';
 import { HAND_TURNS, HAND_SIZE } from '../appsettings.js';
 import { STATS, STAT_MAX } from '../cards.js';
 import { rng, options, winOdds } from '../battle.js';
 import { newHand, playHand, cpuAttack, cpuDefend, cardsOf } from '../hand.js';
-import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark } from '../pvp.js';
+import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark, canAttack } from '../pvp.js';
 import { rewardState } from '../duel.js';
 import { ENEMIES, BOSS } from '../enemies.js';
 import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, ICONS, statName, leanStyle } from './card.js';
+import { cardHTML, cover, packHTML, ICONS, statName, leanStyle } from './card.js';
 import { glowIn } from './reveal.js';
 import { still } from './drag.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
@@ -29,8 +29,8 @@ import { makePile } from './pile.js';
 let byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (hand.js), the cards by their id in the game, the random numbers,
 // the phase and the last turn.
-// phase: deal | card (your choice: the pile or the hand) | cpu (the computer picks) | mark, stat (between two phones,
-// the other's card and statistic) | fly | reveal | next (waiting for a tap) | take | end
+// phase: deal | card (your choice: the pile or the hand) | cpu (the computer picks) | mark, stat, turn (between two
+// phones, the other's card and statistic, then the card turning) | fly | reveal | next (waiting for a tap) | take | end
 let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = null, tips = {};
 // The counts on the boxes follow the cards on screen, not only the game: the cards still flying into a box (inc) or
 // not yet out of the pot (potOut) are not counted where they go, or are still counted where they are. Each card that
@@ -243,8 +243,17 @@ function foeHandHTML(on = null, caption = '') {
     `<button class="fh-c${k === on ? ' on' : ''}" data-mark="${k}" aria-pressed="${k === on}"><i class="fl-back"></i>${markHTML(k)}</button>`).join('')}</div></div>`;
 }
 
-/** Defence: the other attacks. You tap the mark it says: its card comes face up into its slot. */
+/** Defence: the other attacks. You tap the mark it says, then the statistic: its card stays face down until both are
+ *  chosen, so its hand cannot be looked at. Turned already (the page was reloaded): it is still turned. */
 function foeMarks() {
+  const was = cfg.pvp.turned;
+  if (was && canAttack(b, was[0], was[1], look)) {
+    const id = cardOfMark(b, 'e', was[0]);
+    move = { a: id, stat: was[1] };
+    $('ftUndo').hidden = true;
+    foeCard(id, true);
+    return defend();
+  }
   phase = 'mark';
   move = {};
   $('ftMsg').textContent = t('pvp.defend', { name: cfg.foe });
@@ -252,31 +261,35 @@ function foeMarks() {
 }
 
 const ROOM_MS = 420; // the other's cards going up to make room for the bars
+/** How long the mark and the statistic, both chosen, can still be changed before the card turns (ms), and how long
+ *  after it starts turning your hand comes up. */
+const TURN_WAIT = 1000, TURN_MS = 700;
+/** The other's card face down in its slot: only a back, with nothing in the page that tells which card it is. */
+const backHTML = () => `<div class="tcard" aria-hidden="true"><div class="in">${cover().replace('face b cover', 'face cover')}</div></div>`;
+/** Defence: all five statistics, always the same whatever the card, with no value (it would tell the card). */
+const askHTML = () => `<div class="ft-bars foe">${STATS.map((s, i) => barHTML(s.id, null, i, 'foe ask')).join('')}</div>`;
+
 /** A mark tapped on the other's hand: in defence, the attacker's card (then its statistic); in attack, the card the
  *  other defends with, and the turn is played. */
 function tapMark(k) {
   if ((phase === 'mark' || phase === 'stat') && b.att === 'e') {
     const id = cardOfMark(b, 'e', k);
-    if (id === undefined || (phase === 'stat' && id === move.a)) return;
+    if (id === undefined || id === move.a) return;
     buzz(12);
-    move = { a: id };
-    const act = $('ftAct'), had = act.querySelector('.fh'), from = had?.getBoundingClientRect().top;
-    foeCard(id, true);
-    phase = 'stat';
-    $('ftMsg').textContent = t('pvp.defendStat', { name: cfg.foe });
-    const c = look(id);
-    const bars = `<div class="ft-bars foe">${options(c).map((s, i) => barHTML(s, c.stats[s] || 0, i, 'foe ask')).join('')}</div>`;
-    if (!had) { act.innerHTML = foeHandHTML(k) + bars; return; }
-    // The other's cards stay the same elements: they go up, evenly, to make room for the bars, which slide in from the
-    // left a moment later. Tapped again halfway, they go on from where they are.
-    act.querySelector('.ft-bars')?.remove();
+    move.a = id;
+    const act = $('ftAct'), had = act.querySelector('.fh'), from = had.getBoundingClientRect().top;
+    foeBack();
     for (const el of had.querySelectorAll('.fh-c')) {
       const on = +el.dataset.mark === k;
       el.classList.toggle('on', on);
       el.setAttribute('aria-pressed', on);
     }
-    act.insertAdjacentHTML('beforeend', bars);
-    for (const a of had.getAnimations()) a.cancel();
+    askStat();
+    if (phase === 'stat') return waitTurn(); // another mark: the bars are there already
+    phase = 'stat';
+    // The other's cards go up, evenly, to make room for the bars, which slide in from the left a moment later.
+    act.insertAdjacentHTML('beforeend', askHTML());
+    markStat(null);
     const d = from - had.getBoundingClientRect().top;
     if (still() || Math.abs(d) < 1) return;
     act.querySelector('.ft-bars').classList.add('after');
@@ -296,15 +309,71 @@ function tapMark(k) {
   later(850, () => reveal(move.stat));
 }
 
-/** Defence: the statistic the attacker said. The red bar, as against the computer (tap it to go back to the marks and
- *  statistics), and your hand comes up with its values. */
-function defStat(k) {
-  if (phase !== 'stat') return;
-  phase = 'card';
-  buzz(20);
+const askStat = () => { $('ftMsg').className = 'ft-msg'; $('ftMsg').textContent = t('pvp.defendStat', { name: cfg.foe }); };
+
+/** Defence: the statistic the attacker said (null: none), its bar lit. */
+function markStat(k) {
   move.stat = k;
-  const v = look(move.a).stats[k] || 0;
-  $('ftAct').innerHTML = `<div class="ft-bars foe" data-act="restat" role="button" aria-label="${t('pvp.restat')}">${barHTML(k, v, 0, 'foe pick')}</div>`;
+  for (const el of $('ftAct').querySelectorAll('.sb.ask')) {
+    const on = el.dataset.stat === k;
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', on);
+  }
+}
+function defStat(k) {
+  if (phase !== 'stat' || k === move.stat) return;
+  buzz(12);
+  markStat(k);
+  askStat();
+  waitTurn();
+}
+
+/** Mark and statistic both chosen: the card turns in a moment; changing one of them starts the moment over. */
+function waitTurn() {
+  if (!move.stat) return;
+  const mine = move.wait = {};
+  later(TURN_WAIT, () => {
+    if (phase !== 'stat' || move?.wait !== mine) return;
+    if ($('undoDlg').open || $('quitDlg').open) return waitTurn(); // not behind a question
+    turnFoe();
+  });
+}
+
+/** The card turns, for good: from here only "Rifai il turno" takes it back. One that cannot have been played on that
+ *  statistic stays face down: somebody tapped or heard wrong. */
+function turnFoe() {
+  const said = [b.mark[move.a], move.stat];
+  if (!canAttack(b, ...said, look)) {
+    markStat(null);
+    buzz(60);
+    $('ftMsg').className = 'ft-msg bad';
+    $('ftMsg').textContent = t('pvp.wrong');
+    return;
+  }
+  phase = 'turn';
+  cfg.pvp.turned = said;
+  savePvp(cfg.pvp);
+  $('ftUndo').hidden = true;
+  buzz(20);
+  // Only now the card is in the page, still face down in the same place; then it turns.
+  const slot = $('ftFoe');
+  slot.querySelector('.ft-float').innerHTML = marked(cardHTML(look(move.a), { mode: 'deal' }), move.a);
+  aim(slot.firstElementChild, restRect(slot));
+  const card = slot.querySelector('.tcard');
+  void card.offsetWidth;
+  slot.classList.add('up');
+  card.classList.add('flipped');
+  hop(slot);
+  turnShade(card, slot.querySelector('.ft-shade'));
+  later(TURN_MS, defend);
+}
+
+/** Defence, the attacker's card turned: its statistic as the red bar, as against the computer, and your hand comes up
+ *  with its values. */
+function defend() {
+  phase = 'card';
+  const k = move.stat, v = look(move.a).stats[k] || 0;
+  $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, v, 0, 'foe pick')}</div>`;
   const bars = $('ftAct').querySelector('.ft-bars');
   bars.style.marginTop = Math.max(0, (hand.top() - $('ftAct').getBoundingClientRect().top - bars.offsetHeight) / 2) + 'px';
   hand.values(k, v);
@@ -313,20 +382,10 @@ function defStat(k) {
   hand.show(true);
 }
 
-/** Back from your hand to the other's marks and the statistics (a wrong tap). */
-function restat() {
-  if (phase !== 'card' || !cfg.pvp || b.att !== 'e') return;
-  hand.show(false);
-  hand.values(null);
-  hit(null);
-  const k = b.mark[move.a];
-  phase = 'mark';
-  tapMark(k);
-}
-
 /** The move complete: saved (it survives a reload), and undo hidden until the next turn. */
 function commit() {
   cfg.pvp.moves.push([b.mark[move.a], move.stat, b.mark[move.d]]);
+  delete cfg.pvp.turned;
   savePvp(cfg.pvp);
   $('ftUndo').hidden = true;
 }
@@ -552,6 +611,14 @@ function foeCard(id, up = false) {
   later(still() ? 0 : 600, () => $('ftHoleFoe').classList.add('full'));
 }
 
+/** The attacker's card dealt face down, its mark tapped but not yet its statistic (between two phones). */
+function foeBack() {
+  put($('ftFoe'), backHTML());
+  $('ftFoe').classList.remove('up');
+  deal($('ftFoe'), 1);
+  later(still() ? 0 : 600, () => $('ftHoleFoe').classList.add('full'));
+}
+
 /** A card left the hand toward the slot (defence): the others slide down off the screen meanwhile. */
 function onPlay() {
   hand.show(false);
@@ -735,6 +802,7 @@ function stopHold() { clearTimeout(holdT); holdT = null; }
 function rewind() {
   if (!cfg.pvp.moves.length) return;
   cfg.pvp.moves.pop();
+  delete cfg.pvp.turned;
   savePvp(cfg.pvp);
   b = replay(cfg.pvp, look); // a new game object: the pauses still pending for the old one are dropped
   last = null;
@@ -869,6 +937,7 @@ function again() {
   if (!cfg.pvp) return close(cfg.onAgain);
   cfg.pvp.game++;
   cfg.pvp.moves = [];
+  delete cfg.pvp.turned;
   savePvp(cfg.pvp);
   start(cfg);
 }
@@ -899,7 +968,6 @@ export function init(cat, opts) {
     if (act === 'tip') return showTip();
     if (act === 'next') return next();
     if (act === 'change') return phase === 'next' && rewind();
-    if (act === 'restat') return restat();
     if (act === 'repick') return repick();
     if (act === 'undo') return askUndo();
     if (act === 'quit') return askQuit();
