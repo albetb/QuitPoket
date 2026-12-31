@@ -90,11 +90,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
     media e quello della media reale della settimana arrotondata per difetto (0,9 vale 0): chi dichiara 0 e ne
     fuma 3 al giorno prende il premio di 3. Vale anche per la domenica passata senza scelta.
-  - **Abbassa di 1**: premio grande. Offerta solo se la media della settimana è **strettamente minore di
+  - **Abbassa di 1**: premio grande, cioè 3 × il premio piccolo della media **attuale**, non di quella nuova (dal 31/12/2026). Es. da 10 a 9: 9; da 1 a 0: 12. Offerta solo se la media della settimana è **strettamente minore di
     media + 1** e la media non è già 0.
-  - **Abbassa di 2**: le bustine della settimana una volta sola (premio piccolo della media di arrivo) più il
-    bonus di ogni passo, cioè 2 × il premio piccolo di quella media, solo se mai raggiunta. In tutto 5 volte il
-    premio piccolo, non 6: è una domenica sola, non due. Es. da 10 a 8: 3 + 2×3 + 2×3 = 15; da 3 a 1: 6 + 2×5 + 2×6 = 28. Offerta solo se la media della settimana è **strettamente minore di media − 2**
+  - **Abbassa di 2**: 3 × il premio piccolo della media attuale più 2 × quello della media attuale meno 1. Le bustine
+    della settimana contano una volta sola: è una domenica sola, non due. Es. da 10 a 8: 9 + 6 = 15; da 3 a 1:
+    12 + 8 = 20. Se uno dei due passi porta a una media già raggiunta, il suo 2 × non c'è. Offerta solo se la media della settimana è **strettamente minore di media − 2**
     (`DOWN2_GAP`): con media 10 serve meno di 8, quindi solo da media 3 in su. Sta sopra "Abbassa di 1", che
     resta, e con due frecce giù. Quando c'è, "Alza di 1" non c'è: con una settimana così non avrebbe senso.
   - **Alza di 1**: nessun premio. Offerta se la media non è già 99, il massimo (`MAX_BASE`), e se non c'è
@@ -104,9 +104,9 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   domenica: dalle 9 della domenica prima), o dalla data "Conta a partire dal", se è dopo. Le sigarette di oggi contano
   solo se registrate prima che il popup appaia; mentre è aperto i numeri non cambiano. Se il popup non è mai apparso, i 7 giorni finiscono alla mezzanotte
   tra domenica e lunedì. I giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
-- Premio piccolo per media: 0 → 8, 1 → 6, 2–3 → 5, 4–6 → 4, 7–10 → 3, 11–20 → 2, 21 e oltre → 1. Premio grande = 3 × il premio piccolo della nuova media. Più la media è bassa, più bustine.
+- Premio piccolo per media: 0 → 5, 1–3 → 4, 4–10 → 3, 11–20 → 2, 21 e oltre → 1 (più bassi dal 31/12/2026; ogni colore della tabella ha un solo premio). Più la media è bassa, più bustine.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
-  piccolo (altrimenti su e giù darebbe il premio grande ogni due settimane).
+  piccolo della media attuale (altrimenti su e giù darebbe il premio grande ogni due settimane).
 - **Ogni scelta chiede conferma** ("Sei sicuro?" con una frase sulle conseguenze), anche "Resta" (dal 30/12/2026).
   Alzando la media la conferma ha l'etichetta "Sconsigliato" (anche da 1 in su). Nelle scelte la media è testo normale (scartata la pill colorata del Tracker: lì non stava bene). Il pulsante per
   abbassare è tinto di verde con una freccia giù, quello per alzare tinto di rosso con una freccia su.
@@ -346,6 +346,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
     stesso fotogramma: senza, iOS mostra il bianco. Le fa `node tools/start-images.mjs`, da rilanciare se cambia la
     schermata o esce un iPhone di un'altra misura (fino ad allora lì resta il bianco). Una serie sola per chiaro e
     scuro: il tema si sceglie nell'app, e iOS conosce solo quello del telefono. Non vanno in `APP` di `sw.js`.
+- **Pulsanti premuti** (dal 31/12/2026): un effetto solo, uguale per tutti. Premuto, il pulsante diventa appena più
+  piccolo e la sua ombra si accorcia; lasciato, torna su con un rimbalzo leggero. Quelli senza ombra si
+  rimpiccioliscono e basta. Niente per quelli disabilitati, bloccati o già scelti, né con "riduci movimento". Carte,
+  bustina e tab in basso hanno i loro movimenti.
 - **Quattro tab**: Tracker, Bustine (badge teal con le bustine da aprire: non rosso, tenere bustine da parte non è un allarme), Collezione (punto per le carte nuove), Sfida.
 - **Pulsanti in basso solo con l'icona** (dal 30/12/2026; il nome resta per i lettori di schermo): quello selezionato
   è nel colore d'accento (`--accent2`) con l'interno dell'icona pieno dello stesso colore al 65% (le parti da riempire

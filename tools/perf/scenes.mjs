@@ -14,7 +14,7 @@ import { CRAFT } from './world.mjs';
 
 // Touched by every scene: the page, what draws the cards, the base styles, the way in and out of dialogs, the shadows.
 export const ALWAYS = ['index.html', 'css/base.css', 'css/card.css', 'js/main.js', 'js/store.js', 'js/actions.js', 'js/cards.js', 'js/secret.js', 'js/util.js', 'js/i18n.js',
-  'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/sheet.js', 'js/ui/sun.js', 'data/sostanze.json'];
+  'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/sheet.js', 'js/ui/press.js', 'js/ui/sun.js', 'data/sostanze.json'];
 
 // Parts of the interface no scene plays: small pop-ups and forms (the day sheet's swipe too), and the game between two phones.
 export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js'];

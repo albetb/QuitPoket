@@ -15,6 +15,7 @@ import * as duel from './ui/duel.js';
 import * as odds from './ui/odds.js';
 import * as sheet from './ui/sheet.js';
 import { aimAll, watchSun } from './ui/sun.js';
+import { initPress } from './ui/press.js';
 
 const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album', sfida: 'tab.duel' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfida' };
@@ -170,6 +171,7 @@ async function boot() {
   $('packsIntroDlg').addEventListener('close', () => { packsIntroSeen(); showWeek(); });
   for (const l of Object.values(LOCKS)) $(l.tab).addEventListener('click', e => { if (l.locked()) e.preventDefault(); });
   pressTabs();
+  initPress();
   window.addEventListener('hashchange', route);
   splash.leave(); // before the drawing below, which measures the page
   update();

@@ -39,8 +39,8 @@ export const MAX_DUST = 99999;      // dust balance of each collection: beyond i
 
 // ---- Sunday bonus (weekly.js) ----
 // Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.
-export const WEEK_BONUS = [[0, 8], [1, 6], [3, 5], [6, 4], [10, 3], [20, 2], [null, 1]];
-export const BIG = 3;               // lowering the average gives BIG times the bonus of the new average
+export const WEEK_BONUS = [[0, 5], [3, 4], [10, 3], [20, 2], [null, 1]];
+export const BIG = 3;               // lowering the average gives BIG times the bonus of the average one leaves
 export const DOWN2_GAP = 2;         // a week below the average - DOWN2_GAP offers going down by 2 (and no going up)
 
 // ---- Holidays (holidays.js) ----

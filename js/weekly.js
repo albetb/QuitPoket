@@ -46,13 +46,12 @@ export function weekAvg(sunday, at, startK, countIn) {
 
 /** The choices offered on `sunday`. smoked = the average was ever above 0 (see g.maxBase). */
 export function offer(sunday, base, minBase, avg, smoked = base > 0) {
-  // Going down to m: the big bonus only for an average never reached before.
-  // It is the week's packs plus BIG - 1 times as many for the step.
-  const extra = m => m < minBase ? bonus(m) * (BIG - 1) : 0;
-  const step = m => bonus(m) + extra(m);
-  const down = base > 0 && avg < base + 1 ? { to: base - 1, packs: step(base - 1) } : null;
-  // Both steps at once: the extra of each, but the week's packs only once (5 times the bonus, not 6).
-  const down2 = base >= DOWN2_GAP && avg < base - DOWN2_GAP ? { to: base - 2, packs: extra(base - 1) + step(base - 2) } : null;
+  // Lowering gives the week's packs, at the average one has now, plus BIG - 1 times those of the average each step
+  // leaves (m + 1): only for an average m never reached before.
+  const extra = m => m < minBase ? bonus(m + 1) * (BIG - 1) : 0;
+  const down = base > 0 && avg < base + 1 ? { to: base - 1, packs: bonus(base) + extra(base - 1) } : null;
+  // Both steps at once: the extra of each, but the week's packs only once.
+  const down2 = base >= DOWN2_GAP && avg < base - DOWN2_GAP ? { to: base - 2, packs: bonus(base) + extra(base - 1) + extra(base - 2) } : null;
   const up = base < MAX_BASE && !down2 && (base > 0 || avg > 0) ? base + 1 : null;
   return { day: sunday, avg, base, keep: keepBonus(base, avg), down, down2, up, smoked: smoked || base > 0 };
 }

@@ -5,7 +5,6 @@
 /* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
 /* In the average box, on the label's line at its right: the label shrinks to leave it room (fitTop in tracker.js). */
 .basepill{flex:none;height:24px;min-width:28px;padding:0 7px;text-align:center;border-radius:99px;font:800 12px/24px Nunito,sans-serif;color:color-mix(in srgb,var(--rc) 70%,var(--ink));background:color-mix(in srgb,var(--rc) 16%,var(--card));box-shadow:0 4px 10px var(--sh),inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 45%,transparent)}
-.basepill:active{transform:scale(.95)}
 /* Nunito's digits sit 0.3px above the middle (measured: 7.4px above them, 8px below). Padding cannot fix it: the
    button centres its content and the text snaps to whole pixels; a translate on the number does not snap. */
 .basepill>span{display:inline-block;translate:0 .29px}
@@ -31,8 +30,7 @@ table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight
 #over{visibility:hidden;transition:visibility 0s .5s}
 #over.on{visibility:visible;transition:none}
 #over circle{transition:stroke-dashoffset .5s}
-.smoke{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle at 35% 25%,var(--card),var(--inset) 85%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 14px 30px var(--sh),inset 0 2px 0 var(--hi),inset 0 -6px 14px light-dark(rgba(120,150,180,.12),rgba(0,0,0,.3));transition:transform .12s}
-.smoke:active{transform:scale(.96)}
+.smoke{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle at 35% 25%,var(--card),var(--inset) 85%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 14px 30px var(--sh),inset 0 2px 0 var(--hi),inset 0 -6px 14px light-dark(rgba(120,150,180,.12),rgba(0,0,0,.3))}
 .smoke .num{font-size:clamp(68px,22vw,100px);font-weight:900;color:var(--ink)}
 /* its own name: duel.css has another "pop" (loaded later, it would win) */
 .pulse{animation:smokepop .35s}@keyframes smokepop{50%{transform:scale(1.05)}}

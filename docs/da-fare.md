@@ -26,16 +26,17 @@ Regole pratiche:
 - I punti con 👁 vanno comunque mostrati all'utente prima di pubblicare, qualunque modello li abbia fatti.
 - Dentro ogni sezione i punti sono raggruppati per modello: prima [H], poi [S], poi [O]. L'ordine di lavoro consigliato resta quello qui sotto.
 - **Da fare insieme, stesso modello:** B6 con B7, G5 con G6. G2 va fatta prima di G3, ma può uscire da sola.
-- **Dipendenze tra modelli diversi:** I6 dopo I5. In R1 [S] le voci delle alternative e della segreta si completano con N1 e N2 [O]. Tutto ciò che esce con l'azzeramento (vedi sotto) va ricontrollato insieme da [O] prima di pubblicare.
+- **Dipendenze tra modelli diversi:** I6 dopo I5. In R1 [S] le voci delle alternative e della segreta si completano con N1 e N2 [O]. Tutto ciò che esce con l'azzeramento (uscita 3, vedi sotto) va ricontrollato insieme da [O] prima di pubblicare.
 - Le sigle sono un punto di partenza, non un vincolo: se l'utente preferisce fare tutto con un modello solo, va bene lo stesso.
 
-## Ordine consigliato
+## Ordine consigliato (deciso il 31/12)
 
-1. **Bug** (sezione 1): sono indipendenti tra loro.
-2. **Il pacchetto dell'azzeramento**, tutto nella stessa versione, perché l'azzeramento si fa una volta sola: R1, R2, R4, R5, R6, R11, N1 e N2.
-3. Giornata fino alle 4 (R9), premi della domenica (R7, R8) e bustine (I1).
-4. Grafica e animazioni (sezioni 2, 3 e 4), una alla volta con approvazione.
-5. Studi (sezione 7). I catalizzatori (N3) arrivano **dopo** aver provato il mazzo a 20 punti.
+L'azzeramento si fa **una volta sola e per ultimo**, quando tutti i cambi di gioco, catalizzatori compresi, sono pronti.
+
+1. **Uscita 1, cose indipendenti, senza azzeramento:** S3, poi R7 con R8, poi R9 (da solo, perché tocca timer e date).
+2. **Uscita 2, nuove battaglie, senza azzeramento:** R11, poi R6 con i mazzi di nemici e boss rifatti, poi S5 (solo la misura; se serve una regola di recupero va scelta prima dei catalizzatori). Poi si prova tutti per qualche giorno.
+3. **Uscita 3, con l'azzeramento:** N3 (prima rifare le simulazioni con le statistiche nuove, poi metterli nell'app), R1, R2, R4 e infine R5. I catalizzatori non si pubblicano prima dell'azzeramento: chi li compra perderebbe la polvere.
+4. **Dopo:** S1, S2, S4 (il pvp cambia con i catalizzatori), S6, S7, S8.
 
 ---
 
@@ -254,14 +255,14 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 - Un'Epica o di meglio, in qualsiasi versione, esce nel 21% delle bustine (oggi 14%); una Leggendaria di qualsiasi tipo ogni 30 (oggi ogni 65, senza contare le garanzie).
 - Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`): controllare che mostri bene i decimali. Aggiornare i test e `docs/decisioni.md`, "Carte e rarità".
 
-### R2. [S] Prezzi in polvere (26/12 12:16)
-- Epica: da 640 a **1.000**. Leggendaria: da 1.280 a **2.000**. (Erano 1.024 e 2.048, cioè 16 e 8 doppioni: arrotondati il 30/12.)
-- Comune, Non comune e Rara restano a 10 doppioni (10 / 40 / 160).
-- **Confermati il 31/12** con le nuove probabilità di R1. Scartati 1.500 e 3.000, più vicini a quel gioco: la polvere servirà anche per altro, come i catalizzatori (N3).
+### R2. [S] Prezzi in polvere (26/12 12:16, rivisti il 31/12)
+- **Tutti potenze del 2:** Comune **16**, Non comune **64**, Rara **256**, Epica **1.024**, Leggendaria **2.048**. (Oggi 10 / 40 / 160 / 640 / 1.280; superati i 1.000 e 2.000 decisi prima.)
+- Cioè 16 doppioni della stessa rarità per una carta, 8 per una Leggendaria.
+- La polvere servirà anche per altro, come i catalizzatori (N3).
 - **Niente polvere fissa a ogni bustina:** continua ad arrivare solo dai doppioni.
-- Dove: `CRAFT_DUPES` e `LEGEND_CRAFT_DUPES`, da cui oggi `craftCost()` calcola i prezzi: 1.000 e 2.000 non sono multipli esatti dei doppioni, quindi conviene scrivere i prezzi direttamente, uno per rarità. Aggiornare `docs/decisioni.md`, "Polvere".
+- Dove: basta cambiare `CRAFT_DUPES` da 10 a 16 e `LEGEND_CRAFT_DUPES` da 5 a 8 in `js/appsettings.js`; `craftCost()` calcola già i prezzi da lì. Aggiornare i test e `docs/decisioni.md`, "Polvere".
 
-### R7. [S] Premi della domenica più bassi (26/12 14:02)
+### ✅ R7. (fatto il 31/12) [S] Premi della domenica più bassi (26/12 14:02)
 
 | Media | Oggi | Nuovo |
 |---|---|---|
@@ -275,7 +276,7 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 
 `WEEK_BONUS = [[0, 5], [3, 4], [10, 3], [20, 2], [null, 1]]`. L'appunto diceva "20+", ma 20 è già nella fascia 11-20. Le fasce ora coincidono con i colori di `BASE_TIERS`: ogni colore ha un solo premio.
 
-### R8. [S] Premio per chi abbassa la media (27/12 16:56)
+### ✅ R8. (fatto il 31/12) [S] Premio per chi abbassa la media (27/12 16:56)
 - **-1:** 3 volte il premio della media **attuale**, non di quella nuova.
 - **-2:** 3 volte il premio della media attuale **più** 2 volte quello della media meno 1.
 - Esempi con i premi di R7: da 10 a 9 = 9; da 10 a 8 = 9 + 6 = 15; da 1 a 0 = 12; da 3 a 1 = 12 + 8 = 20.
@@ -327,12 +328,13 @@ Le sigarette fumate tra mezzanotte e le 4 contano per il giorno prima.
 **Proposta completa in [proposta-statistiche.md](proposta-statistiche.md)**: regola, carte che cambiano, fonti.
 - **Deciso:** 8 Leggendarie, le più forti nel set: Cadmio, Arsenico, Nicotina, Acrilonitrile, Formaldeide, Monossido di carbonio, Cromo, Acroleina. Benzene e 1,3-Butadiene diventano Epiche. Le probabilità di R1 restano uguali.
 - **Deciso:** le statistiche seguono le fonti; quando un valore è messo a mano, la scheda "i" mostra comunque la classificazione ufficiale, il motivo e la fonte.
-- **Da confermare:** le quote delle altre rarità (32 / 31 / 25 / 15 / 8) e le fonti mancanti.
-- **Ordine:** ricontrollare i valori sulle fonti, poi foglio e rarità, poi i mazzi degli avversari (R6), poi l'azzeramento (R5). Tutto nella stessa versione.
+- **Deciso:** si segue la proposta, quote comprese (32 / 31 / 25 / 15 / 8).
+- ✅ **Fonti mancanti trovate il 31/12.** Aflatossina B1 resta a 4 e Nicotina a 3 in Cuore; l'Ammoniaca passa da 1 a 0 in Dipendenza, perché la fonte europea la smentisce.
+- **Ordine:** ricontrollare i valori sulle fonti, poi foglio e rarità, poi i mazzi degli avversari (R6). Esce prima dell'azzeramento (R5), con R6.
 - Dove: `data/sostanze.tsv`, `tools/build-cards.mjs`, `js/ui/cardinfo.js`, README e `docs/decisioni.md`.
 
 ### Effetto sui tempi dell'album
-Simulazione rifatta il 31/12 con R1, R2 e R4. Bustine per finire l'album (valori mediani, tenendo da parte la polvere finché basta per tutte le carte mancanti):
+Simulazione rifatta il 31/12 con R1, R2 e R4. **Da rifare con i prezzi nuovi di R2** (qui erano 10 / 40 / 160 / 1.000 / 2.000: serviranno un po' più bustine). Bustine per finire l'album (valori mediani, tenendo da parte la polvere finché basta per tutte le carte mancanti):
 
 | | Polvere solo in carte | Comprando anche tutti i catalizzatori (2.500) |
 |---|---|---|
@@ -385,7 +387,7 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 ### N3. (🔎 studio fatto il 31/12, non ancora nell'app: aspetta R6) [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
 **Proposta pronta in [catalizzatori.md](catalizzatori.md)**: 16 catalizzatori, cioè 10 effetti e 6 regole che valgono per tutti e due, con testi, prezzi e prove. **Deciso il 31/12: niente effetti basati sulla rarità**, solo sulla statistica chiave o su tutte le carte, e più regole simmetriche. Almeno 15 per questo set, nessun limite di regole per mazzo, Assuefazione conta tutta la partita. Le percentuali qui sotto sono quelle vecchie.
 
-**Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. **Ogni espansione ha i suoi, che si comprano solo con la sua polvere** (deciso il 31/12). Schermate proposte: `anteprime/N3-catalizzatori.png`. **Si iniziano dopo aver provato il mazzo a 20 punti (R6).**
+**Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. **Ogni espansione ha i suoi, che si comprano solo con la sua polvere** (deciso il 31/12). Schermate proposte: `anteprime/N3-catalizzatori.png`. **Si iniziano dopo aver provato il mazzo a 20 punti (R6) ed escono insieme all'azzeramento (R5).**
 
 **Deciso**
 - I 3 slot sono aperti da subito: il limite è non avere ancora comprato gli effetti.
@@ -443,8 +445,15 @@ Dalla lista originale manca il test di: le carte con 1 o 2 in una stat valgono i
 ### S1. [S] 👁 Trascinare le carte mentre si apre una bustina (25/12 16:47)
 Provare se è piacevole muoverle con il dito, come nella collezione. Da valutare insieme ad A1: il tocco ovunque per andare avanti e il tener premuto usano lo stesso gesto.
 
-### S3. [S] 👁 Effetto dei pulsanti quando si premono (26/12 16:48)
-Trovare un effetto alla pressione. Va guardato pulsante per pulsante.
+### ✅ S3. (fatto e confermato il 31/12) [S] 👁 Effetto dei pulsanti quando si premono (26/12 16:48)
+**Deciso il 31/12:** un effetto solo, semplice e naturale, uguale per tutti i pulsanti. Quando si preme il pulsante diventa appena più piccolo e l'ombra si accorcia; quando si lascia torna su con un rimbalzo leggero. I pulsanti senza ombra si rimpiccioliscono e basta.
+
+### S8. [O] 👁 Icone in basso che si muovono davvero (31/12)
+Per ora restano come sono (l'icona si stringe e rimbalza). In futuro ogni icona deve fare qualcosa di suo quando la si preme, non solo cambiare dimensione. Esempi, da provare e migliorare:
+- **Tracker:** il pulsante stringe solo la parte esterna.
+- **Bustine:** gira la rotellina dentro la bustina.
+- **Collezione:** le carte si separano e si riuniscono.
+- **Sfida:** le spade si colpiscono tra loro.
 
 ### S4. [S] Rivedere il pvp schermata per schermata (25/12 11:01)
 Dopo B8 e B9, passare tutte le schermate della sfida tra due telefoni e fare un elenco di cosa non va, con le immagini. Provarla su due telefoni veri, anche in lingue diverse.

@@ -1,7 +1,7 @@
 # Proposta: nuova regola per statistiche e rarità
 
-**Stato:** decise le 8 Leggendarie e la scelta di seguire le fonti (31/12/2026); il resto è da confermare. Niente è ancora nell'app o nei dati. Va nella stessa versione dell'azzeramento
-(R5 in [da-fare.md](da-fare.md)), prima di rifare i mazzi degli avversari (R6).
+**Stato:** confermata (31/12/2026), con le fonti mancanti trovate lo stesso giorno (parti 3 e 4). Niente è ancora nell'app o nei dati. Va fatta prima di rifare i mazzi degli avversari
+(R6 in [da-fare.md](da-fare.md)) ed esce con loro, prima dell'azzeramento (R5).
 
 Ordine delle statistiche in tutte le tabelle: Cancro · Polmoni · Cuore · Riproduzione · Dipendenza.
 
@@ -21,7 +21,7 @@ misurare nel fumo, non quanto una sostanza è dannosa. Al suo posto entra un **+
 | Dipendenza | FDA 2; Nicotina fissa a 5 | senza lista ridotta |
 
 - **Potenza** = quanto aumenta il rischio di tumore per dose (mg per kg al giorno)⁻¹. Dove la tabella OEHHA non ha la sostanza si ricava dal limite Prop 65: 0,7 diviso i µg al giorno.
-- Le stime di oggi restano: cuore di Monossido di carbonio e Nicotina, polmoni di Diacetile e Berillio, dipendenza dell'Ammoniaca.
+- Le stime di oggi restano: cuore di Monossido di carbonio e Nicotina, polmoni di Diacetile e Berillio. L'Ammoniaca perde la Dipendenza (da 1 a 0): le fonti la smentiscono, vedi parte 3.
 
 ## 2. Rarità: quanto vale la carta nel suo set
 
@@ -153,7 +153,7 @@ Quote del set 1 con le statistiche nuove:
 | Acetaldeide | 3 · 3 · 0 · 0 · 3 | 2 · 3 · 0 · 0 · 2 | 0,01 |
 | Acrilammide | 3 · 0 · 0 · 1 · 0 | 4 · 0 · 0 · 1 · 0 | 4,5 |
 | Glicidolo | 3 · 0 · 0 · 1 · 0 | 4 · 0 · 0 · 1 · 0 | 1,3 |
-| Aflatossina B1 | 3 · 0 · 0 · 0 · 0 | 4 · 0 · 0 · 0 · 0 | n.d. |
+| Aflatossina B1 | 3 · 0 · 0 · 0 · 0 | 4 · 0 · 0 · 0 · 0 | circa 12 |
 | Dibenz[a,h]antracene | 3 · 0 · 0 · 0 · 0 | 4 · 0 · 0 · 0 · 0 | 4,1 |
 | Dibenzo[a,l]pirene | 3 · 0 · 0 · 0 · 0 | 4 · 0 · 0 · 0 · 0 | 39 |
 | NDMA | 3 · 0 · 0 · 0 · 0 | 4 · 0 · 0 · 0 · 0 | 16 |
@@ -189,18 +189,19 @@ Per ogni valore che non viene dalle regole la scheda deve mostrare:
 | Carta | Statistica | Regola | Nostro | Fonti ufficiali | Perché |
 |---|---|---|---|---|---|
 | Nicotina | Dipendenza | 2 | 5 | FDA: crea dipendenza | Il Surgeon General (1988): è la sostanza del tabacco che crea dipendenza, con processi simili a quelli di altre droghe. Diventa dipendente circa un terzo di chi fuma |
-| Nicotina | Cuore | 0 | 3, stima | la FDA non la classifica per il cuore | alza battito e pressione. **Fonte da trovare** |
+| Nicotina | Cuore | 0 | 3, stima | la FDA non la classifica per il cuore | il NIDA (istituto USA sulle dipendenze): fa rilasciare adrenalina, che aumenta pressione e battito. Per il NIOSH il cuore è uno dei suoi organi bersaglio |
 | Monossido di carbonio | Cuore | 0 | 4, stima | FDA: no; OEHHA: colpisce cuore e vasi | toglie ossigeno al sangue |
 | Berillio | Polmoni | 0 | 3, stima | FDA: no; OEHHA: colpisce le vie respiratorie | causa la berilliosi |
 | Diacetile | Polmoni | 2 | 4, stima | FDA: tossico per le vie respiratorie | NIOSH: bronchiolite obliterante, grave e irreversibile |
-| Ammoniaca | Dipendenza | 0 | 1, stima | la FDA non la classifica per la dipendenza | può aiutare l'assorbimento della nicotina. **Fonte da trovare**; senza, meglio 0 |
+| Ammoniaca | Dipendenza | 0 | **0** (oggi 1, stima) | la FDA non la classifica per la dipendenza | si segue la regola. Per la Commissione europea (SCENIHR, 2010) gli esperimenti non mostrano più nicotina nel sangue con il tabacco trattato con ammoniaca |
 
 - Nel foglio servono due colonne nuove, motivo e fonte, tradotte in inglese e spagnolo. `tools/build-cards.mjs` oggi sostituisce le ragioni ufficiali con "stima" o "valore fissato": deve tenerle, e fermarsi se un valore a mano non ha motivo e fonte.
 - Il testo si mostra in `js/ui/cardinfo.js`.
 
 ## 4. Da decidere o verificare
 
-- **Aflatossina B1:** non è nelle tabelle usate. Il +1 di potenza è messo a mano, serve una fonte ufficiale; senza, resta a 3 e diventa Non comune invece di Rara.
+- **Aflatossina B1:** ✅ fonte trovata, il 4 è confermato. Non è nelle tabelle OEHHA, ma l'OMS/FAO (JECFA, 2016) stima 0,017 tumori l'anno ogni 100.000 persone per 1 ng/kg al giorno, in chi non ha l'epatite B. Su 70 anni sono circa 12 (mg/kg al giorno)⁻¹, ben sopra 1; con l'epatite B è circa 16 volte di più. La conversione su 70 anni è un conto nostro, va detto nella scheda.
+- **Ammoniaca:** con la Dipendenza a 0 cambiano di poco le quote del set: ricalcolare punteggi e rarità, e controllare che i confini restino quelli.
 - **Valori da ricontrollare uno per uno** sulle fonti prima di scriverli nel foglio: sono letti da PDF con uno script.
 - **Set futuri:** FDA e OEHHA non coprono droghe e molte tossine. Servono fonti equivalenti per categoria e gravità, e una sola scala della Dipendenza per tutte le sostanze.
 - **Mazzi con set diversi:** la rarità vale nel set, ma in battaglia i set si mischiano. Una droga Comune con Dipendenza alta costerebbe 1 punto (R6) e batterebbe quasi tutto il set 1. Quando arriva il set 2, il **costo** nel mazzo va calcolato su tutte le carte in gioco, non dalla rarità.
@@ -208,6 +209,9 @@ Per ogni valore che non viene dalle regole la scheda deve mostrare:
 
 ## Fonti
 
+- [OMS/FAO, JECFA, rapporto 1002 (2016)](https://inchem.org/documents/jecfa/jecmono/v1002je01.pdf): potenza dell'aflatossina.
+- [NIDA, Tobacco, Nicotine, and E-Cigarettes](https://nida.nih.gov/sites/default/files/1344-tobacco-nicotine-and-e-cigarettes_1.pdf) e [NIOSH, scheda della nicotina](https://www.cdc.gov/niosh/npg/npgd0446.html): effetti della nicotina sul cuore.
+- [Commissione europea, additivi del tabacco](https://ec.europa.eu/health/scientific_committees/opinions_layman/tobacco/en/l-2/5.htm): ammoniaca e nicotina.
 - [Surgeon General USA, 1988, Nicotine Addiction](https://profiles.nlm.nih.gov/101584932X423).
 - [Anthony e altri, 1994](https://hcp.hms.harvard.edu/publication/comparative-epidemiology-dependence-tobacco-alcohol-controlled-substances-and-inhalants): quanti diventano dipendenti.
 - [NIOSH 2016-111](https://cdc.gov/niosh/publications/numbered/2016-111.html): diacetile.

@@ -70,6 +70,8 @@ giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato a
 `ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
 volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
 opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).
+**Pressione dei pulsanti (`ui/press.js`)**: un effetto solo per tutti (più piccolo, ombra più corta, rimbalzo), dato da sé a ogni
+`button`: niente `:active` con `scale` nei CSS; chi non deve averlo va in `LEFT`.
 **Ombre degli oggetti di gioco (`ui/sun.js`)**: le proietta un sole sopra lo schermo, lontano dal punto sotto di lui;
 la direzione sta in `--sx`/`--sy` sugli elementi che la usano, le ombre e la molecola Leggendaria (`USERS`; scritta
 da `aim`, mai a ogni fotogramma; non ereditate, `@property` in `base.css`), l'altezza in

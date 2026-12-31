@@ -47,14 +47,12 @@
 .bt-sep{width:auto;margin:6px 20px;border:0;border-top:2px solid var(--line);border-radius:99px}
 /* every row is as tall as one with a two-line description, so the list is even */
 .bt{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 12px 10px 13px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
-.bt:active{transform:scale(.98)}
 .bt-n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 18px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent);transform:skewX(-8deg)}
 .bt-n>span{display:inline-block;transform:skewX(8deg)}
 .bt-t{flex:1;display:flex;flex-direction:column;gap:1px}
 .bt-t b{font-weight:900;font-size:16px;line-height:1.2}
 .bt-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
 .bt.locked{opacity:.55;box-shadow:0 3px 8px var(--sh)}
-.bt.locked:active{transform:none}
 .bt.locked .bt-n{background:var(--line);color:var(--mute);box-shadow:none}
 .bt.boss{background:linear-gradient(115deg,color-mix(in srgb,#e0a92a 16%,var(--card)),var(--card) 65%);box-shadow:inset 0 0 0 2px color-mix(in srgb,#e0a92a 55%,transparent),0 8px 20px rgba(224,169,42,.2)}
 .bt.boss .bt-n{background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 4px 10px rgba(224,169,42,.35)}
@@ -266,16 +264,15 @@
 .pl-c .tcard{--w:100%}
 /* its shadow, like the field's (the card picked flies to the slot with it: fight.js pickPile) */
 .pl-sh{--z:90;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
-.pl-s{position:relative;display:block;padding:0;border:0;border-radius:2.6cqw;color:inherit;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.pl-s{position:relative;display:block;padding:0;border:0;border-radius:2.6cqw;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* the finger's room: up to the next button and a little over and under it */
 .pl-s::before{content:"";position:absolute;inset:-2.4cqw -.65cqw -4cqw}
 /* Its glass (below). In flight (.plain, fight.js) it goes, in one frame, from every button but the one chosen (.on),
    which keeps it in the slot too ([data-hit]): nothing else changes between the button and the card's square. No fade: each pane took a layer of its own for it (measured: 1.7 render passes a frame in the flight
    instead of 1.4, and the card painted once more). */
 .pl-c.plain .pl-s:not(.on)::after{opacity:0}
-.pl-s:active{transform:scale(.94)}
 .pl-s:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
-.pl-s:disabled{cursor:default;transform:none}
+.pl-s:disabled{cursor:default}
 .pl-s:disabled::after{content:none}
 /* a statistic chosen: nothing else can be tapped; the cards then leave the pile for the flights' layer (fight.js):
    the chosen one flies into the slot, the others slide down off the screen */
@@ -327,7 +324,6 @@
 .sb-name{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb .sbar{flex:none;width:58px;height:7px}
 .sb-v{min-width:20px;text-align:right;font:900 24px Nunito,sans-serif}
-.sb:active{transform:skewX(var(--sk)) scale(.97)}
 /* the chosen bar goes back to the place of the first one before growing: the lower ones, further
    left, would go past the edge of the screen */
 .sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--accent2),var(--accent-hi));color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px color-mix(in srgb,var(--accent2) 45%,transparent)}
@@ -377,7 +373,6 @@
 .ft-change{position:relative;flex:none;width:42px;height:42px;margin-left:4px;border-radius:50%;display:grid;place-items:center;color:var(--accent2);background:var(--inset);box-shadow:inset 0 1px 3px var(--sh)}
 .ft-change::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:1.5px;border-radius:1px;background:var(--line)}
 .ft-change svg{width:20px;height:20px}
-.ft-change:active{transform:scale(.92)}
 .end-note.small{font-size:13px;margin-top:-4px}
 
 /* the QR screen of "Sfida un amico" (it may scroll: it is not a game screen) */
@@ -515,7 +510,6 @@
 .fh-c:only-child{rotate:none;translate:none}
 @keyframes fhin{from{opacity:0;translate:0 28px}}
 .fh-c .fl-back{border-radius:inherit}
-.fh-c:active{transform:scale(1.06)}
 .fh-c:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
 .fh-c .mk{position:absolute;inset:0;margin:auto;width:50px;height:50px;background:linear-gradient(180deg,#fff,#e9f6f3);color:color-mix(in srgb,var(--pack-c) 45%,#14202c);box-shadow:0 3px 8px rgba(10,50,60,.3)}
 .fh-c .mk svg{width:66%;height:66%}
