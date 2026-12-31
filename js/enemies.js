@@ -29,6 +29,9 @@ export const BOSSES = [
   { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 33, 38, 63, 11, 14] },
   { id: 'nicotine', ai: 'smart', cards: [29, 80, 7, 9, 79, 64, 13, 14] },
   { id: 'ashtray', ai: 'smart', cards: [21, 29, 31, 56, 70, 81, 104, 54] },
+  // The Count of Monte Cristo: slow poisons (arsenic, lead, mercury), the coins of the treasure (nickel), the mould of
+  // the cell (aflatoxin). To be reviewed with the decks' limit of points (R6, docs/da-fare.md).
+  { id: 'count', ai: 'smart', cards: [7, 21, 29, 17, 70, 79, 72, 10] },
 ];
 
 export const BATTLES = ENEMIES.length + 1;

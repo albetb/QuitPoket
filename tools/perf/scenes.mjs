@@ -13,18 +13,18 @@
 import { CRAFT } from './world.mjs';
 
 // Touched by every scene: the page, what draws the cards, the base styles, the way in and out of dialogs, the shadows.
-export const ALWAYS = ['index.html', 'css/base.css', 'css/card.css', 'js/main.js', 'js/store.js', 'js/actions.js', 'js/cards.js', 'js/util.js', 'js/i18n.js',
+export const ALWAYS = ['index.html', 'css/base.css', 'css/card.css', 'js/main.js', 'js/store.js', 'js/actions.js', 'js/cards.js', 'js/secret.js', 'js/util.js', 'js/i18n.js',
   'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/sheet.js', 'js/ui/sun.js', 'data/sostanze.json'];
 
-// Parts of the interface no scene plays: small pop-ups and forms, and the game between two phones.
-export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/pvp.js'];
+// Parts of the interface no scene plays: small pop-ups and forms (the day sheet's swipe too), and the game between two phones.
+export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js'];
 
 const ALBUM = ['css/album.css', 'js/ui/album.js', 'js/ui/filters.js'];
 const RAIL = [...ALBUM, 'js/ui/rail.js', 'js/ui/drag.js', 'js/ui/flight.js'];
 const DUEL = ['css/duel.css', 'js/ui/duel.js', 'js/duel.js', 'js/enemies.js'];
 const EDITOR = [...DUEL, 'css/album.css', 'css/packs.css', 'js/ui/filters.js'];
-const FIGHT = [...DUEL, 'css/packs.css', 'js/ui/fight.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/hand.js', 'js/ui/pile.js', 'js/hand.js', 'js/battle.js', 'js/ui/reveal.js'];
-const PACKS = ['css/packs.css', 'js/ui/packs.js', 'js/ui/drag.js', 'js/ui/burst.js', 'js/ui/paint.js', 'js/ui/reveal.js', 'js/ui/flight.js', 'js/ui/roll.js', 'js/packs.js'];
+const FIGHT = [...DUEL, 'css/packs.css', 'js/ui/fight.js', 'js/ui/foes.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/hand.js', 'js/ui/pile.js', 'js/hand.js', 'js/battle.js', 'js/ui/reveal.js'];
+const PACKS = ['css/packs.css', 'js/ui/packs.js', 'js/ui/drag.js', 'js/ui/burst.js', 'js/ui/volley.js', 'js/ui/paint.js', 'js/ui/reveal.js', 'js/ui/flight.js', 'js/ui/roll.js', 'js/packs.js'];
 
 const by = (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy });
 const MID = { x: 195, y: 520 };
@@ -112,15 +112,15 @@ async function defence(app) { await lose(app); await app.tap(MID); await handUp(
 /* ---- the packs ---- */
 const packReady = app => app.until(() => document.getElementById('bigPack'), 'non c\'è il pacchetto').then(() => app.wait(1500)); // its pictures are painted while it waits
 const cardIn = app => app.until(() => { const s = document.querySelector('#stage>.rv-spot:not(.rv-gone)'); return s && !document.querySelector('.rv-gone') && !s.querySelector('.rv-lift').getAnimations().length; }, 'la carta non è entrata');
-/** Open a pack and turn its cards until the last, face down. */
-async function lastCard(app) {
+/** Open a pack (or many, with the button `sel`: `n` cards) and turn the cards until the last, face down. */
+async function lastCard(app, sel = '#bigPack', n = 5) {
   await packReady(app);
-  await app.tap('#bigPack');
+  await app.tap(sel);
   await app.until(() => document.querySelector('[data-deal]'), 'il pacchetto non si è aperto');
   await cardIn(app);
   const c = await app.at('[data-deal]');
   await app.fast(true);
-  for (let i = 0; i < 4; i++) {
+  for (let i = 1; i < n; i++) {
     await app.tap(c); await app.wait(150);
     await app.tap(c); await cardIn(app);
   }
@@ -327,10 +327,16 @@ export const SCENES = [
     after: () => !!document.querySelector('#stage .tcard.r-4.flipped'),
   },
   {
-    id: 'pacchetti-dieci', what: 'Apri 10: i pacchetti esplodono uno dopo l\'altro', hash: '#pacchetti', files: PACKS,
+    id: 'pacchetti-dieci', what: 'Apri 10: i pacchetti esplodono, fino alla prima carta', hash: '#pacchetti', files: PACKS,
     ready: async app => { await packReady(app); return app.at('.pk-many'); },
     play: async (app, p) => { await app.tap(p); await app.wait(3400); },
     after: () => !!document.querySelector('[data-deal]'),
+  },
+  {
+    id: 'pacchetti-riepilogo', what: 'Apri 10: dopo l\'ultima carta entra il riepilogo', hash: '#pacchetti', files: PACKS,
+    ready: async app => { const c = await lastCard(app, '.pk-many', 50); await app.tap(c); await app.wait(2200); return c; },
+    play: async (app, p) => { await app.tap(p); await app.wait(1600); },
+    after: () => document.querySelectorAll('.sum-many .tcard').length === 50,
   },
   /* ---- the tracker ---- */
   {

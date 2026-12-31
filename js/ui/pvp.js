@@ -4,6 +4,7 @@
 import { state, loadPvp, savePvp } from '../store.js';
 import { $, esc, buzz } from '../util.js';
 import { battleDeck } from '../duel.js';
+import { cardIndex } from '../cards.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
 import { PROTO, makeOffer, encode, decode, pairError, newMatch, replay } from '../pvp.js';
 import { t } from '../i18n.js';
@@ -200,8 +201,7 @@ export async function open() {
 }
 
 export function init(cat, opts) {
-  const m = new Map(cat.map(c => [c.id, c]));
-  byId = id => m.get(id);
+  byId = cardIndex(cat);
   deckCard = opts.deckCard;
   onClose = opts.onClose;
   $('pvp').addEventListener('click', e => {

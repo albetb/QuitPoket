@@ -1,5 +1,6 @@
 // App state, persisted in localStorage, plus JSON backup.
 import { DEFAULT_CFG } from './appsettings.js';
+import { cleanAlt } from './cards.js';
 
 const LS = 'sig-tracker-v1';
 const FORMAT = 'quitpoket-backup';
@@ -30,6 +31,7 @@ function assign(o) {
   state.free = o.free && typeof o.free === 'object' ? o.free : {};
   state.cfg = { ...DEFAULT_CFG, ...(o.cfg || {}) };
   state.game = o.game && typeof o.game === 'object' ? o.game : null;
+  if (state.game) cleanAlt(state.game); // none in a game saved before the alternative cards
   // Data saved before onboarding existed already had a game: treat it as set up.
   state.setup = o.setup && typeof o.setup === 'object' ? { done: !!o.setup.done, packsIntro: !!o.setup.packsIntro }
     : { done: !!state.game, packsIntro: !!state.game };

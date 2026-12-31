@@ -2,7 +2,7 @@
 // game; created on first use, so older games need no new GAME_VERSION). Rules in docs/modalita-sfida.md.
 //
 // game.duel = {
-//   decks,   // [[cardId x DECK_SIZE], ...] saved decks, at most MAX_DECKS
+//   decks,   // [[cardId x DECK_SIZE], ...] saved decks, at most MAX_DECKS (the id says the version too: cards.js)
 //   names,   // ['name' | '', ...] the decks' names, same order ('' = the default "Mazzo N")
 //   sel,     // index of the deck used in battle
 //   won,     // battles won so far (they are won in order: battle i is open when i <= won)
@@ -13,6 +13,7 @@
 // }
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
+import { baseId, copies } from './cards.js';
 
 export function duelOf(g) {
   g.duel ??= { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {}, v: 2 };
@@ -28,12 +29,15 @@ export function duelOf(g) {
   return d;
 }
 
-/** Distinct cards owned: a deck needs DECK_SIZE. */
-export const ownedIds = g => Object.keys(g.coll).filter(id => g.coll[id] > 0).map(Number);
+/** The ids of the cards owned, each version by itself. */
+export const ownedIds = g => Object.keys({ ...g.coll, ...g.alt }).map(Number).filter(id => copies(g, id) > 0);
 
-/** DECK_SIZE different cards, all owned. */
+/** How many different cards can be put together in a deck: two versions of a card count as one. */
+export const deckable = g => new Set(ownedIds(g).map(baseId)).size;
+
+/** DECK_SIZE different cards, all owned, each in one version only. */
 export const validDeck = (g, ids) =>
-  ids.length === DECK_SIZE && new Set(ids).size === DECK_SIZE && ids.every(id => (g.coll[id] || 0) > 0);
+  ids.length === DECK_SIZE && new Set(ids.map(baseId)).size === DECK_SIZE && ids.every(id => copies(g, id) > 0);
 
 /** A deck's power: the sum of every statistic of its cards (byId: id -> card; unknown ids count 0). */
 export const deckPower = (ids, byId) => ids.reduce((s, id) => s + Object.values(byId(id)?.stats || {}).reduce((a, v) => a + v, 0), 0);

@@ -109,7 +109,7 @@
   mask:var(--hex) center/7cqw 12.12cqw,linear-gradient(#000 15%,rgba(0,0,0,.22));mask-composite:intersect}
 .r-4 .c-art{background:none;box-shadow:none}
 /* In a grid only the cards on screen shine (.lit, card.js watchShine): off screen they have no sheen running. */
-:is(.agrid,.dkgrid) :is(.r-3,.r-4):not(.lit) .front .c-in::after{animation:none}
+:is(.agrid,.dkgrid,.sum-many) :is(.r-3,.r-4):not(.lit) .front .c-in::after{animation:none}
 @keyframes sheen{0%{transform:translateX(-90%)}60%,100%{transform:translateX(30%)}}
 /* Parallax (docs/animazioni.md): the Epic panel is a window onto a hollow, the Legendary molecule stands raised
    over the card. A fake 3D (a real translateZ needs preserve-3d, which the panel's overflow and the faces flatten):
@@ -135,7 +135,7 @@
 .r-3 .c-art::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1.4cqw 3.5cqw light-dark(rgba(40,30,90,.22),rgba(0,0,0,.55))}
 /* The Legendary molecule: its golden glow, then its shadow on the card (leanStyle() writes the same, moved). */
 .r-4 .c-art>svg{--mol-glow:light-dark(color-mix(in srgb,var(--rc) 30%,transparent),color-mix(in srgb,var(--rc) 45%,transparent));--mol-shade:light-dark(rgba(90,60,0,.32),rgba(0,0,0,.6));
-  filter:drop-shadow(0 0 2cqw var(--mol-glow)) drop-shadow(calc(var(--mol-z) * var(--sx)) calc(var(--mol-z) * var(--sy)) 1.4cqw var(--mol-shade))}
+  filter:drop-shadow(0 0 var(--mol-near,2cqw) var(--mol-glow)) drop-shadow(calc(var(--mol-z) * var(--sx)) calc(var(--mol-z) * var(--sy)) var(--mol-far,1.4cqw) var(--mol-shade))}
 /* The shadows of the game's objects (js/ui/sun.js): away from the point under the sun, by the light's direction where
    the object stands (--sx, --sy, written by sun.js aim() on the shadow itself and on a Legendary's molecule, never on
    the card: there they restyled all of it) times its height (--z, px, each shadow its own); a little larger than
@@ -147,6 +147,79 @@
 /* Their own layers where they move: the carousel's cards (front shown: a layer inside a face turned away could show
    through it) and a card flying in a battle (.fl, flight.js). */
 :is(.cv-slide,.fl) :is(.r-3,.r-4):not(.flipped) .c-art>svg,:is(.cv-slide,.fl) .r-3:not(.flipped) .c-wall{will-change:translate}
+
+/* ---- neon: the look of the alternative Epic and Legendary cards (card.js LOOKS) ---- */
+/* A sign lit in the dark, the same in both themes: a black card, the molecule and the line inside the frame as white-hot
+   tubes in the light of the rarity's colour (--rc: violet or gold, nothing else is of the rarity). Everything stays where
+   it is on the normal card, statistics included; their icons are white in both themes (card.js). It costs what a normal
+   Legendary does: gradients and shadows drawn once, the same sheen, nothing more that moves. It comes after the rules of
+   the Epic and of the Legendary, which it changes. color-scheme: the colours it inherits are the dark theme's. */
+.v-neon{color-scheme:dark;--night:#0a0b18;--hot:color-mix(in srgb,var(--rc) 24%,#fff);
+  --card:var(--night);--ink:#fff;--mute:color-mix(in srgb,var(--rc) 45%,#fff);--line:color-mix(in srgb,var(--rc) 55%,transparent);--art:var(--hot);
+  --frame:linear-gradient(150deg,color-mix(in srgb,var(--rc) 62%,var(--night)),color-mix(in srgb,var(--rc) 26%,var(--night)) 45%,color-mix(in srgb,var(--rc) 48%,var(--night)));
+  --fin:0 0 0 1cqw var(--hot),0 0 2.6cqw 1.2cqw var(--rc),inset 0 0 0 .5cqw var(--rc),inset 0 0 7cqw color-mix(in srgb,var(--rc) 60%,transparent)}
+/* the tube lies over the frame: on the back too it is not cut */
+.v-neon .info{overflow:visible}
+.v-neon .front{box-shadow:0 8px 22px color-mix(in srgb,var(--rc) 45%,transparent)}
+.v-neon .front .c-in{background:radial-gradient(circle at 50% 33%,color-mix(in srgb,var(--rc) 30%,var(--night)),var(--night) 66%)}
+.v-neon.r-3 .c-art{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 34%,var(--night)),color-mix(in srgb,var(--rc) 9%,var(--night)) 78%);box-shadow:none}
+.v-neon .c-wall{opacity:.34}
+.v-neon.r-4 .front .c-in::before{background:color-mix(in srgb,var(--rc) 34%,transparent)}
+/* the tubes' light, close and far; the Legendary's far one is in the place of its shadow (leanStyle()): the light it
+   throws on the card, which stays there as the molecule moves */
+.v-neon.r-3 .c-art>svg{filter:drop-shadow(0 0 1cqw var(--rc)) drop-shadow(0 0 4.5cqw var(--rc))}
+.v-neon.r-4 .c-art>svg{--mol-near:1cqw;--mol-glow:var(--rc);--mol-far:4.5cqw;--mol-shade:var(--rc)}
+/* a metal's tile: a dark glass without the light on it, faintly lit; the letters a little lighter than on a white card */
+.v-neon .c-art>svg>rect:nth-of-type(2){display:none}
+.v-neon .c-art>svg>rect:nth-of-type(3){fill:var(--rc)!important;fill-opacity:.2}
+.v-neon .c-art text[fill="#4d8dff"]{fill:#7cc4ff}
+.v-neon .c-art text[fill="#ff5a52"]{fill:#ff8a84}
+.v-neon .c-art text[fill="#8a97a8"]{fill:#d5dbe6}
+.v-neon .c-form{opacity:.8}
+.v-neon .c-fam{color:color-mix(in srgb,var(--rc) 62%,#fff)}
+.v-neon .st{background-color:rgba(255,255,255,.22)}
+.v-neon .st.off{background-color:rgba(255,255,255,.1)}
+.v-neon .rm-star>path:first-child{fill:color-mix(in srgb,var(--rc) 55%,#fff);stroke:color-mix(in srgb,var(--rc) 55%,#fff)}
+:root .v-neon .front .c-in::after{--sheen:rgba(255,255,255,.4)}
+/* Just turned (reveal.js), its molecule comes on as a tube does: two flashes, then lit. Opacity only. */
+.lights .c-art>svg{animation:lights .85s var(--lights,0s) linear both}
+@keyframes lights{0%,22%{opacity:.12}23%,29%{opacity:.9}30%,46%{opacity:.18}47%,51%{opacity:1}52%,60%{opacity:.35}66%,100%{opacity:1}}
+
+/* ---- mirror: the look of the secret card (card.js LOOKS), the only one with it ---- */
+/* The molecule, white in the light, in the middle as on every card; the night blue behind and the iridescent frame are the
+   same in both themes; gold are only the three stars. In place of the hexagons and of the diagonal sheen, a wave of
+   light at a time leaves from behind the molecule to each side, one the mirror of the other (::before, ::after): they lie
+   under it, and need no blending. It comes after the rules of the Legendary. */
+.v-mirror{color-scheme:dark;--night:#0d1030;
+  --card:var(--night);--ink:#fff;--mute:#c3cdf5;--line:rgba(200,215,255,.38);--art:#fff;
+  --frame:linear-gradient(135deg,#9deeff,#76aeff 16%,#ae90ff 32%,#ff93d2 48%,#ffcf8f 60%,#bff5ba 70%,#83e2ff 82%,#9f91ff);
+  --fin:inset 0 0 0 .8cqw rgba(255,255,255,.85),inset 0 0 6cqw rgba(140,150,255,.35)}
+.v-mirror .front{box-shadow:0 8px 22px color-mix(in srgb,var(--mirror) 55%,transparent)}
+.v-mirror .front .c-in{background:
+  linear-gradient(transparent 38%,var(--night) 66%),
+  radial-gradient(ellipse 46cqw 50cqw at 50% 30%,rgba(120,140,255,.6),transparent),
+  #1c2260}
+.v-mirror.r-4 .front .c-in::before,.v-mirror.r-4 .front .c-in::after{content:"";position:absolute;z-index:-1;inset:0 auto 40% 50%;width:44cqw;margin-left:-22cqw;border-radius:0;background:radial-gradient(closest-side,rgba(205,220,255,.6),transparent);-webkit-mask:none;mask:none;mix-blend-mode:normal;opacity:0;animation:wave 4.2s ease-out infinite}
+.v-mirror .front .c-in::before{--to:-46cqw}
+.v-mirror .front .c-in::after{--to:46cqw}
+@keyframes wave{0%{opacity:0;transform:scaleX(.1)}10%{opacity:.9;transform:translateX(calc(var(--to) * .1)) scaleX(.35)}62%,100%{opacity:0;transform:translateX(var(--to))}}
+:is(.agrid,.dkgrid,.sum-many) .v-mirror:not(.lit) .front .c-in::before{animation:none}
+.v-mirror .c-art>svg{--mol-near:1.6cqw;--mol-glow:rgba(170,200,255,.9);--mol-shade:rgba(8,8,40,.75)}
+.v-mirror .c-art text{fill:#8fd0ff}
+.v-mirror .c-form{opacity:.85}
+.v-mirror .c-fam{color:#c5cbff}
+.v-mirror .st{background-color:rgba(255,255,255,.22)}
+.v-mirror .st.off{background-color:rgba(255,255,255,.1)}
+.v-mirror .rm-star>path:first-child{fill:color-mix(in srgb,var(--rc) 78%,#fff);stroke:color-mix(in srgb,var(--rc) 78%,#fff)}
+/* Just turned (reveal.js lightUp()): it looks like the common nicotine, the drawing of the normal card; then a light flares
+   behind it (.c-flash) and it turns over into its own. The letters are always read the right way round: they
+   turn back when the molecule is edge on. Transform and opacity only. */
+.reflect .c-art>svg{animation:reflect 1.15s var(--lights,0s) both}
+.reflect .c-art text{transform-box:fill-box;transform-origin:center;animation:letters 1.15s var(--lights,0s) linear both}
+@keyframes reflect{0%,28%{transform:scaleX(-1);animation-timing-function:ease-in}58%{transform:scaleX(0);animation-timing-function:ease-out}100%{transform:none}}
+@keyframes letters{0%,57.9%{transform:scaleX(-1)}58%,100%{transform:none}}
+.c-flash{position:absolute;inset:-6cqw 0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(190,205,255,.5) 40%,transparent);animation:flash 1.15s var(--lights,0s) ease-out both}
+@keyframes flash{0%,18%{opacity:0;transform:scale(.3)}50%,62%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
 
 .info{font:600 6cqw/1.35 Nunito,sans-serif}
 /* No scrolling on a back (a scroll container takes the finger: the card could not be dragged, and a long name scrolled
@@ -201,8 +274,8 @@
 /* A burst made ahead (burst.js hold): not seen, but drawn (at opacity 0 the browser would leave it out). */
 .fxlayer.wait{opacity:.01}
 /* What blows up (js/ui/burst.js), the pack and a Legendary's back. The object coming
-   apart (.bx-break) lies over it: the light in the hollows, the loose pieces, the light's bleed; the pieces thrown, the
-   bits, the rings and the blaze are in a .fxlayer. All are canvases painted ahead (js/ui/paint.js; the bits plain
+   apart (.bx-break) lies over it: the light in the hollows, the loose pieces, the light growing over the point of the blow (.bx-point); the pieces thrown, the
+   bits, the rings and the blaze are in a .fxlayer. All are canvases painted by the processor (js/ui/paint.js; the bits plain
    squares of one colour), moved from JS by transform and opacity only: nothing here has a gradient, a blur or a
    clip-path, that the graphics chip would have to draw in the middle of the animation. */
 .bx-break,.bx-full{position:absolute;inset:0;display:block;pointer-events:none}
@@ -210,12 +283,13 @@
 /* a canvas has a size of its own: these take their box's */
 .bx-full{width:100%!important;height:100%!important}
 .bx-glow{width:190%!important;height:190%!important}
-.bx-piece{position:absolute}
+.bx-piece,.bx-point{position:absolute}
 .bx-bit,.bx-mid{position:absolute;left:50%;top:50%}
 /* Behind a Legendary (reveal.js backdrop), around the card's centre: over the whole page, the stage over it. */
 .lg-back{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
 .lg-back~:is(main,.stage){z-index:6!important}
 .lg-rays{opacity:0}
+.lg-rays canvas+canvas{position:absolute;inset:0;opacity:.7}
 .lg-rays canvas{display:block;width:100%!important;height:100%!important}
 /* The glow behind a screen (reveal.js glowIn): its colour is set at once, it fades in and out by opacity only
    (a colour fading inside the gradient redrew the whole screen at every frame). */

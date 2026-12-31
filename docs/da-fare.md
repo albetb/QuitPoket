@@ -202,13 +202,13 @@ Rifare la schermata di avvio "se possibile". Nota tecnica: su Android la crea il
 
 ## 4. Animazioni da rifare
 
-### A3. [H] Pausa sulle Epiche quando si scorre veloce (27/12 08:39)
+### ✅ A3. (fatto il 31/12) [H] Pausa sulle Epiche quando si scorre veloce (27/12 08:39)
 Tenendo premuto le carte passano da sole. Su un'Epica fermarsi circa **1 secondo**, come già si fa con le Leggendarie (1,8 s, `HOLD_LEGEND` in `js/ui/packs.js`). Vale anche per le versioni alternative.
 
-### A4. [S] Apertura della carta nella collezione scattosa (25/12 00:25)
+### ✅ A4. (fatto il 31/12, alleggerita; una parte del blocco al tocco resta) [S] Apertura della carta nella collezione scattosa (25/12 00:25)
 Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e alleggerirla se serve. È anzitutto un lavoro di prestazioni: l'aspetto non deve cambiare.
 
-### A1. [O] 👁 Apertura della bustina singola (25/12 10:59)
+### ✅ A1. (fatto il 31/12, da confermare con le immagini e su un telefono vero) [O] 👁 Apertura della bustina singola (25/12 10:59)
 - Le linee con cui si rompe: più belle e realistiche.
 - Si rompe **a partire dal punto toccato**.
 - Le carte dentro sono **impilate**, non arrivano da sinistra.
@@ -216,7 +216,7 @@ Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e allegge
 - Nel riepilogo (solo bustina singola) le carte arrivano **in volo da sinistra**. L'ultima carta vista vola invece dalla sua posizione direttamente al suo posto nel riepilogo.
 - Dove: `js/ui/burst.js`, `js/ui/paint.js`, `js/ui/reveal.js`, `js/ui/packs.js`. Le schegge sono dipinte prima del tocco (`prepare()`): se il punto di rottura dipende dal dito, il disegno anticipato va ripensato senza creare scatti.
 
-### A2. [O] 👁 Apertura di 10 bustine (27/12 08:38)
+### ✅ A2. (fatto il 31/12, da confermare con le immagini e su un telefono vero) [O] 👁 Apertura di 10 bustine (27/12 08:38)
 È brutta e scattosa: rifarla da capo (`unpack()` in `js/ui/packs.js`, `popper` in `js/ui/burst.js`). Misurarla prima e dopo.
 
 ---
@@ -227,15 +227,15 @@ Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e allegge
 `MAX_DUST` da 99.999 a 8.000. Oltre il limite la polvere si perde, come oggi.
 
 ### R1. [S] Nuove probabilità della 5ª carta (26/12 12:16)
-- 50% Non comune, 39% Rara, 10% Epica, 1% Leggendaria. Oggi la quinta è sempre almeno Rara.
+- 39% Non comune, 50% Rara, 10% Epica, 1% Leggendaria (corretto il 31/12: prima Non comune e Rara erano al contrario). Oggi la quinta è sempre almeno Rara.
 - Le prime quattro posizioni non cambiano. Alla 4ª e alla 5ª si aggiungono le alternative (N1) e la segreta (N2); quello che si aggiunge si toglie alla Non comune.
 - **Tabella completa:**
 
 | | Carte 1-3 | Carta 4 | Carta 5 |
 |---|---|---|---|
 | Comune | 100% | | |
-| Non comune | | 93,57% | 47,7% |
-| Rara | | 5% | 39% |
+| Non comune | | 93,57% | 36,7% |
+| Rara | | 5% | 50% |
 | Epica | | 1% | 10% |
 | Epica alternativa | | 0,2% | 2% |
 | Leggendaria | | 0,2% | 1% |
@@ -245,7 +245,7 @@ Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e allegge
 - Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`), ma va adattata alle nuove voci.
 
 ### R2. [S] Prezzi in polvere (26/12 12:16)
-- Epica: da 10 a **16 doppioni**, cioè 1.024. Leggendaria: da 5 a **8 doppioni**, cioè 2.048.
+- Epica: da 10 a **16 doppioni**, cioè 1.000. Leggendaria: da 5 a **8 doppioni**, cioè 2.000. (era 1024 e 2048 ma ho deciso di arrotondare 30/12)
 - Comune, Non comune e Rara restano a 10 doppioni (10 / 40 / 160).
 - Dove: `CRAFT_DUPES` e `LEGEND_CRAFT_DUPES`; serve una costante a parte per le Epiche. Aggiornare `docs/decisioni.md`, "Polvere".
 
@@ -281,7 +281,7 @@ Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e allegge
 
 ### R5. [O] Azzeramento una volta sola (26/12 12:22)
 Si fa al primo avvio della nuova versione, **senza alzare `GAME_VERSION`**, con un segno nel salvataggio per non ripeterlo.
-- **Si azzerano:** carte, segni "nuova", polvere, conteggi delle bustine aperte, mazzi e battaglie vinte.
+- **Si azzerano:** carte, anche alternative e segreta (`game.alt`), segni "nuova", polvere, conteggi delle bustine aperte, mazzi e battaglie vinte.
 - **Non si toccano:** sigarette, impostazioni, media, timer e ritardi, premi della domenica, feste ed eventi già presi.
 - **Si ridanno** tutte le bustine già aperte, **meno una per ogni battaglia diversa vinta** (`game.duel.won`), perché rivincendole si riprendono. Le bustine del boss vinte più volte non si tolgono.
 - **Conto:** `extra nuove = opened + xOpened + extra − duel.won`, tra 0 e 999. Le bustine del timer in attesa restano com'erano. Poi `opened` e `xOpened` tornano a 0, con `earned` uguale alle bustine del timer in attesa.
@@ -312,19 +312,20 @@ Le sigarette fumate tra mezzanotte e le 4 contano per il giorno prima.
 - Controllare i testi che dicono "mezzanotte".
 
 ### Effetto sui tempi dell'album
+**Da rifare:** calcolata prima di portare le Rare della 5ª carta al 50% (31/12).
 Simulazione con R1, R2, R3, R4 e N1, spendendo la polvere solo in carte: per 111 carte servono circa **320 bustine** (oggi circa 240), per un set da 60 circa 165. A 3 al giorno sono circa 3 mesi e mezzo e 2 mesi. La prima Leggendaria arriva in media alla 9ª bustina.
 
 ---
 
 ## 6. Nuove funzioni
 
-### N5. [S] 👁 Scorrere tra i giorni nel dettaglio del calendario (26/12 21:28)
+### ✅ N5. (fatto il 31/12, da confermare con le immagini) [S] 👁 Scorrere tra i giorni nel dettaglio del calendario (26/12 21:28)
 Nel dettaglio di un giorno, trascinando a destra o a sinistra si passa al giorno prima o dopo. L'ideale è un vero carosello (`js/ui/rail.js` fa già qualcosa di simile per le carte). Non si va oltre oggi. Attenzione a non confonderlo con il gesto che chiude il foglio.
 
-### N6. [S] 👁 Quante carte corrispondono a ogni filtro (28/12 08:17)
+### ✅ N6. (fatto il 31/12, da confermare con le immagini) [S] 👁 Quante carte corrispondono a ogni filtro (28/12 08:17)
 Nel menu dei filtri mostrare, accanto a ogni voce, quante carte la rispettano. Da vedere come viene. Il numero **tiene conto degli altri filtri attivi**: dice quante carte si vedrebbero scegliendo quella voce.
 
-### N1. [O] Carte alternative (26/12 12:16)
+### ✅ N1. (fatto il 31/12 con lo stile Neon e le probabilità di oggi alla 5ª carta, stile confermato) [O] Carte alternative (26/12 12:16)
 Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, aspetto diverso.
 - **Probabilità:** quella delle carte normali non cambia, le alternative si aggiungono. Alla 5ª carta: Epica alternativa 2%, Leggendaria alternativa 0,2% (1/5 delle normali). Alla 4ª: un decimo della 5ª, cioè 0,2% e 0,02%. Tabella completa in R1.
 - **Possono uscire anche nelle prime 5 bustine** di un nuovo giocatore.
@@ -336,24 +337,26 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - L'avversario in pvp vede la versione che usi: il QR deve portarla, quindi alzare `PROTO`.
 - La tabella delle probabilità le mostra come rarità a parte.
 - 👁 **Aspetto e nome:** preparare più stili diversi, solo in CSS e SVG, e mostrare gli screenshot all'utente, che sceglie il migliore. Il nome si decide insieme allo stile. Spunti: Fluorescenti (sfondo scuro, colori accesi), Negativi (colori invertiti), Cristalli, stile 3D (S2). Provarli nel tema chiaro e scuro, piccoli e grandi.
-- 👁 **Simbolo nella tabella delle probabilità:** anche qui più opzioni con screenshot, per esempio colori invertiti, alone o solo contorno.
+- **Simbolo della rarità (deciso il 31/12):** le Epiche alternative hanno **due simboli delle Epiche** vicini, le Leggendarie alternative **due simboli delle Leggendarie**. (Tre simboli sono della carta segreta, N2.) Vale nella tabella delle probabilità e ovunque appaia la rarità.
 - **Nel codice:** `game.coll` usa numeri come chiavi in molti punti (`ownedIds`, `validDeck`, `ownedCount`). Conviene un elenco a parte, per esempio `game.alt`.
 
-### N2. [O] Carta segreta
+### ✅ N2. (fatto il 31/12, effetto "Specchio" confermato, con la sola molecola R) [O] Carta segreta
 - Una sola per set, sulla carta più importante. È la più rara e non si compra con la polvere.
 - Stesse statistiche della normale, stesse regole delle alternative per mazzo e contatori.
 - Nessun indizio nell'album finché non si trova.
-- Nella tabella delle probabilità compare con il simbolo delle Leggendarie modificato e la percentuale. Il simbolo deve cambiare anche nella forma, non solo nel colore.
+- **Simbolo della rarità (deciso il 31/12):** **tre simboli delle Leggendarie** vicini, nella tabella delle probabilità (con la percentuale) e ovunque appaia la rarità.
 - **Probabilità:** 0,1% alla 5ª carta e 0,01% alla 4ª. In tutto circa 1 bustina su 900: la trova circa il 36% dei giocatori entro 400 bustine.
-- **Set 1 (confermata):** (R)-nicotina, la forma speculare della nicotina, rara anche in natura. Sigla 80R, disegno specchiato con il legame a cuneo.
-- **Disegno della 80R:** `js/ui/molecule.js` oggi non sa disegnare i cunei, va aggiunto. Il cuneo va sul carbonio che unisce i due anelli, l'unico che distingue la forma R dalla S. Specchiare il disegno piatto non basta: controllare il verso con la struttura della (R)-nicotina su PubChem.
+- **Set 1 (confermata):** (R)-nicotina, la forma speculare della nicotina, rara anche in natura. Sigla 80R, disegno della nicotina girato.
+- **Disegno della 80R (deciso il 31/12):** si vede solo la molecola R, al centro, con legami normali: niente immagine riflessa e niente legame a cuneo.
 - **Testi:** nome, descrizione e curiosità della 80R nelle tre lingue. Nel tabacco la nicotina è quasi tutta nella forma S.
 - 👁 Deve avere anche un **effetto particolare**, che nessun'altra carta usa: proporre alcune versioni con screenshot.
 - Se esce quando scatta una garanzia (R4), resta lei.
 - **Proposta per i set futuri:** ogni segreta nasconde una curiosità scientifica vera.
 
-### N3. [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
-Oltre al mazzo si scelgono fino a 3 effetti passivi, comprati con la polvere. **Si iniziano dopo aver provato il mazzo a 20 punti (R6).**
+### N3. (🔎 studio fatto il 31/12, non ancora nell'app: aspetta R6) [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
+**Proposta pronta in [catalizzatori.md](catalizzatori.md)**: 12 effetti con testi, prezzi e percentuali rifatte con i 20 punti, e le 5 decisioni prese. Le percentuali qui sotto sono quelle vecchie.
+
+**Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. Schermate proposte: `anteprime/N3-catalizzatori.png`. **Si iniziano dopo aver provato il mazzo a 20 punti (R6).**
 
 **Deciso**
 - I 3 slot sono aperti da subito: il limite è non avere ancora comprato gli effetti.
@@ -399,7 +402,7 @@ Dalla lista originale manca il test di: le carte con 1 o 2 in una stat valgono i
 
 **Nomi proposti:** Equilibrio (vinci le parità), Combustione (primi 3 turni), Bioaccumulo (ultimi turni), Dose soglia (valore minimo), Residuo (riprendi una carta), Antidoto (-1 alle Leggendarie avversarie), Reazione a catena (bonus dopo una vittoria).
 
-### N4. [O] Nuovo boss: il conte di Montecicco (26/12 15:08)
+### ✅ N4. (fatto il 31/12 con le regole di oggi per i mazzi: il mazzo va rivisto con R6; disegno confermato) [O] Nuovo boss: il conte di Montecicco (26/12 15:08)
 - **Quarto boss** nella rotazione giornaliera: `BOSSES` in `js/enemies.js`. La rotazione usa la lunghezza dell'elenco, quindi si adatta da sola.
 - Servono nome, descrizione e disegno nello stile degli altri, più i testi in tre lingue.
 - Il mazzo va scelto dopo R6, con il limite di punti dei boss, e simulato perché abbia la stessa difficoltà degli altri tre.
@@ -452,8 +455,8 @@ Ricerca, da confermare con un professionista per la parte legale:
 
 Tutto il resto è deciso. Queste si scelgono guardando le prove:
 
-1. Stile, nome e simbolo delle carte alternative, con gli screenshot (N1).
-2. Effetto particolare della carta segreta, con gli screenshot (N2).
+1. ✅ Stile, nome e simbolo delle carte alternative (N1): Neon.
+2. ✅ Effetto particolare della carta segreta (N2): Specchio, con la sola molecola R.
 3. Punti esatti dei boss, partendo da 24, con le simulazioni (R6).
 4. Se tenere il mazzo a 20 punti, dopo averlo provato tutti (R6).
-5. Quali 10-15 catalizzatori fare e con quali valori, dopo R6 (N3).
+5. ✅ Quali catalizzatori fare (N3): i 12 di [catalizzatori.md](catalizzatori.md), scelti per ogni mazzo. I valori si ricontrollano dopo R6.

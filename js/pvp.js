@@ -4,6 +4,7 @@
 // docs/variante-mano.md.
 //
 // offer = { nonce, name, cards: [{ id, stats: { cancer, ... } } x DECK_SIZE] }
+//   id: says the version too (cards.js VERSION), so the other sees the card as it is.
 //   nonce: a random 32-bit number. The lower one is player A (attacks first in the first game); the two together
 //          are the seed of the shuffle. name: the deck's name ('' = the default one: the other sees "Avversario").
 //   The statistics travel too, so both phones compare the same numbers even with different versions of the catalogue.
@@ -22,12 +23,12 @@
 // side's hand, the one of the card just played first: the three are always different.
 import { rng, options } from './battle.js';
 import { newHand, playHand } from './hand.js';
-import { STATS, STAT_MAX } from './cards.js';
+import { STATS, STAT_MAX, VERSION, VERSIONS, baseId, verOf } from './cards.js';
 import { DECK_SIZE, DECK_NAME_MAX } from './appsettings.js';
 
-export const PROTO = 7;          // the layout of the QR and the rules: a phone refuses a QR of another version
-                                 // (5: decks of 8 cards; 6: the Mano di 3; 7: statistics 0-5)
-export const FOE = 1000;         // added to the ids of the other's cards
+export const PROTO = 8;          // the layout of the QR and the rules: a phone refuses a QR of another version
+                                 // (5: decks of 8 cards; 6: the Mano di 3; 7: statistics 0-5; 8: the version of each card)
+export const FOE = 10000;        // added to the ids of the other's cards: over any version's (cards.js VERSION)
 const PREFIX = 'QP';             // first letters of the QR text: tells a QuitPoket code from any other
 const IDS = STATS.map(s => s.id);
 const B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
@@ -58,9 +59,31 @@ export function b45decode(s) {
 }
 
 /* ---- the QR text ---- */
-// Bytes: version, nonce (4, big-endian), DECK_SIZE ids, the statistics (3 bits each, in IDS order, packed),
-// the name's length and its UTF-8 bytes.
-const STAT_BYTES = Math.ceil(DECK_SIZE * IDS.length * 3 / 8);
+// Bytes: version, nonce (4, big-endian), DECK_SIZE card numbers, the versions of the cards (2 bits each, packed), the
+// statistics (3 bits each, in IDS order, packed), the name's length and its UTF-8 bytes.
+const VER_BITS = 2, VER_BYTES = Math.ceil(DECK_SIZE * VER_BITS / 8), STAT_BYTES = Math.ceil(DECK_SIZE * IDS.length * 3 / 8);
+
+/** Numbers of `size` bits each into bytes, and back (n of them). */
+function pack(list, size) {
+  const out = [];
+  let acc = 0, bits = 0;
+  for (const v of list) {
+    acc = ((acc << size) | v) & 0xffff; bits += size;
+    while (bits >= 8) { bits -= 8; out.push((acc >> bits) & 255); }
+  }
+  if (bits) out.push((acc << (8 - bits)) & 255);
+  return out;
+}
+function unpack(bytes, size, n) {
+  const out = [];
+  let acc = 0, bits = 0, p = 0;
+  while (out.length < n) {
+    if (bits < size) { acc = ((acc << 8) | bytes[p++]) & 0xffff; bits += 8; }
+    bits -= size;
+    out.push((acc >> bits) & ((1 << size) - 1));
+  }
+  return out;
+}
 
 /** A new offer: deck = the cards (with their statistics), name = the deck's name, nonce = a random 32-bit number. */
 export const makeOffer = (deck, name, nonce) => ({
@@ -71,13 +94,8 @@ export const makeOffer = (deck, name, nonce) => ({
 
 export function encode(o) {
   const name = new TextEncoder().encode(o.name);
-  const out = [PROTO, o.nonce >>> 24, (o.nonce >>> 16) & 255, (o.nonce >>> 8) & 255, o.nonce & 255, ...o.cards.map(c => c.id)];
-  let acc = 0, bits = 0;
-  for (const c of o.cards) for (const k of IDS) {
-    acc = (acc << 3) | c.stats[k]; bits += 3;
-    while (bits >= 8) { bits -= 8; out.push((acc >> bits) & 255); }
-  }
-  if (bits) out.push((acc << (8 - bits)) & 255);
+  const out = [PROTO, o.nonce >>> 24, (o.nonce >>> 16) & 255, (o.nonce >>> 8) & 255, o.nonce & 255, ...o.cards.map(c => baseId(c.id)),
+    ...pack(o.cards.map(c => verOf(c.id)), VER_BITS), ...pack(o.cards.flatMap(c => IDS.map(k => c.stats[k])), 3)];
   out.push(name.length, ...name);
   return PREFIX + b45encode(out);
 }
@@ -92,20 +110,14 @@ export function decode(text) {
   const b = b45decode(s.slice(PREFIX.length));
   if (!b || !b.length) return { err: 'invalid' };
   if (b[0] !== PROTO) return { err: 'version' };
-  const head = 5 + DECK_SIZE + STAT_BYTES;
+  const vers = 5 + DECK_SIZE, stats = vers + VER_BYTES, head = stats + STAT_BYTES;
   if (b.length < head + 1 || b.length !== head + 1 + b[head]) return { err: 'invalid' };
   const nonce = ((b[1] << 24) | (b[2] << 16) | (b[3] << 8) | b[4]) >>> 0;
   const ids = [...b.slice(5, 5 + DECK_SIZE)];
   if (ids.includes(0) || new Set(ids).size !== DECK_SIZE) return { err: 'invalid' };
-  let acc = 0, bits = 0, p = 5 + DECK_SIZE;
-  const cards = ids.map(id => ({ id, stats: {} }));
-  for (const c of cards) for (const k of IDS) {
-    if (bits < 3) { acc = (acc << 8) | b[p++]; bits += 8; }
-    bits -= 3;
-    const v = (acc >> bits) & 7;
-    if (v > STAT_MAX) return { err: 'invalid' };
-    c.stats[k] = v;
-  }
+  const ver = unpack(b.slice(vers, stats), VER_BITS, DECK_SIZE), vals = unpack(b.slice(stats, head), 3, DECK_SIZE * IDS.length);
+  if (ver.some(v => !VERSIONS[v]) || vals.some(v => v > STAT_MAX)) return { err: 'invalid' };
+  const cards = ids.map((id, i) => ({ id: id + ver[i] * VERSION, stats: Object.fromEntries(IDS.map((k, j) => [k, vals[i * IDS.length + j]])) }));
   let name;
   try { name = new TextDecoder('utf-8', { fatal: true }).decode(b.slice(head + 1)); } catch (e) { return { err: 'invalid' }; }
   if ([...name].length > DECK_NAME_MAX) return { err: 'invalid' };

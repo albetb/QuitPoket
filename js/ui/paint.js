@@ -109,18 +109,22 @@ export function splinter(art, { pts, inner }, w, h, lit, k) {
   g.drawImage(art, 0, 0, w, h);
   g.globalCompositeOperation = 'source-atop'; // only on the object: its corners stay round
   g.fillStyle = lit > 0 ? `rgba(255,255,255,${lit})` : `rgba(0,32,44,${-lit})`; g.fillRect(x, y, w, h);
-  g.lineWidth = 1.8; g.lineJoin = 'round';
-  for (const [d, col] of [[-.9, 'rgba(0,40,50,.5)'], [.8, 'rgba(255,255,255,.5)']]) {
-    g.beginPath(); for (const l of inner) trace(g, l, d, d);
-    g.strokeStyle = col; g.stroke();
+  // Each stretch of its broken edge by the way it faces (the piece is on one side of it): clear up and to the left, dark
+  // down and to the right, hardly anything in between.
+  const m = pts.reduce((a, p, i) => { const q = pts[(i + 1) % pts.length]; return a + p.x * q.y - q.x * p.y; }, 0) > 0 ? 1 : -1;
+  g.lineWidth = 2.2; g.lineCap = 'round';
+  for (const l of inner) for (let i = 1; i < l.length; i++) {
+    const a = l[i - 1], b = l[i], f = m * ((b.x - a.x) * .86 - (b.y - a.y) * .5) / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
+    g.strokeStyle = f > 0 ? `rgba(255,255,255,${(.12 + .6 * f).toFixed(2)})` : `rgba(0,40,50,${(.08 - .4 * f).toFixed(2)})`;
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
   }
   return c;
 }
 
-/** The light inside the object `art`, seen where `pieces` have come off: white near the blow `o`, then `color`. */
-export function hollow(pieces, o, w, h, art, color) {
+/** The light inside the object `art`, seen where `pieces` have come off: white near the blow `o` (as far as `white`, a share of the way), then `color`. */
+export function hollow(pieces, o, w, h, art, color, white = .45) {
   const { c, g } = sheet(w, h, 1), f = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, h * .7);
-  f.addColorStop(.45, '#fff'); f.addColorStop(1, color);
+  f.addColorStop(white, '#fff'); f.addColorStop(Math.min(1, white + .55), color);
   g.fillStyle = g.strokeStyle = f; g.lineWidth = .7;
   g.beginPath(); for (const p of pieces) { trace(g, p.pts); g.closePath(); }
   g.fill(); g.stroke();
@@ -135,17 +139,6 @@ function blurred(g, k, blur, color, away, draw) {
   g.translate(-away, 0);
   draw(g);
   g.restore();
-}
-
-/** That light bleeding over the edges of the gaps. */
-export function bleed(pieces, w, h, color) {
-  const { c, g } = sheet(w, h, 1);
-  blurred(g, 1, 7, color, w + 60, () => {
-    g.lineWidth = 4; g.lineJoin = 'round'; g.globalAlpha = .75;
-    g.beginPath(); for (const p of pieces) for (const l of p.inner) trace(g, l);
-    g.stroke();
-  });
-  return c;
 }
 
 /* ---- light ---- */
@@ -171,12 +164,13 @@ export function haloArt(w, h, blur, spread, color) {
   return c;
 }
 
-/** The rays turning behind a Legendary, fading toward their ends. */
+/** The rays turning behind a Legendary, fading toward their ends. `color`: one, or several taken in turn. */
 export function raysArt(color, rnd, n = 400) {
   const { c, g } = sheet(n, n, 1), f = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
-  g.fillStyle = color;
-  for (let i = 0; i < 14; i++) {
-    const a = (i + rnd(-.25, .25)) / 14 * Math.PI * 2, half = rnd(.05, .13);
+  const colors = [].concat(color), N = colors.length > 1 ? 15 : 14; // several: a number they divide
+  for (let i = 0; i < N; i++) {
+    g.fillStyle = colors[i % colors.length];
+    const a = (i + rnd(-.25, .25)) / N * Math.PI * 2, half = rnd(.05, .13);
     g.globalAlpha = rnd(.45, 1);
     g.beginPath(); g.moveTo(n / 2, n / 2); g.arc(n / 2, n / 2, n / 2, a - half, a + half); g.fill();
   }
@@ -200,10 +194,25 @@ export function sparkArt(color, size, pale) {
 
 /* ---- ahead ---- */
 
+const SLICE = 6; // ms
+/**
+ * Something made in steps (as for ahead()), but now: a few ms of steps at a time, so that the page can draw in between,
+ * then `then(it)`. get() does at once whatever is left to do (`then` is called before it returns).
+ */
+export function soon(make, then) {
+  const steps = make();
+  let out = null, done = false;
+  const step = () => { const r = steps.next(); if (r.done) { done = true; out = r.value; then(out); } };
+  const go = () => { for (const t0 = performance.now(); !done && performance.now() - t0 < SLICE;) step(); if (!done) setTimeout(go); };
+  go();
+  return { get() { while (!done) step(); return out; } };
+}
+
 const idle = f => typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 40);
 /**
  * Something made in steps (`make`: a generator that returns it), one in each idle moment from `wait` ms from now, so
- * that nothing moving on the screen is held up. get() returns it, doing at once whatever is left to do.
+ * that nothing moving on the screen is held up. get() returns it, doing at once whatever is left to do; rest() is a
+ * generator doing the same in steps, for soon().
  */
 export function ahead(make, wait = 0) {
   const steps = make();
@@ -211,5 +220,5 @@ export function ahead(make, wait = 0) {
   const step = () => { if (!done) { const r = steps.next(); if (r.done) { done = true; out = r.value; } } };
   const go = () => { if (!done) idle(() => { step(); go(); }); };
   setTimeout(go, wait);
-  return { get() { while (!done) step(); return out; } };
+  return { get() { while (!done) step(); return out; }, *rest() { while (!done) { step(); yield; } return out; } };
 }

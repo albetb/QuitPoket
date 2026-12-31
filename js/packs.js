@@ -29,6 +29,7 @@
 //                        //   cig = hours each of its n cigarettes actually added, oldest first
 //                        //   (0 when dropped by the caps or not charged: before the game)
 //   dust, coll,          // dust balance, {cardId: copies owned}
+//   alt,                 // {id: copies owned} of the cards' other versions (cards.js VERSIONS: alternative, secret); missing in older games
 //   seen,                // {cardId: ms obtained} cards obtained and not yet looked at, until the next 6 am
 //   topGiven,            // the welcome top-rarity card has been given
 //   lastSeenEarned,      // `earned` the last time the packs tab was shown
@@ -72,7 +73,7 @@ export function newGame(now, ctx) {
   const g = {
     v: GAME_VERSION, start: now, last: now, prog: 0, pen: 0, debt: 0,
     earned: 0, opened: 0, extra: WELCOME_PACKS, xOpened: 0,
-    charged: {}, dust: 0, coll: {}, seen: {},
+    charged: {}, dust: 0, coll: {}, alt: {}, seen: {},
     topGiven: false, lastSeenEarned: 0,
     // The first Sunday bonus comes on the first Sunday after the start day.
     week: sundayOf(key(now)), minBase: ctx.media,

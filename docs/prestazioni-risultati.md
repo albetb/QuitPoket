@@ -13,12 +13,21 @@ In ordine di quanto si dovrebbe sentire. Le cause vengono dalle tracce; **le ide
 
 | | Scena | Cosa succede | Causa | Idea |
 |---|---|---|---|---|
-| 1 | **Aprire la Collezione** (la prima volta) | blocco di 352 ms, dopo altri 117 ms in cui si costruisce la griglia | un'unica impaginazione della griglia (circa due terzi del blocco) e il suo primo disegno | mostrare subito solo le carte sullo schermo e riempire le altre dopo, come fa già l'editor del mazzo (`fillStep` in `ui/duel.js`) |
-| 2 | **Aprire l'editor del mazzo** | blocco di circa 270 ms, poi una settantina di fotogrammi persi (il vuoto più lungo è circa 300 ms) | prima l'impaginazione delle prime 15 carte, poi `fillStep`: ogni gruppo di 6 carte occupa più di un fotogramma | meno carte per volta (`FIRST`, `STEP`): dura di più, ma senza scatti |
+| 2 | **Aprire l'editor del mazzo** | blocco di circa 270 ms, poi una settantina di fotogrammi persi (il vuoto più lungo è circa 300 ms) | prima l'impaginazione delle prime 15 carte, poi `filler()` (`ui/filters.js`): ogni gruppo di 6 carte occupa più di un fotogramma | provato il 31/12/2026 con 3 carte per volta: stessi fotogrammi persi e più lavoro, quindi restano 6 |
 | 3 | **Aprire il dettaglio di una carta** | blocco di 154 ms al tocco | `ui/album.js`, il click sulla griglia: dopo aver aperto il pannello `row.go()` misura subito, e il browser ricalcola circa 1600 elementi in quel momento | capire perché sono 1600, se le carte disegnate sono tre |
 | 4 | **Entrare in battaglia** | blocco di 141 ms al tocco su "Gioca" | 19 ricalcoli forzati: in `fight.start` si scrive e si misura a turno (`fitFoe`, la mano) | prima scrivere tutto, poi misurare tutto |
 | 5 | **Scorrere il carosello**, e tenere una carta in mano | nessun blocco lungo, ma il thread principale è occupato per circa due terzi del tempo e ci sono 23 passaggi grafici per fotogramma (in battaglia 2–7) | soprattutto disegno e stile, a ogni fotogramma | **provarlo sul telefono**: è la scena in cui la scheda grafica conta di più, e qui si vede poco |
-| 6 | **Scorrere l'editor del mazzo** | nessun blocco lungo, ma molto lavoro, e 44 ricalcoli forzati | disegno; e l'ascoltatore di `scroll` in `ui/duel.js` legge `scrollTop` a ogni evento anche quando le carte ci sono già tutte | guardare prima `fillTimer`, poi `scrollTop`: una riga |
+
+**Sistemati il 31/12/2026** (con altre finestre aperte: numeri indicativi, confronto con `af27c61`):
+- **Aprire la Collezione**: subito solo le 12 carte sullo schermo, le altre dopo, una riga per fotogramma (`filler()`, in comune con
+  l'editor del mazzo). Blocco 280-350 → 125 ms, la pagina compare dopo 109 ms invece di 212. Il lavoro in tutto sale di circa un
+  terzo, sparso dopo l'apertura. I fotogrammi persi restano circa 45-50: dal 30/12 l'icona della tab si muove al tocco, e il tempo in
+  cui la pagina si prepara, che c'era già, ora si conta.
+- **Girare una carta nel carosello**: il retro si impagina quando la carta si è fermata, non al tocco (`readyBack` in
+  `ui/album.js`). Blocco 28 → 11 ms.
+- **Scorrere l'editor del mazzo**: `scrollTop` si legge solo se ci sono ancora carte da riempire (non rimisurato).
+
+La tabella qui sotto è ancora quella del 24/12.
 
 **Al limite** (blocchi tra 50 e 80 ms): creare una carta con la polvere (76), filtrare la collezione (63), "Apri 10" (63),
 il pacchetto che esplode (61), filtrare nell'editor (57), le carte che volano nei mazzi (51).

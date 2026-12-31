@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { point, intoDeck, lob, samples, bezier, hiddenAt, beyond } from '../js/ui/flight.js';
+import { readFileSync } from 'node:fs';
+import { point, intoDeck, lob, samples, bezier, hiddenAt, beyond, PILE, pileAt } from '../js/ui/flight.js';
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 // A card on the field and the two decks' boxes above it (a phone screen, in px).
@@ -68,4 +69,11 @@ test('flight: the CSS cubic-bezier, worked out for the shadow of a card turning 
   assert.ok(top > 1.02 && top < 1.2);
   // it only goes forward in time
   for (let i = 1; i <= 100; i++) assert.ok(turn(i / 100) >= turn((i - 1) / 100) - .05);
+});
+
+test('flight: the pile of a pack: each card lower at its bottom edge by one step, and drawn so by the CSS', () => {
+  const h = 350;
+  for (let l = 1; l <= 4; l++) { const { y, s } = pileAt(l, h); assert.ok(near(y + h / 2 * s, h / 2 + l * PILE.step)); }
+  const css = readFileSync(new URL('../css/packs.css', import.meta.url), 'utf8');
+  assert.ok(css.includes(`transform-origin:50% 100%;transform:translateY(calc(var(--l) * ${PILE.step}px)) scale(calc(1 - var(--l) * ${String(PILE.shrink).replace(/^0/, '')}))`));
 });

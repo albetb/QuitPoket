@@ -48,14 +48,24 @@ un gioco di versione diversa viene ricreato da zero.
 **Carte e bustine (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
 garantita del benvenuto è decisa in `actions.openPacks`, insieme a quella dopo 100 bustine senza
 Leggendarie (`game.dry`, `pityDue`/`countDry`).
+**Versioni di una carta** (le alternative "neon" di Epiche e Leggendarie; la **carta segreta** 80R, id 2080): `VERSIONS` in `cards.js`. Una versione è una carta
+a parte, con id = numero + versione × 1000 (75B = 1075) e campo `ver`: non è nel catalogo (l'album), si prende con
+`cardIndex()`/`withVersions()`, le copie stanno in `game.alt` e si leggono con `copies(g, id)`, mai da `g.coll[id]`.
+Aspetto e nome si scelgono in un punto solo, `LOOKS` in `ui/card.js` (classe `.v-<id>` in `card.css`, testo `look.<id>`).
+I dati della segreta (molecola, CAS, fonti) stanno in `js/secret.js` e i suoi testi nei locales (`secret.80.*`), non in
+`data/`. Prima di trovarla nessuna schermata ne deve parlare, tranne la riga delle probabilità: liste e tabelle passano da
+`inAlbum()` e `dustRows()`, e un test controlla anche i testi.
 La carta da girare (in una bustina e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
 (carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
-Quello che esplode (la bustina, il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura.
-Tutte le immagini (schegge, luci, aloni) sono canvas dipinti prima da `js/ui/paint.js`, nei momenti liberi mentre la bustina o la
-carta aspettano (`ahead()`; `prepare()` per la bustina, `legendKit()` per la Leggendaria): l'animazione le sposta e basta.
+Quello che esplode (la bustina, dal punto toccato; il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura.
+"Apri 10" è in `js/ui/volley.js`: dieci bustine in file che esplodono a catena, con le immagini dipinte prima (`prepareVolley()`).
+Tutte le immagini (schegge, luci, aloni) sono canvas dipinti da `js/ui/paint.js`: nei momenti liberi mentre la bustina o la
+carta aspettano (`ahead()`; `prepare()` per la bustina, `legendKit()` per la Leggendaria), o, per le schegge della bustina che dipendono
+dal tocco, subito dopo, a pochi ms per volta (`soon()`): l'animazione le sposta e basta.
+Aprendo una bustina, tutto lo schermo è la carta: tocchi e pressione lunga si ascoltano su `document` (`ui/packs.js`, `.pk-all`).
 Gli stili: `card.css` (carta, bustina, effetti), `packs.css`, `album.css`.
 **Sfida (battaglie a carte)**: regole pure in `hand.js` (stesso seme e scelte = stessa partita; i pezzi comuni, `rng`, `shuffle`, `options`, `winOdds`, in `battle.js`), nemici e boss del
-giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); interfaccia in `ui/duel.js` e
+giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); il disegno di un avversario in `ui/foes.js` (oggi solo il Conte); interfaccia in `ui/duel.js` e
 `ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
 volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
 opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).

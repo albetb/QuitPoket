@@ -41,6 +41,10 @@
 @keyframes pen{0%{opacity:0;transform:translateY(8px) scale(.8)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 
 /* ---- opening (packs tab) ---- */
+/* While the cards are being turned a touch anywhere goes on (ui/packs.js): this takes those beside the card (iPhones send no
+   click to what does not look pressable, and nothing scrolls under the finger held down). Under the card, over the rest. */
+.pk-all{position:fixed;inset:0;z-index:1;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.opening .banner{cursor:pointer} /* it lies over it */
 #view-pacchetti{position:relative}
 #view-pacchetti main{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--banh) - var(--navh) - env(safe-area-inset-bottom));padding-top:8px;padding-bottom:12px}
 /* The stage scrolls (overflow), so it cuts what is drawn outside it: it reaches into the side and bottom padding around
@@ -62,6 +66,8 @@
 .pk-float{display:block;animation:float 3.25s ease-in-out infinite}
 .pk-shade{display:block;border-radius:12%/9%;background:var(--float-sh);filter:blur(9px);--z:150;animation:pkshade 3.25s ease-in-out infinite;pointer-events:none}
 .bigpack .pack{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
+/* the finger is always on the pack itself: where it is touched is where it breaks (burst.js hitOf) */
+.bigpack .pack>*{pointer-events:none}
 .bigpack.held{z-index:3}
 .bigpack.empty{filter:grayscale(1);opacity:.35}
 .bigpack.empty :is(.pk-float,.pk-shade){animation:none}
@@ -103,7 +109,15 @@
 .rv-cast{position:absolute;inset:0;z-index:1;clip-path:inset(0 round 5.5%/3.93%);pointer-events:none}
 .rv-cast>i{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(10px);transform-origin:0 0}
 .rv-lift .tcard:not(.r-4) .front{box-shadow:none}
-.rv-lift .cover{box-shadow:none}
+:is(.rv-lift,.rv-pile) .cover{box-shadow:none}
+/* The cards of the pack still to turn, in a pile on the table under the one floating (reveal.js pileHTML; --l: how deep,
+   1 the top): each a little lower and, further from you, a hair smaller than the one over it (flight.js PILE), so that
+   their lower edges show, centred. They lie on each other: a thin shadow each; that of the floating card falls on them all
+   (.rv-ground, drawn after). The place under the card is kept to the last one, so the cards do not move down as the pile ends. */
+.rv-spot.piled{margin-bottom:16px}
+.rv-pile{position:absolute;inset:0;pointer-events:none;container-type:inline-size;will-change:transform}
+.rv-pile>*{position:absolute;inset:0;border-radius:5.5cqw;background:#f3fbf8;box-shadow:0 1px 3px rgba(20,60,70,.45);transform-origin:50% 100%;transform:translateY(calc(var(--l) * 4px)) scale(calc(1 - var(--l) * .01))}
+.rv-pile .cover{transform:none}
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}
 .tag{font:900 18px Nunito,sans-serif;padding:6px 16px;border-radius:99px;min-height:36px;opacity:0;transform:scale(.8);transition:opacity .25s .3s,transform .25s .3s}
 .tag.show{opacity:1;transform:none}
@@ -112,7 +126,12 @@
 .rname{font:900 16px Nunito,sans-serif;letter-spacing:.4px;text-transform:uppercase}
 .summary{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}
 .summary .tile{width:calc((100% - 24px) / 3);max-width:150px}
-.summary .tile{animation:deal .35s backwards}
+/* the place of the card going there (flight.js home): its shadow comes down with it; the card itself, not seen, drawn while
+   the other flies (at opacity 0 the browser would leave it out), takes over when that has landed on it */
+.hm-sh{position:absolute;inset:0;border-radius:5.5%/3.93%}
+.homing .tcard{visibility:hidden}
+.homing.drawn .tcard{visibility:visible;opacity:.01}
+.homing .front{box-shadow:none}
 .summary .tcard{--w:100%;animation:none}
 .summary .new-dot{--bh:20px;font-size:10px;padding-inline:6px}
 .stage .row{width:100%}
@@ -120,17 +139,19 @@
 .stage.many .bigpack:not(.empty) .pack{--pw:min(50.4vw,clamp(144px,33.6dvh,240px),calc((100dvh - var(--banh) - var(--navh) - env(safe-area-inset-bottom) - 269px) * .72))}
 .pk-many{display:inline-flex;align-items:center;gap:8px;flex:none;animation:popin .25s ease-out}
 .pk-many svg{width:20px;height:20px;color:var(--accent2)}
-/* ...the stack of packs, blown up one after the other from the top (--i: 0 the top one; ui/packs.js MANY_GAP, STACK) */
-.pkstack{display:grid}
-.pk-one{grid-area:1/1;position:relative;translate:calc(var(--i) * 4px) calc(var(--i) * -4px)}
+/* ...the packs opening together (ui/volley.js): a point of the stage, and the pictures around it */
+.vl,.vl-p{position:absolute;pointer-events:none}
 /* ...and the summary: one row of five per pack, scrolling between the totals and the buttons */
-.sum-many{flex:1;min-height:0;width:100%;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:12px 6px;margin-top:-8px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.sum-many{flex:1;min-height:0;width:calc(100% + 32px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:12px 22px;margin:-8px -16px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .sum-many::-webkit-scrollbar{display:none}
-.sum-pack{animation:deal .35s backwards}
+/* its row comes in from the edge of the screen (ui/packs.js dealRows): the list goes from side to side; until then it keeps its place */
+.sum-pack{will-change:transform}
+.sum-pack.wait{visibility:hidden}
+.sum-pack.wait .tile{aspect-ratio:5/7}
 .sum-pack h3{display:flex;justify-content:space-between;gap:10px;margin:0 2px 6px;font:900 14px Nunito,sans-serif;color:var(--mute)}
 .sum-pack h3 span{color:var(--accent2)}
 .summary.five{flex-wrap:nowrap;gap:6px}
-.summary.five .tile{width:calc((100% - 24px) / 5);animation:none}
+.summary.five .tile{width:calc((100% - 24px) / 5)}
 .summary.five .new-dot{--bh:16px;font-size:8px;padding-inline:4px}
 
 /* ---- crafting with dust: full screen, same reveal as a pack ---- */

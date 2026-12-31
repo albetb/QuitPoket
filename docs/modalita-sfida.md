@@ -94,12 +94,14 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
 ### Mazzi dei nemici
 
 - **Mazzi fissi, scritti a mano da noi** (in `js/enemies.js`, non generati), uno per battaglia, di difficoltà crescente. La prima ha solo carte deboli, così si vince con le carte delle bustine di benvenuto.
-- **Battaglia finale: tre mazzi** di potenza più o meno uguale. Ognuno ha **3 Leggendarie e 5 tra Epiche e Rare**: deve essere difficile da battere.
-- Ogni giorno la battaglia finale usa **uno dei tre boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
+- **Battaglia finale: quattro mazzi** di potenza più o meno uguale. Ognuno ha **3 Leggendarie e 5 tra Epiche e Rare**: deve essere difficile da battere.
+- Ogni giorno la battaglia finale usa **uno dei quattro boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, poi il Conte di Montecicco (dal 31/12/2026), e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
   - Il boss dipende **solo dalla data del calendario**: tutti quelli che giocano nello stesso giorno trovano lo stesso boss, e ricaricare l'app o perdere e rigiocare non lo cambia.
-  - Calcolo: numero di giorni tra una data fissa di partenza e la data di oggi (giorno locale, come il resto dell'app), modulo 3. Si contano i giorni di calendario, non le ore, così l'ora legale non sposta il conto.
-- Le Leggendarie sono 5 in tutto: i tre mazzi finali ne condividono alcune, ed è normale (il computer non le "possiede").
-- Un test controlla che ogni mazzo abbia 8 carte diverse ed esistenti, e che i tre mazzi finali abbiano 3 Leggendarie e 5 tra Epiche e Rare.
+  - Calcolo: numero di giorni tra una data fissa di partenza e la data di oggi (giorno locale, come il resto dell'app), modulo il numero dei boss. Si contano i giorni di calendario, non le ore, così l'ora legale non sposta il conto.
+  - Il premio del giorno dipende **dalla data, non dal boss** (`duel.daily`): aggiungere un boss cambia chi si incontra oggi, ma la bustina non si prende due volte e non si perde.
+  - **A cavallo della mezzanotte**: si combatte il boss mostrato nel foglio aperto o già in battaglia; quello nuovo arriva riaprendo il foglio (anche con Riprova). La bustina conta per il giorno in cui si vince.
+- Le Leggendarie sono 5 in tutto: i quattro mazzi finali ne condividono alcune, ed è normale (il computer non le "possiede").
+- Un test controlla che ogni mazzo abbia 8 carte diverse ed esistenti, e che i mazzi finali abbiano 3 Leggendarie e 5 tra Epiche e Rare.
 - I mazzi da 8 vengono da quelli da 10 delle regole di prima, scelti con il simulatore: come, in [variante-mano.md](variante-mano.md#il-computer).
 
 ### Il computer
@@ -113,7 +115,7 @@ La strategia cresce con la posizione della battaglia, non con il nemico (dettagl
 
 ### I 10 nemici
 
-In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (9, 27, 16, 40, 19, 50, 38, 44, 54; i boss 63–65): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
+In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (9, 27, 16, 40, 19, 50, 38, 44, 54; i boss 62–65): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
 
 Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa classe chimica o stessa origine): giocando si impara anche da dove vengono. I nomi sono nei testi (`locales/it.js`, `en.js`, `es.js`), i mazzi in `js/enemies.js`.
 
@@ -128,15 +130,20 @@ Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa c
 | 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene | 0/0/4/4/0 |
 | 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Piombo, Nichel, Cobalto, Mercurio, Selenio, Berillio, Polonio-210, Uranio-238 | 0/1/2/5/0 |
 | 9 | **La Nube** | i gas e i vapori del fumo | Monossido di carbonio, Acido cianidrico, Ossido di etilene, 1,3-Butadiene, Isoprene, Idrazina, Uranio-235, 2-Nitropropano | 0/1/1/5/1 |
-| 10 | **Il boss del giorno** | il meglio di tutto: tre boss, uno al giorno | vedi sotto | 0/0/2/3/3 |
+| 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | 0/0/2/3/3 |
 
-**Il boss del giorno**: tre boss diversi, ognuno con il suo nome e il suo mazzo (3 Leggendarie, 3 Epiche, 2 Rare). Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono tre versioni dello stesso scontro finale.
+**Il boss del giorno**: quattro boss diversi, ognuno con il suo nome e il suo mazzo (3 Leggendarie, 3 Epiche, 2 Rare). Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono quattro versioni dello stesso scontro finale.
 
 | Boss | Perché il nome | EN / ES | Leggendarie | Epiche | Rare |
 |---|---|---|---|---|---|
 | **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Acroleina, Benzene, Cadmio | Monossido di carbonio, Cobalto, Idrazina | 4-Amminobifenile, Ammoniaca |
-| **Baronessa Nicotina** | l'unico dei tre con la Nicotina | Baroness Nicotine / Baronesa Nicotina | 1,3-Butadiene, Nicotina, Acroleina | Acrilonitrile, Nichel, Acido cianidrico | 2-Naftilammina, Ammoniaca |
+| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina | Baroness Nicotine / Baronesa Nicotina | 1,3-Butadiene, Nicotina, Acroleina | Acrilonitrile, Nichel, Acido cianidrico | 2-Naftilammina, Ammoniaca |
 | **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Benzene, 1,3-Butadiene, Cadmio | Formaldeide, Piombo, Nitrobenzene | o-Toluidina, Glicole etilenico |
+| **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio), le monete del tesoro (Nichel), la muffa della cella (Aflatossina B1) | Count of Monte Cigristo / Conde de Montecolilla | Acroleina, Benzene, 1,3-Butadiene | Arsenico, Piombo, Nichel | Mercurio, Aflatossina B1 |
+
+Il mazzo del Conte segue le regole di oggi e va **rivisto con il limite di punti** (R6 in [da-fare.md](da-fare.md)). Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
+
+**Il disegno**: il Conte è una cicca con cilindro, maschera e mantello (`js/ui/foes.js`). È l'unico avversario ad averne uno: nella lista sta al posto del 10, in battaglia e nel tabellone di fine partita accanto al nome o alle carte. In battaglia, sotto i 375px di larghezza, non c'è: il posto serve al nome. Gli altri tengono il numero.
 
 Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app sul tabacco).
 
@@ -237,9 +244,9 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 
 #### Come è fatto
 
-- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`, ora 7), nonce (4 byte), gli 8 ID, le 40 statistiche da 3 bit (15 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 50 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due"), e una partita salvata con un altro `proto` viene scartata (`playable` in `ui/pvp.js`).
+- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`, ora 8), nonce (4 byte), gli 8 numeri di carta, la loro versione (2 bit l'una: normale, neon o segreta), le 40 statistiche da 3 bit (15 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 50 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due"), e una partita salvata con un altro `proto` viene scartata (`playable` in `ui/pvp.js`).
 - **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
-- **Ognuno gioca dal proprio lato**: in `hand.js` il proprio mazzo è sempre `p`, quello dell'altro `e` (le regole sono simmetriche). Gli ID delle carte dell'altro sono spostati di 1000, così la stessa carta può stare in tutti e due i mazzi. Le carte dell'altro si disegnano dal proprio catalogo (nella propria lingua), con le statistiche del QR.
+- **Ognuno gioca dal proprio lato**: in `hand.js` il proprio mazzo è sempre `p`, quello dell'altro `e` (le regole sono simmetriche). Gli ID delle carte dell'altro sono spostati di 10000 (`FOE`: sopra gli ID di ogni versione, vedi `VERSION` in `cards.js`), così la stessa carta può stare in tutti e due i mazzi. La versione di ogni carta viaggia nel QR: l'altro la vede com'è, ed entra nel codice di controllo. Le carte dell'altro si disegnano dal proprio catalogo (nella propria lingua), con le statistiche del QR.
 - **La partita è la lista delle mosse**: lo stato si ricalcola da capo (`replay`, con `newHand`). Una mossa è `[forma di chi attacca, statistica, forma di chi difende]`, cioè quello che si dice a voce, uguale sui due telefoni (`playMove`, `cardOfMark`, `MARKS` in `pvp.js`). "Rifai il turno" e "Annulla ultimo turno" tolgono l'ultima mossa; la rivincita aumenta il numero della partita (nuovo seme) e cambia chi comincia.
 - **Salvataggio**: la partita in corso sta in `localStorage` (`qp-pvp`), fuori dallo stato e dal backup, e si cancella con gli altri dati. Dopo una ricarica, il pulsante "Sfida un amico" dice "Partita in corso" e la riprende. Uscire (X o "Esci") la cancella.
 - **Il codice di controllo** è un hash dello stato (mazzi, mani e loro forme, piatto, turno, chi attacca) scritto come giocatore A e B (non "io" e "l'altro"), quindi uguale sui due telefoni: 3 simboli da 24 (6 forme per 4 colori), due telefoni fuori passo hanno lo stesso codice 1 volta su 13824.

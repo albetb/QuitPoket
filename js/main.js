@@ -147,12 +147,12 @@ async function boot() {
   onChange(renderAll);
   watchSun();
   tracker.init();
-  settings.init({ onFirstSave: () => { location.hash = '#pacchetti'; keepData(); } });
+  let catalog = [];
+  settings.init({ catalog: () => catalog, onFirstSave: () => { location.hash = '#pacchetti'; keepData(); } });
   // The tracker needs no cards: draw it now instead of after the catalogue (125 kB) has arrived.
   // The other tabs are hidden until route(); their first drawing without cards is redone below.
   // It can be used from here on: the start screen leaves (not on the first run, which starts from the settings).
   if (!HASH[location.hash]) { if (state.setup.done) splash.leave(); $('title').textContent = t(VIEWS.tracker); update(); }
-  let catalog = [];
   try { catalog = await loadCatalog(lang); }
   catch (e) { /* no cards: the tracker works anyway */ }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });

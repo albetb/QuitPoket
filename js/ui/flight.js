@@ -7,7 +7,7 @@
 // turns smoothly turns the card smoothly; the more it has to turn, the longer the handles, so the arc widens to give
 // it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
 import { leanStyle } from './card.js';
-import { aim, ray, screen, FIELD_Z } from './sun.js';
+import { aim, ray, screen, restRect, FIELD_Z } from './sun.js';
 import { still, clamp } from './drag.js';
 
 /** How long a card takes to fly into a deck, and a small one from the pot (ms). */
@@ -315,26 +315,129 @@ export function rise(box, delay = 0) {
   ], { duration: 620, delay, fill: 'backwards' });
 }
 
+/* ---- the pile of a pack's cards (reveal.js) ---- */
+
+/** The cards still to turn lie in a pile under the one looked at, at levels 1 (its top), 2…: each `step` px lower than the
+ *  one over it at its bottom edge, and smaller by `shrink`, being further away. The same in packs.css (.rv-pile);
+ *  tests/flight.test.js checks them. */
+export const PILE = { step: 4, shrink: .01 };
+/** The pose of the card at `level` of the pile, `h` px high, from the place of the card looked at: { y, s }, about its centre. */
+export const pileAt = (level, h) => ({ y: level * PILE.step + h / 2 * level * PILE.shrink, s: 1 - level * PILE.shrink });
+/** How long the pile takes to move up (ms). */
+const PILE_MS = 340;
+/** How long after the blow the pile comes out (ms). */
+const PILE_OUT = 210;
+/** The cards of a `pile` (.rv-pile) go to their levels, each from the level `from(its own)`. */
+function pileFrom(pile, from, delay = 0) {
+  for (const c of pile?.children ?? []) {
+    const l = Number(c.style.getPropertyValue('--l')), at = n => ({ transform: `translateY(${n * PILE.step}px) scale(${1 - n * PILE.shrink})` });
+    c.animate([at(from(l)), at(l)], { duration: PILE_MS, delay, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+  }
+}
+const pileOf = box => box.querySelector(':scope>.rv-pile');
+
 /**
- * The first card of a pack, out of the burst (burst.js explode): small and turned in the middle of the light, it comes
- * toward you past its size, then falls back to its place, its shadow coming in under it.
+ * The next card, taken from the top of the pile it lies on (level 1): it rises off it toward you, past its place, and
+ * settles, its shadow, none while it lay there, coming out from under it; the pile under it moves up by one.
  */
-export function emerge(box) {
+export function draw(box, delay = 0) {
   const p = parts(box, true);
   if (!p) return;
+  const { y, s } = pileAt(1, p.lift.offsetHeight), opts = { duration: 520, delay, fill: 'backwards' };
   const k = (y, rr, s, rx, ry, offset, easing) => ({ transform: tf(0, y, rr, s, rx, ry), offset, easing });
   move(p, [
-    k(10, -16, .3, 24, -48, 0, 'cubic-bezier(.15,.7,.3,1)'),
-    k(-14, 3, 1.13, -7, 9, .42, 'ease-in-out'),
-    k(4, -1, .985, 2.5, -3, .72, 'ease-in-out'),
+    k(y, 0, s, 0, 0, 0, 'cubic-bezier(.3,.6,.3,1)'),
+    k(-12, -1.2, 1.045, 7, -4, .5, 'ease-in-out'),
+    k(1.5, .3, .997, -1, 1, .82, 'ease-in-out'),
     k(0, 0, 1, 0, 0, 1),
-  ], { duration: 720 });
+  ], opts);
   p.shade.animate([
-    { translate: along(p.at, .5), opacity: 0, offset: 0, easing: 'cubic-bezier(.15,.7,.3,1)' },
-    { translate: along(p.at, 2.6), opacity: .55, offset: .42, easing: 'ease-in-out' },
-    { translate: along(p.at, .9), opacity: 1, offset: .72 },
+    { translate: '0px 0px', opacity: 0, offset: 0, easing: 'cubic-bezier(.3,.6,.3,1)' },
+    { translate: along(p.at, 1.8), opacity: .8, offset: .5, easing: 'ease-in-out' },
+    { translate: along(p.at, .95), opacity: 1, offset: .82 },
     { translate: p.at, opacity: 1, offset: 1 },
-  ], { duration: 720 });
+  ], opts);
+  pileFrom(pileOf(box), l => l + 1, delay);
+}
+
+/**
+ * The cards of a pack, there where the pack has just flown to pieces (burst.js explode), as large as it was (`from`: its
+ * rect, or null): the first swells toward you with the blow and settles in its place, and the pile comes out from under
+ * it. The pile is not seen at first, wholly under the first card: drawn with it, it held up the frames of the blow.
+ */
+export function unveil(box, from) {
+  const p = parts(box, true);
+  if (!p) return;
+  const r = restRect(box), a = from ? { x: from.x - (r.left + r.width / 2), y: from.y - (r.top + r.height / 2), s: Math.min(1, from.width * .96 / r.width) } : { x: 0, y: 0, s: .9 };
+  const k = (x, y, rr, s, rx, ry, offset, easing) => ({ transform: tf(x, y, rr, s, rx, ry), offset, easing }), opts = { duration: 640 };
+  move(p, [
+    k(a.x, a.y, 0, a.s, 0, 0, 0, 'cubic-bezier(.15,.7,.3,1)'),
+    k(0, -12, -1.6, 1.09, 7, -5, .42, 'ease-in-out'),
+    k(0, 3, .5, .99, -1.5, 2, .74, 'ease-in-out'),
+    k(0, 0, 0, 1, 0, 0, 1),
+  ], opts);
+  p.shade.animate([
+    { translate: '0px 0px', opacity: 0, offset: 0, easing: 'cubic-bezier(.15,.7,.3,1)' },
+    { translate: along(p.at, 2.4), opacity: .6, offset: .42, easing: 'ease-in-out' },
+    { translate: along(p.at, .9), opacity: 1, offset: .74 },
+    { translate: p.at, opacity: 1, offset: 1 },
+  ], opts);
+  const pile = pileOf(box);
+  if (!pile) return;
+  pile.style.visibility = 'hidden';
+  setTimeout(() => { pile.style.visibility = ''; pileFrom(pile, () => 0); }, PILE_OUT);
+}
+
+/* ---- to the places of a summary ---- */
+
+/** How long a card takes to go home() (ms). */
+export const HOME_MS = 560;
+/**
+ * The card that was looked at (`spot`, its .rv-spot, pinned out of the layout) goes to its place in a summary, `el` (a
+ * .tile), and `then()` is called once it has landed there. It is that very card that goes, already drawn: el's own, as
+ * large, would have to be drawn at the moment of the tap. El's waits in its place unseen (.homing, packs.css; drawn, still
+ * unseen, on the way: .drawn), and takes over when the other has landed on it, as large, its corners as round. Its shadow
+ * is its own from the start (.hm-sh): it comes down with the card, closing in.
+ * `was` (reveal.js poseOf): where the card is, its centre x, y, its width w, and `m`, how its floating turned it; `to`:
+ * el's rect; both measured before anything moves.
+ */
+export function home(spot, el, was, to, then) {
+  const c = center(to), dx = c.x - was.x, dy = c.y - was.y, small = to.width / was.w, side = Math.sign(dx) || 1, ease = bezier(.45, .05, .2, 1), n = 22;
+  const lift = spot.querySelector(':scope>.rv-lift'), float = lift.querySelector('.rv-float'), sh = document.createElement('span');
+  sh.className = 'hm-sh';
+  sh.style.boxShadow = getComputedStyle(el.querySelector('.front')).boxShadow;
+  el.classList.add('homing');
+  el.prepend(sh);
+  // The same way for both, each from its own place and size: at `u`, `x`, `y`, `s` from where and as large as it is laid out.
+  const steps = (at, size) => Array.from({ length: n + 1 }, (_, i) => {
+    const u = i / n, e = ease(u), up = Math.sin(Math.PI * u), land = u > .7 ? Math.sin(Math.PI * (u - .7) / .3) : 0;
+    return { transform: tf(dx * (e - at), dy * (e - at) - 26 * up, 4 * side * up, size * small ** e * (1 - .035 * land), 10 * up, 14 * side * up) };
+  });
+  const opts = { duration: HOME_MS, fill: 'both' };
+  const anim = lift.animate(steps(0, 1), opts), under = sh.animate(steps(1, 1 / small), opts);
+  float.animate([{ transform: was.m.toString() }, { transform: 'none' }], { duration: HOME_MS * .6, easing: 'ease-out', fill: 'both' });
+  let done = false;
+  setTimeout(() => { if (!done) el.classList.add('drawn'); }, HOME_MS * .45);
+  const land = () => {
+    if (done) return;
+    done = true;
+    under.cancel();
+    el.classList.remove('homing', 'drawn');
+    sh.remove();
+    then?.();
+  };
+  anim.onfinish = land;
+  setTimeout(land, HOME_MS + 250); // a page that stopped drawing does not end animations
+}
+
+/** A card of a summary comes in from off the screen on the left to its place (`to`: its rect there), tilted as the ones dealt in a battle. */
+export function slideIn(el, to, delay = 0) {
+  const k = (x, y, rr, s, rx, ry, offset, easing) => ({ transform: tf(x, y, rr, s, rx, ry), offset, easing });
+  return el.animate([
+    k(-(to.right + 40), -18, -10, 1.12, 8, -30, 0, 'cubic-bezier(.16,.72,.32,1)'),
+    k(6, 1, 1.6, 1.01, -2, 5, .68, 'ease-in-out'),
+    k(0, 0, 0, 1, 0, 0, 1),
+  ], { duration: 520, delay, fill: 'backwards' });
 }
 
 /** How long slam() takes (ms), and the share of it at which the card hits the table. */

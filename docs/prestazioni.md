@@ -33,9 +33,9 @@ cambiate tutte:
 | `carosello` | 5 | 2 – 5 min |
 | `mazzo` | 4 | 1 – 4 min |
 | `battaglia` | 9 | 3 – 9 min |
-| `pacchetti` | 6 | 2 – 6 min |
+| `pacchetti` | 7 | 2 – 7 min |
 | `tracker` | 2 | 40 s – 2 min |
-| `tutte` | 31 | 10 – 31 min (misurato: 19 con due versioni uguali) |
+| `tutte` | 32 | 10 – 32 min (misurato: 19 con due versioni uguali) |
 
 Intanto è meglio non usare il computer, e tenerlo in carica. Una prova disturbata da un altro programma viene rifatta; se il
 computer è rimasto occupato per tutto il tempo il risultato lo dice, e allora una scena peggiorata va riprovata da sola:

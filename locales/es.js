@@ -52,6 +52,8 @@ export default {
   'day.today': 'Hoy',
   'day.count': { one: '{n} cigarrillo · {money}', other: '{n} cigarrillos · {money}' },
   'day.noteBefore': 'Este día es anterior a la fecha de inicio, así que no entra en los cálculos.',
+  'day.prev': 'Día anterior',
+  'day.next': 'Día siguiente',
   'day.time': 'Hora',
   'day.add': 'Añadir',
   'day.future': 'No puedes añadir una hora en el futuro',
@@ -149,10 +151,13 @@ export default {
   'album.filterStat': 'Filtrar por estadística',
   'album.owned': 'Tuyas',
   'filter.rarity': 'Rareza',
+  'filter.count': { one: '{name}, {n} carta', other: '{name}, {n} cartas' },
   'filter.stat': 'Efectos',
   'album.missing': 'Falta la carta {num}',
   'album.empty': 'Ninguna carta con estos filtros',
   'album.copies': 'Tienes {n}',
+  'album.alt': { one: 'Una carta alternativa', other: '{n} cartas alternativas' },
+  'album.secret': { one: 'Una carta secreta', other: '{n} cartas secretas' },
   'album.tapFlip': 'Toca la carta para girarla',
   'album.notFound': 'Aún no encontrada',
   'album.info': 'Estadísticas y fuentes',
@@ -174,6 +179,9 @@ export default {
   'rarity.r3': 'Rara',
   'rarity.r4': 'Épica',
   'rarity.r5': 'Legendaria',
+  // The name of a card in another version (js/ui/card.js LOOKS).
+  'look.neon': '{rarity} neón',
+  'look.mirror': '{rarity} secreta',
   'stat.cancer': 'Cáncer',
   'stat.lungs': 'Pulmones',
   'stat.heart': 'Corazón',
@@ -234,6 +242,14 @@ export default {
   'source.iarc': 'IARC, clasificaciones',
   'source.clp': 'ECHA, CLP anexo VI',
   'source.pubchem': 'PubChem, estructura',
+  'source.mirror': 'Moldoveanu 2022, las dos formas de la nicotina',
+
+  // ---- Carta secreta (js/secret.js): los textos de la carta 80R ----
+  'secret.80.name': '(R)-Nicotina',
+  'secret.80.full': '3-[(2R)-1-metilpirrolidin-2-il]piridina',
+  'secret.80.desc': 'La nicotina ante el espejo: los mismos átomos, pero colocados al revés, como la mano derecha y la izquierda. En las hojas de tabaco es menos del 1% de la nicotina; en el humo llega al 3%.',
+  'secret.80.where': 'Es cerca de la mitad de la nicotina sintética de algunos cigarrillos electrónicos.',
+  'secret.80.note': 'Casi toda la nicotina del tabaco está en la forma S. Esta, la forma R, se une a los receptores del cerebro unas diez veces menos, pero no por eso es inofensiva: sus estadísticas son las de la nicotina. El dibujo es el de la nicotina, girado como en un espejo.',
 
   // ---- Desafío: pestaña, mazos, batallas ----
   'tab.duel': 'Desafío',
@@ -442,6 +458,9 @@ export default {
   'enemy.ashtray': 'Lord Cenicero',
   'enemy.ashtray.family': 'El más pesado de todos',
   'enemy.ashtray.short': 'Lord',
+  'enemy.count': 'Conde de Montecolilla',
+  'enemy.count.family': 'Su venganza es lenta',
+  'enemy.count.short': 'Conde',
 
   // ---- Ajustes ----
   'settings.title': 'Ajustes',

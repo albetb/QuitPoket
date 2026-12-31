@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { shatter, massOf, toss } from '../js/ui/burst.js';
+import { shatter, massOf, toss, beatOf } from '../js/ui/burst.js';
 
 const W = 200, H = 280;
 // A repeatable random (mulberry32), so a failure can be seen again.
@@ -16,6 +16,30 @@ test('burst: the pieces cover the whole box, inside it, without overlaps', () =>
     const area = s.pieces.reduce((a, p) => a + massOf(p.pts).area, 0);
     assert.ok(Math.abs(area - W * H) < 1e-3, `seed ${seed}: ${area}`);
   }
+});
+
+test('burst: wherever it is hit, it breaks from that very point, into as many pieces, all of the box', () => {
+  const spots = [[.5, .5], [.1, .1], [.9, .2], [0, .5], [1, .5], [.5, 0], [.5, 1], [0, 0], [1, 1], [.02, .97]];
+  for (const [fx, fy] of spots) for (let seed = 0; seed < 120; seed++) {
+    const at = { x: W * fx, y: H * fy }, s = shatter(W, H, { n: 24, at, rng: seeded(seed) }), id = `${fx},${fy} seed ${seed}`;
+    assert.ok(Math.hypot(s.o.x - at.x, s.o.y - at.y) <= 1.5 * Math.SQRT2 + 1e-9, id);
+    assert.equal(s.pieces.length, 24, id);
+    for (const p of s.pieces) for (const q of p.pts) assert.ok(q.x > -1e-6 && q.x < W + 1e-6 && q.y > -1e-6 && q.y < H + 1e-6, id);
+    const area = s.pieces.reduce((a, p) => a + massOf(p.pts).area, 0);
+    assert.ok(Math.abs(area - W * H) < 1e-3, `${id}: ${area}`);
+    // The long cracks all start exactly there, one between each two of the pieces around it.
+    const tips = s.pieces.filter(p => p.pts.some(q => q.x === s.o.x && q.y === s.o.y));
+    assert.ok(tips.length >= 5, id);
+    assert.deepEqual(tips, s.pieces.filter(p => p.tip), id);
+  }
+});
+
+test('burst: the cracks run from the point outward: the pieces around it first, then farther and farther ones', () => {
+  const s = shatter(W, H, { n: 24, at: { x: 40, y: 60 }, rng: seeded(3) });
+  for (const p of s.pieces) if (p.tip) assert.equal(beatOf(p, 6), 0);
+  const rest = s.pieces.filter(p => !p.tip).map(p => beatOf(p, 6));
+  assert.ok(Math.min(...rest) >= 1 && Math.max(...rest) === 5);
+  assert.deepEqual(rest, [...rest].sort((a, b) => a - b));
 });
 
 test('burst: two neighbours share the same broken edge, and the pieces go from the blow outward', () => {

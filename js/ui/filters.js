@@ -5,6 +5,8 @@
 // with something chosen shows the symbols chosen instead of its name.
 // A chosen item has its whole row in a rounded box of the accent's tint, with a thin edge; the menu is as wide as its
 // longest name. The bar is built once: the 30 s re-render never touches it, so an open menu stays open.
+// Beside every choice, how many cards there are of it among those the other filters let through (filterCounts):
+// written when the menu opens, then only the numbers that change (refresh()).
 import { RARITIES, STATS } from '../cards.js';
 import { t } from '../i18n.js';
 import { ICONS, rarGem, rarityName, statName } from './card.js';
@@ -21,6 +23,17 @@ export function onScreen(count, row, top, height) {
   const from = Math.floor(Math.min(Math.max(0, top), past) / row);
   return [from * 3, Math.min(count, (from + Math.ceil(height / row) + 1) * 3)];
 }
+
+/** Whether a card passes the filters f ({ on, rar: Set, stat: Set }); ticked: it is one the tick keeps. */
+export const passes = (f, c, ticked) => (!f.on || ticked) && (!f.rar.size || f.rar.has(c.rarity)) &&
+  (!f.stat.size || [...f.stat].some(s => (c.stats[s] || 0) > 0));
+
+/** For each choice of the menu `kind` ('rar', 'stat'), in the menu's order: how many of the cards pass with that
+ *  choice alone in its menu and the other filters as they are. ticked(card): as in passes. */
+export const filterCounts = (f, kind, cards, ticked) => KINDS[kind].items.map(v => {
+  const only = { ...f, [kind]: new Set([v]) };
+  return cards.filter(c => passes(only, c, ticked(c))).length;
+});
 
 const STEP = 6;             // cards drawn at a frame after those on the screen: two rows
 const filling = new WeakMap(); // grid → { row: its last row height, id: of the filter being drawn }
@@ -53,12 +66,52 @@ export function showTiles(grid, tiles, pass, own = false) {
 }
 
 /**
- * Build the bar in el. tick: the tick's name; change(): called after a change of the filters, once the bar has been
- * drawn: the cards take several frames, and the tapped button or row waited for them to look tapped.
- * Returns { match(card, ticked), reset(), close() }: match says whether a card passes, ticked whether it is one the
- * tick keeps (owned, in the deck).
+ * Gives the tiles of `grid` their cards a little at a time: laying out all the cards at once held the opening back, also
+ * with the cards already made. A grid opens with a tile for every card, so it scrolls to the end at once, but those
+ * after the first ones wait empty (.wait, album.css). start(ms): they get theirs from `ms` on (the opening's animation, and a
+ * little more), from the row being looked at, step(done) at a frame (done:
+ * how many it has given already); now(): from the next frame, if some still wait (the grid was scrolled or filtered);
+ * fill(tiles): these, now; stop(); due(): start() still waits
+ * (to be asked before reading the scroll, which at every event is a layout). make(tile): what goes in it, made the first time, then only
+ * hidden by .wait; done(): after each fill. `own`: as for showTiles().
  */
-export function filterBar(el, { tick, change }) {
+export function filler(grid, { make, done, step = () => STEP, own = false }) {
+  let timer = 0, frame = 0, given = 0;
+  const fill = list => {
+    for (const b of list) {
+      if (!b.firstChild) b.innerHTML = make(b);
+      b.classList.remove('wait');
+    }
+    done();
+  };
+  /** The next waiting tiles: from the first row on the screen down, then those above it, then the filtered out. */
+  const next = n => {
+    const all = [...grid.querySelectorAll(':scope>.tile')], seen = all.filter(b => !b.hidden);
+    const at = own ? grid.scrollTop / grid.scrollHeight : -grid.getBoundingClientRect().top / grid.offsetHeight;
+    const row = Math.max(0, Math.floor((at || 0) * Math.ceil(seen.length / 3)));
+    return [...seen.slice(row * 3), ...seen.slice(0, row * 3).reverse(), ...all.filter(b => b.hidden)].filter(b => b.classList.contains('wait')).slice(0, n);
+  };
+  const go = () => {
+    const l = next(step(given));
+    frame = 0;
+    if (!l.length) return;
+    fill(l);
+    given += l.length;
+    frame = requestAnimationFrame(go);
+  };
+  const stop = () => { clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = 0; };
+  const now = () => { if (timer) { clearTimeout(timer); timer = 0; frame = requestAnimationFrame(go); } };
+  return { fill, stop, now, due: () => timer > 0, start(ms) { stop(); given = 0; timer = setTimeout(now, ms); } };
+}
+
+/**
+ * Build the bar in el. tick: the tick's name; cards(): the cards of the grid, shown or not; ticked(card): whether the
+ * tick keeps it (owned, in the deck); change(): called after a change of the filters, once the bar has been
+ * drawn: the cards take several frames, and the tapped button or row waited for them to look tapped.
+ * Returns { match(card), refresh(), reset(), close() }: match says whether a card passes; refresh brings the open
+ * menu's numbers up to date, to be called when the cards or what the tick keeps change.
+ */
+export function filterBar(el, { tick, cards, ticked, change }) {
   const f = { on: false, rar: new Set(), stat: new Set() };
   let menu = null, kind = null, due = false;
   const changed = () => {
@@ -83,15 +136,30 @@ export function filterBar(el, { tick, change }) {
         : `<span class="flabel">${t(K.label)}</span>`;
     }
     if (menu) for (const r of menu.children) r.setAttribute('aria-checked', f[kind].has(KINDS[kind].val(r.dataset.v)));
+    refresh();
+  }
+
+  // The numbers of the open menu; a row is written only if its number changed.
+  function refresh() {
+    if (!menu) return;
+    const K = KINDS[kind];
+    filterCounts(f, kind, cards(), ticked).forEach((n, i) => {
+      const r = menu.children[i], num = r.lastElementChild;
+      if (num.textContent === String(n)) return;
+      num.textContent = n;
+      r.classList.toggle('none', !n);
+      r.setAttribute('aria-label', t('filter.count', { name: K.name(K.items[i]), n }));
+    });
   }
 
   function open(k) {
     const K = KINDS[k];
     kind = k;
     el.insertAdjacentHTML('beforeend', `<div class="fmenu ${k}" role="menu" aria-label="${t(K.aria)}">` +
-      K.items.map(v => `<button class="fmi" role="menuitemcheckbox" data-v="${v}" aria-checked="${f[k].has(v)}"><span class="fic">${K.sym(v)}</span><span class="fnm">${K.name(v)}</span></button>`).join('') +
+      K.items.map(v => `<button class="fmi" role="menuitemcheckbox" data-v="${v}" aria-checked="${f[k].has(v)}"><span class="fic">${K.sym(v)}</span><span class="fnm">${K.name(v)}</span><span class="fcn" aria-hidden="true"></span></button>`).join('') +
       '</div>');
     menu = el.lastElementChild;
+    refresh(); // before the menu is laid out: it is as wide as its longest name and number
     btn(k).setAttribute('aria-expanded', 'true');
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', onKey, true);
@@ -140,8 +208,8 @@ export function filterBar(el, { tick, change }) {
   draw();
 
   return {
-    match: (c, ticked) => (!f.on || ticked) && (!f.rar.size || f.rar.has(c.rarity)) &&
-      (!f.stat.size || [...f.stat].some(s => (c.stats[s] || 0) > 0)),
+    match: c => passes(f, c, ticked(c)),
+    refresh,
     reset() { close(); f.on = false; f.rar.clear(); f.stat.clear(); draw(); },
     close,
   };

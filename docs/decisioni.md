@@ -148,6 +148,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - **Oggi** nel calendario è sotto un vetro, lo stesso delle statistiche in battaglia (senza sottolineatura).
 - Il **calendario** mostra settimane intere: la prima e l'ultima riga sono completate con i giorni del mese prima e di
   quello dopo, semitrasparenti ma con il loro colore, e si toccano come gli altri (i giorni futuri restano non toccabili).
+- Nel **dettaglio di un giorno** si passa al giorno prima o dopo trascinando in orizzontale (verso destra: il giorno
+  prima; verso sinistra: il giorno dopo), con le due freccine ai lati della data o con le frecce della tastiera.
+  **Non si va oltre oggi** (il foglio resiste, la freccina è spenta). Nel passato **non c'è limite**, come nel
+  calendario, che lascia aprire qualunque giorno passato, anche prima di "Conta a partire dal". Cambiando mese il
+  calendario dietro va a quel mese.
 - Il riquadro "Media" del Tracker è la media degli **ultimi 7 giorni** (gli stessi del grafico), non del mese.
 - Se cambiano il prezzo o le sigarette per pacchetto, il nuovo prezzo vale **da quel giorno in poi**: i giorni
   prima restano al prezzo di allora (`cfg.prices`), sia nei risparmi sia nel dettaglio del giorno. Più cambi nello
@@ -192,20 +197,23 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 2. Il primo salvataggio crea il gioco con **5 bustine di benvenuto**, come bustine extra (il timer parte
    subito), e porta alla tab Bustine.
 3. Alla prima visita della tab Bustine un pop-up spiega carte e bustine.
-4. L'**ultima carta della quinta bustina** aperta è sempre Leggendaria. È nascosto all'utente.
-5. Se all'apertura del **quarta bustina** l'utente non ha ancora nessuna Epica e la bustina non ne contiene,
-   la sua **quinta carta è Epica**. Anche questo è nascosto all'utente.
+4. L'**ultima carta della quinta bustina** aperta è sempre Leggendaria: se il tiro normale non ne ha già data una (anche
+   neon), la quinta carta diventa una Leggendaria normale. È nascosto all'utente.
+5. Se all'apertura della **quarta bustina** l'utente non ha ancora nessuna Epica (neanche neon) e la bustina non contiene
+   un'Epica o di meglio, la sua **quinta carta è un'Epica** normale. Anche questo è nascosto all'utente.
 
 ## Carte e rarità
 
 - 111 carte = le 111 sostanze della lista FDA HPHC (93 del 2012 + 18 di aprile 2026).
 - 5 carte per bustina. Pull rate per posizione:
   - carte 1–3: sempre Comune;
-  - carta 4: Leggendaria 0,2% · Epica 1% · Rara 5% · resto Non comune;
-  - carta 5: Leggendaria 1% · Epica 10% · resto Rara.
+  - carta 4: Leggendaria 0,2% · Epica 1% · Rara 5% · Leggendaria neon 0,02% · Epica neon 0,2% · segreta 0,01% · resto Non comune;
+  - carta 5: Leggendaria 1% · Epica 10% · Leggendaria neon 0,2% · Epica neon 2% · segreta 0,1% · resto Rara.
   Le carte si rivelano dalla meno rara alla più rara.
+- **Garanzie: prima si tira normalmente.** Se nella bustina è già uscita una carta della rarità garantita o migliore, in
+  qualunque versione, resta quella; solo se non c'è, la 5ª carta diventa una carta di quella rarità, sempre normale.
 - **Leggendaria garantita dopo 100 bustine**: la 100ª bustina di fila senza Leggendaria ne ha una come 5ª carta.
-  Il conteggio riparte da ogni Leggendaria trovata in una bustina (anche quella del benvenuto), non da quelle
+  Il conteggio riparte da ogni Leggendaria trovata in una bustina (anche neon, anche quella del benvenuto), non da quelle
   create con la polvere. Non si mostra all'utente. Le partite già in corso iniziano a contare dal 21/12/2026.
 - Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **29 / 29 / 28 / 20 / 5**,
   assegnate per classifica di pericolosità (somma delle 5 statistiche). A pari punteggio vince chi ha più punti
@@ -216,6 +224,38 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - **Simbolo della rarità**: Comune, Non comune e Rara hanno 1, 2 e 3 rombi; l'**Epica** una sola **stella a 4 punte**
   (dal 30/12/2026; prima 4 rombi) e la Leggendaria una stella a 5 punte, ognuna nel colore della sua rarità
   (`rarMark`/`rarGem` in `card.js`). Una sola e non quattro: sulla carta piccola quattro stelline si impastavano.
+- **Carte alternative** (31/12/2026): ogni Epica e ogni Leggendaria esiste anche in un'altra versione, **neon**: stessa
+  carta e stesse statistiche, un altro aspetto. "Epica neon", "Leggendaria neon" (in inglese "Neon Epic", in spagnolo "Épica neón").
+  - **Probabilità**: un quinto di quella della carta normale, che non cambia: si toglie alla rarità di base della
+    posizione. Nella tabella delle probabilità hanno una riga a parte. Possono uscire dalla prima bustina.
+  - **Simbolo**: due simboli della rarità vicini (due stelle a 4 punte, due stelle), ovunque appaia la rarità; tra i rombi
+    dei mazzi due stelline nel posto di una.
+  - **Escono solo dalle bustine**: non si creano con la polvere. I doppioni si contano a parte e valgono il doppio (128 e 512).
+  - **Non sbloccano** la carta normale (che si può ancora trovare o creare), ma si giocano anche senza averla.
+  - **Non contano per l'album**: conto, barra e "N/111" sono solo delle normali. Nel riquadro in alto, solo se ne hai almeno
+    una, due carte piccolissime e quante ne hai di diverse, senza totale.
+  - **Nessun posto vuoto**: quando ne trovi una compare nella griglia subito dopo la normale (anche se la normale manca) e
+    risponde ai filtri come lei. Nel dettaglio, al posto di "N/111", ha la sua sigla: **75B**.
+  - **In un mazzo una sola delle due versioni**: nell'editor toccare l'altra le scambia, anche a mazzo pieno. Per
+    sbloccare la Sfida servono 8 carte diverse: le due versioni di una carta valgono una.
+  - Gli avversari del computer non le usano; nella sfida tra due telefoni l'altro vede la versione che usi.
+  - I salvataggi di prima restano validi: chi non ha l'elenco non ne ha nessuna.
+- **Carta segreta** (31/12/2026): una sola per set, un'altra versione della carta più importante. È la più rara e nasconde una
+  curiosità scientifica vera. Nel set 1 è la **(R)-nicotina**, sigla **80R**: la nicotina allo specchio. "Leggendaria segreta"
+  (in inglese "Secret Legendary", in spagnolo "Legendaria secreta").
+  - **Probabilità**: 0,1% alla 5ª carta e 0,01% alla 4ª, tolte alla rarità di base della posizione: circa 1 bustina su 900.
+  - **Nessun indizio prima di trovarla**: né posto vuoto, né contatore, né voce, né testo. L'unica eccezione è la sua riga
+    nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo.
+  - **Simbolo**: tre stelle vicine ovunque appaia la rarità; tra i rombi dei mazzi una sopra due, nel posto di una.
+  - Per il resto vale quello delle neon: stesse statistiche della normale, fuori dai conti dell'album, non si crea, non
+    sblocca la normale, in un mazzo una sola delle tre versioni, l'altro giocatore la vede. Un doppione vale 512, come una
+    Leggendaria neon (scelta nostra, `SECRET_DUST`).
+  - **Contatore**: nel riquadro in alto, accanto alle neon e fatto allo stesso modo: una carta piccolissima e il numero.
+  - È una Leggendaria: se esce quando scatta una garanzia resta lei, e fa ripartire il conto delle 100 bustine. In una bustina si
+    mostra per ultima.
+  - **Testi**: il retro dice che cos'è una forma speculare, quanta ce n'è nel tabacco (meno dell'1% della nicotina) e nel fumo (fino al 3%,
+    di più per il calore e le reazioni della combustione); le note che si lega ai recettori circa dieci volte meno, **ma non che è innocua**. Fonti in
+    `js/secret.js`.
 - Simulazione: l'album si completa in circa 400 bustine con la polvere (≈4,5 mesi a 3 al giorno), circa 970 senza.
 
 ## Polvere
@@ -226,7 +266,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 
 - Ogni doppione diventa polvere, polvere unica: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
-  la polvere di 5 doppioni (1280), la metà.
+  la polvere di 5 doppioni (1280), la metà. Le carte neon non si creano; un loro doppione vale il doppio (128, 512). Neanche la segreta (512).
 
 ## Statistiche
 
@@ -260,7 +300,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
 - 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 bustina extra** alla prima vittoria di ognuna;
-  l'ultima (il boss del giorno, a turno tra tre) dà 1 bustina al giorno al massimo. Sono le uniche bustine che non
+  l'ultima (il boss del giorno, a turno tra quattro) dà 1 bustina al giorno al massimo. Sono le uniche bustine che non
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
 - **La tab Sfida è disattivata (grigia) finché non si hanno 8 carte diverse**, così non ci si entra prima di aver
   aperto le bustine di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
@@ -329,15 +369,21 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   del colore d'accento (rosso quando sono al massimo) con il loro numero a sinistra dei quadratini.
   Senza bustine da aprire, se lo schermo è troppo basso per la bustina grigia (a riposo), questa non viene
   tagliata: resta intera e fluttua davanti alla card del timer, sopra di lei.
-  **La bustina esplode, non si strappa**: al tocco si gonfia, trema e si rompe in schegge irregolari, con la
-  luce nelle fessure (mai linee disegnate sopra; circa 0,6 s), poi vola in
-  schegge e la prima carta esce dall'esplosione.
-  Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate.
-  Con **almeno 10 bustine da aprire**, sotto la bustina c'è "Aprle 10 bustine" (`OPEN_MANY`): le 10 bustine
-  esplodono una dopo l'altra, sempre più in fretta (una pila, circa 1,5 s), poi le 50 carte si girano di fila ("Bustina 2 di 10 · Carta
+  **La bustina esplode, non si strappa**: al tocco si gonfia, trema e si rompe **a partire dal punto toccato**: le crepe
+  corrono da lì verso i bordi, con la luce nelle fessure (mai linee disegnate sopra; circa 0,6 s), poi vola in
+  schegge lontano da quel punto. Dentro ci sono le carte, **impilate**: si guarda quella in cima, sopra la pila di quelle che
+  restano, che cala a ogni carta. Da tastiera o con un lettore di schermo si rompe vicino al centro.
+  **Per andare avanti si tocca un punto qualsiasi dello schermo**, non solo la carta (anche tenendo premuto). Nel
+  riepilogo contano solo i pulsanti, che per i primi 0,45 s non rispondono: arrivano dove il dito stava toccando.
+  Con la tastiera il focus segue le carte e arriva al pulsante principale del riepilogo; un tasto tenuto giù vale una volta sola.
+  Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate. Con una bustina sola le carte arrivano in volo da sinistra, e
+  l'ultima vista va da dov'è direttamente al suo posto.
+  Con **almeno 10 bustine da aprire**, sotto la bustina c'è "Aprle 10 bustine" (`OPEN_MANY`): la
+  bustina diventa dieci, in file da 3, 4 e 3, che esplodono a catena, sempre più in fretta, e versano le carte in un mucchio al
+  centro (circa 1,1 s, meno di prima), poi le 50 carte si girano di fila ("Bustina 2 di 10 · Carta
   3 di 5"). Ogni bustina conta da sola per le garanzie (benvenuto, Leggendaria dopo 100). Il riepilogo ha una riga
-  da 5 carte per bustina, con le carte nuove di ciascuna, e scorre; i pulsanti restano sotto.
-  **Tenendo premuta la carta** le carte si girano e passano da sole alla massima velocità (una Leggendaria aspetta
+  da 5 carte per bustina, con le carte nuove di ciascuna, e scorre; i pulsanti restano sotto. Le righe entrano da sinistra una dopo l'altra, mentre l'ultima carta va via a destra.
+  **Tenendo premuto** in un punto qualsiasi dello schermo le carte si girano e passano da sole alla massima velocità (una Leggendaria aspetta
   comunque la sua carica, e poi resta circa 2 s da guardare) fino al riepilogo, che resta lì: serve un altro tocco. Nessun testo lo spiega.
   Il pulsante info (probabilità) in alto **svanisce gradualmente** quando si apre una bustina e ricompare allo stesso
   modo quando si torna alla bustina da aprire (dopo il riepilogo).
@@ -369,6 +415,27 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   prende una leggera tinta. Rara: in più un reticolo di esagoni nel riquadro. Epica: cornice olografica (viola e
   blu). Leggendaria: crema e oro nel tema chiaro, oro scuro nel tema scuro, la molecola su tutta la carta senza
   riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. Il colore della Leggendaria è l'oro arancio di sempre (#e0a92a).
+- **Carte alternative, stile neon** (`.v-neon` in `card.css`, scelto in `LOOKS` di `card.js`): un'insegna accesa al buio,
+  uguale nel tema chiaro e in quello scuro. Carta nera, la molecola e una linea dentro la cornice come tubi quasi bianchi, nella
+  luce del colore della rarità (viola o oro); la Leggendaria su un nero blu, non bruno, per staccare dalla sua versione
+  normale nel tema scuro. Tutto sta nello stesso posto della carta normale, statistiche comprese (icone bianche).
+  Appena girata, la molecola **si accende come un tubo** (due lampi, poi fissa). Scartati: Negativo (carta del colore
+  pieno, disegno bianco), Cristallo (sfaccettature), Iride (arcobaleno pastello: nel tema chiaro l'Epica si confondeva con la
+  normale), Onice (nero e lamina: nel tema scuro la Leggendaria si confondeva con la normale). Le immagini sono in
+  `anteprime/N1-stili.png`, gli stili pronti da rimettere in `anteprime/N1-stili-scartati/`.
+- **Carta segreta, stile specchio** (`.v-mirror` in `card.css`): l'unica con questo effetto, uguale nei due temi. Nel riquadro c'è
+  **solo la sua molecola**, bianca e al centro come in ogni carta: il disegno della nicotina, girato. Fondo blu notte, cornice
+  iridescente, d'oro solo le tre stelle. Da dietro la molecola partono due onde di luce, una specchio dell'altra.
+  Statistiche, nome e formula stanno dove sono su ogni carta.
+  - **La scoperta** comincia come una Leggendaria qualsiasi, in oro; dal secondo battito la luce nelle crepe cambia colore
+    (`--mirror`, `--mirror2`, `--mirror3`), poi raggi in tre colori che girano nei due versi. Atterrata, mostra il
+    disegno della nicotina comune, che in un lampo si gira e diventa il suo.
+  - Scartati: Opale (un mosaico di esagoni colorati: chiara, tra le Comuni si perdeva), Luce polarizzata (un nastro di righe
+    che ruota: non si capiva), Due metà (metà Leggendaria e metà notte: bella ma pesante, piccola sembrava tagliata). Immagini in `anteprime/N2-stili.png`,
+    stili pronti in `anteprime/N2-stili-scartati/`.
+  - **Tolti il 31/12/2026**, dopo averli visti: la forma comune accanto alla sua con una lama di luce in mezzo (si vede solo la
+    R) e il legame a cuneo tra i due anelli (un triangolo diverso da ogni altra carta). Un disegno piatto non dice quale delle due
+    forme sia: lo dicono il nome e i testi.
 - **Retro delle carte** (`.cover`, `.fl-back`): uguale per tutte, la rarità non si deve capire prima del giro. Cornice chiara
   come quella del fronte, un reticolo di esagoni (il grafene) che sfuma verso il centro e, al centro, solo il simbolo dell'app;
   nella mano dell'avversario al posto del simbolo c'è il gettone con la forma. Scartato: un anello come una molecola
@@ -432,6 +499,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   scelto) e al posto del nome mostra i simboli scelti (rarità nel loro colore, icone delle statistiche), uno a fianco
   all'altro a 2 px; se non ci stanno si avvicinano, quello di destra sopra quello di sinistra, senza pillole. Gli
   stessi filtri sono nell'editor del mazzo.
+  Accanto a ogni voce, a destra, c'è **quante carte** si vedrebbero scegliendola: conta gli altri filtri (la spunta e
+  l'altro menu) e non le voci del proprio menu, così con più voci scelte i numeri dicono quanto porta ognuna. Il
+  numero è piccolo e spento, senza pillole; una voce con 0 è attenuata ma si può scegliere. Nella collezione contano
+  anche le carte mancanti (sono nella griglia), nell'editor del mazzo solo quelle che hai.
 - **Dettaglio della carta (collezione)**: è un carosello. Ai lati si vedono i bordi delle carte vicine (più piccole
   e sbiadite); scorrendo a destra o sinistra si passa alla carta successiva o precedente, toccando un bordo la si
   porta al centro. Il carosello contiene **solo le carte dei filtri attivi**, nello stesso ordine della griglia;
@@ -457,9 +528,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   il dito inclinandosi secondo dove la si è presa (`drag.js`) e lasciata torna al suo posto con un piccolo rimbalzo.
   Un tocco la apre.
 - **Carta da girare** (bustine e creazione con la polvere): ondeggia sopra la sua ombra come le carte in battaglia
-  e fa un piccolo salto mentre si gira. **Aprendo una bustina** entra da sinistra come le carte in battaglia e,
-  toccata dopo averla vista, viene presa e **va via a destra** (passa sopra la carta dopo, che entra sotto di lei);
-  anche l'ultima, mentre arriva il riassunto. **Nella creazione** sale dal basso, come se uscisse dalla bustina. In tutti i giri di carta (collezione, bustine,
+  e fa un piccolo salto mentre si gira. **Aprendo una bustina** si alza dalla pila delle carte che restano e,
+  toccata dopo averla vista, viene presa e **va via a destra** (passa sopra la carta dopo, che si alza sotto di lei);
+  l'ultima vola al suo posto nel riepilogo (aprendone 10 va via a destra anche lei). **Nella creazione** sale dal basso, come se uscisse dalla bustina. In tutti i giri di carta (collezione, bustine,
   creazione, la carta dell'altro in battaglia) **l'ombra si gira con la carta** (`turnShade` in `flight.js`).
 - **Creare una carta con la polvere** apre una schermata intera, come l'apertura di una bustina: prima la carta
   coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta

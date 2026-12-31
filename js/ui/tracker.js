@@ -1,6 +1,6 @@
 // Tracker view: smoke button, savings, last 7 days, calendar and the day sheet.
 import { state } from '../store.js';
-import { $, pad, key, parse, eur, fmt1, nowHM, buzz } from '../util.js';
+import { $, pad, key, parse, prevKey, nextKey, eur, fmt1, nowHM, buzz } from '../util.js';
 import { countOn, dayVal, color, rings, savings, weekAvg, perCig, startKey, isSim, simCigs } from '../stats.js';
 import { addSmoke, delSmoke, setSim } from '../actions.js';
 import { RARITIES } from '../cards.js';
@@ -8,9 +8,11 @@ import { BASE_TIERS, SIM_MIN, SIM_MAX } from '../appsettings.js';
 import { bonusRows } from '../weekly.js';
 import { t, fmtDate } from '../i18n.js';
 import { roll, shownOf } from './roll.js';
+import { dayCarousel } from './days.js';
 
 let view = new Date(); view.setDate(1);
 let sel = null;
+let days; // the day sheet's carousel
 let tt;
 
 export function toast(m) {
@@ -134,15 +136,41 @@ export function render() {
   if (sel) renderDay();
 }
 
-function renderDay() {
-  const k = sel, tk = key(new Date()), v = dayVal(k), pc = perCig(k);
+/** One slide of the day sheet: the day `k`, or nothing (after today). Its times are rewritten only when they change,
+ *  not to lose the focus of a delete button. */
+function fillDay(el, k) {
+  if (!el) return;
+  const [title, meta, note, times] = el.children;
+  el.hidden = k > key(new Date());
+  if (el.hidden) return;
   const list = state.smokes.filter(s => key(s.t) === k);
-  $('detTitle').textContent = k === tk ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
-  $('detMeta').textContent = t('day.count', { n: list.length, money: eur(list.length * pc) });
-  const note = $('detNote');
-  note.hidden = !(v.kind === 'off' && k < startKey());
+  title.textContent = k === key(new Date()) ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
+  meta.textContent = t('day.count', { n: list.length, money: eur(list.length * perCig(k)) });
+  note.hidden = !(dayVal(k).kind === 'off' && k < startKey());
   if (!note.hidden) note.textContent = t('day.noteBefore');
-  $('times').innerHTML = list.map(s => { const d = new Date(s.t); return `<li>${pad(d.getHours())}:${pad(d.getMinutes())}<button data-del="${s.id}" aria-label="${t('common.delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>`; }).join('');
+  const html = list.map(s => { const d = new Date(s.t); return `<li>${pad(d.getHours())}:${pad(d.getMinutes())}<button data-del="${s.id}" aria-label="${t('common.delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>`; }).join('');
+  if (times.dayHTML !== html) times.innerHTML = times.dayHTML = html;
+}
+
+const hasNext = () => sel !== null && sel < key(new Date());
+
+function renderDay() {
+  const [mid, prev, next] = $('dayTrack').children;
+  fillDay(mid, sel); fillDay(prev, prevKey(sel)); fillDay(next, nextKey(sel));
+  // Not `disabled`: an arrow that has just brought to today must keep the focus.
+  $('nextDay').setAttribute('aria-disabled', !hasNext());
+  days.measure();
+}
+
+/** The day before (-1) or after (1) in the open sheet; the calendar behind goes to its month once the row is still. */
+function stepDay(d) {
+  // The focus on a time's delete button would be lost with the list: to the title.
+  if ($('times').contains(document.activeElement)) $('detTitle').focus({ preventScroll: true });
+  sel = (d < 0 ? prevKey : nextKey)(sel);
+  const day = parse(sel);
+  view = new Date(day.getFullYear(), day.getMonth(), 1);
+  renderDay();
+  $('dayLive').textContent = `${$('detTitle').textContent}. ${$('detMeta').textContent}`;
 }
 
 /** A label or number of the two top boxes on one line: from its CSS size down to 9px until it fits (the boxes keep their size). */
@@ -192,11 +220,25 @@ export function init() {
   const dayDlg = $('dayDlg');
   const openDay = e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
-    sel = b.dataset.k; $('addTime').value = nowHM(); render(); dayDlg.showModal();
+    sel = b.dataset.k; days.reset(); $('addTime').value = nowHM(); $('dayLive').textContent = ''; render(); dayDlg.showModal();
   };
   $('grid').addEventListener('click', openDay);
   $('week').addEventListener('click', openDay);
-  dayDlg.addEventListener('close', () => { sel = null; render(); });
+  dayDlg.addEventListener('close', () => { sel = null; days.reset(); render(); });
+  const [mid, prev, next] = $('dayTrack').children;
+  days = dayCarousel({
+    sheet: dayDlg.querySelector('.sheet'), view: $('dayView'), track: $('dayTrack'), slides: { mid, prev, next },
+    canNext: hasNext, step: stepDay, settled: () => { if (sel) render(); },
+  });
+  $('prevDay').addEventListener('click', () => days.go(-1));
+  $('nextDay').addEventListener('click', () => days.go(1));
+  // The arrows of the keyboard, but in a field they are the field's.
+  document.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!d || !sel || !dayDlg.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.('input, select, textarea')) return;
+    e.preventDefault();
+    days.go(d);
+  });
   $('closeDay').addEventListener('click', () => dayDlg.close());
   $('times').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) delSmoke(b.dataset.del); });
   $('addBtn').addEventListener('click', () => {

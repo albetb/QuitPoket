@@ -9,7 +9,7 @@
 // module only draws and times them.
 import { $, esc, buzz, key } from '../util.js';
 import { HAND_TURNS, HAND_SIZE } from '../appsettings.js';
-import { STATS, STAT_MAX } from '../cards.js';
+import { STATS, STAT_MAX, cardIndex } from '../cards.js';
 import { rng, options, winOdds } from '../battle.js';
 import { newHand, playHand, cpuAttack, cpuDefend, cardsOf } from '../hand.js';
 import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark, canAttack } from '../pvp.js';
@@ -23,6 +23,7 @@ import { glowIn } from './reveal.js';
 import { still } from './drag.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
 import { aim, restRect, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
+import { foeTile } from './foes.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
 
@@ -108,7 +109,7 @@ export function start(c) {
   const holes = '<div class="ft-hole me" id="ftHoleMe"></div><div class="ft-hole foe" id="ftHoleFoe"></div>';
   const right = c.pvp ? `<button class="icon ft-quit" id="ftUndo" data-act="undo" aria-label="${t('pvp.undo')}" hidden>${UNDO}</button>` : '';
   $('fight').innerHTML = `<div class="ft-top"><button class="icon ft-quit" data-act="quit" aria-label="${t(c.pvp ? 'pvp.quitTitle' : 'fight.quit')}">${X}</button><div class="ft-turn" id="ftTurn"></div><span class="ft-sp">${right}</span></div>
-<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b><span id="ftFoeN">${foeName()}</span></div></div>
+<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b>${c.pvp ? '' : foeTile(c.enemy.id)}<span id="ftFoeN">${foeName()}</span></div></div>
 <div class="ft-cards" id="ftCards">${holes}<div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
 <div class="ft-msg" id="ftMsg" aria-live="polite"></div>
 <div class="ft-act" id="ftAct"></div>
@@ -913,7 +914,7 @@ function end() {
   $('fight').innerHTML = `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
 <h2 class="end-t">${title}</h2>
 <p class="end-p">${text}</p>
-<div class="es"><div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${e}</b><span>${name}</span></div></div>
+<div class="es"><div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${cfg.pvp ? '' : foeTile(cfg.enemy.id)}${e}</b><span>${name}</span></div></div>
 <div class="es-bar" aria-hidden="true">${endBar(p, e, b.pot.length * 2)}</div>
 <div class="es-turns">${CLOCK}${t('end.turns', { n: b.turn })}</div></div>
 ${prize}
@@ -956,8 +957,7 @@ function close(then) {
 }
 
 export function init(cat, opts) {
-  const m = new Map(cat.map(c => [c.id, c]));
-  byId = id => m.get(id);
+  byId = cardIndex(cat);
   odds = winOdds(cat);
   goPacks = opts.goPacks;
   $('fight').addEventListener('click', e => {

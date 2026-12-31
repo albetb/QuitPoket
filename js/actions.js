@@ -6,7 +6,7 @@ import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose, autoKeep } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { eventToday, claimEvent } from './events.js';
-import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew } from './cards.js';
+import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew, copies, withVersions, EPIC, LEGEND } from './cards.js';
 import { duelOf, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
 import { key } from './util.js';
 
@@ -178,16 +178,14 @@ export function openPacks(catalog, count) {
 function openOne(catalog) {
   const g = state.game;
   if (!takePack(g)) return null;
-  // The WELCOME_TOP_AT-th pack opened (the last welcome pack) hides a top-rarity card in its last slot.
+  // The WELCOME_TOP_AT-th pack opened (the last welcome pack) holds a Legendary card, its last one.
   const welcomeTop = !g.topGiven && packsOpened(g) >= WELCOME_TOP_AT;
   if (welcomeTop) g.topGiven = true;
-  // The 100th pack in a row without a Legendary card holds one (see cards.js).
-  const guaranteeTop = welcomeTop || pityDue(g);
-  // The WELCOME_EPIC_AT-th pack holds an Epic card if none has come yet (in its last slot, unless drawn).
-  const EPIC = 3;
-  const ensure = packsOpened(g) === WELCOME_EPIC_AT && !catalog.some(c => c.rarity === EPIC && g.coll[c.id])
-    ? EPIC : null;
-  const cards = rollPack(catalog, Math.random, { guaranteeTop, ensure });
+  // The WELCOME_EPIC_AT-th pack holds an Epic card if none has come yet, in any version.
+  const welcomeEpic = packsOpened(g) === WELCOME_EPIC_AT && !withVersions(catalog).some(c => c.rarity === EPIC && copies(g, c.id));
+  // So does the 100th pack in a row without a Legendary card, with a Legendary (see cards.js). What is drawn comes first.
+  const ensure = welcomeTop || pityDue(g) ? LEGEND : welcomeEpic ? EPIC : null;
+  const cards = rollPack(catalog, Math.random, { ensure });
   countDry(g, cards);
   const res = addToCollection(g, cards);
   for (const r of res) if (r.isNew) g.seen[r.card.id] = Date.now(); // new, not yet looked at in the album (see expireNew)

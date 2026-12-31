@@ -2,14 +2,15 @@
 // The battle itself is in fight.js. Rules in docs/modalita-sfida.md.
 import { state } from '../store.js';
 import { $, key, esc, nextMidnight, HOUR, leftUnit } from '../util.js';
-import { RARITIES } from '../cards.js';
+import { RARITIES, baseId, cardIndex } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
+import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, ICONS, watchShine, rarGem } from './card.js';
-import { filterBar, showTiles } from './filters.js';
+import { cardHTML, packHTML, ICONS, watchShine, rarGem, cardName } from './card.js';
+import { filterBar, showTiles, filler } from './filters.js';
+import { foeArt } from './foes.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 import { shadeGrid } from './sun.js';
@@ -25,7 +26,7 @@ const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')
 
 const enemyName = en => t('enemy.' + en.id);
 const today = () => key(Date.now());
-const canPlay = g => ownedIds(g).length >= DECK_SIZE;
+const canPlay = g => deckable(g) >= DECK_SIZE;
 
 /** The Sfida tab stays disabled until the collection has DECK_SIZE different cards. */
 export const locked = () => !state.game || !canPlay(state.game);
@@ -34,7 +35,7 @@ const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
 /** Eight symbols (a diamond; a star for the Epic and the Legendary) in the colours of the deck's rarities, rarest first (four a row). */
 const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
-  .map(c => rarGem(c.rarity)).join('');
+  .map(c => rarGem(c.rarity, c.ver)).join('');
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
  *  deck editor, larger; three digits
@@ -88,7 +89,7 @@ function battlesHTML(d) {
     const en = enemyOf(i, day), r = rewardState(d, i, day), boss = i === BOSS;
     const sub = boss ? t('duel.bossToday') : t('enemy.' + en.id + '.family');
     return `<button class="bt${boss ? ' boss' : ''}${r === 'locked' ? ' locked' : ''}" data-b="${i}"${r === 'locked' ? ' aria-disabled="true"' : ''}>
-<span class="bt-n"><span>${i + 1}</span></span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
+<span class="bt-n"><span>${foeArt(en.id) || i + 1}</span></span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
   };
   // The hardest unlocked battle on top (in the end the boss, without scrolling), then under a line the locked
   // ones, from the next to unlock to the last.
@@ -134,53 +135,12 @@ let editing = null, pick = new Set(), wname = '', gridKey = '', bar = null;
 let openedAt = 0;
 const SETTLE = 400; // ms after opening in which a tap on a card is not taken
 
-// The grid opens with a tile for every card, so it scrolls to the end at once, but only the first ones have their card
-// (those on the screen and a row or so more). The others wait empty (.wait, duel.css) and get theirs once the editor
-// has faded in, or as soon as the grid is scrolled or filtered, two rows at a frame, from the row being looked at:
-// laying out all the cards at once held the opening back, also with the cards already made.
-const FIRST = 15, STEP = 6; // cards, in whole rows of three
-const FILL_AFTER = 300;     // ms from the opening: the fade (packs.css fadein) and a little more
-let fillTimer = 0, fillFrame = 0;
+// The cards come into the grid a little at a time (filters.js filler), once the editor has faded in.
+const FIRST = 15;       // cards drawn at once when it opens: those on the screen and a row or so more
+const FILL_AFTER = 300; // ms from the opening: the fade (packs.css fadein) and a little more
+let cardsIn = null;
 
 const allTiles = () => [...$('dkGrid').querySelectorAll(':scope>.tile')];
-
-/** Show the cards of these tiles (made the first time, then only hidden by .wait). */
-function fillTiles(list) {
-  for (const b of list) {
-    if (!b.firstChild) b.innerHTML = `${cardHTML(byId(+b.dataset.id), { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span>`;
-    b.classList.remove('wait');
-  }
-  watchShine($('dkGrid'));
-  shade();
-}
-
-/** The next n waiting tiles: from the first row on the screen down, then those above it, then the filtered out. */
-function nextTiles(n) {
-  const grid = $('dkGrid'), all = allTiles(), seen = all.filter(b => !b.hidden);
-  const row = Math.max(0, Math.floor(grid.scrollTop / grid.scrollHeight * Math.ceil(seen.length / 3)));
-  return [...seen.slice(row * 3), ...seen.slice(0, row * 3).reverse(), ...all.filter(b => b.hidden)]
-    .filter(b => b.classList.contains('wait')).slice(0, n);
-}
-
-function fillStep() {
-  const next = nextTiles(STEP);
-  fillFrame = 0;
-  if (!next.length) return;
-  fillTiles(next);
-  fillFrame = requestAnimationFrame(fillStep);
-}
-/** Start now, without waiting for the end of the fade (the grid was scrolled or filtered). */
-function fillNow() {
-  if (!fillTimer) return;
-  clearTimeout(fillTimer);
-  fillTimer = 0;
-  fillStep();
-}
-function stopFill() {
-  clearTimeout(fillTimer);
-  cancelAnimationFrame(fillFrame);
-  fillTimer = fillFrame = 0;
-}
 
 function openDeck(i) {
   const g = state.game, d = duel();
@@ -190,13 +150,13 @@ function openDeck(i) {
   bar.reset();
   showName();
   $('dkDel').hidden = i === null;
-  // Owned cards, rarest and strongest first. The tiles are made again only when they change.
+  // Owned cards, rarest and strongest first, the versions of a card side by side. The tiles are made again only when they change.
   const owned = ownedIds(g), gk = owned.join();
-  stopFill();
+  cardsIn.stop();
   if (gk !== gridKey) {
     gridKey = gk;
-    const cards = owned.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || a.id - b.id);
-    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-label="${esc(c.name)}"></button>`).join('');
+    const cards = owned.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || baseId(a.id) - baseId(b.id) || a.id - b.id);
+    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-label="${esc(cardName(c))}"></button>`).join('');
   }
   const all = allTiles();
   all.forEach((b, k) => {
@@ -205,10 +165,10 @@ function openDeck(i) {
     b.classList.remove('now', 'late'); // left by a filter (showTiles)
     b.classList.toggle('wait', k >= FIRST);
   });
-  fillTiles(all.slice(0, FIRST));
+  cardsIn.fill(all.slice(0, FIRST));
   deckState();
   $('deckDlg').showModal();
-  if (all.length > FIRST) fillTimer = setTimeout(fillNow, FILL_AFTER);
+  if (all.length > FIRST) cardsIn.start(FILL_AFTER);
   openedAt = performance.now();
   $('dkGrid').scrollTop = 0;
   if (!d.seen.deck) $('deckIntroDlg').showModal();
@@ -241,9 +201,9 @@ function renameEnd() {
 
 /** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */
 function filter() {
-  showTiles($('dkGrid'), allTiles(), b => { const c = byId(+b.dataset.id); return bar.match(c, pick.has(c.id)); }, true);
+  showTiles($('dkGrid'), allTiles(), b => bar.match(byId(+b.dataset.id)), true);
   shade();
-  fillNow();
+  cardsIn.now();
 }
 
 /** The cards' shadows under the grid (sun.js): one under each card shown, not under a picked one (it is pressed
@@ -272,13 +232,19 @@ function bump() {
 }
 
 function toggleCard(b) {
-  const id = +b.dataset.id;
+  const id = +b.dataset.id, twin = [...pick].find(p => p !== id && baseId(p) === baseId(id));
   if (pick.has(id)) pick.delete(id);
-  else if (pick.size < DECK_SIZE) pick.add(id);
+  else if (twin) {
+    // Only one version of a card in a deck: this one takes the place of the other.
+    pick.delete(twin);
+    pick.add(id);
+    $('dkGrid').querySelector(`[data-id="${twin}"]`)?.setAttribute('aria-pressed', false);
+  } else if (pick.size < DECK_SIZE) pick.add(id);
   else return bump();
   b.setAttribute('aria-pressed', pick.has(id));
   deckState();
   shade();
+  bar.refresh(); // the tick counts the picked cards (a card picked from the keyboard, the menu open)
 }
 
 function askDelete() {
@@ -289,7 +255,8 @@ function askDelete() {
 }
 
 /* ---- the sheet before a battle ---- */
-let chosen = -1, tick = 0;
+// The battle and its opponent as the sheet shows them: with the sheet open over midnight, that is the boss you fight.
+let chosen = -1, foe = null, tick = 0;
 
 /** Today's boss pack already taken: the time to midnight, only its largest unit ("5H", "59M"; at the end "1M"). */
 const leftText = () => { const { n, u } = leftUnit(nextMidnight(Date.now()) - Date.now()); return t('pre.left.' + u, { n }); };
@@ -305,10 +272,11 @@ function openPre(i) {
   const d = duel(), day = today(), en = enemyOf(i, day), r = rewardState(d, i, day);
   if (r === 'locked') return;
   chosen = i;
+  foe = en;
   const ready = d.decks[d.sel];
-  const foe = deckPower(en.cards, byId);
+  const power = deckPower(en.cards, byId);
   // The enemy's power in the top right corner, coloured by the same tiers as the decks.
-  $('preBody').innerHTML = `<div class="grab"></div>${powerHTML(foe, { big: true, label: t('pre.foePower', { n: foe }) }).replace('dk-pw', 'dk-pw pre-pw')}
+  $('preBody').innerHTML = `<div class="grab"></div>${powerHTML(power, { big: true, label: t('pre.foePower', { n: power }) }).replace('dk-pw', 'dk-pw pre-pw')}
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
@@ -343,14 +311,13 @@ function go() {
   if (!ids || !validDeck(g, ids)) return;
   $('preDlg').close();
   // The first battle is the tutorial, until it has been played to the end once.
-  const i = chosen, en = enemyOf(i, today());
-  fight.start({ index: i, enemy: en, deck: ids, tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
+  const i = chosen;
+  fight.start({ index: i, enemy: foe, deck: ids, tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
 }
 
 export function init(cat, { goPacks }) {
   catalog = cat;
-  const m = new Map(cat.map(c => [c.id, c]));
-  byId = id => m.get(id);
+  byId = cardIndex(cat);
   fight.init(cat, { goPacks });
   pvp.init(cat, { deckCard, onClose: render });
   $('duelMain').addEventListener('click', e => {
@@ -376,8 +343,9 @@ export function init(cat, { goPacks }) {
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
   // deck editor
   $('dkGrid').addEventListener('click', e => { if (performance.now() - openedAt < SETTLE) return; const b = e.target.closest('[data-id]:not(.wait)'); if (b) toggleCard(b); });
-  $('dkGrid').addEventListener('scroll', () => { if ($('dkGrid').scrollTop > 0) fillNow(); }, { passive: true });
-  bar = filterBar($('dkBar'), { tick: t('deck.inDeck'), change: filter });
+  $('dkGrid').addEventListener('scroll', () => { if (cardsIn.due() && $('dkGrid').scrollTop > 0) cardsIn.now(); }, { passive: true });
+  cardsIn = filler($('dkGrid'), { make: b => `${cardHTML(byId(+b.dataset.id), { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span>`, done: () => { watchShine($('dkGrid')); shade(); }, own: true });
+  bar = filterBar($('dkBar'), { tick: t('deck.inDeck'), cards: () => allTiles().map(b => byId(+b.dataset.id)), ticked: c => pick.has(c.id), change: filter });
   $('deckDlg').addEventListener('close', () => bar.close());
   // The pencil opens the name field; tapping it again (or Enter, or leaving the field) closes it.
   $('dkRen').addEventListener('pointerdown', e => { if (!$('dkName').hidden) e.preventDefault(); });
@@ -394,7 +362,7 @@ export function init(cat, { goPacks }) {
     $('deckDlg').close();
   });
   $('preDlg').addEventListener('close', () => clearInterval(tick));
-  $('deckDlg').addEventListener('close', () => { stopFill(); editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; });
+  $('deckDlg').addEventListener('close', () => { cardsIn.stop(); editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; });
   // before a battle
   $('preBody').addEventListener('click', e => {
     const act = e.target.closest('[data-act]')?.dataset.act;

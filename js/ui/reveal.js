@@ -1,16 +1,15 @@
 // Turning a card, shared by pack opening and crafting: the stage with the face-down card, the Legendary
 // charge-up, the Epic/Legendary shine, the rarity name, the tag and the vibration.
-import { RARITIES } from '../cards.js';
+import { RARITIES, EPIC, LEGEND, SECRET } from '../cards.js';
 import { buzz } from '../util.js';
 import { t } from '../i18n.js';
-import { cardHTML, rarityName } from './card.js';
-import { rise, emerge, slam, deal as dealIn, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE, SLAM_MS, SLAM_AT } from './flight.js';
+import { cardHTML, cover, rarityName, lightOf } from './card.js';
+import { rise, unveil, draw, home, slideIn, HOME_MS, slam, leave, hop, settle, turnShade, moverOf, AFTER_LEAVE, SLAM_MS, SLAM_AT } from './flight.js';
 import { rnd, breakKit, breakUp, throwPieces, throwBits, ring, centred, kick, hold, release, uncut, layerOver, afterBlow, BUILD_AT } from './burst.js';
-import { ahead, coverArt, ringArt, heatArt, haloArt, raysArt, sparkArt, disc, colorOf, tint } from './paint.js';
+import { ahead, coverArt, ringArt, heatArt, haloArt, raysArt, sparkArt, disc, sheet, colorOf, tint } from './paint.js';
 import { screen, restRect } from './sun.js';
 import { still } from './drag.js';
 
-export const EPIC = 3, LEGEND = 4;
 const fx = (cls, color, items) => `<span class="fx ${cls}" style="--c:${color}" aria-hidden="true">${items.join('')}</span>`;
 
 // Gentle twinkles around the edges of a just revealed card, so they do not cover the molecule. They
@@ -58,17 +57,23 @@ const LEGEND_MS = 1750, BEATS = [280, 780, 1240];
 /** How long after the blast the Legendary lands on the table (flight.js slam), the second blow (ms). */
 const LAND_MS = SLAM_MS * SLAM_AT;
 
-/** All the pictures of a Legendary's charge-up and blast, for the card element `el`. A generator (paint.js ahead()). */
+/**
+ * All the pictures of a Legendary's charge-up and blast, for the card element `el`. A generator (paint.js ahead()).
+ * The secret card's starts as any other, in gold; from the second beat the light under its back is no longer gold (the three
+ * colours of --mirror, base.css), and so are the wide halo, the rays and all that the blast throws.
+ */
 function* legendKit(el, card) {
-  const w = el.offsetWidth, h = el.offsetHeight, color = colorOf(`--r${LEGEND + 1}`), art = coverArt(w, h);
+  const w = el.offsetWidth, h = el.offsetHeight, gold = colorOf(`--r${LEGEND + 1}`), art = coverArt(w, h);
+  const secret = card.ver === SECRET, tones = secret ? ['', '2', '3'].map(n => colorOf('--mirror' + n)) : [gold], [color] = tones;
   yield;
-  const kit = yield* breakKit(art, w, h, { n: 20, light: tint(color, .6), soft: tint(color, .8) });
-  kit.aura = haloArt(w, h, 12, 2, color); kit.halo = haloArt(w, h, 60, 22, color);
+  const kit = yield* breakKit(art, w, h, { n: 20, light: secret ? [tint(gold, .75), tint(tones[2], .8), tint(tones[1], .8)] : tint(gold, .75), white: 0, beats: BEATS.length });
+  kit.aura = haloArt(w, h, 12, 2, gold); kit.halo = haloArt(w, h, 60, 22, color);
   yield;
-  kit.rays = raysArt(color, rnd); kit.heat = heatArt(color);
-  kit.rings = Array.from({ length: 5 }, () => ringArt(color));
+  kit.rays = raysArt(tones, rnd); kit.heat = heatArt(color);
+  kit.rings = Array.from({ length: 5 }, (_, i) => ringArt(i ? tones[i % tones.length] : gold));
+  if (secret) { kit.image = sheet(400, 400, 1).c; kit.image.getContext('2d').drawImage(kit.rays, 0, 0); }
   yield;
-  kit.gather = sparks('gather', color, 24, 230, .8, 1);
+  kit.gather = sparks('gather', gold, 24, 230, .8, 1);
   yield;
   // The card's front too is drawn a first time, unseen, for a moment (turned away, the browser does not draw it): that
   // first time left a hole of 160 ms at the blast.
@@ -80,7 +85,7 @@ function* legendKit(el, card) {
   yield;
   kit.burst = sparks('burst', color, 18, 260, 1.1);
   kit.flash = disc([[0, '#fff'], [.18, '#fff'], [.5, tint(color, .7)], [1, tint(color, .7, 0)]]);
-  kit.veil = disc([[0, 'rgba(30,22,6,.62)'], [.65, 'rgba(8,9,16,.88)'], [1, 'rgba(8,9,16,.88)']]);
+  kit.veil = disc([[0, secret ? 'rgba(18,14,48,.62)' : 'rgba(30,22,6,.62)'], [.65, 'rgba(8,9,16,.88)'], [1, 'rgba(8,9,16,.88)']]);
   return kit;
 }
 
@@ -100,9 +105,13 @@ function backdrop(el, r, kit) {
   back.append(mid);
   const veil = centred(mid, kit.veil, 2 * Math.hypot(Math.max(x, S.w - x), Math.max(y, S.h - y))), turning = kit.rays;
   centred(mid, rays, 640).append(turning);
+  // The secret card's rays have their mirror image over them, turning the other way.
+  if (kit.image) rays.append(kit.image);
   rays.classList.add('lg-rays');
   glow.after(back);
-  turning.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 26000, iterations: Infinity });
+  const spin = (e, flip = '') => e.animate([{ transform: `${flip}rotate(0)` }, { transform: `${flip}rotate(360deg)` }], { duration: 26000, iterations: Infinity });
+  spin(turning);
+  if (kit.image) spin(kit.image, 'scaleX(-1) ');
   veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out', fill: 'both' });
   rays.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(.55)', opacity: .25, offset: .45 }, { transform: 'scale(.85)', opacity: .8 }], { duration: LEGEND_MS, easing: 'ease-in', fill: 'both' });
   return {
@@ -123,8 +132,8 @@ function backdrop(el, r, kit) {
  * The glow, the sparks and the pieces are not inside the card: the stage scrolls, so it would cut them at its edges.
  * They go in a fixed layer over the card, in the open dialog if there is one (the top layer would hide the body).
  */
-export function chargeUp(el, ready, then) {
-  const c = RARITIES[LEGEND].color, host = el.closest('dialog') || document.body;
+export function chargeUp(el, card, ready, then) {
+  const c = lightOf(card), host = el.closest('dialog') || document.body;
   // Where the card stands at rest (its place, which does not move), not where it is now: tapped while it comes in or
   // floats, the rays stayed for good around a point that was not the card's.
   const r = restRect(el.closest('.rv-spot') ?? el);
@@ -180,12 +189,25 @@ export function chargeUp(el, ready, then) {
 /** A just turned Epic or Legendary: pulsing aura and twinkles in the rarity colour. */
 export function shine(el, card) {
   if (card.rarity < EPIC || still()) return;
-  const color = RARITIES[card.rarity].color;
+  const color = lightOf(card);
   el.style.setProperty('--c', color);
   // In the part that turns, under the faces: the light turns with the card.
   if (!el.querySelector('.aura')) el.querySelector('.in').insertAdjacentHTML('afterbegin', '<span class="aura" aria-hidden="true"></span>');
   el.classList.add('shine');
   el.insertAdjacentHTML('beforeend', twinkles(color, card.rarity === LEGEND ? 14 : 9));
+}
+
+/**
+ * A card in another version just turned, in `delay` ms (card.css): the molecule of an alternative one comes on like a neon
+ * tube (.lights); the secret one's looks like the common nicotine's, then turns over in a flash of light (.reflect).
+ */
+function lightUp(el, delay) {
+  const secret = el.classList.contains('v-mirror'), cls = secret ? 'reflect' : 'lights';
+  el.style.setProperty('--lights', `${delay}ms`);
+  if (secret) el.querySelector('.c-art').insertAdjacentHTML('afterbegin', '<i class="c-flash" aria-hidden="true"></i>');
+  el.classList.add(cls);
+  // Taken off, or it would start over with the page shown again.
+  setTimeout(() => { el.classList.remove(cls); el.querySelector('.c-flash')?.remove(); }, delay + 1200);
 }
 
 /** Vibration on reveal, stronger for rarer cards (a Legendary: the blast, then the landing). */
@@ -196,9 +218,20 @@ export const revealBuzz = card => buzz(card.rarity === LEGEND && !still() ? [120
  * beside it, in the ground layer of their place (.rv-spot): when a card leaves over the next one, its shadow goes into
  * the next one's layer, and the layer, drawn at once with one opacity (packs.css), makes their crossing one shadow, as
  * under one sun, instead of two laid one on the other (darker). flight.js moves the shadow's box with the card.
+ * `rest`: a card of a pack, that many still to turn, in a pile under it (0: the last one; null: not from a pack).
  */
-export const liftHTML = inner => `<div class="rv-spot"><div class="rv-ground" aria-hidden="true"><div class="rv-gm"><span class="rv-shade"></span></div></div>
+export const liftHTML = (inner, rest = null) => `<div class="rv-spot${rest === null ? '' : ' piled'}">${rest ? pileHTML(rest) : ''}<div class="rv-ground" aria-hidden="true"><div class="rv-gm"><span class="rv-shade"></span></div></div>
 <div class="rv-lift"><div class="rv-float">${inner}</div></div></div>`;
+
+/**
+ * The cards still to turn, face down in a pile, from the lowest: only the edges of those under the first are ever seen, so
+ * they are plain shapes in the colour of a back's frame (packs.css). The first is seen whole while the card over it turns.
+ */
+export const PILE_MAX = 4;
+const pileHTML = rest => {
+  const n = Math.min(rest, PILE_MAX);
+  return `<div class="rv-pile" aria-hidden="true">${Array.from({ length: n - 1 }, (_, i) => `<i style="--l:${n - i}"></i>`).join('')}<span style="--l:1">${cover()}</span></div>`;
+};
 
 /**
  * The shadow of the card leaving (`shade`) where it falls on the next card (`spot`): a copy of it inside that card,
@@ -221,6 +254,47 @@ function cast(shade, spot) {
   requestAnimationFrame(frame);
 }
 
+/** Pin the card `old` (its .rv-spot) where it stands, out of the layout, and replace with `html` everything else on `stage`. */
+function around(stage, old, html) {
+  // The stage is its containing block; offsets are in its scrolled content, like the pin.
+  Object.assign(old.style, { position: 'absolute', left: old.offsetLeft + 'px', top: old.offsetTop + 'px', width: getComputedStyle(old).width });
+  old.classList.add('rv-gone');
+  old.inert = true;
+  old.querySelector('[data-deal]')?.removeAttribute('data-deal');
+  old.querySelector(':scope>.rv-pile')?.remove(); // the next card has its own under it
+  for (const n of [...stage.childNodes]) if (n !== old && !n.classList?.contains('rv-gone')) n.remove();
+  old.insertAdjacentHTML('beforebegin', html);
+}
+
+/** Where the card in `spot` is now: its centre, its width and how it is turned (floating, still settling): flight.js home(). */
+function poseOf(spot) {
+  const r = spot.getBoundingClientRect(), of = sel => { const t = getComputedStyle(spot.querySelector(sel)).transform; return new DOMMatrix(t === 'none' ? '' : t); };
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, m: of('.rv-lift').multiply(of('.rv-float')) };
+}
+
+/** The light always running over a card, if any: the sheen of an Epic or a Legendary, the two waves of the secret one. */
+const sheenOf = card => card.getAnimations({ subtree: true }).filter(a => a.animationName === 'sheen' || a.animationName === 'wave');
+
+/**
+ * Replace what is on `stage` with the summary `html` (its cards: .summary .tile, the last one the card now on the stage).
+ * The cards fly in from the left, the farthest place first; the one on the stage goes from where it is to its own place,
+ * where the summary's takes over (flight.js home()): it is never seen twice. The shadow it had fades where it was, the light
+ * around it on the way.
+ */
+export function gather(stage, html) {
+  const old = still() ? null : stage.querySelector(':scope>.rv-spot:not(.rv-gone)');
+  if (!old) { stage.innerHTML = html; return; }
+  const was = poseOf(old), sheen = sheenOf(old)[0]?.currentTime;
+  around(stage, old, html);
+  const tiles = [...stage.querySelectorAll('.summary .tile')], last = tiles.length - 1, rects = tiles.map(e => e.getBoundingClientRect());
+  tiles.slice(0, last).map((e, i) => ({ e, r: rects[i] })).sort((a, b) => a.r.top - b.r.top || b.r.left - a.r.left).forEach(({ e, r }, i) => slideIn(e, r, 40 + i * 70));
+  home(old, tiles[last], was, rects[last], () => old.remove());
+  if (sheen != null) for (const s of sheenOf(tiles[last])) s.currentTime = sheen;
+  tiles[last].querySelector('.new-dot')?.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'none' }], { duration: 260, delay: HOME_MS, easing: 'ease-out', fill: 'backwards' });
+  stage.querySelector(':scope>.row')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 220, fill: 'backwards' });
+  for (const e of old.querySelectorAll('.rv-ground,.aura,.fx')) e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
+}
+
 /**
  * Replace what is on `stage` with `html`, sending the card that was on it (its .rv-spot, liftHTML) off to the right
  * instead of making it vanish. The card is not copied nor moved elsewhere in the page (its floating would start over
@@ -232,14 +306,8 @@ function cast(shade, spot) {
 export function swap(stage, html) {
   const old = still() ? null : stage.querySelector(':scope>.rv-spot:not(.rv-gone)');
   if (!old) { stage.innerHTML = html; return false; }
-  // Pinned where it stands (the stage is its containing block; offsets are in its scrolled content, like the pin).
-  Object.assign(old.style, { position: 'absolute', left: old.offsetLeft + 'px', top: old.offsetTop + 'px', width: getComputedStyle(old).width });
-  old.classList.add('rv-gone');
-  old.inert = true;
-  old.querySelector('[data-deal]')?.removeAttribute('data-deal');
   const m = moverOf(old.querySelector(':scope>.rv-lift')); // read before it leaves its layer
-  for (const n of [...stage.childNodes]) if (n !== old && !n.classList?.contains('rv-gone')) n.remove();
-  old.insertAdjacentHTML('beforebegin', html);
+  around(stage, old, html);
   const next = stage.querySelector(':scope>.rv-spot:not(.rv-gone)');
   if (m && next) {
     // Its shadow into the new card's layer, where it stood (the old place less the new one); its rocking goes on
@@ -262,11 +330,12 @@ export function swap(stage, html) {
  * false when the card is already turned, so the caller moves on. o = { tag: [class, text], hint, label },
  * the texts shown once it is turned (label: the card's new aria-label).
  * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
- * from: 'below' (it comes up from below) or 'burst' (out of the pack that has just blown up, burst.js) or 'left' (it comes in from the left, as in a battle, and the card before it,
- * if still on the stage, leaves to the right: pack opening) or 'here' (the card already on the stage, face down, becomes
+ * from: 'below' (it comes up from below) or 'burst' (it is there with the others when the pack blows up, burst.js; `at`: the pack's
+ * rect) or 'pile' (taken from the pile of those still to turn, and the card before it, if still on the stage, leaves to
+ * the right: pack opening; `rest`: how many are left under it) or 'here' (the card already on the stage, face down, becomes
  * this one: it moves to its new place with a little jump; crafting, where the card asked for is the one made).
  */
-export function deal(stage, card, { step, glow, from = 'below' }) {
+export function deal(stage, card, { step, glow, from = 'below', rest = null, at = null }) {
   // The card floats over its shadow, as in a battle (flight.js), and jumps as it turns.
   const face = cardHTML(card, { mode: 'deal', tag: 'button', attrs: `data-deal aria-label="${t('reveal.flip')}"` });
   const head = `<div class="step">${step}</div>`, tail = `<div class="rname">&nbsp;</div>
@@ -281,7 +350,7 @@ export function deal(stage, card, { step, glow, from = 'below' }) {
     here.insertAdjacentHTML('beforebegin', head);
     here.insertAdjacentHTML('afterend', tail);
     here.querySelector('.rv-float').innerHTML = face;
-  } else leaving = swap(stage, head + liftHTML(face) + tail);
+  } else leaving = swap(stage, head + liftHTML(face, rest) + tail);
   const el = stage.querySelector('[data-deal]'), $s = sel => stage.querySelector(sel), spot = $s(':scope>.rv-spot:not(.rv-gone)');
   const R = RARITIES[card.rarity];
   let st = 'down';   // down | charging | up | gone
@@ -289,9 +358,9 @@ export function deal(stage, card, { step, glow, from = 'below' }) {
   // A Legendary's charge-up is made ready while it waits face down, once it has come in.
   const ready = charges(card) ? ahead(() => legendKit(el, card), 650) : null;
   glow();
-  // From the left, a moment after the card before it started leaving, so it comes in under it, not through it.
+  // From the pile, a moment after the card before it started leaving, so it rises under it, not through it.
   if (here) settle(spot, y0 - spot.getBoundingClientRect().top);
-  else if (from === 'left') dealIn(spot, -1, leaving ? AFTER_LEAVE : 0); else if (from === 'burst') emerge(spot); else rise(spot);
+  else if (from === 'pile') draw(spot, leaving ? AFTER_LEAVE : 0); else if (from === 'burst') unveil(spot, at); else rise(spot);
 
   // `blast`: its back has just blown up (chargeUp), so it does not turn: its front is there at once, and it lands.
   function flip(o, blast = false) {
@@ -309,12 +378,13 @@ export function deal(stage, card, { step, glow, from = 'below' }) {
       turnShade(el, moverOf(spot.querySelector(':scope>.rv-lift'))?.firstElementChild);
     }
     shine(el, card);
+    if (card.ver && !still()) lightUp(el, blast ? LAND_MS : 0);
     el.setAttribute('aria-label', o.label);
     const name = $s('.rname');
-    name.textContent = rarityName(card.rarity);
+    name.textContent = rarityName(card.rarity, card.ver);
     name.style.color = R.color;
     if (blast) name.animate([{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: LAND_MS, easing: 'ease-out', fill: 'backwards' });
-    glow(card.rarity >= 2 ? R.color : '');
+    glow(card.rarity >= 2 ? lightOf(card) : '');
     const tag = $s('.tag');
     tag.className = 'tag ' + o.tag[0];
     tag.textContent = o.tag[1];
@@ -331,7 +401,7 @@ export function deal(stage, card, { step, glow, from = 'below' }) {
       st = 'charging';
       $s('.hint').innerHTML = '&nbsp;';
       glow(R.color);
-      stop = chargeUp(el, ready, alive => { stop = null; if (alive && st === 'charging') flip(o, true); });
+      stop = chargeUp(el, card, ready, alive => { stop = null; if (alive && st === 'charging') flip(o, true); });
       return true;
     },
     cancel() { st = 'gone'; stop?.(); stop = null; },

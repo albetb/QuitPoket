@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { options } from '../js/battle.js';
+import { cardIndex } from '../js/cards.js';
 import { PROTO, FOE, MARKS, b45encode, b45decode, makeOffer, encode, decode, pairError, newMatch, isA, matchCards, replay, checkCode, stateHash, cardOfMark, canAttack } from '../js/pvp.js';
 import { HAND_SIZE } from '../js/appsettings.js';
 import { DECK_SIZE, DECK_NAME_MAX } from '../js/appsettings.js';
@@ -63,7 +64,7 @@ test('pvp: other codes, damaged codes and other versions are refused', () => {
   assert.deepEqual(decode('QP' + b45encode(dup)), { err: 'invalid' });
   const zero = b45decode(text.slice(2)); zero[5] = 0;
   assert.deepEqual(decode('QP' + b45encode(zero)), { err: 'invalid' });
-  const seven = b45decode(text.slice(2)); seven[5 + DECK_SIZE] |= 0xe0;
+  const seven = b45decode(text.slice(2)); seven[5 + DECK_SIZE + 2] |= 0xe0; // after the ids and the versions
   assert.deepEqual(decode('QP' + b45encode(seven)), { err: 'invalid' });
 });
 
@@ -195,4 +196,39 @@ test('pvp: the defender can tell a move that cannot be played before turning the
 test('pvp: a card turned but not answered yet changes nothing of the game', () => {
   const [ma] = phones();
   assert.deepEqual(replay({ ...ma, turned: [0, 'cancer'] }), replay(ma));
+});
+
+test('pvp: an alternative card stays one on the other phone, and the check code still matches', () => {
+  const all = cardIndex(catalog), A = [1001, 7, 21, 29, 1031, 55, 56, 33], B = [2, 1007, 22, 30, 40, 50, 60, 33];
+  const a = makeOffer(A.map(all), 'Neon', 10), b = makeOffer(B.map(all), '', 20);
+  assert.deepEqual(decode(encode(a)).offer, a);
+  assert.deepEqual(decode(encode(b)).offer.cards.map(c => c.id), B);
+  assert.ok(encode(a).length < 84);
+  const ma = newMatch(a, decode(encode(b)).offer), mb = newMatch(b, decode(encode(a)).offer);
+  assert.deepEqual(matchCards(ma).get(1007 + FOE).stats, matchCards(mb).get(1007).stats);
+  for (let i = 0; i < 6; i++) {
+    const ba = replay(ma), bb = replay(mb);
+    assert.deepEqual(checkCode(ba, true), checkCode(bb, false), `turn ${i}`);
+    assert.deepEqual(ba.p.map(id => id % FOE), bb.e.map(id => id % FOE));
+    const mv = pick(ma);
+    ma.moves.push(mv); mb.moves.push(mv);
+  }
+  // The normal card in its place gives another code: the two phones would not show the same card.
+  const other = newMatch(makeOffer([1, ...A.slice(1)].map(all), 'Neon', 10), b);
+  assert.notEqual(stateHash(replay(other), true), stateHash(replay(newMatch(a, b)), true));
+});
+
+test('pvp: the secret card too, in as many characters', () => {
+  const all = cardIndex(catalog), ids = [2080, 7, 21, 29, 1031, 55, 56, 33], offer = makeOffer(ids.map(all), '', 10);
+  assert.deepEqual(decode(encode(offer)).offer, offer);
+  assert.equal(encode(offer).length, encode(makeOffer([80, ...ids.slice(1)].map(all), '', 10)).length);
+  assert.deepEqual(decode(encode(makeOffer([80, 2080, ...ids.slice(2)].map(all), '', 3))), { err: 'invalid' }); // nicotine twice
+});
+
+test('pvp: both versions of a card in a deck, or a version that does not exist, are refused', () => {
+  const all = cardIndex(catalog), text = encode(makeOffer([7, 1007, 21, 29, 31, 55, 56, 33].map(all), '', 3));
+  assert.deepEqual(decode(text), { err: 'invalid' });
+  const bytes = b45decode(encode(makeOffer(deck(DA), '', 3)).slice(2));
+  bytes[5 + DECK_SIZE] |= 0xc0;
+  assert.deepEqual(decode('QP' + b45encode(bytes)), { err: 'invalid' });
 });

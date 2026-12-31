@@ -1,5 +1,5 @@
 // Card markup: front, info back, opening cover, missing silhouette.
-import { RARITIES, STATS, STAT_MAX } from '../cards.js';
+import { RARITIES, STATS, STAT_MAX, VERSIONS, EPIC, LEGEND } from '../cards.js';
 import { esc } from '../util.js';
 import { t } from '../i18n.js';
 import { moleculeSVG } from './molecule.js';
@@ -23,25 +23,48 @@ export const ICONS = {
 /* ---- the rarity's symbol: the only place it is drawn (style: the .rmark block of base.css) ---- */
 // One diamond per level up to the Rare; the Epic is a single star with four points and the Legendary (top level) one
 // with five, both rounded and with a light facet. Its colour is --rc:
-// a card sets it already, elsewhere the symbol sets it on itself.
-const LEGEND = RARITIES.length - 1, EPIC = LEGEND - 1;
+// a card sets it already, elsewhere the symbol sets it on itself. Another version of a card (cards.js VERSIONS) has the
+// same symbol, more than once side by side: two for the alternative one, three for the secret one.
 const star = (attrs = '') => `<svg class="rm-star" viewBox="0 0 24 24" aria-hidden="true"${attrs}><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/></svg>`;
 // Deep hollows between its points: at 10px it must not pass for the five-pointed one.
 const star4 = (attrs = '') => `<svg class="rm-star" viewBox="0 0 24 24" aria-hidden="true"${attrs}><path d="M12 2.6 14.7 9.3 21.4 12 14.7 14.7 12 21.4 9.3 14.7 2.6 12 9.3 9.3Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2" stroke-linejoin="round"/><path d="M12 2.6 9.3 9.3 2.6 12 9.3 14.7 12 21.4Z" fill="#fff" opacity=".28"/></svg>`;
 const rc = r => ` style="--rc:${RARITIES[r].color}"`;
 
-/** The whole symbol of rarity r, in its box (.rmark). cls: classes added (the place's size, --rm). own: false inside
- *  a card, which gives the colour already (one inline style less on every card of a grid). */
-export const rarMark = (r, { cls = '', own = true } = {}) =>
-  `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${r === LEGEND ? star() : r === EPIC ? star4() : '<i></i>'.repeat(r + 1)}</span>`;
+/** The whole symbol of rarity r, in version `ver`, in its box (.rmark). cls: classes added (the place's size, --rm). own:
+ *  false inside a card, which gives the colour already (one inline style less on every card of a grid). */
+export const rarMark = (r, { ver = 0, cls = '', own = true } = {}) =>
+  `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${(r === LEGEND ? star() : r === EPIC ? star4() : '<i></i>'.repeat(r + 1)).repeat(VERSIONS[ver].marks)}</span>`;
 
 /** One piece of the symbol: a diamond in the rarity's colour, or the star of the Epic or of the Legendary. For the
- *  filters and the deck's gems (one per card). */
-export const rarGem = r => r === LEGEND ? star(rc(r)) : r === EPIC ? star4(rc(r)) : `<i class="rgem"${rc(r)}></i>`;
+ *  filters and the deck's gems (one per card; a card in another version has its stars smaller, one over the other, in the
+ *  room of one: .rgems; three are one over two). */
+export const rarGem = (r, ver = 0) => {
+  const one = r === LEGEND ? star : star4, n = VERSIONS[ver].marks;
+  return r < EPIC ? `<i class="rgem"${rc(r)}></i>` : n === 1 ? one(rc(r)) : `<span class="rgems n${n}"${rc(r)}>${one().repeat(n)}</span>`;
+};
 
 const pad3 = n => String(n).padStart(3, '0');
 
-export const rarityName = r => t('rarity.' + RARITIES[r].id);
+/* ---- the look of the other versions ---- */
+// One for each version (cards.js VERSIONS), the only place that chooses it. id: its class on the card, whose style is in
+// card.css (.v-<id>), and its name, the text 'look.<id>' ("Epica <name>"). icons: the colour of the statistics' icons,
+// where the look is the same in both themes (without it, they follow the theme). Other looks tried for the alternative
+// cards, with their styles and names, ready to be put here instead: anteprime/N1-stili-scartati.
+// on: the rarities that have it. light: the colour of the light around it once turned (reveal.js), if not the rarity's.
+const LOOKS = [null, { id: 'neon', icons: '#fff', on: [EPIC, LEGEND] }, { id: 'mirror', icons: '#fff', on: [LEGEND], light: 'var(--mirror)' }];
+
+/** A card in version `ver` of each rarity that has it, tiny: only its colours (album.css, .al-alt). */
+export const miniHTML = ver => LOOKS[ver].on.map(r => `<i class="r-${r} v-${LOOKS[ver].id}"${rc(r)}></i>`).join('');
+
+/** "Epica", or "Epica neon" for a card in another version. */
+export const rarityName = (r, ver = 0) => {
+  const name = t('rarity.' + RARITIES[r].id);
+  return ver ? t('look.' + LOOKS[ver].id, { rarity: name }) : name;
+};
+/** The colour of the light around a card just turned (reveal.js): its rarity's, unless its look has one of its own. */
+export const lightOf = c => (c.ver && LOOKS[c.ver].light) || RARITIES[c.rarity].color;
+/** A card's name for a screen reader: a version other than the normal one says which. */
+export const cardName = c => c.ver ? `${c.name}, ${rarityName(c.rarity, c.ver)}` : c.name;
 export const statName = id => t('stat.' + id);
 export const familyName = id => t('family.' + id);
 
@@ -93,6 +116,7 @@ if (typeof document !== 'undefined') {
     + values.map(v => `.st-${id}.v${v}::before{-webkit-mask-image:${cut(id, v)};mask-image:${cut(id, v)}}`).join('')).join('')
     + paint('', '#2b1d12') + paint(':root[data-mode=dark] ', '#fff')
     + `@media (prefers-color-scheme:dark){${paint(':root:not([data-mode=light]) ', '#fff')}}`
+    + LOOKS.filter(l => l?.icons).map(l => paint(`:root .tcard.v-${l.id} `, l.icons)).join('') // dark, or lit, in both themes
     + values.map(v => `.st.v${v}::before{color:var(--lv${v});background-size:100% 100%,100% calc(${n(v * STEP - GAP)}% + 1px)}`).join('');
   // At the end of the body, not in the head: the stylesheets are in the body (index.html, after the start screen), and
   // these rules must come after card.css, whose `mask` and `background` shorthands would reset their images.
@@ -137,7 +161,7 @@ function statsRow(c) {
 export function front(c, stats = statsRow(c)) {
   const len = [...c.name].length;
   return `<div class="face front"><div class="c-in">
-<div class="c-art">${c.rarity === 2 || c.rarity === 3 ? '<i class="c-wall"></i>' : ''}${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span>${rarMark(c.rarity, { cls: 'c-rar', own: false })}</div>
+<div class="c-art">${c.rarity === 2 || c.rarity === 3 ? '<i class="c-wall"></i>' : ''}${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span>${rarMark(c.rarity, { ver: c.ver, cls: 'c-rar', own: false })}</div>
 <div class="c-name" style="--len:${len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
 <div class="c-stats">${stats}</div></div></div>`;
 }
@@ -176,12 +200,12 @@ export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
  * face up on a battle's field: no back to lay out, no compositing layer for each face). `stats`: as for front(), flat only.
  */
 export function cardHTML(c, { mode = 'album', tag = 'div', attrs = '', stats } = {}) {
-  const R = RARITIES[c.rarity];
-  if (mode === 'flat') return `<${tag} class="tcard flat r-${c.rarity}" style="--rc:${R.color}" ${attrs}>${front(c, stats)}</${tag}>`;
+  const R = RARITIES[c.rarity], look = `r-${c.rarity}${c.ver ? ' v-' + LOOKS[c.ver].id : ''}`;
+  if (mode === 'flat') return `<${tag} class="tcard flat ${look}" style="--rc:${R.color}" ${attrs}>${front(c, stats)}</${tag}>`;
   const faces = mode === 'deal'
     ? front(c).replace('face front', 'face b front') + cover().replace('face b cover', 'face cover')
     : front(c) + info(c);
-  return `<${tag} class="tcard r-${c.rarity}" style="--rc:${R.color}" ${attrs}><div class="in">${faces}</div></${tag}>`;
+  return `<${tag} class="tcard ${look}" style="--rc:${R.color}" ${attrs}><div class="in">${faces}</div></${tag}>`;
 }
 
 /** Missing card. With `rarity` (detail carousel) it also shows the rarity's border and symbol, faded. */
@@ -212,7 +236,7 @@ export function leanStyle(legend, ax, ay, light = null) {
   const mol = { translate: `calc(var(--mol-z) * ${n3(ty)}) calc(var(--mol-z) * ${n3(-tx)})` };
   if (legend) {
     const lx = light ? n3(light.x - ty) : `(var(--sx) + ${n3(-ty)})`, ly = light ? n3(light.y + tx) : `(var(--sy) + ${n3(tx)})`;
-    mol.filter = `drop-shadow(0 0 2cqw var(--mol-glow)) drop-shadow(calc(var(--mol-z) * ${lx}) calc(var(--mol-z) * ${ly}) 1.4cqw var(--mol-shade))`;
+    mol.filter = `drop-shadow(0 0 var(--mol-near,2cqw) var(--mol-glow)) drop-shadow(calc(var(--mol-z) * ${lx}) calc(var(--mol-z) * ${ly}) var(--mol-far,1.4cqw) var(--mol-shade))`;
   }
   return { mol, wall: { translate: `calc(var(--wall-z) * ${n3(ty)}) calc(var(--wall-z) * ${n3(-tx)})` } };
 }

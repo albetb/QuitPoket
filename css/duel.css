@@ -58,6 +58,16 @@
 .bt.locked .bt-n{background:var(--line);color:var(--mute);box-shadow:none}
 .bt.boss{background:linear-gradient(115deg,color-mix(in srgb,#e0a92a 16%,var(--card)),var(--card) 65%);box-shadow:inset 0 0 0 2px color-mix(in srgb,#e0a92a 55%,transparent),0 8px 20px rgba(224,169,42,.2)}
 .bt.boss .bt-n{background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 4px 10px rgba(224,169,42,.35)}
+/* the drawing of an opponent (ui/foes.js): in the list in the place of the number, elsewhere on a small tile like it */
+.foe-art{display:block;width:30px;height:30px}
+.foe-art .cut{fill:#b97a0c}
+.bt.boss.locked .foe-art{color:#fff}
+.foe-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 3px 8px rgba(224,169,42,.3)}
+.foe-ic .foe-art{width:24px;height:24px}
+/* by the score: slanted as the count beside it; on a narrow phone the room goes to the name */
+.ft-side .foe-ic{transform:skewX(8deg)}
+.ft-side .foe-art{transform:skewX(-8deg)}
+@media(max-width:374px){.ft-side .foe-ic{display:none}}
 .bt.boss.locked{box-shadow:0 3px 8px var(--sh)}
 .bt-mark{flex:none;position:relative;width:46px;height:46px;display:grid;place-items:center;color:var(--mute)}
 .bt-mark .pack{--pw:27px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent2) 30%,transparent)}
@@ -96,9 +106,6 @@
 .dkgrid::-webkit-scrollbar{display:none}
 /* only the card pressed moves (transform); the others dim at once when the deck is full: a fade of their opacity
    restyled and laid out every card of the grid at every frame of it, as the deck filled up or stopped being full */
-/* a tile whose card is still to come (duel.js fillStep): its room only */
-.dkgrid .tile.wait{aspect-ratio:5/7}
-.dkgrid .tile.wait>*{display:none}
 .dkgrid .tile>.tcard{content-visibility:auto;border-radius:5.5%/3.93%;transition:transform .15s}
 .dkgrid .tile .front{box-shadow:none}
 .dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 80%,transparent);transform:scale(.95)}
@@ -255,6 +262,7 @@
    over the card at every frame (measured: 6 passes a frame with it, 1 without). */
 :is(.hd,.pl) .front .c-in::after{transition:opacity .15s,visibility .15s}
 :is(.hd.mv,.pl.mv,.pl.go) .front .c-in::after{opacity:0;visibility:hidden}
+:is(.hd.mv,.pl.mv,.pl.go) .v-mirror .front .c-in::before{visibility:hidden}
 .pl-c .tcard{--w:100%}
 /* its shadow, like the field's (the card picked flies to the slot with it: fight.js pickPile) */
 .pl-sh{--z:90;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}
@@ -427,6 +435,7 @@
 .es-side.foe b{grid-area:1/3;justify-self:end}
 .es-side span{grid-area:2/1/auto/-1;align-self:start;justify-self:start;font-size:12.5px;line-height:1.3;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
 .es-side.foe span{justify-self:end;margin-left:48px;min-width:0;text-align:right;overflow-wrap:anywhere}
+.es-side .foe-ic{display:inline-grid;vertical-align:4px;margin-right:9px}
 .win .es-side:not(.foe) b{color:var(--accent)}
 .lose .es-side.foe b{color:var(--bad)}
 .win .es-side.foe b,.lose .es-side:not(.foe) b{color:var(--mute);opacity:.6}
@@ -466,7 +475,7 @@
 .end-btns .btn svg{width:20px;height:20px;flex:none}
 .end-wide{width:100%}
 /* narrow screens: "+1 bustina!" stays on one line */
-@media (max-width:359px){.ep{gap:14px}.ep-v{font-size:21px;white-space:nowrap}}
+@media (max-width:374px){.ep{gap:14px}.ep-v{font-size:21px;white-space:nowrap}}
 /* short screens: tighter */
 @media (max-height:640px){
   .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:32px}.es{padding:10px 16px}.ep{padding:10px 14px;min-height:84px}.ep-pack{width:68px;margin:-22px 0 -16px}.ep-pack .pack{--pw:68px}

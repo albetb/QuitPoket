@@ -96,3 +96,39 @@ test('average history and automatic notice: kept by the settings and by a backup
     Date.now = realNow;
   }
 });
+
+test('packs: an alternative Epic counts for the welcome one, an alternative Legendary is kept and resets the wait', async () => {
+  const { openPack } = await import('../js/actions.js');
+  const cat = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/sostanze.json', import.meta.url)));
+  const rnd = Math.random, base = () => {
+    Object.assign(state, { smokes: [], free: {}, game: null, setup: { done: false, packsIntro: false }, cfg: { price: 6, perPack: 20, base: 6, start: '' } });
+    saveCfg({ ...state.cfg });
+    state.game.extra = 10;
+  };
+  // The next pack: its slots drawn as said, then the first card of each pool.
+  const open = (r4 = .9999, r5 = .9999) => { const q = [.5, .5, .5, r4, r5]; Math.random = () => q.shift() ?? 0; return openPack(cat).map(r => [r.card.rarity, r.card.ver || 0]); };
+  const ALT_EPIC = .125, ALT_LEG = .111, SECRET = .1325; // slot 5: Legendary 1%, Epic 10%, then the alternatives .2% and 2%, the secret .1%
+  try {
+    base();
+    open(); open(); open();
+    assert.deepEqual(open().at(-1), [3, 0]);           // the fourth pack: the normal Epic
+    assert.deepEqual(open().at(-1), [4, 0]);           // the fifth: the normal Legendary
+    assert.equal(state.game.dry, 0);
+    base();
+    assert.deepEqual(open(.9999, ALT_EPIC).at(-1), [3, 1]);
+    assert.deepEqual(state.game.alt, { 1001: 1 });
+    assert.ok(1001 in state.game.seen);
+    open(); open();
+    assert.deepEqual(open().at(-1), [2, 0]);           // an Epic has come already
+    assert.deepEqual(open(.9999, ALT_LEG).at(-1), [4, 1]);
+    assert.equal(state.game.dry, 0);
+    assert.ok(state.game.topGiven);
+    // The secret card stays in the pack that had to hold a Legendary, and starts the wait over.
+    base();
+    state.game.dry = 99;
+    assert.deepEqual(open(.9999, SECRET).at(-1), [4, 2]);
+    assert.equal(state.game.dry, 0);
+    assert.deepEqual(state.game.alt, { 2080: 1 });
+    assert.ok(2080 in state.game.seen);
+  } finally { Math.random = rnd; }
+});

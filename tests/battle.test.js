@@ -62,4 +62,10 @@ test('enemies: the boss changes every day, in turn, the same for everyone on tha
   assert.equal(bossOf('2025-12-31'), BOSSES.length - 1);
   assert.equal(enemyOf(BOSS, '2026-01-02'), BOSSES[1]);
   assert.equal(enemyOf(0, '2026-01-02'), ENEMIES[0]);
+  // A day each: in as many days as the bosses, all of them once, whatever day it starts from (over a year's end too).
+  for (const from of [Date.UTC(2026, 11, 29), Date.UTC(2028, 1, 27)]) {
+    const met = BOSSES.map((_, i) => enemyOf(BOSS, new Date(from + i * 86400000).toISOString().slice(0, 10)).id);
+    assert.deepEqual([...met].sort(), BOSSES.map(b => b.id).sort());
+  }
+  assert.equal(enemyOf(BOSS, '2026-01-04').id, 'count');
 });

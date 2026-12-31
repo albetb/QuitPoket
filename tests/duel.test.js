@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, powerTier, duelOf, cleanName, ownedIds, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
+import { deckPower, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE } from '../js/appsettings.js';
 
@@ -67,6 +67,9 @@ test('duel: the boss pays once a day after its first win', () => {
   assert.equal(rewardState(d, BOSS, '2026-12-22'), 'daily');
   assert.equal(winBattle(g, BOSS, '2026-12-22'), BATTLE_PACKS);
   assert.equal(winBattle(g, BOSS, '2026-12-22'), 0);
+  // The pack goes by the day, not by who the boss is: a new boss in the rotation neither gives it twice nor loses it.
+  assert.deepEqual([d.daily, d.won], ['2026-12-22', BATTLES]);
+  assert.ok(!JSON.stringify(d).match(/chimney|nicotine|ashtray|count/));
   assert.equal(rewardState(d, 3, '2026-12-22'), 'none');
   assert.equal(g.extra, 2 * BATTLE_PACKS);
 });
@@ -133,4 +136,23 @@ test('duel: a game from before the "Mano di 3" keeps the first 8 cards of its de
   const n = duelOf(old(0, [ten10]));
   assert.equal(n.redo, undefined);
   assert.equal(rewardState(n, 0, day), 'first');
+});
+
+test('duel: a deck takes an alternative card in the place of the normal one, never both', () => {
+  const g = { ...game(8), alt: { 1021: 1, 1007: 2 } };           // 21 only in the alternative version, 7 in both
+  assert.deepEqual(ownedIds(g), [1, 2, 3, 4, 5, 6, 7, 8, 1007, 1021]);
+  assert.equal(deckable(g), 9);
+  assert.ok(validDeck(g, [1, 2, 3, 4, 5, 6, 8, 1007]));
+  assert.ok(validDeck(g, [1, 2, 3, 4, 5, 6, 1007, 1021]));       // without having the normal 21
+  assert.ok(!validDeck(g, [1, 2, 3, 4, 5, 6, 7, 1007]));         // the same card twice
+  assert.ok(!validDeck(g, [1, 2, 3, 4, 5, 6, 7, 1025]));         // not owned
+  assert.ok(!validDeck({ ...game(8) }, [1, 2, 3, 4, 5, 6, 8, 1007])); // a game from before: no alt
+  // The secret card is nicotine too: one of the three versions in a deck.
+  const s = { ...game(6), alt: { 1080: 1, 2080: 1 } };
+  s.coll[80] = 1; s.coll[7] = 1;
+  assert.equal(deckable(s), 8);
+  for (const id of [80, 1080, 2080]) assert.ok(validDeck(s, [1, 2, 3, 4, 5, 6, 7, id]), id);
+  for (const [a, b] of [[80, 2080], [1080, 2080], [80, 1080]]) assert.ok(!validDeck(s, [1, 2, 3, 4, 5, 6, a, b]), `${a} ${b}`);
+  assert.equal(saveDeck(g, null, [1, 2, 3, 4, 5, 6, 8, 1007]), 0);
+  assert.deepEqual(battleDeck(g), [1, 2, 3, 4, 5, 6, 8, 1007]);
 });

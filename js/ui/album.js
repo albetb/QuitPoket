@@ -1,12 +1,12 @@
 // Album: numbered grid of the collection, filters, card detail with flip, crafting with dust.
 import { state } from '../store.js';
 import { $, esc } from '../util.js';
-import { craftCost, ownedCount } from '../cards.js';
+import { craftCost, ownedCount, versionCount, copies, codeOf, inAlbum, ALT, SECRET } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
 import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
-import { cardHTML, missingHTML, ICONS, watchShine, fitBack } from './card.js';
-import { filterBar, showTiles } from './filters.js';
+import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML } from './card.js';
+import { filterBar, showTiles, filler } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
 import { deal, glowIn, liftHTML } from './reveal.js';
 import { still } from './drag.js';
@@ -14,22 +14,35 @@ import { rail } from './rail.js';
 import { turnShade, leave } from './flight.js';
 import { aimAll } from './sun.js';
 
-let catalog = [];
+// The catalogue is the album; the grid and the carousel show `list`: its cards and, beside each, its other versions that
+// you have (cards.js VERSIONS), which have no empty place and no part in the album's counters.
+let catalog = [], list = [];
 // The filters (filters.js): the tick keeps only the cards you have.
-let bar = null, open = null, gridKeys = [];
+let bar = null, open = null, gridKeys = [], cardsIn = null;
+const FIRST = 12;       // cards drawn at once when the tab opens: those on the screen
+const CLOSE = 27;       // of the others, those the browser lays out at once though off the screen, some 10 ms each on a phone: a row
+                        // at a frame; the ones further down cost almost nothing until they are scrolled to
+const FILL_AFTER = 260; // ms from the opening of the tab: its way in (main.js SLIDE), and a little more
 
 const pad3 = n => String(n).padStart(3, '0');
 
 /** Number of cards obtained and not yet looked at, for the tab badge. */
 export const newCount = () => Object.keys(state.game?.seen || {}).length;
 
-/** The cards the filters let through, in catalogue order (the grid and the detail carousel). */
-const visible = () => catalog.filter(c => bar.match(c, (state.game.coll[c.id] || 0) > 0));
+/** The cards the filters let through, in the grid's order (the grid and the detail carousel). */
+const visible = () => list.filter(c => bar.match(c));
 
 export function render() {
   const g = state.game; if (!g || !catalog.length) return;
   const own = ownedCount(g, catalog);
   $('alOwned').innerHTML = `${own}<small> / ${catalog.length}</small>`;
+  // The alternative cards, and the secret one: only how many you have, and only once there is one.
+  const more = [[ALT, 'album.alt'], [SECRET, 'album.secret']].map(([ver, key]) => ({ ver, key, n: versionCount(g, catalog, ver) })).filter(m => m.n);
+  $('alAlt').hidden = !more.length;
+  if (more.length) {
+    $('alAlt').innerHTML = more.map(({ ver, n }) => `<span>${miniHTML(ver)}<b>${n}</b></span>`).join('');
+    $('alAlt').setAttribute('aria-label', more.map(({ key, n }) => t(key, { n })).join(', '));
+  }
   $('alOwned').classList.toggle('full', own >= catalog.length);
   $('alBar').style.width = own / catalog.length * 100 + '%';
   $('alDust').lastChild.textContent = ' ' + g.dust;
@@ -38,12 +51,26 @@ export function render() {
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;
-  // One tile for every card of the catalogue, in its order, then the text for when no card passes the filters.
+  list = inAlbum(g, catalog);
+  bar.refresh(); // the numbers of a filter menu left open
+  // One tile for every card of the list, in its order, then the text for when no card passes the filters.
   // Rebuilding 111 cards costs a full style and layout pass: they are built once, then only the tiles that changed are
   // redone (a card seen in the detail loses its "new" badge: one tile, not the grid behind the carousel).
-  const keys = catalog.map(c => tileKey(g, c)), grid = $('agrid');
-  if (!gridKeys.length) grid.innerHTML = catalog.map(c => tileHTML(g, c)).join('') + `<p class="empty">${t('album.empty')}</p>`;
-  else keys.forEach((k, i) => { if (k !== gridKeys[i]) grid.children[i].outerHTML = tileHTML(g, catalog[i]); });
+  const keys = list.map(c => tileKey(g, c)), grid = $('agrid');
+  if (!gridKeys.length) {
+    // The first time only the cards on the screen, the others just after (filters.js filler).
+    grid.innerHTML = list.map((c, i) => tileHTML(g, c, i >= FIRST)).join('') + `<p class="empty">${t('album.empty')}</p>`;
+    if (list.length > FIRST) cardsIn.start(FILL_AFTER);
+  } else {
+    // A version found, or gone (another backup): its tile comes in, or out; the others stay.
+    const old = new Map(gridKeys.map((k, i) => [idOf(k), { k, tile: grid.children[i] }])), now = new Set(keys.map(idOf));
+    for (const [id, { tile }] of old) if (!now.has(id)) tile.remove();
+    keys.forEach((k, i) => {
+      const was = old.get(idOf(k));
+      if (!was) grid.children[i].insertAdjacentHTML('beforebegin', tileHTML(g, list[i]));
+      else if (was.k !== k) was.tile.outerHTML = tileHTML(g, list[i]);
+    });
+  }
   if (keys.join() !== gridKeys.join()) watchShine(grid);
   gridKeys = keys;
   filterGrid();
@@ -53,20 +80,21 @@ export function render() {
 /** Show only the tiles of the cards the filters let through: a filter hides and shows, it never rebuilds a card. */
 function filterGrid() {
   const grid = $('agrid'), on = new Set(visible());
-  showTiles(grid, [...grid.children].slice(0, catalog.length), (b, i) => on.has(catalog[i]));
+  showTiles(grid, [...grid.children].slice(0, list.length), (b, i) => on.has(list[i]));
   grid.lastElementChild.hidden = on.size > 0;
 }
 
 // A grid tile depends only on the card, on whether you have it and on whether it is new: its key says so.
 // The card is flat (front only, no 3D turn): a grid card never turns, and its back (the description) and the 3D
 // were laid out and painted for nothing at every opening of the tab.
-const tileKey = (g, c) => `${c.id}:${(g.coll[c.id] || 0) > 0 ? 1 : 0}:${g.seen && c.id in g.seen ? 1 : 0}`;
-function tileHTML(g, c) {
-  const n = g.coll[c.id] || 0;
-  const inner = n ? cardHTML(c, { mode: 'flat' }) : missingHTML(c);
-  const isNew = g.seen && c.id in g.seen;
-  return `<button class="tile" data-id="${c.id}" aria-label="${n ? esc(c.name) : t('album.missing', { num: pad3(c.id) })}">${isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${inner}</button>`;
+const tileKey = (g, c) => `${c.id}:${copies(g, c.id) > 0 ? 1 : 0}:${g.seen && c.id in g.seen ? 1 : 0}`;
+const idOf = k => k.split(':')[0];
+/** The tile of a card; `wait`: still without it, only its place (filler). */
+function tileHTML(g, c, wait = false) {
+  return `<button class="tile${wait ? ' wait' : ''}" data-id="${c.id}" aria-label="${copies(g, c.id) ? esc(cardName(c)) : t('album.missing', { num: pad3(c.id) })}">${wait ? '' : insideHTML(g, c)}</button>`;
 }
+const insideHTML = (g, c) => (g.seen && c.id in g.seen ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : '')
+  + (copies(g, c.id) ? cardHTML(c, { mode: 'flat' }) : missingHTML(c));
 
 // Card detail: a carousel over the cards the filters show (frozen while it is open), moved by hand (rail.js: your
 // cards are carried by the finger). The track is built once on opening with empty slides; only the slides near the
@@ -74,14 +102,15 @@ function tileHTML(g, c) {
 // re-render only redraws a drawn slide whose content changed, keeping its flip and the position, and never the card
 // being carried. sigs[k] is null for a slide not drawn yet.
 const NEAR = 3;
+const BACK_AFTER = 80; // ms after the other work of a card that has stopped in the middle, so as not to make one long block
 const OPENING = 380; // ms: the sheet's way in (base.css, 0.34 s), and a little more
 let deck = [], cur = -1, sigs = [], row = null;
 
-const slideSig = c => String(state.game.coll[c.id] || 0);
+const slideSig = c => String(copies(state.game, c.id));
 
 function slideHTML(c) {
   // Your card stands raised over its shadow; a card not found yet lies flat, as before.
-  return (state.game.coll[c.id] || 0)
+  return copies(state.game, c.id)
     ? `<span class="cv-shade" aria-hidden="true"></span>${cardHTML(c, { tag: 'button', attrs: `aria-label="${t('reveal.flip')}"` })}`
     : missingHTML(c, true);
 }
@@ -94,7 +123,14 @@ function buildTrack(i) {
   // Opening, only the card and its two neighbours (what is seen): the others near it once the sheet is up, so their
   // layout does not slow the opening; not while the row is moving (they are drawn as it reaches them).
   setCur(i, 1);
-  whenStill('fill', () => fill(cur, NEAR), OPENING);
+  // The way in starts with the first frame, some time after the tap on a slow phone: counted from the tap, the drawing
+  // of the other cards (and the saving of a new card as seen) fell in the middle of it.
+  requestAnimationFrame(() => setTimeout(() => {
+    if (!open) return;
+    whenStill('fill', () => fill(cur, NEAR), OPENING);
+    whenStill('seen', () => markSeen(open.id), OPENING);
+    whenStill('back', readyBack, OPENING + BACK_AFTER);
+  }));
 }
 
 /** Draw the slides not drawn yet within r of slide i. */
@@ -126,7 +162,12 @@ function setCur(i, near = NEAR) {
   renderCard();
   // Mark as seen once the carousel settles on it (markSeen saves and re-renders everything).
   whenStill('seen', () => markSeen(open.id), 300);
+  if (near > 1) whenStill('back', readyBack, 300 + BACK_AFTER);
 }
+
+/** Lay out the back of the card in the middle (album.css: until then it is not) before it is turned: done at the tap, it
+ *  held back the first frames of the turn. Tapped sooner than this, it is still done then. */
+const readyBack = () => fitBack($('cvBody').children[cur]?.querySelector('.tcard'));
 
 /**
  * The carried card may leave the sheet (#cardDlg.loose: no overflow), unless the sheet scrolls (uncut, it would jump
@@ -151,9 +192,10 @@ function renderCard() {
     const card = flipped && s[k].querySelector('.tcard');
     if (card) { fitBack(card); card.classList.add('flipped'); }
   });
-  const c = open, n = g.coll[c.id] || 0, cost = craftCost(c.rarity);
-  // The card's number in the whole collection, not its place among the filtered cards.
-  const pos = ` · ${catalog.indexOf(c) + 1}/${catalog.length}`;
+  const c = open, n = copies(g, c.id), cost = craftCost(c.rarity);
+  // The card's number in the whole collection, not its place among the filtered cards; another version is not one of
+  // the album's: only its own (75B).
+  const pos = ` · ${c.ver ? codeOf(c) : `${catalog.indexOf(c) + 1}/${catalog.length}`}`;
   $('cvHint').innerHTML = n
     ? `${n > 1 ? t('album.copies', { n }) + ' · ' : ''}${t('album.tapFlip')}${pos}`
     : t('album.notFound') + pos;
@@ -216,7 +258,9 @@ function forgeTap() {
 export function init(cat) {
   catalog = cat;
   $('alDust').innerHTML = ICONS.dust + '<span> 0</span>';
-  bar = filterBar($('fBar'), { tick: t('album.owned'), change: filterGrid });
+  bar = filterBar($('fBar'), { tick: t('album.owned'), cards: () => list, ticked: c => copies(state.game, c.id) > 0, change: () => { filterGrid(); cardsIn.now(); } });
+  cardsIn = filler($('agrid'), { make: b => insideHTML(state.game, list.find(c => c.id === +b.dataset.id)), done: () => watchShine($('agrid')), step: n => n < CLOSE ? 3 : 12 });
+  addEventListener('scroll', () => { if (cardsIn.due() && scrollY > 0) cardsIn.now(); }, { passive: true });
   const dlg = $('cardDlg');
   $('agrid').addEventListener('click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
@@ -229,7 +273,7 @@ export function init(cat) {
     row.go(i, false);
   });
   const track = $('cvBody');
-  row = rail(track, { carry: k => !!(deck[k] && state.game.coll[deck[k].id]), onChange: i => { if (open) setCur(i); },
+  row = rail(track, { carry: k => !!(deck[k] && copies(state.game, deck[k].id)), onChange: i => { if (open) setCur(i); },
     onHold: on => { if (on) fitSheet(); } });
   // The sheet is up: whether it scrolls (fitSheet); measured again after a resize.
   dlg.addEventListener('animationend', e => { if (e.target === dlg) fitSheet(); });

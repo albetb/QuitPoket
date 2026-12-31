@@ -7,6 +7,14 @@
 .album-head .num.full{color:var(--accent2)}
 .album-head .num small{font-size:16px;color:var(--mute);font-weight:800}
 .album-head .pk-bar{flex:1}
+/* how many alternative cards you have, once there is one: an Epic and a Legendary one, tiny, in their look, and the number;
+   then the secret one, the same way */
+.al-alt{flex:none;display:flex;gap:11px;font:900 17px/1 Nunito,sans-serif;margin-left:-4px}
+.al-alt>span{display:flex;align-items:center}
+.al-alt i{width:14px;height:19.6px;border:1.5px solid var(--hot,var(--rc));border-radius:3.5px;background:color-mix(in srgb,var(--rc) 42%,var(--card));box-shadow:0 0 5px color-mix(in srgb,var(--rc) 70%,transparent);rotate:-7deg}
+.al-alt i+i{margin-left:-6px;rotate:7deg;translate:0 1px}
+.al-alt b{margin-left:7px;font-weight:900;text-box:trim-both cap alphabetic}
+.al-alt .v-mirror{border:0;padding:2px;rotate:0deg;background:linear-gradient(#4550c0,#1a1f55) content-box,var(--frame);box-shadow:0 0 5px color-mix(in srgb,var(--mirror) 80%,transparent)}
 /* The dust: a violet pill in the banner, where the settings button is in the tracker (red at the limit). */
 .dust{position:relative;display:flex;align-items:center;gap:5px;height:40px;padding:0 14px 0 11px;border-radius:99px;font:900 18px Nunito,sans-serif;color:#fff;background:var(--dust);box-shadow:0 4px 12px color-mix(in srgb,var(--dust) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.3);text-shadow:0 1px 1px rgba(0,0,0,.18)}
 .dust::after{content:"";position:absolute;inset:-3px 0}
@@ -43,7 +51,10 @@
 .fic{flex:none;width:20px;height:20px;display:grid;place-items:center}
 .fic>svg{width:20px;height:20px}
 .fmi[aria-checked=true]{background:color-mix(in srgb,var(--accent) 14%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent)}
-.fnm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* how many cards (filters.js): quiet, in a column on the right; a choice with none is faded, still to be chosen */
+.fcn{flex:none;min-width:3ch;margin-left:3px;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute)}
+.fmi.none>*{opacity:.4}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
 .agrid .empty{grid-column:1/-1;text-align:center;color:var(--mute);font-weight:700;padding:30px 0}
 .miss{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);display:grid;place-items:center;color:var(--mute);container-type:inline-size}
@@ -53,6 +64,9 @@
 /* After a filter (showTiles() in ui/filters.js): the cards on the screen drawn at once, the others a few at a time.
    No scroll anchoring: showTiles() counts on the scroll staying where it is. */
 :is(.agrid,.dkgrid){overflow-anchor:none}
+/* a tile whose card is still to come (filters.js filler): its room only */
+:is(.agrid,.dkgrid)>.tile.wait{aspect-ratio:5/7}
+:is(.agrid,.dkgrid)>.tile.wait>*{display:none}
 :is(.agrid,.dkgrid)>.tile.now>:is(.tcard,.miss){content-visibility:visible}
 :is(.agrid,.dkgrid)>.tile.late>:is(.tcard,.miss){content-visibility:hidden}
 /* Off-screen grid cards skip style, layout and paint (111 cards made every opening of a sheet slow).
@@ -73,7 +87,7 @@
 .cv-slide.cur{transform:none;opacity:1}
 .cv-slide.held{position:relative;z-index:2}
 /* Your card in the middle moves with the finger in every direction (rail.js): the sheet scrolls from elsewhere. */
-.cv-slide.cur:has(.cv-shade) .tcard{touch-action:none}
+.cv-slide.cur .tcard{touch-action:none}
 /* a card carried (rail.js onHold): the sheet does not cut it, it goes over the sheet's edge and the backdrop */
 #cardDlg.loose{overflow:visible}
 .cv-slide.held .tcard{outline:none}
@@ -82,6 +96,9 @@
 .cv-slide.held .tcard{will-change:transform}.cv-slide.held .cv-shade{will-change:transform,opacity}
 .cv-slide>*{grid-area:1/1}
 .cv-slide .tcard{--w:100%}
+/* The back is laid out only when it is first turned (fitBack() in card.js marks it before measuring): at the opening,
+   three long texts nobody sees took a part of the layout. */
+.cv-slide .info>.c-in:not([data-fit]){content-visibility:hidden}
 /* your card stands raised over its own shadow (no drop shadow of its own); carried, the shadow falls further */
 .cv-slide .tcard:not(.r-4) :is(.front,.info){box-shadow:none}
 .cv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(9px);--z:150;pointer-events:none}

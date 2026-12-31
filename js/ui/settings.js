@@ -3,6 +3,7 @@
 import { state, exportJSON, importJSON, wipe } from '../store.js';
 import { $, key } from '../util.js';
 import { saveCfg, update } from '../actions.js';
+import { cleanAlt } from '../cards.js';
 import { t, lang, LANGS, saveLang } from '../i18n.js';
 import { MAX_BASE, MAX_PER_PACK } from '../appsettings.js';
 
@@ -74,7 +75,8 @@ async function appVersion() {
   } catch (e) { return ''; }
 }
 
-export function init({ onFirstSave }) {
+/** catalog(): the cards, once they are loaded (an empty list before). */
+export function init({ onFirstSave, catalog }) {
   const dlg = $('setDlg');
   $('openSet').addEventListener('click', () => open());
   $('cancelSet').addEventListener('click', () => dlg.close());
@@ -166,6 +168,7 @@ export function init({ onFirstSave }) {
     if (!confirm(t('settings.importAsk'))) return;
     try {
       const prefs = importJSON(await f.text());
+      if (state.game) cleanAlt(state.game, catalog()); // the versions that no card has
       update();
       if (prefs.theme) applyTheme(prefs.theme);
       if (prefs.accent) applyAccent(prefs.accent);

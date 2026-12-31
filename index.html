@@ -121,6 +121,7 @@
 <link rel="modulepreload" href="js/stats.js">
 <link rel="modulepreload" href="js/packs.js">
 <link rel="modulepreload" href="js/cards.js">
+<link rel="modulepreload" href="js/secret.js">
 <link rel="modulepreload" href="js/weekly.js">
 <link rel="modulepreload" href="js/holidays.js">
 <link rel="modulepreload" href="js/events.js">
@@ -133,6 +134,7 @@
 <link rel="modulepreload" href="js/ui/tracker.js">
 <link rel="modulepreload" href="js/ui/packs.js">
 <link rel="modulepreload" href="js/ui/roll.js">
+<link rel="modulepreload" href="js/ui/days.js">
 <link rel="modulepreload" href="js/ui/album.js">
 <link rel="modulepreload" href="js/ui/filters.js">
 <link rel="modulepreload" href="js/ui/card.js">
@@ -146,7 +148,9 @@
 <link rel="modulepreload" href="js/ui/duel.js">
 <link rel="modulepreload" href="js/ui/fight.js">
 <link rel="modulepreload" href="js/ui/flight.js">
+<link rel="modulepreload" href="js/ui/foes.js">
 <link rel="modulepreload" href="js/ui/burst.js">
+<link rel="modulepreload" href="js/ui/volley.js">
 <link rel="modulepreload" href="js/ui/paint.js">
 <link rel="modulepreload" href="js/ui/hand.js">
 <link rel="modulepreload" href="js/ui/pile.js">
@@ -219,6 +223,7 @@
    </div>
    <div class="pk-bar"><i id="pkBar"></i></div>
   </section>
+  <div class="pk-all" id="pkAll" hidden></div>
   <div class="stage" id="stage"></div>
  </main>
 </div>
@@ -228,6 +233,7 @@
  <main class="wrap">
   <section class="album-head soft">
    <div class="num" id="alOwned">0</div>
+   <div class="al-alt" id="alAlt" role="img" hidden></div>
    <div class="pk-bar"><i id="alBar"></i></div>
   </section>
   <div class="fbar" id="fBar"></div>
@@ -252,10 +258,19 @@
 <dialog id="dayDlg">
  <div class="sheet">
   <div class="grab"></div>
-  <h3 id="detTitle" tabindex="-1" autofocus></h3>
-  <div class="meta" id="detMeta"></div>
-  <div class="note" id="detNote" hidden></div>
-  <ul class="times" id="times"></ul>
+  <!-- The shown day and, out of sight at its sides, the days before and after (ui/days.js). -->
+  <div class="days">
+   <div class="dview" id="dayView">
+    <div class="dtrack" id="dayTrack">
+     <div class="dslide mid"><h3 id="detTitle" tabindex="-1" autofocus></h3><div class="meta" id="detMeta"></div><div class="note" id="detNote" hidden></div><ul class="times" id="times"></ul></div>
+     <div class="dslide prev" inert aria-hidden="true"><h3></h3><div class="meta"></div><div class="note" hidden></div><ul class="times"></ul></div>
+     <div class="dslide next" inert aria-hidden="true"><h3></h3><div class="meta"></div><div class="note" hidden></div><ul class="times"></ul></div>
+    </div>
+   </div>
+   <button class="darrow dprev" id="prevDay" data-i18n-attr="aria-label:day.prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button class="darrow dnext" id="nextDay" data-i18n-attr="aria-label:day.next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="vh" id="dayLive" aria-live="polite"></div>
   <div class="f"><input type="time" id="addTime" data-i18n-attr="aria-label:day.time"><button class="btn pri" id="addBtn" data-i18n="day.add"></button></div>
   <button class="btn ghost" id="closeDay" data-i18n="common.close"></button>
  </div>

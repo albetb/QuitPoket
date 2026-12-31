@@ -52,6 +52,8 @@ export default {
   'day.today': 'Today',
   'day.count': { one: '{n} cigarette · {money}', other: '{n} cigarettes · {money}' },
   'day.noteBefore': 'This day is before the start date, so it isn’t counted.',
+  'day.prev': 'Previous day',
+  'day.next': 'Next day',
   'day.time': 'Time',
   'day.add': 'Add',
   'day.future': 'You can’t add a time in the future',
@@ -149,10 +151,13 @@ export default {
   'album.filterStat': 'Filter by stat',
   'album.owned': 'Owned',
   'filter.rarity': 'Rarity',
+  'filter.count': { one: '{name}, {n} card', other: '{name}, {n} cards' },
   'filter.stat': 'Effects',
   'album.missing': 'Card {num} missing',
   'album.empty': 'No cards match these filters',
   'album.copies': 'You have {n}',
+  'album.alt': { one: 'One alternative card', other: '{n} alternative cards' },
+  'album.secret': { one: 'One secret card', other: '{n} secret cards' },
   'album.tapFlip': 'Tap the card to flip it',
   'album.notFound': 'Not found yet',
   'album.info': 'Stats and sources',
@@ -174,6 +179,9 @@ export default {
   'rarity.r3': 'Rare',
   'rarity.r4': 'Epic',
   'rarity.r5': 'Legendary',
+  // The name of a card in another version (js/ui/card.js LOOKS).
+  'look.neon': 'Neon {rarity}',
+  'look.mirror': 'Secret {rarity}',
   'stat.cancer': 'Cancer',
   'stat.lungs': 'Lungs',
   'stat.heart': 'Heart',
@@ -234,6 +242,14 @@ export default {
   'source.iarc': 'IARC, classifications',
   'source.clp': 'ECHA, CLP Annex VI',
   'source.pubchem': 'PubChem, structure',
+  'source.mirror': 'Moldoveanu 2022, the two forms of nicotine',
+
+  // ---- Secret card (js/secret.js): the texts of card 80R ----
+  'secret.80.name': '(R)-Nicotine',
+  'secret.80.full': '3-[(2R)-1-methylpyrrolidin-2-yl]pyridine',
+  'secret.80.desc': 'Nicotine in the mirror: the same atoms, but arranged the other way round, like your right and left hands. In tobacco leaves it’s less than 1% of the nicotine; in smoke it reaches 3%.',
+  'secret.80.where': 'It’s about half of the synthetic nicotine in some e-cigarettes.',
+  'secret.80.note': 'Almost all the nicotine in tobacco is in the S form. This one, the R form, binds to the brain’s receptors about ten times less, but that doesn’t make it harmless: its statistics are those of nicotine. The drawing is nicotine’s, turned over as in a mirror.',
 
   // ---- Challenge: tab, decks, battles ----
   'tab.duel': 'Battle',
@@ -442,6 +458,9 @@ export default {
   'enemy.ashtray': 'Lord Ashtray',
   'enemy.ashtray.family': 'The heaviest of them all',
   'enemy.ashtray.short': 'Lord',
+  'enemy.count': 'Count of Monte Cigristo',
+  'enemy.count.family': 'His revenge takes its time',
+  'enemy.count.short': 'Count',
 
   // ---- Settings ----
   'settings.title': 'Settings',

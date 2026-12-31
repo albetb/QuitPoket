@@ -15,17 +15,20 @@ export const WELCOME_TOP_AT = 5;  // this pack opened holds a Legendary card in 
 export const OPEN_MANY = 10;        // with at least this many packs to open, one button opens this many in a row
 
 // ---- Cards and dust (cards.js) ----
-// Pull rates per card slot, one slot per card in a pack: [rarity index, probability], the rest goes to `def`.
-// Rarity index: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary.
+// Pull rates per card slot, one slot per card in a pack: [rarity index, probability, version], the rest goes to `def`.
+// Rarity index: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary. Version: none = the normal card, 1 = the alternative
+// one, 2 = the secret one (cards.js VERSIONS), each with a chance of its own.
 export const SLOTS = [
   { def: 0, odds: [] },
   { def: 0, odds: [] },
   { def: 0, odds: [] },
-  { def: 1, odds: [[4, 0.002], [3, 0.01], [2, 0.05]] },
-  { def: 2, odds: [[4, 0.01], [3, 0.10]] },
+  { def: 1, odds: [[4, 0.002], [3, 0.01], [2, 0.05], [4, 0.0002, 1], [3, 0.002, 1], [4, 0.0001, 2]] },
+  { def: 2, odds: [[4, 0.01], [3, 0.10], [4, 0.002, 1], [3, 0.02, 1], [4, 0.001, 2]] },
 ];
 export const PITY = 100;            // the PITY-th pack in a row without a Legendary card has one
 export const DUST = [1, 4, 16, 64, 256]; // dust from one duplicate, per rarity
+export const ALT_DUST = 2;          // a duplicate of an alternative card gives this many times as much
+export const SECRET_DUST = 2;       // ...and of the secret card
 export const CRAFT_DUPES = 10;      // a missing card costs the dust of this many duplicates of its rarity
 export const LEGEND_CRAFT_DUPES = 5; // ...a Legendary one only this many
 export const NEW_RESET_HOUR = 6;    // at this hour every card obtained before it loses the "new" marker
@@ -60,7 +63,7 @@ export const DECK_SIZE = 8;         // cards in a deck, the player's and every e
 export const MAX_DECKS = 4;         // decks the player can save
 // A deck's power (the sum of its cards' statistics) takes a rarity's colour: from this power on, the next one up.
 // Just under the power of a deck of 8 made all of that rarity (Uncommon 17, Rare 31), then halfway from Rare to Epic
-// (58); the last for the bosses (63-65); the strongest deck is 83. They were 24/40/60/80 with statistics up to 6: on
+// (58); the last for the bosses (62-65); the strongest deck is 83. They were 24/40/60/80 with statistics up to 6: on
 // random decks these, one every 15, give the same colour 93% of the times.
 export const POWER_TIERS = [15, 30, 45, 60];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)

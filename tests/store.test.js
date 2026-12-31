@@ -24,3 +24,17 @@ test('backup: one made before the preferences, or with junk in them, gives none'
   assert.deepEqual(importJSON(JSON.stringify({ format: 'quitpoket-backup', smokes: [] })), { theme: undefined, lang: undefined, accent: undefined });
   assert.deepEqual(importJSON(JSON.stringify({ smokes: [], prefs: { theme: 3, lang: null, accent: {} } })), { theme: undefined, lang: undefined, accent: undefined });
 });
+
+test('backup: the alternative cards travel with it; one from before has none, a wrong count is dropped', () => {
+  const game = { v: 9, coll: { 21: 1 }, seen: {} };
+  const load = g => { importJSON(JSON.stringify({ format: 'quitpoket-backup', smokes: [], game: g })); return state.game; };
+  assert.deepEqual(load(game).alt, {});
+  assert.deepEqual(load(game).coll, { 21: 1 });
+  assert.deepEqual(load({ ...game, alt: { 1021: 2, 21: 1, 1025: -1, x: 3 } }).alt, { 1021: 2 });
+  importJSON(exportJSON());
+  assert.deepEqual(state.game.alt, { 1021: 2 });
+  assert.deepEqual(load({ ...game, alt: { 2080: 1, 1080: 1 } }).alt, { 1080: 1, 2080: 1 }); // the secret one too
+  importJSON(exportJSON());
+  assert.deepEqual(state.game.alt, { 1080: 1, 2080: 1 });
+  assert.equal(load(null), null);
+});
