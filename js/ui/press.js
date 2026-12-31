@@ -1,8 +1,9 @@
 // The one press effect of every button: pressed, it gets a little smaller and its shadow shorter; let go, it comes
 // back with a small bounce. A module and not :active: a very quick tap would not be seen (the press always plays to
 // its end here), iOS needs nothing more, and the rule is written once for any button, with whatever shadow it has.
-// Web Animations on `scale`, which adds to the element's own transform (and animations), and on its own shadow, on
-// the pressed button only. The pure parts are tested in Node (tests/press.test.js).
+// Web Animations on `scale`, which adds to the element's own transform (and animations), on the pressed button only. The
+// shadow is not animated: it changes at once, as the button starts to move. Animated, it was painted again at every frame
+// and took the scale with it on the main thread, which is busy just after a tap (a battle or a list that opens). The pure parts are tested in Node (tests/press.test.js).
 
 import { still, clamp, MOVE } from './drag.js';
 
@@ -38,22 +39,28 @@ export function shorter(shadow, k = PRESS.shadow) {
   }).join(',');
 }
 
+/** Give `el` a shadow of its own, or take it away (''), at once: also where the CSS would fade it (.fb, .dk). */
+function shade(el, shadow) {
+  const was = el.style.transition;
+  el.style.transition = 'none';
+  el.style.boxShadow = shadow;
+  getComputedStyle(el).boxShadow; // read, so that it is taken without the fade
+  el.style.transition = was;
+}
+
 export function initPress() {
   let held = null; // the button under the finger
   let last = null; // the one just let go, for the click near its edge
 
   function release() {
     if (!held) return;
-    const { el, anims, from } = held;
+    const { el, anim, from, shadow } = held;
     held = null;
     // Once it has gone all the way down (a quick tap), then back.
-    anims[0].finished.then(() => {
-      if (el.isConnected) {
-        el.animate([{ scale: from.scale, offset: 0 }], { duration: PRESS.back, easing: PRESS.spring });
-        if (from.boxShadow) el.animate([{ boxShadow: from.boxShadow, offset: 0 }], { duration: PRESS.back, easing: PRESS.easing });
-      }
-      for (const a of anims) a.cancel();
-    }, () => { /* gone with its button */ });
+    anim.finished.then(() => {
+      if (el.isConnected) el.animate([{ scale: from.scale, offset: 0 }], { duration: PRESS.back, easing: PRESS.spring });
+      anim.cancel();
+    }, () => { /* gone with its button */ }).then(() => { if (shadow) shade(el, ''); });
   }
 
   function press(e) {
@@ -66,13 +73,10 @@ export function initPress() {
     const el = btn.matches('.dk-pick') ? btn.parentElement : btn;
     const css = getComputedStyle(el), rect = el.getBoundingClientRect();
     const from = { scale: scaleFor(el.offsetWidth, el.offsetHeight) };
-    const opt = { duration: PRESS.ms, easing: PRESS.easing, fill: 'forwards' };
-    const anims = [el.animate({ scale: from.scale }, opt)];
-    if (css.boxShadow !== 'none') {
-      from.boxShadow = shorter(css.boxShadow);
-      anims.push(el.animate({ boxShadow: from.boxShadow }, opt));
-    }
-    held = { btn, el, anims, from, rect, id: e.pointerId, x: e.clientX, y: e.clientY };
+    const shadow = css.boxShadow !== 'none' && !el.style.boxShadow;
+    if (shadow) shade(el, shorter(css.boxShadow));
+    const anim = el.animate({ scale: from.scale }, { duration: PRESS.ms, easing: PRESS.easing, fill: 'forwards' });
+    held = { btn, el, anim, from, shadow, rect, id: e.pointerId, x: e.clientX, y: e.clientY };
   }
 
   addEventListener('pointerdown', press, { capture: true, passive: true });

@@ -33,7 +33,7 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 
 - **Nella Sfida** non c'è una sezione a parte: ogni mazzo mostra i suoi tre posti, con i simboli dei catalizzatori scelti.
 - **Nell'editor del mazzo**, sotto il nome, ci sono i tre posti, con il simbolo a sinistra e il nome a destra. Toccandone uno si apre la lista.
-- **La lista** ha i 15 in file da 3, dal meno caro al più caro (simbolo, nome e "Nel mazzo", "Tuo" o il prezzo). Non si dice quali sono effetti e quali regole. Toccandone uno, un riquadro fisso in basso dice cosa fa (su due righe: se non ci sta, la scritta si stringe) e ha un pulsante solo: prezzo, "Usa" o "Togli". Sui telefoni piccoli scorre solo la griglia. Si chiude con la X in alto, a destra della polvere, o trascinandola giù.
+- **La lista** ha i 15 uno per riga, prima quelli comprati e poi gli altri, ogni gruppo dal meno caro al più caro (uno appena comprato sale alla prossima apertura, così non scappa da sotto il dito): simbolo, nome, cosa fa (su due righe: se non ci sta, la scritta si stringe) e un pulsante solo: prezzo, "Usa" o "Togli". Quelli nel mazzo hanno il bordo d'accento, quelli da comprare il simbolo grigio. Così si leggono tutti gli effetti insieme (dal 31/12/2026; prima erano in file da 3 con un riquadro in basso per quello scelto). Non si dice quali sono effetti e quali regole. Scorre solo la lista. Si chiude con la X in alto, a destra della polvere, o trascinandola giù.
 - **L'acquisto chiede conferma** (cosa fa, Hai, Costa, Ti resta), come quando si crea una carta.
 - **Un catalizzatore si compra una volta** e si può usare in più mazzi insieme.
 - **Ogni espansione ha i suoi catalizzatori**, che si comprano solo con la polvere di quell'espansione (`dustIn`, `addDust` in `js/cards.js`). In questa lista il numero in alto è la polvere della prima collezione.
@@ -49,10 +49,10 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 |---|---|---|---|
 | **Emivita** / Half-life / Semivida | La partita dura 12 turni. | 100 | facile |
 | **Equilibrio** / Equilibrium / Equilibrio | Le parità le vince chi difende. | 150 | facile |
-| **Respiro** / Breath / Respiro | Si attacca un turno a testa. | 150 | facile |
+| **Respiro** / Breath / Respiro | Si attacca un turno a testa. | 100 | facile |
 | **Saturazione** / Saturation / Saturación | Il Cancro vale al massimo 4. | 150 | facile |
 | **Assuefazione** / Tolerance / Tolerancia | Non si attacca con la stessa statistica più di 2 volte. | 200 | media |
-| **Ormesi** / Hormesis / Hormesis | Un 1 batte un 5. | 200 | media |
+| **Ormesi** / Hormesis / Hormesis | Un 1 batte un 5. | 150 | media |
 
 **Servono, se valgono anche per l'altro?** Sì, ma in modo diverso dagli effetti. Tra due mazzi uguali si resta al 50%. Il vantaggio nasce dal mazzo: tu la conosci e ci costruisci sopra, l'altro la subisce.
 
@@ -84,17 +84,17 @@ Vittorie: un solo effetto contro nessun effetto, con due giocatori che ragionano
 
 | Nome (it / en / es) | Testo nell'app | Vittorie | Prezzo | Da capire |
 |---|---|---|---|---|
-| **Inalazione** / Inhalation / Inhalación | In difesa, i tuoi Polmoni valgono +1. | 55% | 100 | facile |
+| **Inalazione** / Inhalation / Inhalación | In difesa, i tuoi Polmoni valgono +1. | 55% | 50 | facile |
 | **Combustione** / Combustion / Combustión | Le tue carte hanno +1 nei primi 5 turni. | 57% | 50 | facile |
 | **Bioaccumulo** / Bioaccumulation / Bioacumulación | Le tue carte hanno +1 negli ultimi 5 turni. | 59% | 100 | facile |
 | **Filtro** / Filter / Filtro | In difesa, il Cancro di chi ti attacca vale 1 in meno. | 57% | 150 | facile |
-| **Dose soglia** / Threshold dose / Dosis umbral | In attacco, il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 53% | 150 | facile |
-| **Reazione a catena** / Chain reaction / Reacción en cadena | Dopo 2 turni vinti di fila, le tue carte hanno +1 finché vinci. | 56% | 200 | media |
+| **Dose soglia** / Threshold dose / Dosis umbral | In attacco, il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 53% | 100 | facile |
+| **Reazione a catena** / Chain reaction / Reacción en cadena | Dopo 2 turni vinti di fila, le tue carte hanno +1 finché vinci. | 56% | 150 | media |
 | **Latenza** / Latency / Latencia | Con Cancro, un punto in meno è un pareggio. | 56% | 150 | media |
 | **Miscela** / Blend / Mezcla | La prima volta che attacchi con una statistica, +1. | 58% | 200 | media |
 | **Residuo** / Residue / Residuo | Il primo piatto che perdi ti ridà la tua carta. | 59% | 200 | media |
 
-Totale con le 6 regole: **2.250** polvere (1.300 gli effetti, 950 le regole). Nessuno costa più di 200 (deciso il 31/12). Il primo quasi regalato, i più complicati costano di più. Il prezzo segue la difficoltà, non la forza.
+Totale con le 6 regole: **2.000** polvere (1.150 gli effetti, 850 le regole; prima 2.250: scontati di 50 Inalazione, Dose soglia, Respiro, Reazione a catena e Ormesi, per averli prima). Nessuno costa più di 200 (deciso il 31/12). Il primo quasi regalato, i più complicati costano di più. Il prezzo segue la difficoltà, non la forza.
 
 **Valori esatti**
 - "+1" vale per tutte le statistiche sopra 0, in attacco e in difesa. Mai oltre 5, mai sotto 0.

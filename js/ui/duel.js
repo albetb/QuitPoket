@@ -40,7 +40,7 @@ const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
 /** Eight symbols (a diamond; a star for the Epic and the Legendary) in the colours of the deck's rarities, rarest first (four a row). */
 const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
-  .map(c => rarGem(c.rarity, c.ver)).join('');
+  .map(c => rarGem(c.rarity)).join('');
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
  *  deck editor, larger; three digits

@@ -588,8 +588,6 @@ export default {
   // ---- Sus pantallas (js/ui/catalysts.js) ----
   'cats.title': 'Catalizadores',
   'cats.add': 'Añadir',
-  'cats.inDeck': 'En el mazo',
-  'cats.owned': 'Tuyo',
   'cats.use': 'Usar',
   'cats.remove': 'Quitar',
   'cats.full': 'Ya hay {n} en el mazo',

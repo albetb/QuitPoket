@@ -280,10 +280,25 @@ export const SCENES = [
       // The first battle, the easiest: won in few turns.
       await attack(app, { battle: 0 });
       await app.fast(true);
+      // Made fast, a tap can fall while something is still moving, and be lost: again, until the turn goes on.
+      const act = async p => {
+        for (let i = 0; i < 4; i++) {
+          await app.tap(p);
+          for (const end = Date.now() + 2500; Date.now() < end; await app.wait(50)) if (await app.run(() => !!document.querySelector('.ft-tap'))) return;
+        }
+        throw new Error('il turno non è finito');
+      };
+      // The card of the hand that wins, else one that ties, else the first.
+      const best = () => {
+        const v = c => c.querySelector('.hd-val').classList, all = [...document.querySelectorAll('.hd-c')];
+        const r = (all.find(c => !v(c).contains('lose') && !v(c).contains('tie')) || all.find(c => v(c).contains('tie')) || all[0]).getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height * .35 };
+      };
       for (let turn = 0; turn < 30; turn++) {
-        if (await app.run(() => !!document.getElementById('ftPile'))) { await pileUp(app); await app.tap(await pileStat(app, 'high')); }
-        else { await handUp(app); await app.tap('.hd-c:nth-child(1)'); }
-        await nextTap(app);
+        // Its attack or its defence: a hand on its way out still shows its values.
+        await app.until(() => document.getElementById('ftPile') || (document.querySelector('.hd-val:not([hidden])') && !document.querySelector('.hd.mv') && document.querySelector('.hd-c').getBoundingClientRect().bottom < innerHeight), 'il turno non è iniziato');
+        if (await app.run(() => !!document.getElementById('ftPile'))) { await pileUp(app); await act(await pileStat(app, 'high')); }
+        else { await handUp(app); await act(await app.run(best)); }
         // Its last card, still on the field, is lost: the end comes at the next tap.
         if (await app.run(() => document.getElementById('ftE').textContent === '1' && !!document.querySelector('#ftMe.win'))) { await app.wait(300); await app.fast(false); return app.wait(500); }
         await app.tap(MID);

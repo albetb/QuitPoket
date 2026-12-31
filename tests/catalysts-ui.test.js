@@ -1,7 +1,7 @@
 // The screens of the catalysts (js/ui/catalysts.js): the symbols and what the button of the list does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SYMBOLS, actionFor, firstPick, changeHTML, listHTML } from '../js/ui/catalysts.js';
+import { SYMBOLS, actionFor, firstPick, inOrder, changeHTML, listHTML } from '../js/ui/catalysts.js';
 import { CATALYSTS, catalystOf, catalystText } from '../js/catalysts.js';
 import { CATALYST_SLOTS } from '../js/appsettings.js';
 
@@ -31,6 +31,12 @@ test('catalysts on screen: the list opens on the place tapped, then on one bough
   assert.equal(firstPick(undefined, [a], [a]), b);
   const all = CATALYSTS.map(x => x.id);
   assert.equal(firstPick(undefined, all, all), a);
+});
+
+test('catalysts on screen: those bought come first, each group by price', () => {
+  const all = CATALYSTS.map(x => x.id), ids = owned => inOrder(owned).map(x => x.id);
+  assert.deepEqual(ids([]), all);
+  assert.deepEqual(ids([d, b]), [b, d, ...all.filter(id => id !== b && id !== d)]);
 });
 
 test('catalysts on screen: an arrow only beside a value that changed', () => {

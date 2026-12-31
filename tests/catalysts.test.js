@@ -32,11 +32,11 @@ test('catalysts: 15, with ids and numbers of their own, a price and texts', () =
   assert.deepEqual([...CATALYSTS].sort((a, b) => a.n - b.n).map(c => [c.n, c.id]), ['inalazione', 'combustione', 'bioaccumulo', 'filtro', 'soglia', 'latenza', 'reazione', 'miscela', 'residuo',
     'emivita', 'equilibrio', 'respiro', 'saturazione', 'assuefazione', 'ormesi'].map((id, i) => [i + 1, id]));
   // In the list they go by price.
-  assert.equal(CATALYSTS[0].id, 'combustione');
+  assert.equal(CATALYSTS[0].price, 50);
   assert.ok(CATALYSTS.every((c, i) => !i || c.price >= CATALYSTS[i - 1].price));
   assert.deepEqual(Object.keys(CATALYST_PRICES).sort(), CATALYSTS.map(c => c.id).sort());
-  assert.equal(CATALYSTS.filter(c => !c.rule).reduce((s, c) => s + c.price, 0), 1300);
-  assert.equal(CATALYSTS.filter(c => c.rule).reduce((s, c) => s + c.price, 0), 950);
+  assert.equal(CATALYSTS.filter(c => !c.rule).reduce((s, c) => s + c.price, 0), 1150);
+  assert.equal(CATALYSTS.filter(c => c.rule).reduce((s, c) => s + c.price, 0), 850);
   for (const c of CATALYSTS) {
     assert.equal(catalystNo(c.n), c);
     assert.equal(c.set, 1);

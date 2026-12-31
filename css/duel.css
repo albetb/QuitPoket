@@ -176,24 +176,16 @@
 .ct-dust svg{width:19px;height:19px}
 #catX{width:40px;height:40px}
 #catX svg{width:20px;height:20px}
-.cg{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 -16px;padding:12px 16px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.cg{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;list-style:none;display:flex;flex-direction:column;gap:8px;margin:0 -16px;padding:12px 16px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .cg::-webkit-scrollbar{display:none}
-.cg-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 3px 7px;border-radius:16px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink);font:800 12.5px/1.1 Nunito,sans-serif;letter-spacing:-.2px}
-.cg-t .nm{display:block;max-width:100%;height:16px;line-height:16px;white-space:nowrap;overflow:hidden}
-.cg-t .nm.two{height:auto;line-height:1.05;white-space:normal}
+/* one for each row: symbol, name and what it does, its button */
+.cg-t{flex:none;display:flex;align-items:center;gap:12px;min-height:78px;padding:8px 12px 8px 14px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .cg-t.buy .ct-i{background:var(--line);color:var(--mute)}
 .cg-t.on{background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--accent)}
-/* the one selected, whose words are in the panel */
-.cg-t[aria-pressed=true]{outline:3px solid var(--dust);outline-offset:0}
-.cg-p{display:inline-flex;align-items:center;gap:2px;height:14px;font-size:12px;font-weight:900;color:var(--dust)}
-.cg-p svg{width:12px;height:12px}
-.cg-p.ok{color:var(--accent2)}
-.cg-d{flex:none;display:flex;align-items:center;gap:12px;min-height:78px;padding:8px 12px 8px 14px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .ct-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
 .ct-t b{font-weight:900;font-size:16px;line-height:1.2}
 .ct-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
-#catText{text-wrap:balance}
-#catIcon{flex:none}
+.cg .ct-t small{text-wrap:balance}
 .cg-b{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cg-b .btn{width:100%;min-height:44px;padding:0 6px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .cg-b .btn.forge{color:var(--dust)}
@@ -206,7 +198,7 @@
 #catBuyI .ct-i{width:64px;height:64px;border-radius:19px;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
 #catBuyI svg{width:36px;height:36px}
 #catCost{margin-top:4px}
-@media (max-width:350px){.cg-t{font-size:11.5px}.cg-d{gap:8px;padding:8px 10px}.cg-b{width:76px}#catIcon .ct-i{width:30px;height:30px;border-radius:9px}.ct-head h3{font-size:22px}}
+@media (max-width:350px){.cg-t{gap:8px;padding:8px 10px}.cg-b{width:76px}.cg-t .ct-i{width:30px;height:30px;border-radius:9px}.ct-head h3{font-size:22px}}
 /* to read: symbol, name and what it does, one under the other */
 .ct-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .ct-list li{display:flex;align-items:center;gap:10px}

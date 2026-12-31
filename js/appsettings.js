@@ -26,13 +26,13 @@ export const SLOTS = [
   { def: 0, odds: [] },
   { def: 0, odds: [] },
   { def: 0, odds: [] },
-  { def: 1, odds: [[4, 0.00375], [3, 0.025], [2, 0.10], [4, 0.0025, 1], [3, 0.01, 1], [4, 0.0004, 2]] },
-  { def: 1, odds: [[4, 0.015], [3, 0.10], [2, 0.40], [4, 0.01, 1], [3, 0.04, 1], [4, 0.0016, 2]] },
+  { def: 1, odds: [[4, 0.004], [3, 0.025], [2, 0.10], [4, 0.0025, 1], [3, 0.01, 1], [4, 0.0005, 2]] },
+  { def: 1, odds: [[4, 0.016], [3, 0.10], [2, 0.40], [4, 0.01, 1], [3, 0.04, 1], [4, 0.002, 2]] },
 ];
 export const PITY = 100;            // the PITY-th pack in a row without a Legendary card has one
 export const DUST = [1, 4, 16, 64, 256]; // dust from one duplicate, per rarity
 export const ALT_DUST = 2;          // a duplicate of an alternative card gives this many times as much
-export const SECRET_DUST = 2;       // ...and of the secret card
+export const SECRET_DUST = 4;       // ...and of the secret card
 export const CRAFT_DUPES = 10;      // a missing card costs the dust of this many duplicates of its rarity
 export const LEGEND_CRAFT_DUPES = 5; // ...a Legendary one only this many
 
@@ -92,8 +92,8 @@ export const CATALYSTS_ON = true;
 export const CATALYST_SLOTS = 3;    // catalysts in a deck
 // What each costs, in the dust of its collection: by how hard it is to understand, not by how strong it is.
 export const CATALYST_PRICES = {
-  inalazione: 100, combustione: 50, bioaccumulo: 100, filtro: 150, soglia: 150, latenza: 150, reazione: 200, miscela: 200, residuo: 200,
-  emivita: 100, equilibrio: 150, respiro: 150, saturazione: 150, assuefazione: 200, ormesi: 200,
+  inalazione: 50, combustione: 50, bioaccumulo: 100, filtro: 150, soglia: 100, latenza: 150, reazione: 150, miscela: 200, residuo: 200,
+  emivita: 100, equilibrio: 150, respiro: 100, saturazione: 150, assuefazione: 200, ormesi: 150,
 };
 // Their numbers, tuned with tools/sim-catalysts.mjs (which has its own copy: a test compares the two). Changing one
 // changes the game between two phones: raise PROTO in pvp.js too.

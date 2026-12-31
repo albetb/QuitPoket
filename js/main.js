@@ -159,7 +159,7 @@ async function boot() {
   catch (e) { /* no cards: the tracker works anyway */ }
   packs.init(catalog, { goAlbum: () => { location.hash = '#collezione'; } });
   album.init(catalog);
-  odds.init();
+  odds.init(catalog);
   sheet.init();
   // Decks saved before the points of R6: cut down to size once, now that the cards' rarities are known (duel.js).
   // Only with the catalogue: without it no card has a rarity, and the decks would be marked as done for nothing.

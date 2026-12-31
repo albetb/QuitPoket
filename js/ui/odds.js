@@ -24,14 +24,14 @@ function ratesHTML() {
   return `<p>${t('rates.text', { n: CARDS_PER_PACK })}</p>${table(['rates.cards', 'rates.rarity', 'rates.chance'], rows, 'rates')}<p class="rates-pity">${t('rates.pity', { n: PITY })}</p>`;
 }
 
-function dustHTML() {
-  // An alternative card comes after its rarity: its duplicate gives more, and it is not for sale. So does the secret card,
-  // once found: before, only the pull rates say that there is something with three stars.
-  const rows = dustRows(state.game).map(([r, ver]) => `<tr><td>${named(r, ver)}</td><td>${dustOf({ rarity: r, ver })}</td><td>${ver ? '–' : craftCost(r)}</td></tr>`).join('');
+function dustHTML(catalog) {
+  // An alternative card comes after its rarity: its duplicate gives more, and it is not for sale. Then the secret card.
+  // Each only once found: before, only the pull rates say that they are there.
+  const rows = dustRows(state.game, catalog).map(([r, ver]) => `<tr><td>${named(r, ver)}</td><td>${dustOf({ rarity: r, ver })}</td><td>${ver ? '–' : craftCost(r)}</td></tr>`).join('');
   return `<p>${t('dust.text')}</p>${table(['dust.rarity', 'dust.dupe', 'dust.cost'], rows)}`;
 }
 
-export function init() {
+export function init(catalog) {
   $('openRates').addEventListener('click', () => {
     if (opening()) return; // never over a pack being opened
     $('ratesBody').innerHTML = ratesHTML();
@@ -41,7 +41,7 @@ export function init() {
   $('ratesOk').addEventListener('click', () => $('ratesDlg').close());
   // The dust, in the collection's box: a tap says what it is for.
   $('alDust').addEventListener('click', () => {
-    $('dustBody').innerHTML = dustHTML();
+    $('dustBody').innerHTML = dustHTML(catalog);
     $('dustDlg').showModal();
     $('dustDlg').scrollTop = 0;
   });

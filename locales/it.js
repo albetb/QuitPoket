@@ -588,8 +588,6 @@ export default {
   // ---- Le loro schermate (js/ui/catalysts.js) ----
   'cats.title': 'Catalizzatori',
   'cats.add': 'Aggiungi',
-  'cats.inDeck': 'Nel mazzo',
-  'cats.owned': 'Tuo',
   'cats.use': 'Usa',
   'cats.remove': 'Togli',
   'cats.full': 'Già {n} nel mazzo',

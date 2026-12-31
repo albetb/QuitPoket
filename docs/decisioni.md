@@ -240,11 +240,11 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 - 111 carte = le 111 sostanze della lista FDA HPHC (93 del 2012 + 18 di aprile 2026).
 - 5 carte per bustina. Pull rate per posizione:
   - carte 1–3: sempre Comune;
-  - carta 4: Rara 10% · Epica 2,5% · Epica neon 1% · Leggendaria 0,375% · Leggendaria neon 0,25% · segreta 0,04% · resto Non comune (85,835%);
-  - carta 5: Rara 40% · Epica 10% · Epica neon 4% · Leggendaria 1,5% · Leggendaria neon 1% · segreta 0,16% · resto Non comune (43,34%).
+  - carta 4: Rara 10% · Epica 2,5% · Epica neon 1% · Leggendaria 0,4% · Leggendaria neon 0,25% · segreta 0,05% · resto Non comune (85,8%);
+  - carta 5: Rara 40% · Epica 10% · Epica neon 4% · Leggendaria 1,6% · Leggendaria neon 1% · segreta 0,2% · resto Non comune (43,2%).
   La 4ª ha un quarto delle probabilità della 5ª (dal 31/12/2026; prima il resto della 5ª era Rara). L'Epica neon è scesa da 5% a 4% (e da 1,25% a 1%)
-  lo stesso giorno: la differenza è andata alla Non comune. Un'Epica o di meglio esce nel 20%
-  delle bustine, una Leggendaria di qualsiasi tipo circa ogni 30, senza contare le garanzie.
+  lo stesso giorno: la differenza è andata alla Non comune. Poi la Leggendaria è salita da 1,5% a 1,6% e la segreta da 0,16% a 0,2% (un quarto alla 4ª). Un'Epica o di meglio esce nel 20%
+  delle bustine, una Leggendaria di qualsiasi tipo circa ogni 29, senza contare le garanzie.
   Le carte si rivelano dalla meno rara alla più rara.
 - **Garanzie: prima si tira normalmente.** Se nella bustina è già uscita una carta della rarità garantita o migliore, in
   qualunque versione, resta quella; solo se non c'è, la 5ª carta diventa una carta di quella rarità, sempre normale.
@@ -267,12 +267,12 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
   carta e stesse statistiche, un altro aspetto. "Epica neon", "Leggendaria neon" (in inglese "Neon Epic", in spagnolo "Épica neón").
   - **Probabilità**: Epica neon 4% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª. Nella tabella delle probabilità hanno
     una riga a parte. Possono uscire dalla prima bustina.
-  - **Simbolo**: due simboli della rarità vicini (due stelle a 4 punte, due stelle), ovunque appaia la rarità; tra i rombi
-    dei mazzi due stelline nel posto di una.
+  - **Simbolo**: due simboli della rarità vicini (due stelle a 4 punte, due stelle), ovunque appaia la rarità. Tra i rombi
+    dei mazzi (Sfida) no: un simbolo solo, quello della rarità, perché in battaglia valgono come le normali (31/12/2026).
   - **Escono solo dalle bustine**: non si creano con la polvere. I doppioni si contano a parte e valgono il doppio (128 e 512).
   - **Non sbloccano** la carta normale (che si può ancora trovare o creare), ma si giocano anche senza averla.
   - **Non contano per l'album**: conto, barra e "N/111" sono solo delle normali. Nel riquadro in alto, solo se ne hai almeno
-    una, due carte piccolissime e quante ne hai di diverse, senza totale.
+    una, due carte piccolissime (chiare o scure come il tema) e quante ne hai di diverse, senza totale.
   - **Nessun posto vuoto**: quando ne trovi una compare nella griglia subito dopo la normale (anche se la normale manca) e
     risponde ai filtri come lei. Nel dettaglio, al posto di "N/111", ha la sua sigla: **75B**.
   - **In un mazzo una sola delle due versioni**: nell'editor toccare l'altra le scambia, anche a mazzo pieno. Per
@@ -282,12 +282,12 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 - **Carta segreta** (31/12/2026): una sola per set, un'altra versione della carta più importante. È la più rara e nasconde una
   curiosità scientifica vera. Nel set 1 è la **(R)-nicotina**, sigla **80R**: la nicotina allo specchio. "Leggendaria segreta"
   (in inglese "Secret Legendary", in spagnolo "Legendaria secreta").
-  - **Probabilità**: 0,16% alla 5ª carta e 0,04% alla 4ª: 1 bustina su 500.
+  - **Probabilità**: 0,2% alla 5ª carta e 0,05% alla 4ª: 1 bustina su 400.
   - **Nessun indizio prima di trovarla**: né posto vuoto, né contatore, né voce, né testo. L'unica eccezione è la sua riga
-    nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo.
-  - **Simbolo**: tre stelle vicine ovunque appaia la rarità; tra i rombi dei mazzi una sopra due, nel posto di una.
+    nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo; lo stesso le righe delle neon, ognuna quando ne hai una di quella rarità.
+  - **Simbolo**: tre stelle vicine ovunque appaia la rarità; tra i rombi dei mazzi una sola, come la normale.
   - Per il resto vale quello delle neon: stesse statistiche della normale, fuori dai conti dell'album, non si crea, non
-    sblocca la normale, in un mazzo una sola delle tre versioni, l'altro giocatore la vede. Un doppione vale 512, come una
+    sblocca la normale, in un mazzo una sola delle tre versioni, l'altro giocatore la vede. Un doppione vale 1024, il doppio di una
     Leggendaria neon (scelta nostra, `SECRET_DUST`).
   - **Contatore**: nel riquadro in alto, a destra delle neon e fatto allo stesso modo: una carta piccolissima e il numero.
   - È una Leggendaria: se esce quando scatta una garanzia resta lei, e fa ripartire il conto delle 100 bustine. In una bustina si
@@ -308,7 +308,7 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 - In futuro, con più collezioni, ogni riquadro si potrà premere per chiudere e aprire la sua collezione.
 - Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
-  la polvere di 5 doppioni (1280), la metà. Le carte neon non si creano; un loro doppione vale il doppio (128, 512). Neanche la segreta (512).
+  la polvere di 5 doppioni (1280), la metà. Le carte neon non si creano; un loro doppione vale il doppio (128, 512). Neanche la segreta (1024).
 
 ## Statistiche
 
@@ -374,9 +374,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
     [modalita-sfida.md](modalita-sfida.md).
 - **Catalizzatori (N3)**: fino a 3 per mazzo, comprati una volta con la polvere della loro collezione e usabili in più
   mazzi. Sono 15: 9 effetti solo per te e 6 regole che valgono per tutti e due. Nell'app non si dice quali sono regole e quali
-  effetti: basta la descrizione di cosa fanno. Il prezzo va da 50 (Combustione, la più utile a chi inizia) a 200. Uno 0 resta 0 e niente supera 5. Anche gli
-  avversari dalla 5ª battaglia ne hanno. Tra due telefoni, se uno dei due non ne ha si gioca senza. La lista è in
-  file da 3, l'acquisto chiede conferma e non si annulla. **Accesi dal 31/12/2026** con l'azzeramento (`CATALYSTS_ON` in `appsettings.js`). In battaglia il popup che li spiega non ha titolo: i tuoi hanno il colore d'accento e il simbolo a sinistra, i suoi il rosso e il simbolo a destra. Tutto in [catalizzatori.md](catalizzatori.md).
+  effetti: basta la descrizione di cosa fanno. Il prezzo va da 50 (Combustione e Inalazione, le più utili a chi inizia) a 200, 2.000 in tutto. Uno 0 resta 0 e niente supera 5. Anche gli
+  avversari dalla 5ª battaglia ne hanno. Tra due telefoni, se uno dei due non ne ha si gioca senza. La lista ne ha uno
+  per riga, con cosa fa e il suo pulsante; l'acquisto chiede conferma e non si annulla. **Accesi dal 31/12/2026** con l'azzeramento (`CATALYSTS_ON` in `appsettings.js`). In battaglia il popup che li spiega non ha titolo: i tuoi hanno il colore d'accento e il simbolo a sinistra, i suoi il rosso e il simbolo a destra. Tutto in [catalizzatori.md](catalizzatori.md).
 - **Statistiche cambiate dai catalizzatori, nella pila dell'attacco** (31/12/2026): il quadrato mostra il valore che conta. Tutta
   la barra ha l'altezza e il colore del nuovo valore (provate anche le sole stanghette in più di un altro colore: brutte da vedere). Nell'angolo un "+" verde o un "-" rosso per ogni punto. Sul campo lo stesso, su tutte e due le carte, ma solo
   per la statistica giocata; sotto c'è il valore e **una freccia per ogni punto** in più o in meno, coperta per metà
@@ -509,15 +509,17 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   prende una leggera tinta. Rara: in più un reticolo di esagoni nel riquadro. Epica: cornice olografica (viola e
   blu). Leggendaria: crema e oro nel tema chiaro, oro scuro nel tema scuro, la molecola su tutta la carta senza
   riquadro, cornice d'oro con rilievo, esagoni che sfumano verso il basso. Il colore della Leggendaria è l'oro arancio di sempre (#e0a92a).
-- **Carte alternative, stile neon** (`.v-neon` in `card.css`, scelto in `LOOKS` di `card.js`): un'insegna accesa al buio,
-  uguale nel tema chiaro e in quello scuro. Carta nera, la molecola e una linea dentro la cornice come tubi quasi bianchi, nella
+- **Carte alternative, stile neon** (`.v-neon` in `card.css`, scelto in `LOOKS` di `card.js`): un'insegna accesa.
+  **Nel tema scuro** carta nera, la molecola e una linea dentro la cornice come tubi quasi bianchi, nella
   luce del colore della rarità (viola o oro); la Leggendaria su un nero blu, non bruno, per staccare dalla sua versione
-  normale nel tema scuro. Tutto sta nello stesso posto della carta normale, statistiche comprese (icone bianche).
+  normale nel tema scuro. Tutto sta nello stesso posto della carta normale, statistiche comprese.
+  **Nel tema chiaro** (dal 31/12/2026; prima era nera anche lì) la stessa insegna di giorno: carta e cornice bianche, molecola e linea come tubi
+  nel colore pieno della rarità, con il loro alone. Scartata: tubi bianchi su fondo colorato (si leggeva peggio, soprattutto oro e metalli); confronto in `anteprime/N1-tema-chiaro.png`.
   Appena girata, la molecola **si accende come un tubo** (due lampi, poi fissa). Scartati: Negativo (carta del colore
   pieno, disegno bianco), Cristallo (sfaccettature), Iride (arcobaleno pastello: nel tema chiaro l'Epica si confondeva con la
   normale), Onice (nero e lamina: nel tema scuro la Leggendaria si confondeva con la normale). Le immagini sono in
   `anteprime/N1-stili.png`, gli stili pronti da rimettere in `anteprime/N1-stili-scartati/`.
-- **Carta segreta, stile specchio** (`.v-mirror` in `card.css`): l'unica con questo effetto, uguale nei due temi. Nel riquadro c'è
+- **Carta segreta, stile specchio** (`.v-mirror` in `card.css`): l'unica con questo effetto. Nel tema chiaro (dal 31/12/2026) è di madreperla, con la molecola indaco; in quello scuro: Nel riquadro c'è
   **solo la sua molecola**, bianca e al centro come in ogni carta: il disegno della nicotina, girato. Fondo blu notte, cornice
   iridescente, d'oro solo le tre stelle. Da dietro la molecola partono due onde di luce, una specchio dell'altra.
   Statistiche, nome e formula stanno dove sono su ogni carta.

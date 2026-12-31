@@ -588,8 +588,6 @@ export default {
   // ---- Their screens (js/ui/catalysts.js) ----
   'cats.title': 'Catalysts',
   'cats.add': 'Add',
-  'cats.inDeck': 'In deck',
-  'cats.owned': 'Yours',
   'cats.use': 'Use',
   'cats.remove': 'Remove',
   'cats.full': 'Already {n} in the deck',

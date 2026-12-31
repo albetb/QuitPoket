@@ -36,22 +36,18 @@ export const rarMark = (r, { ver = 0, cls = '', own = true } = {}) =>
   `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${(r === LEGEND ? star() : r === EPIC ? star4() : '<i></i>'.repeat(r + 1)).repeat(VERSIONS[ver].marks)}</span>`;
 
 /** One piece of the symbol: a diamond in the rarity's colour, or the star of the Epic or of the Legendary. For the
- *  filters and the deck's gems (one per card; a card in another version has its stars smaller, one over the other, in the
- *  room of one: .rgems; three are one over two). */
-export const rarGem = (r, ver = 0) => {
-  const one = r === LEGEND ? star : star4, n = VERSIONS[ver].marks;
-  return r < EPIC ? `<i class="rgem"${rc(r)}></i>` : n === 1 ? one(rc(r)) : `<span class="rgems n${n}"${rc(r)}>${one().repeat(n)}</span>`;
-};
+ *  filters and the deck's gems (one per card, the same in any version: in a battle they are worth the same). */
+export const rarGem = r => r < EPIC ? `<i class="rgem"${rc(r)}></i>` : (r === LEGEND ? star : star4)(rc(r));
 
 const pad3 = n => String(n).padStart(3, '0');
 
 /* ---- the look of the other versions ---- */
 // One for each version (cards.js VERSIONS), the only place that chooses it. id: its class on the card, whose style is in
-// card.css (.v-<id>), and its name, the text 'look.<id>' ("Epica <name>"). icons: the colour of the statistics' icons,
-// where the look is the same in both themes (without it, they follow the theme). Other looks tried for the alternative
-// cards, with their styles and names, ready to be put here instead: anteprime/N1-stili-scartati.
+// card.css (.v-<id>), and its name, the text 'look.<id>' ("Epica <name>"). Each has a light and a dark
+// drawing, as the theme is. Other looks tried for the alternative cards, with their styles and names, ready to be put here
+// instead: anteprime/N1-stili-scartati.
 // on: the rarities that have it. light: the colour of the light around it once turned (reveal.js), if not the rarity's.
-const LOOKS = [null, { id: 'neon', icons: '#fff', on: [EPIC, LEGEND] }, { id: 'mirror', icons: '#fff', on: [LEGEND], light: 'var(--mirror)' }];
+const LOOKS = [null, { id: 'neon', on: [EPIC, LEGEND] }, { id: 'mirror', on: [LEGEND], light: 'var(--mirror)' }];
 
 /** A card in version `ver` of each rarity that has it, tiny: only its colours (album.css, .al-alt). */
 export const miniHTML = ver => LOOKS[ver].on.map(r => `<i class="r-${r} v-${LOOKS[ver].id}"${rc(r)}></i>`).join('');
@@ -116,7 +112,6 @@ if (typeof document !== 'undefined') {
     + values.map(v => `.st-${id}.v${v}::before{-webkit-mask-image:${cut(id, v)};mask-image:${cut(id, v)}}`).join('')).join('')
     + paint('', '#2b1d12') + paint(':root[data-mode=dark] ', '#fff')
     + `@media (prefers-color-scheme:dark){${paint(':root:not([data-mode=light]) ', '#fff')}}`
-    + LOOKS.filter(l => l?.icons).map(l => paint(`:root .tcard.v-${l.id} `, l.icons)).join('') // dark, or lit, in both themes
     + values.map(v => `.st.v${v}::before{color:var(--lv${v});background-size:100% 100%,100% calc(${n(v * STEP - GAP)}% + 1px)}`).join('');
   // At the end of the body, not in the head: the stylesheets are in the body (index.html, after the start screen), and
   // these rules must come after card.css, whose `mask` and `background` shorthands would reset their images.

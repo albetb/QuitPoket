@@ -265,16 +265,16 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 | | Carte 1-3 | Carta 4 | Carta 5 | In media, 1 ogni |
 |---|---|---|---|---|
 | Comune | 100% | | | |
-| Non comune | | 85,835% | 43,34% | meno di 1 bustina |
+| Non comune | | 85,8% | 43,2% | meno di 1 bustina |
 | Rara | | 10% | 40% | 2 bustine |
 | Epica | | 2,5% | 10% | 8 |
 | Epica neon | | 1% | 4% | 20 |
-| Leggendaria | | 0,375% | 1,5% | 53 |
+| Leggendaria | | 0,4% | 1,6% | 50 |
 | Leggendaria neon | | 0,25% | 1% | 80 |
-| Segreta | | 0,04% | 0,16% | 500 |
+| Segreta | | 0,05% | 0,2% | 400 |
 
 - **La 4ª carta ha un quarto delle probabilità della 5ª**, per ogni rarità dalla Rara in su. Il resto è Non comune, in tutte e due le posizioni (oggi il resto della 5ª è Rara).
-- Un'Epica o di meglio, in qualsiasi versione, esce nel 20% delle bustine (prima 14%); una Leggendaria di qualsiasi tipo ogni 30 (oggi ogni 65, senza contare le garanzie).
+- Un'Epica o di meglio, in qualsiasi versione, esce nel 20% delle bustine (prima 14%); una Leggendaria di qualsiasi tipo ogni 29 (prima ogni 65, senza contare le garanzie).
 - Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`): controllare che mostri bene i decimali. Aggiornare i test e `docs/decisioni.md`, "Carte e rarità".
 
 ### ❌ R2. (annullato il 31/12) [S] Prezzi in polvere (26/12 12:16, rivisti il 31/12)
@@ -386,7 +386,7 @@ Simulazione rifatta il 31/12 con R1, R2 e R4. **Da rifare con i prezzi nuovi di 
 | 8 e 4 | 250 | 97 | 67 | 116 / 81 |
 
 - La prima Leggendaria arriva in media alla 9ª bustina.
-- A fine album (111 carte) si hanno in media 14 carte neon diverse su 25, e il 41% dei giocatori ha la segreta.
+- A fine album (111 carte) si hanno in media 14 carte neon diverse su 25, e il 41% dei giocatori ha la segreta (con la segreta a 0,16%, prima dell'aumento).
 
 </details>
 
@@ -421,7 +421,7 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - Stesse statistiche della normale, stesse regole delle alternative per mazzo e contatori.
 - Nessun indizio nell'album finché non si trova.
 - **Simbolo della rarità (deciso il 31/12):** **tre simboli delle Leggendarie** vicini, nella tabella delle probabilità (con la percentuale) e ovunque appaia la rarità.
-- **Probabilità (da cambiare, deciso il 31/12):** 0,16% alla 5ª carta e 0,04% alla 4ª, cioè 1 bustina su 500, come la carta più rara di un noto gioco di carte collezionabili online. La trova circa il 55% dei giocatori entro 400 bustine. ✅ Nell'app con R1. Tabella completa in R1.
+- **Probabilità (da cambiare, deciso il 31/12):** 0,2% alla 5ª carta e 0,05% alla 4ª, cioè 1 bustina su 400 (era 1 su 500). La trova circa il 63% dei giocatori entro 400 bustine. ✅ Nell'app con R1. Tabella completa in R1.
 - **Set 1 (confermata):** (R)-nicotina, la forma speculare della nicotina, rara anche in natura. Sigla 80R, disegno della nicotina girato.
 - **Disegno della 80R (deciso il 31/12):** si vede solo la molecola R, al centro, con legami normali: niente immagine riflessa e niente legame a cuneo.
 - **Testi:** nome, descrizione e curiosità della 80R nelle tre lingue. Nel tabacco la nicotina è quasi tutta nella forma S.
@@ -436,32 +436,32 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 
 **I 15 della prima versione.** "Vittorie": quante partite vince chi ha solo quell'effetto contro chi non ne ha (senza effetti: 50%), con i giocatori che ragionano (±1,5). **Rifatti il 31/12** con le statistiche di R11 e i mazzi da 24 punti. Nessuno costa più di 200.
 
-*9 effetti (1.300 polvere)*
+*9 effetti (1.150 polvere)*
 
 | Nome | Cosa fa | Vittorie | Prezzo |
 |---|---|---|---|
-| **Inalazione** | In difesa, i tuoi Polmoni valgono +1. | 55% | 100 |
+| **Inalazione** | In difesa, i tuoi Polmoni valgono +1. | 55% | 50 |
 | **Combustione** | Le tue carte hanno +1 nei primi 5 turni. | 57% | 50 |
 | **Bioaccumulo** | Le tue carte hanno +1 negli ultimi 5 turni. | 59% | 100 |
 | **Filtro** | In difesa, il Cancro di chi ti attacca vale 1 in meno. | 57% | 150 |
-| **Dose soglia** | In attacco, il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 53% | 150 |
+| **Dose soglia** | In attacco, il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 53% | 100 |
 | **Latenza** | Con Cancro, un punto in meno è un pareggio. | 56% | 150 |
-| **Reazione a catena** | Dopo 2 turni vinti di fila, le tue carte hanno +1 finché vinci. | 56% | 200 |
+| **Reazione a catena** | Dopo 2 turni vinti di fila, le tue carte hanno +1 finché vinci. | 56% | 150 |
 | **Miscela** | La prima volta che attacchi con una statistica, +1. | 58% | 200 |
 | **Residuo** | Il primo piatto che perdi ti ridà la tua carta. | 59% | 200 |
 
-*6 regole (950 polvere)*: valgono per tutti e due, ma nell'app non si scrive: basta la descrizione. Tra due mazzi uguali si resta al 50%: premiano chi ci costruisce il mazzo.
+*6 regole (850 polvere)*: valgono per tutti e due, ma nell'app non si scrive: basta la descrizione. Tra due mazzi uguali si resta al 50%: premiano chi ci costruisce il mazzo.
 
 | Nome | Cosa fa | Prezzo |
 |---|---|---|
 | **Emivita** | La partita dura 12 turni. | 100 |
 | **Equilibrio** | Le parità le vince chi difende. | 150 |
-| **Respiro** | Si attacca un turno a testa. | 150 |
+| **Respiro** | Si attacca un turno a testa. | 100 |
 | **Saturazione** | Il Cancro vale al massimo 4. | 150 |
 | **Assuefazione** | Non si attacca con la stessa statistica più di 2 volte in tutta la partita. | 200 |
-| **Ormesi** | Un 1 batte un 5. | 200 |
+| **Ormesi** | Un 1 batte un 5. | 150 |
 
-Per tutti: uno 0 resta 0 e niente supera 5. In tutto 2.250 polvere.
+Per tutti: uno 0 resta 0 e niente supera 5. In tutto 2.000 polvere.
 
 **Apnea è in riserva** (deciso il 31/12: "Con Polmoni, un punto in meno è un pareggio", 150): entra al posto di un altro effetto, se uno non convince. Provata anche fusa con Latenza: troppo forte (circa 70%).
 

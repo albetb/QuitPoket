@@ -25,6 +25,10 @@ In ordine di quanto si dovrebbe sentire. Le cause vengono dalle tracce; **le ide
   cui la pagina si prepara, che c'era già, ora si conta.
 - **Girare una carta nel carosello**: il retro si impagina quando la carta si è fermata, non al tocco (`readyBack` in
   `ui/album.js`). Blocco 28 → 11 ms.
+- **Premere un pulsante** (confronto con `0121b5b`): l'ombra non è più animata (`ui/press.js`). Fotogrammi persi creando una carta 10 → 3,
+  registrando sigarette 9 → 2; entrando in battaglia sparito un vuoto di 183 ms.
+- **Falsi allarmi**: nelle scene `collezione-*` i fotogrammi persi dipendono anche da quali carte sono sullo schermo: il riflesso di
+  Epiche e Leggendarie, nella parte in cui sta fermo, conta come fotogrammi mancati. Se cambiano le rarità, i numeri cambiano.
 - **Scorrere l'editor del mazzo**: `scrollTop` si legge solo se ci sono ancora carte da riempire (non rimisurato).
 
 La tabella qui sotto è ancora quella del 24/12.

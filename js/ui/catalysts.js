@@ -95,71 +95,59 @@ export function actionFor(c, { mine, owned, dust }) {
   return dust >= c.price ? 'buy' : 'poor';
 }
 
-/** The one selected when the list opens: that of the place tapped, else the first bought and not in the deck, else the
- *  first not bought. */
+/** The one the list opens on: that of the place tapped, else the first bought and not in the deck, else the first not
+ *  bought. */
 export const firstPick = (at, mine, owned) =>
   at || (CATALYSTS.find(c => owned.includes(c.id) && !mine.includes(c.id)) || CATALYSTS.find(c => !owned.includes(c.id)) || CATALYSTS[0]).id;
 
 // The deck's catalysts while the list is open (the editor's: saved with the deck), who is told when they change, and the
-// one selected. The tiles are made when it opens and then only updated, so the scroll and the selection stay.
-let mine = [], changed = () => {}, sel = '';
-const now = () => ({ mine, owned: ownedCatalysts(state.game), dust: dustIn(state.game, FIRST_SET) });
+// one about to be bought. The rows are made when it opens and then only updated, so the scroll stays.
+let mine = [], changed = () => {}, asked = '';
 
-/** What it does stays on two lines, in smaller letters if it must: the panel is low, and as high for all of them. Under
- *  10.5px it would not be read: a third line then, which still fits. */
-function twoLines(e) {
-  for (let px = 13; ; px -= .5) {
-    e.style.fontSize = `${px}px`;
-    if (px <= 10.5 || e.offsetHeight <= px * 1.25 * 2 + 1) return;
+/** What each one does stays on two lines, in smaller letters if it must: the rows are low, and all as high. Under 10.5px it
+ *  would not be read: a third line then, which still fits. All together: one layout for each size, not for each row. */
+function twoLines(list) {
+  for (let px = 13; px >= 10.5 && list.length; px -= .5) {
+    for (const e of list) e.style.fontSize = `${px}px`;
+    list = list.filter(e => e.offsetHeight > px * 1.25 * 2 + 1);
   }
 }
 
+/** The order of the list: those bought first, then the others, each group by price. */
+export const inOrder = owned => [...CATALYSTS.filter(c => owned.includes(c.id)), ...CATALYSTS.filter(c => !owned.includes(c.id))];
+const rowHTML = ({ id }) => `<li class="cg-t" data-cat="${id}">${tile(id)}<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(catalystText(id))}</small></span><span class="cg-b"><button class="btn"></button><small></small></span></li>`;
+
 function draw() {
-  const s = now();
+  const s = { mine, owned: ownedCatalysts(state.game), dust: dustIn(state.game, FIRST_SET) };
   $('catDust').innerHTML = `${ICONS.dust}<span>${s.dust}</span>`;
   $('catDust').setAttribute('aria-label', `${t('album.dust')}: ${s.dust}`);
-  for (const b of $('catGrid').children) {
-    const c = catalystOf(b.dataset.cat), on = mine.includes(c.id), own = s.owned.includes(c.id);
-    b.classList.toggle('on', on);
-    b.classList.toggle('buy', !own);
-    b.setAttribute('aria-pressed', c.id === sel);
-    const st = b.lastElementChild;
-    st.classList.toggle('ok', own);
-    st.innerHTML = own ? t(on ? 'cats.inDeck' : 'cats.owned') : ICONS.dust + c.price;
+  for (const row of $('catGrid').children) {
+    const c = catalystOf(row.dataset.cat), act = actionFor(c, s), pay = act === 'buy' || act === 'poor', go = row.querySelector('.btn');
+    row.classList.toggle('on', act === 'remove');
+    row.classList.toggle('buy', pay);
+    go.className = 'btn' + (pay ? ' forge' : act === 'remove' ? '' : ' pri');
+    go.disabled = act === 'poor' || act === 'full';
+    go.dataset.do = act;
+    go.innerHTML = pay ? ICONS.dust + c.price : t(act === 'remove' ? 'cats.remove' : 'cats.use');
+    // Which one, for who hears the buttons one after the other.
+    go.setAttribute('aria-label', `${catalystName(c.id)}: ${pay ? t(act === 'buy' ? 'cats.buyLabel' : 'craft.needLabel', { cost: c.price }) : go.textContent}`);
+    // Why "Usa" is off, under it (the price of one too dear says it by itself).
+    go.nextElementSibling.textContent = act === 'full' ? t('cats.full', { n: CATALYST_SLOTS }) : '';
   }
-  const c = catalystOf(sel), act = actionFor(c, s), pay = act === 'buy' || act === 'poor', go = $('catGo');
-  $('catIcon').innerHTML = tile(sel);
-  $('catName').textContent = catalystName(sel);
-  $('catText').textContent = catalystText(sel);
-  twoLines($('catText'));
-  go.className = 'btn' + (pay ? ' forge' : act === 'remove' ? '' : ' pri');
-  go.disabled = act === 'poor' || act === 'full';
-  go.dataset.do = act;
-  go.innerHTML = pay ? ICONS.dust + c.price : t(act === 'remove' ? 'cats.remove' : 'cats.use');
-  if (pay) go.setAttribute('aria-label', t(act === 'buy' ? 'cats.buyLabel' : 'craft.needLabel', { cost: c.price }));
-  else go.removeAttribute('aria-label');
-  // Why "Usa" is off, under it (the price of one too dear says it by itself).
-  $('catWhy').textContent = act === 'full' ? t('cats.full', { n: CATALYST_SLOTS }) : '';
 }
 
 /** Open the list for a deck whose catalysts are `ids` (at: the one in the place tapped). change(ids): they changed. */
 export function openList(ids, at, change) {
   mine = [...ids];
   changed = change;
-  sel = firstPick(at, mine, ownedCatalysts(state.game));
-  $('catGrid').innerHTML = CATALYSTS.map(c => `<button class="cg-t" data-cat="${c.id}">${tile(c.id)}<span class="nm">${esc(catalystName(c.id))}</span><span class="cg-p"></span></button>`).join('');
+  const grid = $('catGrid'), owned = ownedCatalysts(state.game);
+  // Put in order only now: one just bought stays under the finger, and goes up the next time.
+  grid.innerHTML = inOrder(owned).map(rowHTML).join('');
   draw();
   $('catDlg').showModal();
-  twoLines($('catText')); // only now it has a width
-  // A name longer than its tile: a smaller letter, or two lines if it would be too small.
-  const nms = [...$('catGrid').querySelectorAll('.nm')], fit = nms.map(e => e.clientWidth / e.scrollWidth);
-  nms.forEach((e, i) => {
-    if (fit[i] >= 1) return;
-    if (fit[i] < .87) e.classList.add('two');
-    else e.style.fontSize = `${Math.floor(fit[i] * 98)}%`;
-  });
-  $('catGrid').scrollTop = 0;
-  $('catGrid').querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest' });
+  twoLines([...grid.querySelectorAll('.ct-t small')]); // only now they have a width
+  grid.scrollTop = 0;
+  grid.querySelector(`[data-cat="${firstPick(at, mine, owned)}"]`).scrollIntoView({ block: 'nearest' });
   if (!duel().seen.cats) {
     $('catIntroP').textContent = t('cats.intro', { n: CATALYST_SLOTS });
     $('catIntroDlg').showModal();
@@ -174,27 +162,24 @@ function set(ids) {
 }
 
 /** Dust spent does not come back: as for a card, what you have, what it costs and what is left, before the purchase. */
-function ask() {
-  const c = catalystOf(sel);
-  $('catBuyI').innerHTML = tile(sel);
-  $('catBuyT').textContent = t('cats.buyTitle', { name: catalystName(sel) });
-  $('catBuyP').textContent = catalystText(sel);
+function ask(id) {
+  asked = id;
+  const c = catalystOf(id);
+  $('catBuyI').innerHTML = tile(id);
+  $('catBuyT').textContent = t('cats.buyTitle', { name: catalystName(id) });
+  $('catBuyP').textContent = catalystText(id);
   $('catCost').innerHTML = costHTML(dustIn(state.game, c.set), c.price);
   $('catBuyDlg').showModal();
 }
 
 export function init() {
   $('catGrid').addEventListener('click', e => {
-    const b = e.target.closest('[data-cat]');
-    if (!b) return;
-    sel = b.dataset.cat;
-    draw();
-  });
-  $('catGo').addEventListener('click', () => {
-    const act = $('catGo').dataset.do;
-    if (act === 'remove') set(mine.filter(id => id !== sel));
-    else if (act === 'use') set([...mine, sel]);
-    else if (act === 'buy') ask();
+    const go = e.target.closest('.btn');
+    if (!go) return;
+    const id = go.closest('[data-cat]').dataset.cat, act = go.dataset.do;
+    if (act === 'remove') set(mine.filter(x => x !== id));
+    else if (act === 'use') set([...mine, id]);
+    else if (act === 'buy') ask(id);
   });
   $('catX').addEventListener('click', () => $('catDlg').close());
   // The browser gives the focus back to the place tapped, which kept its ring as if it were selected.
@@ -203,7 +188,7 @@ export function init() {
   $('catBuyYes').addEventListener('click', () => {
     if (!$('catBuyDlg').open) return;
     $('catBuyDlg').close();
-    if (buyCatalyst(sel)) buzz([30, 50, 60]);
+    if (buyCatalyst(asked)) buzz([30, 50, 60]);
     draw();
   });
   $('catIntroOk').addEventListener('click', () => $('catIntroDlg').close());

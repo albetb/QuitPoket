@@ -200,9 +200,8 @@ export function craft(g, card) {
 }
 
 export const ownedCount = (g, catalog) => catalog.filter(c => g.coll[c.id]).length;
-/** Whether the player has a card in version `ver`. */
-export const hasVersion = (g, ver) => Object.keys(g?.alt || {}).some(id => verOf(+id) === ver && copies(g, id) > 0);
-/** The rows of the dust table, [rarity, version]: the secret card has its own only once found. */
-export const dustRows = g => [...RARITIES.flatMap((_, r) => r < EPIC ? [[r, 0]] : [[r, 0], [r, ALT]]), ...(hasVersion(g, SECRET) ? [[LEGEND, SECRET]] : [])];
+/** The rows of the dust table, [rarity, version]: another version of a rarity only once the player has a card of it. */
+export const dustRows = (g, catalog) => RARITIES.flatMap((_, r) => VERSIONS.map((_, ver) => [r, ver])
+  .filter(([, ver]) => !ver || otherVersions(catalog).some(c => c.rarity === r && c.ver === ver && copies(g, c.id))));
 /** How many different cards of version `ver` the player has. */
 export const versionCount = (g, catalog, ver = ALT) => otherVersions(catalog).filter(c => c.ver === ver && copies(g, c.id)).length;

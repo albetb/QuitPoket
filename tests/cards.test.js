@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { dustIn, addDust, cleanDust, expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX, VERSION, ALT, otherVersions, withVersions, cardIndex, codeOf, copies, dustOf, cleanAlt, ownedCount, versionCount, SECRET, hasVersion, inAlbum, dustRows } from '../js/cards.js';
+import { dustIn, addDust, cleanDust, expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX, VERSION, ALT, otherVersions, withVersions, cardIndex, codeOf, copies, dustOf, cleanAlt, ownedCount, versionCount, SECRET, inAlbum, dustRows } from '../js/cards.js';
 import { SLOTS, PITY, MAX_DUST } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
@@ -113,7 +113,7 @@ test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
   near(all[4], 0.03325, 0.003);  // the normal, the alternative and the secret one, in both slots
   near(all[3], 0.175, 0.005);
   near(all[2], 0.5, 0.01);
-  near(all[1], 0.85835 + 0.4334, 0.01);
+  near(all[1], 0.858 + 0.432, 0.01);
   assert.equal(SLOTS.length, 5);
 });
 
@@ -128,7 +128,7 @@ const pull = (slot, r, v = 0) => {
 
 test('pull rates: the fourth card has a quarter of the chances of the fifth, the rest is Uncommon', () => {
   const at = (s, r, v = 0) => SLOTS[s].odds.find(o => o[0] === r && (o[2] || 0) === v)[1];
-  assert.deepEqual([at(4, 3), at(4, 4), at(4, 3, ALT), at(4, 4, ALT)], [0.10, 0.015, 0.04, 0.01]);
+  assert.deepEqual([at(4, 3), at(4, 4), at(4, 3, ALT), at(4, 4, ALT)], [0.10, 0.016, 0.04, 0.01]);
   assert.deepEqual([SLOTS[3].def, SLOTS[4].def, SLOTS[3].odds.length], [1, 1, SLOTS[4].odds.length]);
   for (const [r, p, v = 0] of SLOTS[4].odds) assert.ok(Math.abs(at(3, r, v) - p / 4) < 1e-12, `${r}:${v}`);
   // The whole range of the random number, in equal steps: the exact share of each.
@@ -137,7 +137,7 @@ test('pull rates: the fourth card has a quarter of the chances of the fifth, the
     const c = rollPack(CAT, list(.5, .5, .5, .5, (i + .5) / n))[4], k = `${c.rarity}:${c.ver || 0}`;
     cnt[k] = (cnt[k] || 0) + 1;
   }
-  assert.deepEqual(cnt, { '4:0': 150, '3:0': 1000, '2:0': 4000, '4:1': 100, '3:1': 400, '4:2': 16, '1:0': 4334 });
+  assert.deepEqual(cnt, { '4:0': 160, '3:0': 1000, '2:0': 4000, '4:1': 100, '3:1': 400, '4:2': 20, '1:0': 4320 });
 });
 
 test('alternative cards: every Epic and Legendary has one, the same but for its id', () => {
@@ -158,13 +158,13 @@ test('alternative cards: every Epic and Legendary has one, the same but for its 
   for (const c of alt) assert.equal(all[all.indexOf(c) - 1].id, c.id - VERSION);
 });
 
-test('secret card: one, (R)-nicotine, 0.16% in the last slot and 0.04% in the fourth', () => {
+test('secret card: one, (R)-nicotine, 0.2% in the last slot and 0.05% in the fourth', () => {
   const at = (s, r, v = 0) => SLOTS[s].odds.find(o => o[0] === r && (o[2] || 0) === v)?.[1];
-  assert.deepEqual([at(3, 4, SECRET), at(4, 4, SECRET)], [0.0004, 0.0016]);
+  assert.deepEqual([at(3, 4, SECRET), at(4, 4, SECRET)], [0.0005, 0.002]);
   // Taken from the base rarity of the slot, nothing else changes; its row comes last.
   const [, four, five] = pullGroups();
-  assert.ok(Math.abs(four.odds[0][1] - 0.85835) < 1e-9 && Math.abs(five.odds[0][1] - 0.4334) < 1e-9);
-  assert.deepEqual([four.odds.at(-1), five.odds.at(-1)], [[4, 0.0004, 2], [4, 0.0016, 2]]);
+  assert.ok(Math.abs(four.odds[0][1] - 0.858) < 1e-9 && Math.abs(five.odds[0][1] - 0.432) < 1e-9);
+  assert.deepEqual([four.odds.at(-1), five.odds.at(-1)], [[4, 0.0005, 2], [4, 0.002, 2]]);
   const secret = otherVersions(CAT).filter(c => c.ver === SECRET), n = CAT.find(c => c.id === 80);
   assert.deepEqual(secret.map(c => [c.id, codeOf(c)]), [[2080, '80R']]);
   const c = cardIndex(CAT)(2080);
@@ -183,12 +183,11 @@ test('secret card: drawn, it is the last shown, kept by a guarantee and resets t
   assert.equal(g.dry, 0);
 });
 
-test('secret card: counted apart, 512 of dust, not for sale; a backup keeps it, and drops one of another card', () => {
+test('secret card: counted apart, 1024 of dust, not for sale; a backup keeps it, and drops one of another card', () => {
   const by = cardIndex(CAT), g = { coll: {}, dust: {} };
-  assert.equal(hasVersion(g, SECRET), false); assert.equal(hasVersion(null, SECRET), false);
-  assert.deepEqual(addToCollection(g, [by(2080), by(2080)]).map(x => [x.isNew, x.dust]), [[true, 0], [false, 512]]);
-  assert.deepEqual([g.coll, g.alt, g.dust], [{}, { 2080: 2 }, { 1: 512 }]);
-  assert.deepEqual([ownedCount(g, CAT), versionCount(g, CAT, ALT), versionCount(g, CAT, SECRET), hasVersion(g, SECRET), hasVersion(g, ALT)], [0, 0, 1, true, false]);
+  assert.deepEqual(addToCollection(g, [by(2080), by(2080)]).map(x => [x.isNew, x.dust]), [[true, 0], [false, 1024]]);
+  assert.deepEqual([g.coll, g.alt, g.dust], [{}, { 2080: 2 }, { 1: 1024 }]);
+  assert.deepEqual([ownedCount(g, CAT), versionCount(g, CAT, ALT), versionCount(g, CAT, SECRET)], [0, 0, 1]);
   g.dust = { 1: 99999 };
   assert.equal(craft(g, by(2080)), false);
   g.alt[2021] = 1;                                   // benzene has none
@@ -199,12 +198,14 @@ test('secret card: counted apart, 512 of dust, not for sale; a backup keeps it, 
 test('secret card: no trace of it before it is found, but its row in the pull rates', async () => {
   const none = { coll: { 80: 1 }, alt: { 1080: 1 } }, g = { coll: {}, alt: { 2080: 1 } };
   assert.ok(!inAlbum(none, CAT).some(c => c.ver === SECRET));
-  assert.ok(!dustRows(none).some(([, v]) => v === SECRET));
+  // Another version is in the dust table only once found, each rarity by itself.
+  const more = g => dustRows(g, CAT).filter(([, v]) => v);
+  assert.deepEqual([more({ coll: {} }), more(none), more({ alt: { 1025: 1 } }), more({ alt: { 1025: 0 } })], [[], [[4, ALT]], [[3, ALT]], []]);
   assert.equal(versionCount(none, CAT, SECRET), 0);
   const at = inAlbum(g, CAT);                        // found: right after nicotine, even without it
   assert.deepEqual([at.length, at.findIndex(c => c.id === 2080) - at.findIndex(c => c.id === 80)], [112, 1]);
-  assert.deepEqual(dustRows(g).at(-1), [4, SECRET]);
-  assert.equal(dustRows(g).length, dustRows(none).length + 1);
+  assert.deepEqual(more(g), [[4, SECRET]]);
+  assert.deepEqual(dustRows({ alt: { 2080: 1, 1080: 1, 1025: 1 } }, CAT), [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [4, 2]]);
   // No other text of the app speaks of it, in any language.
   const own = k => k.startsWith('secret.') || ['look.mirror', 'album.secret', 'source.mirror'].includes(k);
   for (const l of ['it', 'en', 'es']) {
