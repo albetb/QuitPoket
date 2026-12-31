@@ -246,6 +246,13 @@ export function init() {
   });
   $('closeDay').addEventListener('click', () => dayDlg.close());
   $('times').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) delSmoke(b.dataset.del); });
+  // The time, tapped, shows no ring (base.css) until Tab is used. On phones its picker is a window of its own: once closed,
+  // the browser gives the focus back to the field, which would look selected. Not on `change`: on iPhone it comes at
+  // every turn of the wheel, and leaving the field would close it.
+  const time = $('addTime');
+  time.addEventListener('pointerdown', e => { time.dataset.tap = e.pointerType; });
+  document.addEventListener('keydown', e => { if (e.key === 'Tab') delete time.dataset.tap; }, true);
+  window.addEventListener('focus', () => { if (time.dataset.tap === 'touch') time.blur(); });
   $('addBtn').addEventListener('click', () => {
     const v = $('addTime').value; if (!v) { $('addTime').focus(); return; }
     const at = typedMoment(sel, v, Date.now());   // 02:00 is the night that ends the day shown

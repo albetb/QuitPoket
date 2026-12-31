@@ -9,8 +9,9 @@ Tutte le animazioni, cosa ricontrollare e quelle da fare: [docs/animazioni.md](d
 
 Gli script sono in `package.json`. Da sapere: l'app va servita (`npm run serve`, porta 8080), perché i moduli ES
 non funzionano da `file://`; un solo test con `node --test --test-name-pattern="welcome"`.
-`npm run perf` prova in Chrome le animazioni e le schermate pesanti e dice quali sono più lente dell'ultimo commit: va
-lanciato dopo una modifica a `css/` o `js/ui/` ([docs/prestazioni.md](docs/prestazioni.md)).
+`npm run perf` prova in Chrome le animazioni e le schermate pesanti e dice quali sono più lente dell'ultimo commit
+([docs/prestazioni.md](docs/prestazioni.md)). **Dura molti minuti: non lanciarlo mai di tua iniziativa.** Dopo una modifica a
+`css/` o `js/ui/`, a lavoro finito, chiedi all'utente se vuole lanciarlo, e lancialo solo se dice di sì.
 Nessuna build, nessuna dipendenza: HTML, CSS e moduli ES serviti così come sono (GitHub Pages da `main`, cartella `/`).
 
 ## Architettura
