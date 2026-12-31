@@ -8,16 +8,16 @@
 //   won,     // battles won so far (they are won in order: battle i is open when i <= won)
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
 //   seen,    // { tab, deck, learn, redo, pvp, tie }: explanations already shown ('tutorial': the old rules' one)
-//   v,       // 2: the decks are of the "Mano di 3" (8 cards); missing in games from before
+//   v,       // 3: decks of the "Mano di 3" (8 cards) and within DECK_POINTS points; missing in games from before
 //   redo,    // true: the first battle gives its pack once more (whoever had won it with the old rules)
 // }
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS } from './appsettings.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, RARITY_COST, DECK_POINTS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 import { baseId, copies } from './cards.js';
 import { nextKey } from './util.js';
 
 export function duelOf(g) {
-  g.duel ??= { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {}, v: 2 };
+  g.duel ??= { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {}, v: 3 };
   const d = g.duel;
   d.names ??= [];
   // A game from before the "Mano di 3": its decks of 10 lose their last 2 cards, and whoever had won the first
@@ -36,9 +36,23 @@ export const ownedIds = g => Object.keys({ ...g.coll, ...g.alt }).map(Number).fi
 /** How many different cards can be put together in a deck: two versions of a card count as one. */
 export const deckable = g => new Set(ownedIds(g).map(baseId)).size;
 
-/** DECK_SIZE different cards, all owned, each in one version only. */
-export const validDeck = (g, ids) =>
-  ids.length === DECK_SIZE && new Set(ids.map(baseId)).size === DECK_SIZE && ids.every(id => copies(g, id) > 0);
+/** What a deck costs: RARITY_COST of each card's rarity (an unknown card counts 0; a version costs as the normal card). */
+export const deckCost = (ids, byId) => ids.reduce((s, id) => s + (RARITY_COST[byId(id)?.rarity] ?? 0), 0);
+
+/** A deck within the points: over DECK_POINTS it cannot go into battle (the editor says so, nothing is lost). */
+export const fitsPoints = (ids, byId) => deckCost(ids, byId) <= DECK_POINTS;
+
+/** What a deck needs: its cards' points plus one for each place still empty, since no card costs less. A deck can
+ *  always be finished while this is within DECK_POINTS. */
+const needed = (ids, byId) => deckCost(ids, byId) + Math.max(0, DECK_SIZE - ids.length);
+
+/** The points the next card of this deck may cost (a place is kept for each of the others): under 1 none fits. */
+export const roomFor = (ids, byId) => DECK_POINTS - needed(ids, byId) + 1;
+
+/** DECK_SIZE different cards, all owned, each in one version only, within DECK_POINTS points. */
+export const validDeck = (g, ids, byId) =>
+  ids.length === DECK_SIZE && new Set(ids.map(baseId)).size === DECK_SIZE && ids.every(id => copies(g, id) > 0)
+  && fitsPoints(ids, byId);
 
 /** A deck's power: the sum of every statistic of its cards (byId: id -> card; unknown ids count 0). */
 export const deckPower = (ids, byId) => ids.reduce((s, id) => s + Object.values(byId(id)?.stats || {}).reduce((a, v) => a + v, 0), 0);
@@ -53,9 +67,9 @@ export const cleanName = s => [...String(s ?? '').replace(/\s+/g, ' ').trim()].s
  * Save deck ids, named `name`, at index i (null = a new one). Returns its index, or -1 if it is not valid or there is
  * no room.
  */
-export function saveDeck(g, i, ids, name = '') {
+export function saveDeck(g, i, ids, byId, name = '') {
   const d = duelOf(g);
-  if (!validDeck(g, ids)) return -1;
+  if (!validDeck(g, ids, byId)) return -1;
   if (i === null || i === undefined) {
     if (d.decks.length >= MAX_DECKS) return -1;
     i = d.decks.push([...ids]) - 1;
@@ -72,10 +86,34 @@ export function deleteDeck(g, i) {
   if (d.sel >= d.decks.length) d.sel = Math.max(0, d.decks.length - 1);
 }
 
-/** The deck used in battle, or null. */
-export function battleDeck(g) {
+/**
+ * Decks saved before the points (R6): each loses its dearest cards (on equal cost the last of the list) until it is
+ * within DECK_POINTS. It keeps the others and stays as a deck of fewer than DECK_SIZE cards, which `validDeck` does
+ * not let into battle: its owner fills it again in the editor, as a deck that is not ready. Done once (duel.v = 3),
+ * at the start, when the catalogue is there (main.js): nothing else in the app speaks of decks over the points.
+ * Returns true if the game has to be saved.
+ */
+export function fitDecks(g, byId) {
+  const d = duelOf(g);
+  if (d.v >= 3) return false;
+  d.v = 3;
+  d.decks = d.decks.map(ids => {
+    const left = [...ids];
+    // Enough is taken out for the deck to be filled again with Commons: `needed`, not only the points of its cards.
+    while (needed(left, byId) > DECK_POINTS) {
+      let out = 0;
+      for (let i = 1; i < left.length; i++) if (deckCost([left[i]], byId) >= deckCost([left[out]], byId)) out = i;
+      left.splice(out, 1);
+    }
+    return left;
+  });
+  return true;
+}
+
+/** The deck used in battle, or null (fewer than 8 cards, or over the points). */
+export function battleDeck(g, byId) {
   const d = duelOf(g), ids = d.decks[d.sel];
-  return ids && validDeck(g, ids) ? ids : null;
+  return ids && validDeck(g, ids, byId) ? ids : null;
 }
 
 /** Battle i can be played. */

@@ -116,6 +116,11 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
   |---|---|---|---|---|---|---|---|---|
   | Vittorie | ~100% | 72% | 67% | 52% | 45% | 48% | 44% | 21–31% |
 
+  **Questa tabella è di prima di R6.** Dal 31/12/2026 un mazzo vale al massimo 20 punti (i boss 26) e tutti i mazzi
+  degli avversari sono stati rifatti: le percentuali nuove, i mazzi e come sono stati scelti sono in
+  [modalita-sfida.md](modalita-sfida.md#i-10-nemici). Anche i tre mazzi del giocatore del simulatore ora stanno nei
+  punti, quindi non si confrontano con questi numeri.
+
   (Rifatta il 24/12/2026 con le statistiche 0–5: le Aldeidi sono diventate un po' più facili della Famiglia N, e le due
   battaglie si sono scambiate di posto.) Con il mazzo di sole Non comuni la salita è ripida: 32% alla 4ª, 1% alla 5ª, 0
   dalla 6ª. Con le Rare: 35–57% dalla 6ª alla 9ª, 5–12% contro i boss. Da tenere d'occhio provando.

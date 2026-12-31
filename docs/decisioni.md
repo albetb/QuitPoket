@@ -311,9 +311,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   CO e nicotina sul cuore, diacetile e berillio sui polmoni. L'**Ammoniaca** non ha più la stima sulla dipendenza
   (da 1 a 0, 31/12/2026): per la Commissione europea gli esperimenti non mostrano più nicotina nel sangue con il
   tabacco trattato con ammoniaca.
-- **Un valore a mano fa vedere lo stesso la scienza** (31/12/2026): la scheda "i" deve mostrare comunque le
-  classificazioni ufficiali (anche "la FDA non lo classifica"), il valore che darebbe la regola e il motivo del
-  nostro, con una fonte che si può aprire. Nel foglio sono le colonne `motivo` e `fonte`; senza, il build si ferma.
+- **Un valore a mano fa vedere lo stesso la scienza** (31/12/2026): la scheda "i" mostra comunque le
+  classificazioni ufficiali (se non ce n'è nessuna, "La FDA non classifica questa sostanza per…"), che
+  il valore è «modificato da noi» (senza dire come si calcola:
+  né il valore della regola né i nostri conti), il motivo e il link alla fonte, col solo nome del sito. La potenza stimata da noi (Aflatossina B1) è detta
+  tale sotto il Cancro, con motivo e link. Nel foglio sono le colonne `motivo` e `fonte`; senza, il build si ferma.
 - La tossicità acuta per inalazione (CLP) alza i polmoni solo per le sostanze che FDA classifica già come
   tossiche per le vie respiratorie (altrimenti la nicotina avrebbe un danno ai polmoni che nessuna fonte le dà).
 - IARC verificato sull'elenco ufficiale (`fonti/iarc-classificazioni.csv`), CLP sull'Allegato VI ATP23
@@ -330,9 +332,35 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   e mano; a pari carte lo spareggio: vince il turno dopo). A ogni pareggio le carte vanno nel piatto e attacca l'altro.
   - Prima i mazzi erano di 10 carte, con una carta alla volta e 40 turni. Ai mazzi già salvati sono state tolte le
     ultime 2 carte, senza doverli rifare.
+- **Punti del mazzo (R6, dal 31/12/2026)**: ogni carta costa i punti della sua rarità (Comune 1, Non comune 2, Rara 3,
+  Epica 4, Leggendaria 5; una versione alternativa o la segreta costano come la carta normale) e un mazzo di 8 carte
+  non può superare **20 punti** (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
+  le Comuni servono di nuovo: sono loro che permettono di portare le carte forti. Non si possono tenere più di tre
+  Leggendarie (15 punti più 5 Comuni fanno esattamente 20).
+  - **Una carta che non ci sta non si può mettere**: nell'editor è spenta e scolorita, e toccandola lampeggia la
+    pillola (come succede con il mazzo pieno). Niente stato "mazzo che sfora": nell'app non c'è nessun
+    messaggio sui mazzi oltre il limite.
+  - **Una pillola sola** in alto nell'editor, con i due numeri (deciso il 31/12/2026): le carte, con il simbolo delle
+    due carte della tab Collezione, e i punti, con **un rombo della Comune preso da `rarGem()`**, lo stesso simbolo
+    che portano le carte, così un punto si legge come una rarità. Il limite ("/8", "/20") è scritto più piccolo
+    accanto al numero, che resta largo come il limite perché nulla si muova mentre scegli; a posti pieni il primo
+    numero diventa verde, a punti finiti il secondo prende il colore d'accento. Anteprima:
+    `anteprime/R6-pill-mazzo.png`. Scartate: due pillole separate (più larghe e con due limiti ripetuti per esteso),
+    una sola carta come simbolo (si leggeva meno).
+  - **Vale subito per tutti.** I mazzi salvati prima dei punti si sistemano **una volta sola**, all'avvio quando il
+    catalogo è pronto (`fitDecks` in `duel.js`, chiamata da `main.js`, segnata con `duel.v = 3`): si tolgono le carte
+    più care (a parità l'ultima della lista) finché il mazzo rientra. Resta un mazzo di meno di 8 carte, che non entra
+    in battaglia (`validDeck`) e si ricompone nell'editor, come un mazzo che non c'è. Nessuna carta della collezione si
+    perde e `GAME_VERSION` non si alza.
+  - Il limite vale anche **tra due telefoni**: `PROTO` passa da 9 a 10 (le due app devono contare allo stesso modo) e
+    un QR con un mazzo oltre i punti viene rifiutato con il suo messaggio.
+  - **Avversari**: i 9 nemici stanno nei 20 punti come il giocatore, i boss arrivano a **26** (`BOSS_POINTS`), altrimenti
+    il Conte non terrebbe insieme i veleni, le monete e la muffa. I mazzi sono stati rifatti tutti: vedi
+    [modalita-sfida.md](modalita-sfida.md).
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
-  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 14, verde da 15, blu da 30, viola da 45, oro
-  da 60 (i boss). Con le statistiche fino a 6 erano 24/40/60/80: quelle nuove, una ogni 15, danno lo stesso colore al 93% dei mazzi.
+  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 24, viola da 32, oro
+  da 40. Con i punti il mazzo più forte possibile vale 46 (prima 83), quindi le fasce salgono di 8 a partire dalla
+  potenza di un mazzo di 8 buone Comuni (16); erano 15/30/45/60.
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
 - 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 bustina extra** alla prima vittoria di ognuna;

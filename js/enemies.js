@@ -8,34 +8,36 @@
 // strategy goes by the place, not the enemy: 1-3 'rand', 4-6 'high', 7-9 'smart'.
 // Progress is only how many battles were won (duel.won), so reordering keeps the same battles unlocked.
 
-// Decks of 8 ("Mano di 3", hand.js), picked with the simulator (tools/sim-hand.mjs) from the decks of 10 of the old
-// rules: each without its two cards with the lowest total, but La Nube without Acroleina and Anabasina (so that it
-// stays easier than the bosses), the Metalli without 36 and 17 (with 20 turns they had become easier than the
-// Fabbrica) and the bosses without the two that made them hardest (docs/variante-mano.md).
-// With the statistics of R11 three cards changed, the least that keeps the battles in order and leaves the bosses
-// whole (the decks are to be redone in R6): the Fabbrica has ethylene oxide in place of toluene, which the sources
-// have made weak; the Posacenere chromium in place of ethylene glycol and the Conte cadmium in place of butadiene,
-// so that each boss has its three Legendary cards again (benzene is Epic now).
+// Decks of 8 ("Mano di 3", hand.js), each worth at most DECK_POINTS points and the bosses BOSS_POINTS (R6: a card
+// costs RARITY_COST of its rarity, so the strong cards need weak ones beside them). Picked with the simulator
+// (`node tools/sim-hand.mjs pick`, which tries every deck of the family within the points) so that the player's wins
+// fall from one battle to the next, with a target for each: a test checks the order.
+// Each enemy keeps its family of substances (docs/modalita-sfida.md). What the points changed, beyond cutting the
+// dearest cards: the Aldeidi lost Ammoniaca and Diacetile (the deck is now only carbonyls of burnt sugar); the Gruppo 1
+// holds five certain carcinogens and three cheap ones (styrene, catechol, quinoline); the Metalli can afford four
+// metals only, and the other four places go to the nitrosamines of the nitrate fertiliser, from the same soil; the
+// bosses keep two Legendary cards at most, with weak cards to pay for them.
 export const ENEMIES = [
   { id: 'grill', ai: 'rand', cards: [66, 60, 106, 107, 18, 71, 2, 32] },
   { id: 'tar', ai: 'rand', cards: [19, 22, 23, 37, 44, 48, 47, 77] },
   { id: 'perfume', ai: 'rand', cards: [68, 73, 27, 3, 4, 5, 61, 99] },
-  { id: 'aldehydes', ai: 'high', cards: [56, 1, 98, 30, 58, 43, 57, 14] },
+  { id: 'aldehydes', ai: 'high', cards: [56, 1, 98, 41, 58, 6, 57, 4] },
   { id: 'nitro', ai: 'high', cards: [86, 85, 84, 88, 91, 92, 76, 89] },
-  { id: 'group1', ai: 'high', cards: [11, 13, 25, 35, 52, 62, 9, 21] },
-  { id: 'factory', ai: 'smart', cards: [55, 94, 54, 100, 110, 111, 8, 81] },
-  { id: 'metals', ai: 'smart', cards: [70, 79, 38, 72, 102, 28, 96, 109] },
-  { id: 'cloud', ai: 'smart', cards: [33, 64, 55, 29, 69, 63, 108, 83] },
+  { id: 'group1', ai: 'high', cards: [21, 35, 104, 10, 103, 96, 34, 101] },
+  { id: 'factory', ai: 'smart', cards: [105, 100, 110, 111, 81, 40, 53, 99] },
+  { id: 'metals', ai: 'smart', cards: [70, 79, 38, 28, 92, 91, 87, 90] },
+  { id: 'cloud', ai: 'smart', cards: [64, 55, 69, 83, 14, 111, 82, 57] },
 ];
 
-// The last battle: one boss a day, in turn (3 Legendary, 5 Epic or Rare each).
+// The last battle: one boss a day, in turn. Each keeps its story: Don Ciminiera the gases you breathe (carbon
+// monoxide, acrolein, hydrazine), Baronessa Nicotina the three tobacco alkaloids (nicotine, anabasine, nornicotine),
+// Lord Posacenere the heavy ash (cadmium, lead, benzene, cobalt, polonium), the Count the slow poisons (arsenic, lead,
+// mercury, polonium), the coins of the treasure (nickel) and the mould of the cell (aflatoxin, coumarin).
 export const BOSSES = [
-  { id: 'chimney', ai: 'smart', cards: [7, 21, 31, 33, 38, 63, 11, 14] },
-  { id: 'nicotine', ai: 'smart', cards: [29, 80, 7, 9, 79, 64, 13, 14] },
-  { id: 'ashtray', ai: 'smart', cards: [21, 29, 31, 56, 70, 81, 104, 36] },
-  // The Count of Monte Cristo: slow poisons (arsenic, lead, mercury), the coins of the treasure (nickel), the mould of
-  // the cell (aflatoxin). To be reviewed with the decks' limit of points (R6, docs/da-fare.md).
-  { id: 'count', ai: 'smart', cards: [7, 21, 31, 17, 70, 79, 72, 10] },
+  { id: 'chimney', ai: 'smart', cards: [33, 7, 63, 83, 69, 57, 34, 82] },
+  { id: 'nicotine', ai: 'smart', cards: [80, 15, 93, 29, 13, 10, 34, 101] },
+  { id: 'ashtray', ai: 'smart', cards: [31, 70, 21, 38, 96, 34, 82, 12] },
+  { id: 'count', ai: 'smart', cards: [17, 70, 72, 79, 10, 96, 39, 101] },
 ];
 
 export const BATTLES = ENEMIES.length + 1;

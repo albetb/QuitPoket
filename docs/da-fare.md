@@ -3,7 +3,8 @@
 Raccolta dagli appunti del 24-29 dicembre 2026, controllata sul codice (commit `3dec272`) e completata con le risposte date il 29/12.
 Le idee su cui riflettere ancora stanno in `idee-gioco.md`, non qui.
 
-## Come usare questo file
+<details open>
+<summary><h2>Come usare questo file</h2></summary>
 
 - Prima di iniziare leggi `CLAUDE.md` e `docs/decisioni.md`. Dopo ogni modifica di regole o testi aggiorna `docs/decisioni.md`.
 - I testi vanno cambiati in tutte e tre le lingue (`locales/it.js`, `en.js`, `es.js`).
@@ -13,7 +14,10 @@ Le idee su cui riflettere ancora stanno in `idee-gioco.md`, non qui.
 - **Causa trovata** = verificata leggendo il codice. **Causa probabile** = da confermare provando.
 - La data tra parentesi è quella dell'appunto originale.
 
-## Quale modello usare
+</details>
+
+<details open>
+<summary><h2>Quale modello usare</h2></summary>
 
 Ogni punto porta una sigla: **[H]** Haiku, **[S]** Sonnet, **[O]** Opus. Serve a non spendere i crediti di Opus su lavori che non lo richiedono.
 
@@ -29,7 +33,10 @@ Regole pratiche:
 - **Dipendenze tra modelli diversi:** I6 dopo I5. In R1 [S] le voci delle alternative e della segreta si completano con N1 e N2 [O]. Tutto ciò che esce con l'azzeramento (uscita 3, vedi sotto) va ricontrollato insieme da [O] prima di pubblicare.
 - Le sigle sono un punto di partenza, non un vincolo: se l'utente preferisce fare tutto con un modello solo, va bene lo stesso.
 
-## Ordine consigliato (deciso il 31/12)
+</details>
+
+<details open>
+<summary><h2>Ordine consigliato (deciso il 31/12)</h2></summary>
 
 L'azzeramento si fa **una volta sola e per ultimo**, quando tutti i cambi di gioco, catalizzatori compresi, sono pronti.
 
@@ -38,9 +45,12 @@ L'azzeramento si fa **una volta sola e per ultimo**, quando tutti i cambi di gio
 3. **Uscita 3, con l'azzeramento:** N3 (prima rifare le simulazioni con le statistiche nuove, poi metterli nell'app), R1, R2, R4 e infine R5. I catalizzatori non si pubblicano prima dell'azzeramento: chi li compra perderebbe la polvere.
 4. **Dopo:** S1, S2, S4 (il pvp cambia con i catalizzatori), S6, S7, S8.
 
+</details>
+
 ---
 
-## 1. Bug
+<details open>
+<summary><h2>✅ 1. Bug</h2></summary>
 
 ### ✅ B2. (fatto il 30/12) [H] Nel popup della domenica la prima opzione appare già evidenziata (27/12 08:25)
 - **Causa trovata:** `showModal()` mette il focus sul primo pulsante, che prende il bordo di `button:focus-visible` (`css/base.css`).
@@ -95,9 +105,12 @@ L'azzeramento si fa **una volta sola e per ultimo**, quando tutti i cambi di gio
 - **Dove:** `liftHTML()` in `js/ui/reveal.js`, `.rv-shade` e `.rv-cast` in `css/packs.css`. Sono ombre sfocate dentro un riquadro che taglia, un punto delicato per Safari.
 - **Da fare:** riprodurlo su un iPhone vero e correggerlo senza cambiare l'aspetto su Chrome.
 
+</details>
+
 ---
 
-## 2. Inconsistenze grafiche
+<details open>
+<summary><h2>✅ 2. Inconsistenze grafiche</h2></summary>
 
 ### ✅ G2. (fatto il 30/12) [H] Bustina: angoli interni come prima (25/12 11:56)
 Togliere alla **bustina** gli angoli interni arrotondati e tornare alla versione precedente (commit `3bbe09f`: `.pack::before` e `.pack::after` in `css/card.css`, più la parte in `js/ui/paint.js`). Le carte tengono i loro angoli nuovi. Il retro delle carte viene rifatto con G4.
@@ -133,9 +146,12 @@ Disegnare un vero retro (`.cover`, `css/card.css`). Si vede quando si apre una b
 ### ✅ G8. (fatto il 30/12, scelta la C: bustina grande che esce dal riquadro) [O] 👁 Riquadro del premio dopo una vittoria (28/12 08:14)
 La riga bianca in alto doveva dare profondità, ma sembra solo una riga bianca (`.ep` in `css/duel.css`). Ripensare come dare profondità.
 
+</details>
+
 ---
 
-## 3. Modifiche all'interfaccia
+<details open>
+<summary><h2>✅ 3. Modifiche all'interfaccia</h2></summary>
 
 ### ✅ I3. (fatto il 30/12) [H] Calendario: niente bordo quando si tocca un giorno (25/12 11:00 e 26/12 15:05)
 Togliere il bordo che appare attorno al giorno toccato, sia mentre il dettaglio è aperto sia dopo averlo chiuso (`.day.sel` in `css/tracker.css`, più il focus che torna sul pulsante).
@@ -199,9 +215,12 @@ Una stella a 4 punte al posto del simbolo attuale, ovunque appaia la rarità. Do
 ### ✅ I13. (fatto e confermato il 30/12) [O] 👁 Splash screen (25/12 07:44)
 Rifare la schermata di avvio "se possibile". Nota tecnica: su Android la crea il sistema da `manifest.webmanifest` (solo icona, nome e colore di sfondo); su iPhone servono immagini dedicate. Per qualcosa di più bello serve una schermata interna all'app, che non deve allungare l'avvio.
 
+</details>
+
 ---
 
-## 4. Animazioni da rifare
+<details open>
+<summary><h2>✅ 4. Animazioni da rifare</h2></summary>
 
 ### ✅ A3. (fatto il 31/12) [H] Pausa sulle Epiche quando si scorre veloce (27/12 08:39)
 Tenendo premuto le carte passano da sole. Su un'Epica fermarsi circa **1 secondo**, come già si fa con le Leggendarie (1,8 s, `HOLD_LEGEND` in `js/ui/packs.js`). Vale anche per le versioni alternative.
@@ -220,9 +239,12 @@ Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e allegge
 ### ✅ A2. (fatto il 31/12, da confermare con le immagini e su un telefono vero) [O] 👁 Apertura di 10 bustine (27/12 08:38)
 È brutta e scattosa: rifarla da capo (`unpack()` in `js/ui/packs.js`, `popper` in `js/ui/burst.js`). Misurarla prima e dopo.
 
+</details>
+
 ---
 
-## 5. Regole ed economia
+<details open>
+<summary><h2>5. Regole ed economia</h2></summary>
 
 ### ❌ R3. (annullato il 31/12) Limite di polvere a 8.000
 Resta 99.999, per ogni collezione. Vedi R10.
@@ -304,13 +326,17 @@ Si fa al primo avvio della nuova versione, **senza alzare `GAME_VERSION`**, con 
 - Un backup vecchio importato dopo deve essere azzerato allo stesso modo.
 - Scrivere un test con un salvataggio di prima.
 
-### R6. [O] Mazzo con un massimo di 20 punti (29/12 09:38)
+### ✅ R6. (fatto il 31/12) [O] Mazzo con un massimo di 20 punti (29/12 09:38)
+- ✅ **Fatto il 31/12:** costi per rarità e limite in `appsettings.js`, una pillola sola con carte e punti nell'editor (`anteprime/R6-pill-mazzo.png`), carte troppo care spente, `PROTO` 10, mazzi di nemici e boss rifatti e simulati, catalizzatori degli avversari scelti (solo studio, in `catalizzatori.md`).
+- **Deciso il 31/12:** niente stato "mazzo che sfora"; i mazzi salvati di prima perdono le carte più care finché rientrano, una volta sola (`fitDecks`).
+- **Resta da fare:** dire agli utenti che il modo di fare i mazzi è cambiato (testo da scrivere), e rifare le simulazioni dei catalizzatori (`set`, `triples`, `rules`, `problems`) prima di N3.
 Le Comuni oggi sono inutili quasi subito: con il limite diventano ciò che permette di giocare le carte forti.
 - Costo per rarità: Comune 1, Non comune 2, Rara 3, Epica 4, Leggendaria 5. Il mazzo resta di 8 carte e non può superare **20 punti**. Le alternative costano come le normali.
 - **Attivo subito per tutti**, poi si valuta. Tenere costi e limite in `js/appsettings.js`, così si cambiano o si tolgono facilmente.
 - Nell'editor mostrare i punti usati (per esempio 17/20) accanto al numero di carte, e rendere chiaro quali carte non ci stanno più.
 - Il limite vale anche in pvp: controllare il mazzo dell'altro e alzare `PROTO` in `js/pvp.js`, così le versioni vecchie non si mischiano.
 - Dove: `validDeck()` in `js/duel.js`, editor in `js/ui/duel.js`.
+- **Catalizzatori degli avversari (deciso il 31/12):** battaglie 1-4 nessuno, 5-6 uno, 7-8 due, 9 e boss tre, scelti perché aiutino la strategia di quel bot. Si scelgono e si simulano in R6, ma si accendono solo con N3 (il giocatore i suoi non li ha prima).
 - **Avversari:** i nemici normali rispettano i 20 punti, i boss ne hanno **un po' di più** (partire da 24 e ritarare). Oggi i boss ne valgono circa 30. Rifare i mazzi in `js/enemies.js` e simulare la difficoltà prima di pubblicare. Rivedere anche le soglie `POWER_TIERS`.
 - Nelle simulazioni i mazzi migliori avevano in media 3 Comuni, ma i costi premiano un po' gli estremi (5 Comuni e 3 Leggendarie: 68% di vittorie).
 
@@ -324,7 +350,9 @@ Le sigarette fumate tra mezzanotte e le 4 contano per il giorno prima.
 - Al passaggio, le sigarette già registrate tra mezzanotte e le 4 cambiano giorno: non deve partire nessun addebito o rimborso sul timer.
 - Controllare i testi che dicono "mezzanotte".
 
-### R11. [O] Statistiche e rarità più vicine alla scienza (31/12)
+### ✅ R11. (fatto il 31/12) [O] Statistiche e rarità più vicine alla scienza (31/12)
+- ✅ **Parte 1 fatta il 31/12 (v260):** fonti in `fonti/oehha.tsv`, foglio, regole di calcolo, rarità, `PROTO` a 9, tre carte cambiate nei mazzi degli avversari.
+- ✅ **Parte 2 fatta il 31/12 (v261):** la scheda "i" mostra, per i valori messi a mano, le classificazioni ufficiali, il valore della regola, il motivo e il link. Anteprima: `anteprime/R11-scheda-i.png`.
 **Proposta completa in [proposta-statistiche.md](proposta-statistiche.md)**: regola, carte che cambiano, fonti.
 - **Deciso:** 8 Leggendarie, le più forti nel set: Cadmio, Arsenico, Nicotina, Acrilonitrile, Formaldeide, Monossido di carbonio, Cromo, Acroleina. Benzene e 1,3-Butadiene diventano Epiche. Le probabilità di R1 restano uguali.
 - **Deciso:** le statistiche seguono le fonti; quando un valore è messo a mano, la scheda "i" mostra comunque la classificazione ufficiale, il motivo e la fonte.
@@ -346,9 +374,12 @@ Simulazione rifatta il 31/12 con R1, R2 e R4. **Da rifare con i prezzi nuovi di 
 - La prima Leggendaria arriva in media alla 9ª bustina.
 - A fine album (111 carte) si hanno in media 14 carte neon diverse su 25, e il 41% dei giocatori ha la segreta.
 
+</details>
+
 ---
 
-## 6. Nuove funzioni
+<details open>
+<summary><h2>6. Nuove funzioni</h2></summary>
 
 ### ✅ N5. (fatto il 31/12, da confermare con le immagini) [S] 👁 Scorrere tra i giorni nel dettaglio del calendario (26/12 21:28)
 Nel dettaglio di un giorno, trascinando a destra o a sinistra si passa al giorno prima o dopo. L'ideale è un vero carosello (`js/ui/rail.js` fa già qualcosa di simile per le carte). Non si va oltre oggi. Attenzione a non confonderlo con il gesto che chiude il foglio.
@@ -438,9 +469,12 @@ Dalla lista originale manca il test di: le carte con 1 o 2 in una stat valgono i
 - Servono nome, descrizione e disegno nello stile degli altri, più i testi in tre lingue.
 - Il mazzo va scelto dopo R6, con il limite di punti dei boss, e simulato perché abbia la stessa difficoltà degli altri tre.
 
+</details>
+
 ---
 
-## 7. Da provare o studiare
+<details open>
+<summary><h2>7. Da provare o studiare</h2></summary>
 
 ### S1. [S] 👁 Trascinare le carte mentre si apre una bustina (25/12 16:47)
 Provare se è piacevole muoverle con il dito, come nella collezione. Da valutare insieme ad A1: il tocco ovunque per andare avanti e il tener premuto usano lo stesso gesto.
@@ -479,17 +513,23 @@ Ricerca, da confermare con un professionista per la parte legale:
 - **Store:** come pubblicare una PWA, costi, età consigliata, regole sulle probabilità.
 - **Già visto nel codice:** i caratteri vengono caricati da Google Fonts, quindi ogni telefono contatta Google. Conviene includerli nell'app: aiuta con la privacy e funziona anche offline.
 
+</details>
+
 ---
 
-## 8. Pulizia
+<details open>
+<summary><h2>✅ 8. Pulizia</h2></summary>
 
 - ✅ **P1.** (fatto il 30/12) [H] Nel `README.md` il link a `Tracker collezione di carte.md` è rotto: il file sta in `docs/`.
 - ✅ **P2.** (fatto il 30/12) [H] `pack-dopo-320.png` e `pack-dopo-390.png` nella cartella principale sono screenshot di prova: **cancellarli** (confermato).
 - ✅ **P3.** (fatto il 30/12) [S] `tools/build-cards.mjs` ha quote di rarità fisse per 111 carte e mette la FDA come fonte su ogni carta, sbagliato per le sostanze che la FDA non elenca. Va sistemato prima del secondo set.
 
+</details>
+
 ---
 
-## Decisioni che si prendono strada facendo
+<details open>
+<summary><h2>Decisioni che si prendono strada facendo</h2></summary>
 
 Tutto il resto è deciso. Queste si scelgono guardando le prove:
 
@@ -498,3 +538,5 @@ Tutto il resto è deciso. Queste si scelgono guardando le prove:
 3. Punti esatti dei boss, partendo da 24, con le simulazioni (R6).
 4. Se tenere il mazzo a 20 punti, dopo averlo provato tutti (R6).
 5. Quali catalizzatori fare (N3): i 16 di [catalizzatori.md](catalizzatori.md), scelti per ogni mazzo. I valori si ricontrollano dopo R6.
+
+</details>

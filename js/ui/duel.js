@@ -3,8 +3,8 @@
 import { state } from '../store.js';
 import { $, dayOf, esc, nextDayStart, HOUR, leftUnit } from '../util.js';
 import { RARITIES, baseId, cardIndex } from '../cards.js';
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
-import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, DECK_POINTS, RARITY_COST } from '../appsettings.js';
+import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, deckCost, roomFor } from '../duel.js';
 import { BATTLES, BOSS, enemyOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -23,6 +23,10 @@ const EDIT = svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 const CARDS = svg('<rect x="3.6" y="5.5" width="10" height="14" rx="2.2" transform="rotate(-12 8.6 12.5)"/><rect x="10.4" y="5" width="10" height="14" rx="2.2" transform="rotate(8 15.4 12)"/>');
 const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
+// The two signs of the pill of the editor: the cards of the deck (two full cards, as the Collezione tab's icon) and
+// one point (a Common's diamond, from rarGem: the same symbol the cards carry, so a point reads as a rarity).
+const DECK_IC = `<svg class="dks-i" viewBox="1 2 22 20" aria-hidden="true"><mask id="dksCut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><rect x="9.7" y="4.25" width="11" height="15.5" rx="2.3" transform="rotate(9 15.2 12)" fill="#000" stroke="#000" stroke-width="4.6"/></mask><g mask="url(#dksCut)"><rect x="3.1" y="4.75" width="11" height="15.5" rx="2.3" transform="rotate(-14 8.6 12.5)" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></g><rect x="9.7" y="4.25" width="11" height="15.5" rx="2.3" transform="rotate(9 15.2 12)" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const POINT_IC = rarGem(0);
 
 const enemyName = en => t('enemy.' + en.id);
 const today = () => dayOf(Date.now());
@@ -69,7 +73,7 @@ function pvpHTML(d) {
   const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span>${small ? `<small>${small}</small>` : ''}</button>`;
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
-  if (!battleDeck(state.game)) return btn(t('duel.pvpNoDeck'));
+  if (!battleDeck(state.game, byId)) return btn(t('duel.pvpNoDeck'));
   return btn('', { on: true });
 }
 
@@ -210,20 +214,47 @@ function filter() {
  *  down, in the accent's glow) nor under a tile still waiting for its card. */
 const shade = () => shadeGrid($('dkGrid'), b => b.getAttribute('aria-pressed') !== 'true' && !b.classList.contains('wait'));
 
-function deckState() {
-  const full = pick.size >= DECK_SIZE;
-  // As wide as the full count (an invisible copy in the same cell): the pill never changes size.
-  $('dkCount').innerHTML = `<span aria-hidden="true">${t('deck.count', { n: DECK_SIZE, max: DECK_SIZE })}</span><span>${t('deck.count', { n: pick.size, max: DECK_SIZE })}</span>`;
-  $('dkCount').classList.toggle('full', full);
-  $('dkPower').innerHTML = powerHTML(deckPower([...pick], byId), { big: true });
-  $('dkGrid').classList.toggle('full', full);
-  $('dkSave').disabled = !validDeck(state.game, [...pick]);
+/** What a card costs in the deck (RARITY_COST of its rarity; an unknown card costs 0). */
+const cardCost = id => RARITY_COST[byId(id)?.rarity] ?? 0;
+
+/** The points a card may still cost to go into the deck (duel.js roomFor: a point is kept for each of the other empty
+ *  places, so a deck started can always be finished). Below 1 nothing else fits. */
+const roomLeft = () => roomFor([...pick], byId);
+
+/** Grey out the cards that do not fit in the points left: a card already picked, or another version of one (it takes
+ *  its place, at the same cost), always fits; with the deck full the grid is dimmed by `full` instead.
+ *  The class goes on the tile and is changed only where it has to (prestazioni.md). */
+function marksOver() {
+  const room = roomLeft(), mine = new Set([...pick].map(baseId)), full = pick.size >= DECK_SIZE;
+  for (const b of allTiles()) {
+    const id = +b.dataset.id;
+    const over = !full && !mine.has(baseId(id)) && cardCost(id) > room;
+    if (b.classList.contains('over') === over) continue;
+    b.classList.toggle('over', over);
+    if (over) b.setAttribute('aria-disabled', 'true');
+    else b.removeAttribute('aria-disabled');
+  }
 }
 
-/** A card tapped with the deck full: the count flashes. A flash already running is left to finish, so taps one after
- *  the other give a regular blink (B3). The class goes at the end, or it would restart when shown again. */
-function bump() {
-  const c = $('dkCount');
+function deckState() {
+  const full = pick.size >= DECK_SIZE, used = deckCost([...pick], byId);
+  // The two numbers of the deck in one pill: the cards and the points. Every number keeps the width of its limit (an
+  // invisible copy in the same cell), so nothing moves while you pick.
+  const num = (icon, n, max, done) => `<span class="${done ? 'dks-on' : ''}">${icon}<b class="dks-n"><span aria-hidden="true">${max}</span><span>${n}</span></b><small>${t('deck.limit', { max })}</small></span>`;
+  $('dkSum').innerHTML = num(DECK_IC, pick.size, DECK_SIZE, full) + num(POINT_IC, used, DECK_POINTS, used >= DECK_POINTS);
+  $('dkSum').setAttribute('aria-label', `${t('deck.cardsOf', { n: pick.size, max: DECK_SIZE })}. ${t('deck.pointsOf', { n: used, max: DECK_POINTS })}`);
+  $('dkPower').innerHTML = powerHTML(deckPower([...pick], byId), { big: true });
+  $('dkGrid').classList.toggle('full', full);
+  $('dkSave').disabled = !validDeck(state.game, [...pick], byId);
+  marksOver();
+}
+
+/** A card tapped that cannot go in: the pill flashes, green for the places, the accent's colour for the points. A
+ *  flash already running is left to finish, so taps one after the other give a regular blink (B3). The class goes at
+ *  the end, or it would restart when shown again. */
+function bump(why = 'cards') {
+  const c = $('dkSum');
+  c.classList.toggle('bump-pts', why === 'points');
   if (c.getAnimations().some(a => a.animationName === 'dkBump')) return;
   c.classList.remove('bump');
   void c.offsetWidth; // ended, or cut by the editor closing: from the start
@@ -235,12 +266,13 @@ function toggleCard(b) {
   const id = +b.dataset.id, twin = [...pick].find(p => p !== id && baseId(p) === baseId(id));
   if (pick.has(id)) pick.delete(id);
   else if (twin) {
-    // Only one version of a card in a deck: this one takes the place of the other.
+    // Only one version of a card in a deck: this one takes the place of the other (same rarity, same points).
     pick.delete(twin);
     pick.add(id);
     $('dkGrid').querySelector(`[data-id="${twin}"]`)?.setAttribute('aria-pressed', false);
-  } else if (pick.size < DECK_SIZE) pick.add(id);
-  else return bump();
+  } else if (pick.size >= DECK_SIZE) return bump();
+  else if (cardCost(id) > roomLeft()) return bump('points');
+  else pick.add(id);
   b.setAttribute('aria-pressed', pick.has(id));
   deckState();
   shade();
@@ -273,7 +305,9 @@ function openPre(i) {
   if (r === 'locked') return;
   chosen = i;
   foe = en;
-  const ready = d.decks[d.sel];
+  // A deck of fewer than 8 cards (one cut down to the points of R6) is not ready: as when there is none, the sheet
+  // asks for a deck.
+  const ready = d.decks[d.sel] && validDeck(state.game, d.decks[d.sel], byId);
   const power = deckPower(en.cards, byId);
   // The enemy's power in the top right corner, coloured by the same tiers as the decks.
   $('preBody').innerHTML = `<div class="grab"></div>${powerHTML(power, { big: true, label: t('pre.foePower', { n: power }) }).replace('dk-pw', 'dk-pw pre-pw')}
@@ -308,7 +342,7 @@ function prizeCard(r, boss) {
 
 function go() {
   const g = state.game, d = duel(), ids = d.decks[d.sel];
-  if (!ids || !validDeck(g, ids)) return;
+  if (!ids || !validDeck(g, ids, byId)) return;
   $('preDlg').close();
   // The first battle is the tutorial, until it has been played to the end once.
   const i = chosen;
@@ -353,7 +387,7 @@ export function init(cat, { goPacks }) {
   $('dkName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); renameEnd(); } });
   $('dkName').addEventListener('blur', renameEnd);
   $('dkCancel').addEventListener('click', () => $('deckDlg').close());
-  $('dkSave').addEventListener('click', () => { renameEnd(); if (saveDeck(editing, [...pick], wname) >= 0) $('deckDlg').close(); });
+  $('dkSave').addEventListener('click', () => { renameEnd(); if (saveDeck(editing, [...pick], byId, wname) >= 0) $('deckDlg').close(); });
   $('dkDel').addEventListener('click', askDelete);
   $('dkDelNo').addEventListener('click', () => $('dkDelDlg').close());
   $('dkDelYes').addEventListener('click', () => {

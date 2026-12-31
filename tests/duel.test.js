@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
+import { deckPower, deckCost, fitsPoints, roomFor, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon } from '../js/duel.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
-import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE } from '../js/appsettings.js';
+import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE, DECK_POINTS } from '../js/appsettings.js';
 
 // A game owning cards 1..n (card 1 twice: a duplicate still counts once).
 const game = (n = 20) => {
@@ -13,33 +13,37 @@ const game = (n = 20) => {
   return { coll, extra: 0 };
 };
 const ten = (from = 1) => Array.from({ length: DECK_SIZE }, (_, i) => from + i); // a deck (8 cards)
+// Made-up cards: every id is Common (1 point), so a deck of 8 costs 8 and always fits; rar(ids, r) makes some dearer.
+let rarity = {};
+const by = id => ({ id, rarity: rarity[id] ?? 0, stats: {} });
+const rar = (ids, r) => { for (const id of ids) rarity[id] = r; };
 
 test('duel: created on first use, in older games too', () => {
   const g = game();
   assert.equal(g.duel, undefined);
-  assert.deepEqual(duelOf(g), { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {}, v: 2 });
+  assert.deepEqual(duelOf(g), { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {}, v: 3 });
   assert.equal(duelOf(g), g.duel);
   assert.deepEqual(ownedIds(game(3)), [1, 2, 3]);
 });
 
 test('duel: a deck is 8 different cards you own; at most 4 are saved', () => {
   const g = game();
-  assert.ok(validDeck(g, ten()));
-  assert.ok(!validDeck(g, ten().slice(1)));                // 7 cards
-  assert.ok(!validDeck(g, [...ten().slice(1), 2]));        // a card twice
-  assert.ok(!validDeck(g, ten(14)));                       // card 21 not owned
-  assert.equal(saveDeck(g, null, ten(14)), -1);
-  for (let i = 0; i < MAX_DECKS; i++) assert.equal(saveDeck(g, null, ten(1 + i)), i);
-  assert.equal(saveDeck(g, null, ten(5)), -1);             // no room
+  assert.ok(validDeck(g, ten(), by));
+  assert.ok(!validDeck(g, ten().slice(1), by));                // 7 cards
+  assert.ok(!validDeck(g, [...ten().slice(1), 2], by));        // a card twice
+  assert.ok(!validDeck(g, ten(14), by));                       // card 21 not owned
+  assert.equal(saveDeck(g, null, ten(14), by), -1);
+  for (let i = 0; i < MAX_DECKS; i++) assert.equal(saveDeck(g, null, ten(1 + i), by), i);
+  assert.equal(saveDeck(g, null, ten(5), by), -1);             // no room
   assert.equal(g.duel.sel, MAX_DECKS - 1);                 // the last saved is the one used
-  assert.equal(saveDeck(g, 0, ten(11)), 0);                // edit
+  assert.equal(saveDeck(g, 0, ten(11), by), 0);                // edit
   assert.deepEqual(g.duel.decks[0], ten(11));
-  assert.deepEqual(battleDeck(g), ten(11));
+  assert.deepEqual(battleDeck(g, by), ten(11));
   deleteDeck(g, 0);
   assert.equal(g.duel.decks.length, MAX_DECKS - 1);
   assert.equal(g.duel.names.length, MAX_DECKS - 1);
   deleteDeck(g, 0); deleteDeck(g, 0); deleteDeck(g, 0);
-  assert.equal(battleDeck(g), null);
+  assert.equal(battleDeck(g, by), null);
 });
 
 test('duel: battles open in order, each pays a pack the first time', () => {
@@ -79,10 +83,10 @@ test('duel: deck names are trimmed and cut to the limit; deleting a deck deletes
   assert.equal(cleanName('  I   miei  '), 'I miei');
   assert.equal(cleanName('Un nome lunghissimo davvero'), 'Un nome lunghi');
   assert.equal(cleanName(null), '');
-  saveDeck(g, null, ten(1), 'Rari');
-  saveDeck(g, null, ten(2));
+  saveDeck(g, null, ten(1), by, 'Rari');
+  saveDeck(g, null, ten(2), by);
   assert.deepEqual(g.duel.names, ['Rari', '']);
-  saveDeck(g, 1, ten(3), '  Cuore ');
+  saveDeck(g, 1, ten(3), by, '  Cuore ');
   assert.deepEqual(g.duel.names, ['Rari', 'Cuore']);
   deleteDeck(g, 0);
   assert.deepEqual(g.duel.names, ['Cuore']);
@@ -99,8 +103,56 @@ test('duel: a deck\'s power is the sum of all the statistics of its cards', () =
   assert.equal(deckPower([1, 99], byId), 5); // an unknown card counts 0
 });
 
+test('duel: a deck costs the points of its cards\' rarities and cannot go over the limit', () => {
+  rarity = {};
+  const g = game();
+  assert.equal(deckCost(ten(), by), DECK_SIZE);                  // eight Commons
+  assert.equal(roomFor(ten(), by), DECK_POINTS - DECK_SIZE + 1);   // the deck is full: only what it has left
+  assert.equal(roomFor(ten().slice(0, 6), by), DECK_POINTS - 6 - 2 + 1); // two places to fill after the next card
+  assert.equal(deckCost([1, 99], () => undefined), 0);           // a card the catalogue does not know counts 0
+  rar([1, 2, 3], 4);                                             // three Legendary: 15 + 5 Commons = 20, just inside
+  assert.equal(deckCost(ten(), by), 3 * 5 + 5);
+  assert.ok(fitsPoints(ten(), by) && validDeck(g, ten(), by));
+  rar([4], 1);                                                   // one more point: over
+  assert.equal(deckCost(ten(), by), 21);
+  assert.ok(!fitsPoints(ten(), by) && !validDeck(g, ten(), by));
+  assert.equal(saveDeck(g, null, ten(), by), -1);                // it cannot be saved either
+  rarity = {};
+});
+
+test('duel: a deck saved before the points loses its dearest cards, once', () => {
+  rarity = {};
+  const g = game(), d = duelOf(g);
+  // A game saved before R6: four decks, the first worth 8 points, the others over 20.
+  d.v = 2;
+  rar([1, 2, 3, 4], 4);                                          // 1-4 Legendary (5), the others Common (1)
+  rar([5], 2);                                                   // 5 Rare (3)
+  d.decks = [ten(9), ten(), [4, 3, 2, 1, 9, 10, 11, 12], [5, 6, 7, 8, 9, 10, 11, 12]];
+  d.names = ['A', 'B', 'C', 'D'];
+  assert.ok(fitDecks(g, by));
+  // Eight Commons: nothing to do. The others: the dearest cards go, the last of the list among equals.
+  assert.deepEqual(d.decks[0], ten(9));
+  assert.deepEqual(d.decks[1], [1, 2, 5, 6, 7, 8]);              // 4 and 3 (the last Legendary ones) go
+  assert.deepEqual(d.decks[2], [4, 3, 2, 9, 10, 11, 12]);        // here the last Legendary one is enough
+  assert.deepEqual(d.decks[3], [5, 6, 7, 8, 9, 10, 11, 12]);     // 3 + 7 = 10 points: it was already fine
+  // Every deck fits, and there is still a point for each place to fill again.
+  for (const ids of d.decks) assert.ok(fitsPoints(ids, by) && roomFor(ids, by) >= 1, ids.join());
+  assert.deepEqual(d.names, ['A', 'B', 'C', 'D']);               // the names stay, and so does the rest
+  assert.equal(d.v, 3);
+  // A deck of fewer than 8 cards is not played until its owner fills it again, and the cards are all still there.
+  d.sel = 1;
+  assert.equal(battleDeck(g, by), null);
+  assert.equal(saveDeck(g, 1, [1, 2, 5, 6, 7, 8, 9, 10], by), 1); // filled again within the points: 18
+  // Done once: a deck saved later is not cut again.
+  assert.equal(fitDecks(g, by), false);
+  d.decks[1] = ten();
+  assert.equal(fitDecks(g, by), false);
+  assert.deepEqual(d.decks[1], ten());
+  rarity = {};
+});
+
 test('duel: a deck\'s power takes the colour of a rarity, by tiers', () => {
-  assert.deepEqual([0, 14, 15, 29, 30, 44, 45, 59, 60, 83].map(powerTier), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  assert.deepEqual([0, 15, 16, 23, 24, 31, 32, 39, 40, 46].map(powerTier), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
 });
 
 test('duel: the time to the next boss pack shows only its largest unit', () => {
@@ -119,7 +171,7 @@ test('duel: a game from before the "Mano di 3" keeps the first 8 cards of its de
   const g = old(3, [ten10, other]), d = duelOf(g), day = '2026-12-23';
   assert.deepEqual(d.decks, [ten10.slice(0, 8), other.slice(0, 8)]);
   assert.equal(d.v, 2);
-  assert.deepEqual(battleDeck(g), other.slice(0, 8));
+  assert.deepEqual(battleDeck(g, by), other.slice(0, 8));
   // The first battle: its pack once more (the tutorial with the new rules), without moving the progress.
   assert.equal(rewardState(d, 0, day), 'first');
   assert.equal(rewardState(d, 1, day), 'none');
@@ -139,20 +191,21 @@ test('duel: a game from before the "Mano di 3" keeps the first 8 cards of its de
 });
 
 test('duel: a deck takes an alternative card in the place of the normal one, never both', () => {
+  rarity = {};
   const g = { ...game(8), alt: { 1021: 1, 1007: 2 } };           // 21 only in the alternative version, 7 in both
   assert.deepEqual(ownedIds(g), [1, 2, 3, 4, 5, 6, 7, 8, 1007, 1021]);
   assert.equal(deckable(g), 9);
-  assert.ok(validDeck(g, [1, 2, 3, 4, 5, 6, 8, 1007]));
-  assert.ok(validDeck(g, [1, 2, 3, 4, 5, 6, 1007, 1021]));       // without having the normal 21
-  assert.ok(!validDeck(g, [1, 2, 3, 4, 5, 6, 7, 1007]));         // the same card twice
-  assert.ok(!validDeck(g, [1, 2, 3, 4, 5, 6, 7, 1025]));         // not owned
-  assert.ok(!validDeck({ ...game(8) }, [1, 2, 3, 4, 5, 6, 8, 1007])); // a game from before: no alt
+  assert.ok(validDeck(g, [1, 2, 3, 4, 5, 6, 8, 1007], by));
+  assert.ok(validDeck(g, [1, 2, 3, 4, 5, 6, 1007, 1021], by));       // without having the normal 21
+  assert.ok(!validDeck(g, [1, 2, 3, 4, 5, 6, 7, 1007], by));         // the same card twice
+  assert.ok(!validDeck(g, [1, 2, 3, 4, 5, 6, 7, 1025], by));         // not owned
+  assert.ok(!validDeck({ ...game(8) }, [1, 2, 3, 4, 5, 6, 8, 1007], by)); // a game from before: no alt
   // The secret card is nicotine too: one of the three versions in a deck.
   const s = { ...game(6), alt: { 1080: 1, 2080: 1 } };
   s.coll[80] = 1; s.coll[7] = 1;
   assert.equal(deckable(s), 8);
-  for (const id of [80, 1080, 2080]) assert.ok(validDeck(s, [1, 2, 3, 4, 5, 6, 7, id]), id);
-  for (const [a, b] of [[80, 2080], [1080, 2080], [80, 1080]]) assert.ok(!validDeck(s, [1, 2, 3, 4, 5, 6, a, b]), `${a} ${b}`);
-  assert.equal(saveDeck(g, null, [1, 2, 3, 4, 5, 6, 8, 1007]), 0);
-  assert.deepEqual(battleDeck(g), [1, 2, 3, 4, 5, 6, 8, 1007]);
+  for (const id of [80, 1080, 2080]) assert.ok(validDeck(s, [1, 2, 3, 4, 5, 6, 7, id], by), id);
+  for (const [a, b] of [[80, 2080], [1080, 2080], [80, 1080]]) assert.ok(!validDeck(s, [1, 2, 3, 4, 5, 6, a, b], by), `${a} ${b}`);
+  assert.equal(saveDeck(g, null, [1, 2, 3, 4, 5, 6, 8, 1007], by), 0);
+  assert.deepEqual(battleDeck(g, by), [1, 2, 3, 4, 5, 6, 8, 1007]);
 });

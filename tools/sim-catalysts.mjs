@@ -33,26 +33,27 @@ const byId = new Map(cards.map(c => [c.id, c]));
 const cost = ids => ids.reduce((n, id) => n + COST[byId.get(id).r], 0);
 
 /* ---- decks ---- */
-// Made by "decks" and kept here, so that the tests do not depend on the search. best: the strongest found with every
+// Made by "decks" (again on 31/12/2026, with the statistics and the rarities of R11 and the 20 points of R6) and
+// kept here, so that the tests do not depend on the search. best: the strongest found with every
 // card; have<N>: the strongest with the cards of a player who has opened N boosters; fair: put together by eye (a
 // random mix of rarities, good cards of each).
 const DECKS = {
-  best1: [80, 56, 11, 14, 48, 2, 85, 107], // 3-1-2-1-1, 20 points, wins  58.9%
-  best2: [80, 56, 37, 15, 47, 93, 45, 49], // 2-3-1-1-1, 20 points, wins  60.6%
-  best3: [80, 33, 56, 96, 12, 20, 71, 87], // 4-1-0-2-1, 19 points, wins  54.4%
-  best4: [80, 56, 13, 43, 67, 20, 50, 53], // 3-1-2-1-1, 20 points, wins  58.3%
-  best5: [80, 56, 13, 43, 61, 59, 90, 95], // 3-1-2-1-1, 20 points, wins  57.9%
-  best6: [7, 56, 11, 43, 96, 32, 49, 88], // 3-1-2-1-1, 20 points, wins  57.7%
-  have30a: [31, 11, 13, 104, 47, 48, 84, 91], // 2-2-3-0-1, 20 points, wins  37.5%
-  have30b: [1, 25, 11, 89, 15, 83, 24, 75], // 2-2-2-2-0, 20 points, wins  36.1%
-  have60a: [25, 28, 13, 111, 48, 83, 39, 85], // 2-2-2-2-0, 20 points, wins  37.5%
-  have60b: [7, 33, 56, 13, 84, 87, 91, 92], // 4-0-1-2-1, 20 points, wins  63.0%
-  have120a: [33, 56, 11, 13, 57, 73, 39, 88], // 2-2-2-2-0, 20 points, wins  53.7%
-  have120b: [80, 11, 13, 14, 42, 99, 24, 90], // 2-2-3-0-1, 20 points, wins  46.5%
-  fair1: [1, 56, 70, 5, 15, 27, 32, 88], // 2-3-0-3-0, 20 points, wins  53.0%
-  fair2: [33, 11, 22, 52, 72, 24, 59, 101], // 3-0-4-1-0, 19 points, wins  36.7%
-  fair3: [7, 56, 3, 15, 46, 48, 20, 84], // 2-4-0-1-1, 19 points, wins  49.9%
-  fair4: [29, 1, 13, 3, 16, 34, 18, 45], // 2-3-1-1-1, 20 points, wins  34.8%
+  best1: [31, 56, 14, 40, 85, 32, 92, 101], // 3-2-1-0-2, 20 points, wins  57.5%
+  best2: [31, 56, 43, 85, 96, 59, 60, 101], // 3-2-1-0-2, 20 points, wins  57.0%
+  best3: [7, 31, 43, 47, 97, 24, 49, 87], // 3-2-1-0-2, 20 points, wins  56.6%
+  best4: [7, 31, 43, 16, 73, 50, 92, 106], // 3-2-1-0-2, 20 points, wins  56.3%
+  best5: [31, 28, 14, 100, 66, 39, 60, 71], // 3-1-2-1-1, 20 points, wins  53.9%
+  best6: [31, 56, 77, 67, 88, 26, 82, 83], // 3-2-1-0-2, 20 points, wins  53.7%
+  have30a: [36, 28, 76, 16, 73, 96, 32, 34], // 2-3-1-1-1, 20 points, wins  40.8%
+  have30b: [31, 13, 14, 43, 88, 69, 83, 87], // 3-1-2-1-1, 20 points, wins  53.8%
+  have60a: [25, 108, 109, 47, 96, 97, 49, 50], // 2-3-0-3-0, 20 points, wins  28.5%
+  have60b: [31, 28, 14, 43, 46, 42, 75, 107], // 3-1-2-1-1, 20 points, wins  52.7%
+  have120a: [31, 25, 14, 67, 88, 96, 32, 60], // 2-3-1-1-1, 20 points, wins  53.5%
+  have120b: [56, 25, 14, 47, 88, 99, 90, 106], // 2-3-1-1-1, 20 points, wins  51.3%
+  fair1: [80, 28, 70, 1, 57, 90, 106, 107], // 4-0-1-2-1, 20 points, wins  41.9%
+  fair2: [28, 64, 70, 30, 40, 34, 57, 90], // 3-2-0-3-0, 19 points, wins  41.5%
+  fair3: [80, 1, 8, 100, 23, 37, 83, 90], // 2-2-3-0-1, 20 points, wins  45.7%
+  fair4: [7, 17, 21, 19, 42, 69, 71, 106], // 4-1-0-1-2, 20 points, wins  56.2%
 };
 
 /* ---- the game ---- */
@@ -239,12 +240,33 @@ function thinkDefend(g, a, k, rnd) {
   return think(g, 1 - g.att, [{ a, k, d }, ...g.hand[1 - g.att].filter(c => c !== d).map(c => ({ a, k, d: c }))], rnd).d;
 }
 
-/** Play a game: who wins (0, 1, or 0.5: a draw). slow: which sides think (1: the first, 2: the second, 3: both). */
-function game(a, b, fa, fb, seed, slow = 0, tally = null) {
+// The computer of the first battles (js/hand.js cpuAttack and cpuDefend, reading the values with the effects): 'rand'
+// a card and one of its statistics at random, 'high' its highest value. 'smart' is the quick player above.
+function aiAttack(g, ai, rnd) {
+  const s = g.att, hand = g.hand[s];
+  if (ai === 'rand') { const c = hand[Math.floor(rnd() * hand.length)], o = options(g, s, c); return [c, o[Math.floor(rnd() * o.length)]]; }
+  let best = null, bs = -1;
+  for (const c of hand) for (const k of options(g, s, c)) {
+    const v = value(g, s, c, k, null);
+    if (v > bs || (v === bs && c.total < best[0].total)) { bs = v; best = [c, k]; }
+  }
+  return best;
+}
+function aiDefend(g, a, k, ai, rnd) {
+  const s = 1 - g.att, hand = g.hand[s];
+  if (ai === 'rand') return hand[Math.floor(rnd() * hand.length)];
+  return hand.reduce((x, c) => value(g, s, c, k, a) > value(g, s, x, k, a) ? c : x);
+}
+
+/** Play a game: who wins (0, 1, or 0.5: a draw). slow: which sides think (1: the first, 2: the second, 3: both).
+ *  ai: how side 1 plays, when it is not the 'smart' one (the enemies of battles 1-6, js/enemies.js). */
+function game(a, b, fa, fb, seed, slow = 0, tally = null, ai = 'smart') {
   const rnd = rng(seed), g = newGame(a, b, fa, fb, rnd);
   while (g.over === null) {
-    const [c, k] = slow & 1 << g.att ? thinkAttack(g, rnd) : attack(g);
-    const s = g.att, w = play(g, c, k, slow & 2 >> g.att ? thinkDefend(g, c, k, rnd) : defend(g, c, k));
+    const s = g.att, dumb = ai !== 'smart';
+    const [c, k] = dumb && s === 1 ? aiAttack(g, ai, rnd) : slow & 1 << s ? thinkAttack(g, rnd) : attack(g);
+    const d = dumb && s === 0 ? aiDefend(g, c, k, ai, rnd) : slow & 2 >> s ? thinkDefend(g, c, k, rnd) : defend(g, c, k);
+    const w = play(g, c, k, d);
     if (tally) { tally.k[k]++; if (w === null) tally.tie++; else if (w !== s) tally.def++; }
   }
   if (tally) { tally.turns += g.turn; tally.games++; if (g.turn < g.limit) tally.ko++; }
@@ -445,6 +467,36 @@ for (const id in SETRULES) FX[id].id = id;
 pick(RESERVE, 'inerzia', 'Dopo il primo pareggio attacchi tu', 'again');
 pick(RESERVE, 'raddoppio', 'Il Cancro a 1 o 2 vale il doppio', 'low_cancer');
 
+/* ---- the battles against the computer (R6) ---- */
+// The catalysts chosen for each opponent: battles 1-4 none, 5-6 one, 7-8 two, 9 and the bosses three, each picked to
+// help that bot's own way of playing and that enemy's deck (the table with the numbers is in docs/catalizzatori.md).
+// A study: none of this is in js/enemies.js, and it is switched on only with N3.
+const BATTLE_FX = {
+  grill: [], tar: [], perfume: [], aldehydes: [],
+  nitro: ['filtro'],                                   // the filter keeps a little of your tar: in defence your Cancro is worth 1 less
+  group1: ['latenza'],                                 // the latency of cancer: with Cancro, one point less is a tie
+  factory: ['soglia', 'apnea'],                        // solvent vapours: its many Polmoni 1-2 are worth 3, and tie at -1
+  metals: ['bioaccumulo', 'filtro'],                   // metals pile up in the plant: +1 from turn 16, and they filter
+  cloud: ['inalazione', 'apnea', 'soglia'],            // the smoke in the lungs: +1 in defence, ties at -1, 1-2 worth 3
+  chimney: ['combustione', 'inalazione', 'apnea'],     // it burns from the first puff and breathes you in
+  nicotine: ['assuefazione', 'latenza', 'soglia'],     // tolerance, latency and threshold dose: her deck has five statistics, yours one
+  ashtray: ['filtro', 'soglia', 'apnea'],              // the ash filters, a little dust is enough, and it chokes you
+  count: ['bioaccumulo', 'ormesi', 'soglia'],          // the slow poison: it piles up, a 1 beats a 5, and a small dose is enough
+};
+
+/** The player's wins against enemy `e` (card ids) played by bot `ai` with effects `b`, the player having `a`: every
+ *  deck of DECKS as many times, the player attacking first as in the app. */
+function battleRun({ e, ai, a, b, n, slow = 0, pick = null, own = null, from = 0, step = 1 }) {
+  const E = e.map(i => byId.get(i)), fa = effects(a), fb = effects(b);
+  const L = own ? own.map(ids => ({ cards: ids.map(i => byId.get(i)) })) : pick ? pick.map(i => list[i]) : list;
+  let w = 0, t = 0;
+  for (let h = from; h < n; h += step) {
+    w += 1 - game(L[h % L.length].cards, E, fa, fb, (h * 7919 + 11) >>> 0, slow, null, ai);
+    t++;
+  }
+  return { w, t };
+}
+
 /* ---- the tests, on every core ---- */
 const pct = x => (100 * x).toFixed(1).padStart(5);
 const list = Object.entries(DECKS).map(([id, ids]) => ({ id, cards: ids.map(i => byId.get(i)) }));
@@ -616,7 +668,7 @@ async function fitted(sets, n, slow = 0) {
 const show = (id, r) => console.log(`${id.padEnd(16)} ${pct(r.p)} ±${pct(r.err).trim()}  by deck ${pct(Math.min(...r.decks))}-${pct(Math.max(...r.decks))}  ${FX[id]?.label || ''}`);
 if (!isMainThread) {
   parentPort.on('message', ({ i, job }) => {
-    const res = job.kind === 'tally' ? tallyRun(job) : job.kind === 'versus' ? vsAll(job.d.map(id => byId.get(id)), list.map(d => d.cards), job.n, job.seed || 77, job.a.map(x => FX[x]), job.slow) : job.kind === 'climb'
+    const res = job.kind === 'battle' ? battleRun(job) : job.kind === 'tally' ? tallyRun(job) : job.kind === 'versus' ? vsAll(job.d.map(id => byId.get(id)), list.map(d => d.cards), job.n, job.seed || 77, job.a.map(x => FX[x]), job.slow) : job.kind === 'climb'
       ? climb(job.packs ? owned(job.packs, job.seed) : cards, job.rivals.map(d => d.map(id => byId.get(id))), job.seed, 700, (job.a || []).map(x => FX[x])).map(c => c.id)
       : run(job);
     parentPort.postMessage({ i, res });
@@ -624,7 +676,51 @@ if (!isMainThread) {
 } else {
   const mode = process.argv[2], opt = Object.fromEntries(process.argv.slice(3).map(x => x.replace(/^--/, '').split('=')));
   const n = +opt.n || 51200, t0 = Date.now();
-  if (mode === 'decks') await makeDecks();
+  if (mode === 'foes') {
+    // Looks for each enemy's deck inside its family (tools/sim-hand.mjs FAMILIES), within the points, against the 16
+    // decks of DECKS: --target=72 the wins to aim at, --points=26 for the bosses, --fx=a+b+c the player's catalysts,
+    // --cat=1 the enemy's own ones (BATTLE_FX). Prints the ten decks closest to the target.
+    const { FAMILIES, CORE, decksOf } = await import('./sim-hand.mjs');
+    const { ENEMIES, BOSSES } = await import('../js/enemies.js');
+    const only = opt.only ? opt.only.split(',') : null, mine = (opt.fx || '').split('+').filter(Boolean);
+    const target = (+opt.target || 50) / 100, slow = +opt.think || 0;
+    for (const en of [...ENEMIES, ...BOSSES]) {
+      if (only && !only.includes(en.id)) continue;
+      const all = decksOf(FAMILIES[en.id], CORE[en.id] || [], +opt.points || POINTS);
+      const b = opt.cat ? BATTLE_FX[en.id] : [];
+      const ask = (decks, games) => spread(decks.map(e => ({ kind: 'battle', e, ai: en.ai, a: mine, b, n: games, slow })), 1)
+        .then(out => out.map((res, i) => ({ cards: decks[i], p: res.reduce((x, r) => x + r.w, 0) / res.reduce((x, r) => x + r.t, 0) })));
+      const first = await ask(all, +opt.n1 || 512);
+      const near = first.sort((x, y) => Math.abs(x.p - target) - Math.abs(y.p - target)).slice(0, 24);
+      const fine = (await ask(near.map(x => x.cards), n)).sort((x, y) => Math.abs(x.p - target) - Math.abs(y.p - target));
+      console.log(`${en.id}: ${all.length} mazzi nella famiglia, ${n} partite per i 24 tenuti, obiettivo ${pct(target)}`);
+      for (const { cards, p } of fine.slice(0, 10))
+        console.log(`   ${pct(p)}  ${cost(cards).toString().padStart(2)}p  ${COST.map((_, q) => cards.filter(i => byId.get(i).r === q).length).join('-')}  [${cards.join(', ')}]  ${cards.map(i => catalog.find(c => c.id === i).name).join(', ')}`);
+    }
+  }
+  else if (mode === 'battles') {
+    // The 10 battles against the computer, with and without the catalysts of the enemies (BATTLE_FX) and of the player
+    // (--fx=a+b+c). --think=3: both players think, the long run for the bosses.
+    const { ENEMIES, BOSSES } = await import('../js/enemies.js');
+    const mine = (opt.fx || '').split('+').filter(Boolean), slow = +opt.think || 0;
+    // --set=metals:filtro+reazione,cloud:apnea tries other catalysts for those enemies, in place of BATTLE_FX.
+    for (const x of (opt.set || '').split(',').filter(Boolean)) { const [id, fx] = x.split(':'); BATTLE_FX[id] = fx.split('+').filter(Boolean); }
+    const foes = [...ENEMIES, ...BOSSES].filter(en => !opt.only || opt.only.split(',').includes(en.id));
+    const cols = [['nessuno', [], false], ['nessuno', [], true], ['tre', mine, false], ['tre', mine, true]].filter(c => c[1].length || c[0] === 'nessuno');
+    // --decks=have30a,have30b: only these decks of DECKS (a player at that point of the game), else all 16.
+    const pick = opt.decks ? opt.decks.split(',').map(x => list.findIndex(d => d.id === x)) : null;
+    if (pick?.includes(-1)) throw new Error('mazzo sconosciuto: ' + opt.decks);
+    // --panel=naive: the three decks of tools/sim-hand.mjs (a beginner, up to the Rares, the whole game) instead of DECKS.
+    const own = opt.panel === 'naive' ? Object.values((await import('./sim-hand.mjs')).PLAYERS) : null;
+    const jobs = foes.flatMap(en => cols.map(([, a, on]) => ({ kind: 'battle', e: en.cards, ai: en.ai, a, b: on ? BATTLE_FX[en.id] : [], n, slow, pick, own })));
+    const out = (await spread(jobs, 8)).map(res => {
+      const w = res.reduce((x, r) => x + r.w, 0), t = res.reduce((x, r) => x + r.t, 0), p = w / t;
+      return { p, err: 1.96 * Math.sqrt(p * (1 - p) / t), t };
+    });
+    console.log(`${n} partite per casella, giocatore ${slow ? 'che ragiona' : 'veloce'}; colonne: ${cols.map(([k, , on]) => `${k}/${on ? 'cat' : 'niente'}`).join('  ')}`);
+    foes.forEach((en, i) => console.log(`${String(i + 1).padStart(2)} ${en.id.padEnd(10)} ${en.ai.padEnd(5)} ${cols.map((_, j) => `${pct(out[i * cols.length + j].p)} ±${pct(out[i * cols.length + j].err).trim()}`).join('  ')}  ${(BATTLE_FX[en.id] || []).join('+')}`));
+  }
+  else if (mode === 'decks') await makeDecks();
   else if (mode === 'check') check(+opt.n || 20000);
   else if (mode === 'table' || mode === 'extra' || mode === 'new') {
     const ids = opt.only ? opt.only.split(',') : mode === 'extra' ? EXTRA : mode === 'new' ? NEW : TABLE;

@@ -7,7 +7,7 @@ import { settleWeeks, choose, autoKeep } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { eventToday, claimEvent } from './events.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew, copies, withVersions, EPIC, LEGEND } from './cards.js';
-import { duelOf, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
+import { duelOf, fitDecks as cutDecks, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
 import { dayOf } from './util.js';
 
 export const ctx = { charge: dayCharge, get media() { return state.cfg.base; } };
@@ -220,9 +220,14 @@ export function markSeen(id) {
 /** The Sfida tab's data (decks, battles won), created on first use; null before the game exists. */
 export const duel = () => state.game ? duelOf(state.game) : null;
 
-/** Save a deck, named `name`, at index i (null = new). Returns its index, or -1. */
-export function saveDeck(i, ids, name) {
-  const r = storeDeck(state.game, i, ids, name);
+/** Decks saved before the points: cut down to size once, at the start, as soon as the catalogue is there (duel.js). */
+export function fitDecks(byId) {
+  if (state.game && cutDecks(state.game, byId)) commit();
+}
+
+/** Save a deck, named `name`, at index i (null = new). byId: the catalogue (the deck's points). Returns its index, or -1. */
+export function saveDeck(i, ids, byId, name) {
+  const r = storeDeck(state.game, i, ids, byId, name);
   if (r >= 0) update();
   return r;
 }

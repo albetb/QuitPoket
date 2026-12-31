@@ -3,8 +3,9 @@
 // no QR reader of its own (iPhone). Rules in docs/modalita-sfida.md, "Sfida tra due giocatori".
 import { state, loadPvp, savePvp } from '../store.js';
 import { $, esc, buzz } from '../util.js';
-import { battleDeck } from '../duel.js';
+import { battleDeck, fitsPoints } from '../duel.js';
 import { cardIndex } from '../cards.js';
+import { DECK_POINTS } from '../appsettings.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
 import { PROTO, makeOffer, encode, decode, pairError, newMatch, replay } from '../pvp.js';
 import { t } from '../i18n.js';
@@ -69,7 +70,7 @@ async function makeReader() {
 const foeName = o => o.name || t('pvp.foe');
 
 function makeMine() {
-  const d = duel(), ids = battleDeck(state.game);
+  const d = duel(), ids = battleDeck(state.game, byId);
   offer = ids ? makeOffer(ids.map(byId), d.names[d.sel] || '', nonce) : null;
 }
 
@@ -142,8 +143,10 @@ function stopScan() {
 /** A QR read by the camera: true if it is the friend's, and then the screen goes back to your QR. */
 export function scanned(text) {
   const r = decode(text);
-  const err = r.err || (r.offer.cards.some(c => !byId(c.id)) ? 'version' : pairError(offer, r.offer));
-  if (err) { showError(t('pvp.err.' + err)); return false; }
+  // A deck over the points (R6) can only come from a tampered or a newer QR: both phones of this version check it.
+  const err = r.err || (r.offer.cards.some(c => !byId(c.id)) ? 'version'
+    : !fitsPoints(r.offer.cards.map(c => c.id), byId) ? 'points' : pairError(offer, r.offer));
+  if (err) { showError(t('pvp.err.' + err, { n: DECK_POINTS })); return false; }
   theirs = r.offer;
   error = '';
   buzz([30, 50, 60]);
@@ -171,6 +174,7 @@ function playable(m) {
   try {
     if (m?.proto !== PROTO || !m.mine?.cards || !m.theirs?.cards || !Array.isArray(m.moves)) return false;
     if ([...m.mine.cards, ...m.theirs.cards].some(c => !byId(c.id))) return false;
+    if ([m.mine, m.theirs].some(o => !fitsPoints(o.cards.map(c => c.id), byId))) return false;
     replay(m);
     return true;
   } catch (e) { return false; }
@@ -187,7 +191,7 @@ export function saved() {
 export async function open() {
   const m = saved();
   if (m) return play(m);
-  if (!duel().won || !battleDeck(state.game)) return;
+  if (!duel().won || !battleDeck(state.game, byId)) return;
   if (!duel().seen.pvp) return $('pvpIntroDlg').showModal();
   nonce = crypto.getRandomValues(new Uint32Array(1))[0];
   theirs = null;

@@ -67,10 +67,11 @@ function quotas(n) {
 
 const clamp = v => Math.max(0, Math.min(5, v));
 
-/** The values of a column written as "stat=value;stat=value" (valori, motivo, fonte). */
+/** The values of a column written as "stat=value;stat=value" (valori, motivo, fonte).
+ *  Only a ";" before another "key=" separates: a reason written by hand can hold one. */
 function parts(r, col) {
   const out = {};
-  for (const part of (r[col] || '').split(';').filter(Boolean)) {
+  for (const part of (r[col] || '').split(/;(?=\s*[a-z]+=)/).filter(Boolean)) {
     const i = part.indexOf('=');
     if (i < 0) throw new Error(`Riga ${r.n}: in "${col}" manca il segno = in "${part}"`);
     out[part.slice(0, i).trim()] = part.slice(i + 1).trim();

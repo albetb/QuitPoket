@@ -138,6 +138,13 @@
 .stinfo .sbar{height:8px}
 .stinfo ul{margin:8px 0 0;padding-left:18px;font-size:14px;font-weight:600;color:var(--mute)}
 .stinfo ul b{color:var(--ink)}
+/* a value set by hand: the rule's value and ours, the reason, the source */
+.st-man{margin-top:8px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.st-man p{margin:0 0 4px}
+.st-man a{display:inline-block;padding:4px 0;color:var(--accent2);font-weight:800}
+.st-none{color:var(--mute)}
+.st-vs{font-weight:900}
+.stinfo ul .st-man{margin-top:4px;color:var(--ink)}
 .if-legend{color:var(--mute);font-size:13px;font-weight:600;margin:10px 0 0}
 #infoDlg h5{margin:16px 0 6px;font:800 13px/1 Nunito,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
 .if-p{margin:0;font-size:14px;font-weight:600}

@@ -1,8 +1,8 @@
 // Boot: load data and catalog, wire the views, keep the timer ticking.
 import { load, onChange, state } from './store.js';
 import { $ } from './util.js';
-import { update, packsSeen, newPackArrived, packsIntroSeen, holidayToday, weekOffer, weekNews } from './actions.js';
-import { loadCatalog } from './cards.js';
+import { update, packsSeen, newPackArrived, packsIntroSeen, holidayToday, weekOffer, weekNews, fitDecks } from './actions.js';
+import { loadCatalog, cardIndex } from './cards.js';
 import { setupI18n, t, lang } from './i18n.js';
 import * as tracker from './ui/tracker.js';
 import * as packs from './ui/packs.js';
@@ -159,6 +159,9 @@ async function boot() {
   album.init(catalog);
   odds.init();
   sheet.init();
+  // Decks saved before the points of R6: cut down to size once, now that the cards' rarities are known (duel.js).
+  // Only with the catalogue: without it no card has a rarity, and the decks would be marked as done for nothing.
+  if (catalog.length) fitDecks(cardIndex(catalog));
   duel.init(catalog, { goPacks: () => { location.hash = '#pacchetti'; } });
   weekly.init({ onPacks: gotPacks });
   holiday.init({ onPacks: gotPacks });

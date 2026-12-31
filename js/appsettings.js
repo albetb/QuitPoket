@@ -66,11 +66,19 @@ export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
 export const DECK_SIZE = 8;         // cards in a deck, the player's and every enemy's (10 before the "Mano di 3")
 export const MAX_DECKS = 4;         // decks the player can save
+// What a card costs in a deck, by rarity (0 Common … 4 Legendary), and the points a deck of DECK_SIZE cards may spend:
+// so the strongest cards need the weak ones to be played at all (R6). An alternative version costs as the normal card.
+// To take the limit away, set DECK_POINTS to DECK_SIZE * RARITY_COST.at(-1) (40): every deck then fits.
+export const RARITY_COST = [1, 2, 3, 4, 5];
+export const DECK_POINTS = 20;
+// The enemies' decks keep to the same points; only the bosses of the last battle may spend a few more, or the Count
+// could not hold its poisons, its coins and its mould together (js/enemies.js; a test checks both limits).
+export const BOSS_POINTS = 26;
 // A deck's power (the sum of its cards' statistics) takes a rarity's colour: from this power on, the next one up.
-// Just under the power of a deck of 8 made all of that rarity (Uncommon 17, Rare 31), then halfway from Rare to Epic
-// (58); the last for the bosses (62-65); the strongest deck is 83. They were 24/40/60/80 with statistics up to 6: on
-// random decks these, one every 15, give the same colour 93% of the times.
-export const POWER_TIERS = [15, 30, 45, 60];
+// With the points (R6) the strongest deck of 8 is worth 46, so the tiers go by 8 from the power of a deck of 8 good
+// Commons (16, green): green 16, blue 24, purple 32, gold 40. The enemies go from 14 to 36 and the bosses from 33 to
+// 45. They were 15/30/45/60 when a deck could reach 83.
+export const POWER_TIERS = [16, 24, 32, 40];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
 // The rules of the battles against the computer, "Mano di 3" (hand.js, docs/variante-mano.md).

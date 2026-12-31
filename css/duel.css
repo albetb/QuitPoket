@@ -91,15 +91,37 @@
 .dk-ren svg{width:19px;height:19px}
 #dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 19px Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
 .dk-ed .fbar{flex:none;margin:0 0 4px}
-/* always as wide as "10/10" (an invisible copy in the same cell), the text in the middle */
-.dk-count{flex:none;display:grid;justify-items:center;font:900 18px Nunito,sans-serif;font-variant-numeric:tabular-nums;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);transition:background .2s,color .2s}
-.dk-count>span{grid-area:1/1}
-.dk-count>span:first-child{visibility:hidden}
-.dk-count.full{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
+/* One pill with the two numbers of the deck (R6): the cards, with the two cards of the Collezione tab, and the points,
+   with a Common's diamond (rarGem, the symbol the cards carry). Each number is as wide as its limit (an invisible copy
+   in the same cell), so nothing moves while you pick; the limit itself is small and quiet. */
+.dk-sum{--rm:11px;flex:none;display:inline-flex;align-items:center;gap:10px;padding:6px 13px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);font:900 16px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dk-sum>span{display:inline-flex;align-items:center;gap:5px;transition:color .2s}
+.dk-sum .dks-i{flex:none;height:18px;width:auto;color:var(--mute)}
+.dk-sum .rgem{margin:0 1px}
+.dks-n{display:grid;justify-items:end}
+.dks-n>span{grid-area:1/1}
+.dks-n>span:first-child{visibility:hidden}
+.dk-sum small{font-size:11px;font-weight:900;opacity:.6}
+/* all the places taken, or all the points spent: that number alone lights up (green the cards, the accent the points) */
+.dk-sum>.dks-on:first-child,.dk-sum>.dks-on:first-child .dks-i{color:var(--good)}
+.dk-sum>.dks-on:last-child,.dk-sum>.dks-on:last-child .rgem{color:var(--accent2)}
+.dk-sum>.dks-on:last-child .rgem{background:var(--accent2)}
+/* on a narrow phone the pencil, the hexagon and the pill leave little room: everything shrinks a little, so that the
+   deck's name is still readable */
+@media(max-width:360px){
+ .dk-top{gap:6px}
+ .dk-top h3{font-size:19px}
+ .dk-ren{width:36px;height:36px}
+ .dk-pw.big{width:30px;height:35px}
+ .dk-pw.big b{font-size:14px}
+ .dk-sum{gap:8px;padding:6px 11px;font-size:15px}
+ .dk-sum>span{gap:4px}
+}
 /* z-index: its halo over the filter buttons too (.fbar, z-index 3) */
-.dk-count.bump{position:relative;z-index:4;animation:dkBump .55s ease-in-out}
+.dk-sum.bump{position:relative;z-index:4;animation:dkBump .55s ease-in-out}
+.dk-sum.bump-pts{--bumpc:var(--accent)}
 /* A card tapped with the deck full: the count flashes twice in its own colour (lit up, white halo), no red. */
-@keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--good) 70%,transparent)}}
+@keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--bumpc,var(--good)) 70%,transparent)}}
 .dkgrid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:12px 10px;margin:-4px -10px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .dkgrid::-webkit-scrollbar{display:none}
 /* only the card pressed moves (transform); the others dim at once when the deck is full: a fade of their opacity
@@ -108,6 +130,9 @@
 .dkgrid .tile .front{box-shadow:none}
 .dkgrid .tile[aria-pressed=true]>.tcard{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 80%,transparent);transform:scale(.95)}
 .dkgrid.full .tile[aria-pressed=false]>.tcard{opacity:.35}
+/* a card that does not fit in the points left (R6): dimmed like a full deck, and drained of its colour, so that
+   "no room" and "too dear" look the same kind of no. The class changes only where it must (ui/duel.js). */
+.dkgrid .tile.over>.tcard{opacity:.3;filter:grayscale(.85)}
 .dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:var(--accent)}
 .dk-check svg{width:15px;height:15px;stroke-width:3}
 .dkgrid .tile[aria-pressed=true] .dk-check{display:grid}
