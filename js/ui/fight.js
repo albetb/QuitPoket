@@ -423,6 +423,7 @@ function defend() {
   const k = move.stat, { v, was } = read('e', move.a, k);
   $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, v, 0, 'foe pick', was)}</div>`;
   const bars = $('ftAct').querySelector('.ft-bars');
+  fitName(bars);
   bars.style.marginTop = Math.max(0, (hand.top() - $('ftAct').getBoundingClientRect().top - bars.offsetHeight) / 2) + 'px';
   hand.values(k, against(k, v));
   hit(k);
@@ -530,7 +531,9 @@ function pickPile(key, k) {
     $('fight').classList.remove('pile');
     $('ftMsg').textContent = '';
     el.insertAdjacentHTML('beforebegin', `<div class="ft-bars">${barHTML(k, val.v, 0, 'pick', val.was)}</div>`);
-    if (!cfg.pvp) pin($('ftAct').querySelector('.ft-bars'));
+    const bars = $('ftAct').querySelector('.ft-bars');
+    fitName(bars);
+    if (!cfg.pvp) pin(bars);
     const land = () => {
       el.remove();
       put($('ftMe'), faceUp(id), 'landed');
@@ -650,6 +653,7 @@ function cpuHand() {
     $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(move.stat, v, 0, 'foe pick', was)}</div>`;
     // In the middle of the room between the message and the hand (its values included).
     const bars = $('ftAct').querySelector('.ft-bars'), room = hand.top() - $('ftAct').getBoundingClientRect().top;
+    fitName(bars);
     bars.style.marginTop = Math.max(0, (room - bars.offsetHeight) / 2) + 'px';
     pin(bars);
     bars.style.marginTop = '0'; // pinned where the margin put it
@@ -705,6 +709,12 @@ function onArrive(key) {
 // One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar. was: the
 // value on the card, if the catalysts changed it: its arrows are before the bar, so that the bar and the value stay in place.
 const barHTML = (k, v, i, cls = '', was = v) => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `${changeHTML(v, was)}<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
+/** The name of a statistic in its bar, smaller if it does not fit (a narrow phone, a long name and its arrows): the
+ *  value's bar has already got as short as it can (duel.css). To call as soon as the bar is in the page. */
+function fitName(bars) {
+  const el = bars.querySelector('.sb-name'), w = el.clientWidth, full = el.scrollWidth;
+  if (full > w) el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * w / full * 10) / 10 - .2) + 'px';
+}
 
 /* ---- the comparison ---- */
 const valHTML = (v, k, was) => `<span class="ft-val">${ICONS[k]}<b>${v}</b>${changeHTML(v, was)}</span>`;

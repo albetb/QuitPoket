@@ -468,19 +468,20 @@
 .sb::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(180deg,var(--accent-hi),var(--accent2))}
 .sb-in{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 26px;transform:skewX(calc(var(--sk) * -1));font-weight:900;font-size:16px}
 .sb-in svg{flex:none;width:24px;height:24px;color:var(--accent2)}
-.sb-name{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb .sbar{flex:none;width:58px;height:7px}
+/* no ellipsis: it would come for a fraction of a pixel, that fitName() cannot see */
+.sb-name{flex:1 1 auto;text-align:left;white-space:nowrap;overflow:hidden}
+/* how high the value is: five notches in the colour of the value, as on the card, on a white plate that sets them off from
+   the red (or the accent) of the banner. Beside a long name and its arrows it gets shorter, then the name
+   smaller (fitName() in fight.js) */
+.sb .sbar{flex:0 1000 58px;min-width:30px;height:12px;border:2px solid #fff;background:#dfe5ec;--card:#fff}
 .sb .chg{height:16px;margin-left:0;color:var(--accent2)}
-/* the same with or without arrows; on a narrow phone there is no room for it beside the longest name and its arrows */
-@media(max-width:389px){.sb .sbar{display:none}}
+@media(max-width:389px){.sb .sb-in{gap:7px}}
 .sb-v{min-width:20px;text-align:right;font:900 24px Nunito,sans-serif}
 /* the chosen bar goes back to the place of the first one before growing: the lower ones, further
    left, would go past the edge of the screen */
 .sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--accent2),var(--accent-hi));color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px color-mix(in srgb,var(--accent2) 45%,transparent)}
 .sb:is(.pick,.ask)::before{background:#fff}
 .sb:is(.pick,.ask) svg{color:#fff}
-.sb:is(.pick,.ask) .sbar{--fill:#fff;background:rgba(255,255,255,.3)}
-.sb:is(.pick,.ask) .sbar::after{display:none}
 @keyframes sbin{from{transform:translateX(115%) skewX(var(--sk));opacity:0}}
 /* the enemy's choice: one red bar from the other side */
 .ft-bars.foe{align-items:flex-start;padding:2px 0 0 6px}

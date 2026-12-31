@@ -381,7 +381,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   la barra ha l'altezza e il colore del nuovo valore (provate anche le sole stanghette in più di un altro colore: brutte da vedere). Nell'angolo un "+" verde o un "-" rosso per ogni punto. Sul campo lo stesso, su tutte e due le carte, ma solo
   per la statistica giocata; sotto c'è il valore e **una freccia per ogni punto** in più o in meno, coperta per metà
   da quella dopo (lo stesso sui valori in difesa e nella barra della statistica scelta, dove stanno a sinistra della
-  barretta, così barretta e numero non si spostano). (Prima: il numero nell'angolo.)
+  barretta, così il numero non si sposta; se il nome non ci sta si accorcia la barretta, poi si rimpicciolisce il nome). (Prima: il numero nell'angolo.)
+  La barretta è a cinque tacche, del colore del valore come sulla carta, su un fondo bianco che la stacca dal rosso (31/12/2026).
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
   colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
   da 46. Con 24 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
