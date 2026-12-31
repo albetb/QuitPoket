@@ -17,7 +17,7 @@ const daily = per => (from, to) => {
 };
 
 test('sunday bonus: amounts, lower averages get more', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 10, 11, 20, 21, 40].map(bonus), [5, 4, 4, 4, 3, 3, 3, 3, 2, 2, 1, 1]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 10, 11, 20, 21, 40].map(bonus), [6, 5, 5, 5, 4, 4, 4, 4, 3, 3, 2, 2]);
   assert.equal(sundayOf('2026-12-21'), '2026-12-20');
   assert.equal(sundayOf('2026-12-20'), '2026-12-20');
 });
@@ -25,7 +25,7 @@ test('sunday bonus: amounts, lower averages get more', () => {
 test('sunday bonus table: rows cover every average without gaps and agree with bonus()', () => {
   const rows = bonusRows();
   assert.deepEqual(rows.map(r => [r.from, r.to, r.packs]),
-    [[0, 0, 5], [1, 3, 4], [4, 10, 3], [11, 20, 2], [21, null, 1]]);
+    [[0, 0, 6], [1, 3, 5], [4, 10, 4], [11, 20, 3], [21, null, 2]]);
   for (const r of rows) assert.equal(bonus(r.from), r.packs);
 });
 
@@ -42,8 +42,8 @@ test('sunday bonus: down only below the average + 1, big bonus only for a new lo
   assert.deepEqual(offer(SUN, 10, 10, 10.9).down, { to: 9, packs: BIG * bonus(10) });
   assert.deepEqual(offer(SUN, 10, 8, 3).down, { to: 9, packs: bonus(10) });  // 8 already reached
   // The packs are those of the average one leaves, not of the new one.
-  assert.equal(offer(SUN, 11, 11, 5).down.packs, 3 * 2); assert.equal(offer(SUN, 11, 5, 5).down.packs, 2);
-  assert.equal(offer(SUN, 4, 4, 3).down.packs, 3 * 3); assert.equal(offer(SUN, 1, 1, 0).down.packs, 3 * 4);
+  assert.equal(offer(SUN, 11, 11, 5).down.packs, 3 * 3); assert.equal(offer(SUN, 11, 5, 5).down.packs, 3);
+  assert.equal(offer(SUN, 4, 4, 3).down.packs, 3 * 4); assert.equal(offer(SUN, 1, 1, 0).down.packs, 3 * 5);
   assert.equal(offer(SUN, 0, 0, 0).down, null);
   const o = offer(SUN, 10, 10, 8);
   assert.equal(o.keep, bonus(10)); assert.equal(o.up, 11); assert.equal(o.down2, null);
@@ -53,12 +53,12 @@ test('sunday bonus: down by 2 only below the average - 2, with both bonuses, the
   assert.equal(offer(SUN, 10, 10, 8).down2, null);                 // 8 is not below 10 - 2
   const o = offer(SUN, 10, 10, 7.9);
   assert.deepEqual(o.down2, { to: 8, packs: BIG * bonus(10) + (BIG - 1) * bonus(9) });
-  assert.equal(o.down2.packs, 9 + 6);
+  assert.equal(o.down2.packs, 12 + 8);
   assert.deepEqual(o.down, { to: 9, packs: BIG * bonus(10) });      // down by 1 still offered
   assert.equal(o.up, null);
   assert.deepEqual(offer(SUN, 10, 9, 2).down2, { to: 8, packs: bonus(10) + (BIG - 1) * bonus(9) });  // 9 already reached
   assert.deepEqual(offer(SUN, 10, 8, 2).down2, { to: 8, packs: bonus(10) });       // both already reached
-  assert.deepEqual(offer(SUN, 3, 3, 0.9).down2, { to: 1, packs: 12 + 8 });
+  assert.deepEqual(offer(SUN, 3, 3, 0.9).down2, { to: 1, packs: 15 + 10 });
   assert.equal(offer(SUN, 2, 2, 0).down2, null);                   // below 0 is not possible
   assert.equal(offer(SUN, 2, 2, 0).up, 3);
   const g = { minBase: 10, extra: 0 };

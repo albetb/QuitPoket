@@ -3,9 +3,9 @@
 import { state } from '../store.js';
 import { $, dayOf, esc, nextDayStart, HOUR, leftUnit } from '../util.js';
 import { RARITIES, baseId, cardIndex } from '../cards.js';
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, DECK_POINTS, RARITY_COST } from '../appsettings.js';
-import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, deckCost, roomFor } from '../duel.js';
-import { BATTLES, BOSS, enemyOf } from '../enemies.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, DECK_POINTS, RARITY_COST, CATALYSTS_ON } from '../appsettings.js';
+import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, deckCost, roomFor, deckCatalysts, battleCatalysts } from '../duel.js';
+import { BATTLES, BOSS, enemyOf, catalystsOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, packHTML, ICONS, watchShine, rarGem, cardName } from './card.js';
@@ -14,6 +14,7 @@ import { foeArt } from './foes.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 import { shadeGrid } from './sun.js';
+import * as cats from './catalysts.js';
 
 let catalog = [], byId = () => null, html = '';
 
@@ -47,11 +48,11 @@ const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.ra
 const HEX = '<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z"/></svg>';
 const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `<span class="dk-pw${big ? ' big' : ''}${n > 99 ? ' w3' : ''}" style="--rc:${RARITIES[powerTier(n)].color}" role="img" aria-label="${label}" title="${label}">${HEX}<b>${n}</b></span>`;
 
-/** The small card of deck i: its name, its power beside its rarities, and "in use". In the tab it selects the deck (and has the edit
+/** The small card of deck i: its name, its power beside its rarities, "in use" and the places of its catalysts. In the tab it selects the deck (and has the edit
  *  button); in the sheet before a battle it is only shown; on the QR screen it selects, without the edit button. */
 function deckCard(d, i, { pick = true, edit = true } = {}) {
   const name = esc(deckName(d, i)), on = i === d.sel;
-  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span><span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`;
+  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span>${CATALYSTS_ON ? `<span class="dk-use has-ct"><span>${on ? t('duel.inUse') : ''}</span>${cats.placesHTML(deckCatalysts(state.game, i))}</span>` : `<span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`}`;
   return pick
     ? `<div class="dk${on ? ' on' : ''}${edit ? '' : ' dk-noedit'}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button>${edit ? `<button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button>` : ''}</div>`
     : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;
@@ -132,9 +133,9 @@ export function enter() {
 }
 
 /* ---- deck editor ---- */
-// The deck being edited: its index (null = new), the cards picked, its name ('' = the default) and the filters
+// The deck being edited: its index (null = new), the cards picked, its catalysts, its name ('' = the default) and the filters
 // (filters.js, as in the collection; the tick, "Nel mazzo", keeps the picked cards).
-let editing = null, pick = new Set(), wname = '', gridKey = '', bar = null;
+let editing = null, pick = new Set(), wcats = [], wname = '', gridKey = '', bar = null;
 // When the editor opened: the second tap of a quick double tap on "Nuovo mazzo" lands on the card under it.
 let openedAt = 0;
 const SETTLE = 400; // ms after opening in which a tap on a card is not taken
@@ -151,7 +152,9 @@ function openDeck(i) {
   editing = i;
   pick = new Set(i === null ? [] : d.decks[i]);
   wname = i === null ? '' : d.names[i] || '';
+  wcats = i === null ? [] : deckCatalysts(g, i);
   bar.reset();
+  showCats();
   showName();
   $('dkDel').hidden = i === null;
   // Owned cards, rarest and strongest first, the versions of a card side by side. The tiles are made again only when they change.
@@ -176,6 +179,12 @@ function openDeck(i) {
   openedAt = performance.now();
   $('dkGrid').scrollTop = 0;
   if (!d.seen.deck) $('deckIntroDlg').showModal();
+}
+
+/** The places of the deck's catalysts, under its name. */
+function showCats() {
+  $('dkCats').hidden = !CATALYSTS_ON;
+  if (CATALYSTS_ON) $('dkCats').innerHTML = cats.slotsHTML(wcats);
 }
 
 /** The deck's title: the name given, else "Mazzo N" (the number it has or will have). */
@@ -308,13 +317,13 @@ function openPre(i) {
   // A deck of fewer than 8 cards (one cut down to the points of R6) is not ready: as when there is none, the sheet
   // asks for a deck.
   const ready = d.decks[d.sel] && validDeck(state.game, d.decks[d.sel], byId);
-  const power = deckPower(en.cards, byId);
+  const power = deckPower(en.cards, byId), foeCats = catalystsOf(en);
   // The enemy's power in the top right corner, coloured by the same tiers as the decks.
   $('preBody').innerHTML = `<div class="grab"></div>${powerHTML(power, { big: true, label: t('pre.foePower', { n: power }) }).replace('dk-pw', 'dk-pw pre-pw')}
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
-<div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : noDeckCard()}${prizeCard(r, i === BOSS)}</div>
+${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${ready ? deckCard(d, d.sel, { pick: false }) : noDeckCard()}${prizeCard(r, i === BOSS)}</div>
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
   fitTitle();
@@ -346,7 +355,7 @@ function go() {
   $('preDlg').close();
   // The first battle is the tutorial, until it has been played to the end once.
   const i = chosen;
-  fight.start({ index: i, enemy: foe, deck: ids, tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
+  fight.start({ index: i, enemy: foe, deck: ids, cats: battleCatalysts(g), tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
 }
 
 export function init(cat, { goPacks }) {
@@ -354,6 +363,7 @@ export function init(cat, { goPacks }) {
   byId = cardIndex(cat);
   fight.init(cat, { goPacks });
   pvp.init(cat, { deckCard, onClose: render });
+  cats.init();
   $('duelMain').addEventListener('click', e => {
     if (e.target.closest('[data-pvp]')) return pvp.open();
     const sel = e.target.closest('[data-sel]');
@@ -381,13 +391,18 @@ export function init(cat, { goPacks }) {
   cardsIn = filler($('dkGrid'), { make: b => `${cardHTML(byId(+b.dataset.id), { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span>`, done: () => { watchShine($('dkGrid')); shade(); }, own: true });
   bar = filterBar($('dkBar'), { tick: t('deck.inDeck'), cards: () => allTiles().map(b => byId(+b.dataset.id)), ticked: c => pick.has(c.id), change: filter });
   $('deckDlg').addEventListener('close', () => bar.close());
+  // A place of the catalysts opens their list; what is chosen there is the editor's until the deck is saved.
+  $('dkCats').addEventListener('click', e => {
+    const b = e.target.closest('[data-slot]');
+    if (b) cats.openList(wcats, wcats[+b.dataset.slot], ids => { wcats = ids; showCats(); });
+  });
   // The pencil opens the name field; tapping it again (or Enter, or leaving the field) closes it.
   $('dkRen').addEventListener('pointerdown', e => { if (!$('dkName').hidden) e.preventDefault(); });
   $('dkRen').addEventListener('click', () => $('dkName').hidden ? renameStart() : renameEnd());
   $('dkName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); renameEnd(); } });
   $('dkName').addEventListener('blur', renameEnd);
   $('dkCancel').addEventListener('click', () => $('deckDlg').close());
-  $('dkSave').addEventListener('click', () => { renameEnd(); if (saveDeck(editing, [...pick], byId, wname) >= 0) $('deckDlg').close(); });
+  $('dkSave').addEventListener('click', () => { renameEnd(); if (saveDeck(editing, [...pick], byId, wname, CATALYSTS_ON ? wcats : null) >= 0) $('deckDlg').close(); });
   $('dkDel').addEventListener('click', askDelete);
   $('dkDelNo').addEventListener('click', () => $('dkDelDlg').close());
   $('dkDelYes').addEventListener('click', () => {

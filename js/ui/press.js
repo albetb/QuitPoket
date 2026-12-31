@@ -21,7 +21,7 @@ export const PRESS = {
 const PRESSED = 'button,a.pkrow,label.switch';
 /** Not these: the cards and the pack (their own motion), the see-through layers over the battle, what is locked, off
  *  or already chosen. */
-const LEFT = '.tile,.bigpack,.ft-tap,.ft-back,.locked,.sb.pick,.sb.foe:not(.ask),:disabled,[aria-disabled=true]';
+const LEFT = '.tile,.bigpack,.ft-tap,.ft-back,.ct-veil,.locked,.sb.pick,.sb.foe:not(.ask),:disabled,[aria-disabled=true]';
 
 /** The size of a pressed button, from its width and height. */
 export const scaleFor = (w, h) => 1 - clamp(PRESS.shift / Math.max(w, h, 1), PRESS.min, PRESS.max);

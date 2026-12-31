@@ -6,7 +6,11 @@
 // what is hardest to beat, defending with the cheapest card that does. The battles go by how hard they really are, from a simulation
 // (tools/sim-hand.mjs; a test checks it), not by the power of the deck: a sum, blind to which statistics are rare. The
 // strategy goes by the place, not the enemy: 1-3 'rand', 4-6 'high', 7-9 'smart'.
+// cats: its catalysts (catalysts.js), picked to help that way of playing and that deck, and to be guessed from the name:
+// battles 1-4 none, 5-6 one, 7-8 two, 9 and the bosses three (the reasons and the numbers in docs/catalizzatori.md).
+// Read them with catalystsOf(), which gives none while the switch is off.
 // Progress is only how many battles were won (duel.won), so reordering keeps the same battles unlocked.
+import { CATALYSTS_ON } from './appsettings.js';
 
 // Decks of 8 ("Mano di 3", hand.js), each worth at most DECK_POINTS points and the bosses BOSS_POINTS (R6: a card
 // costs RARITY_COST of its rarity, so the strong cards need weak ones beside them). Picked with the simulator
@@ -14,31 +18,35 @@
 // fall from one battle to the next, with a target for each: a test checks the order.
 // Each enemy keeps its family of substances (docs/modalita-sfida.md). What the points changed, beyond cutting the
 // dearest cards: the Aldeidi lost Ammoniaca and Diacetile (the deck is now only carbonyls of burnt sugar); the Gruppo 1
-// holds five certain carcinogens and three cheap ones (styrene, catechol, quinoline); the Metalli can afford four
-// metals only, and the other four places go to the nitrosamines of the nitrate fertiliser, from the same soil; the
-// bosses keep two Legendary cards at most, with weak cards to pay for them.
+// holds five certain carcinogens and three cheap ones (styrene, catechol, quinoline); the Metalli hold
+// six metals, and the other two places go to the nitrosamines of the nitrate fertiliser, from the same soil; the bosses
+// keep two Legendary cards at most, with weak cards to pay for them. From the Fabbrica on, picked again for 24 points
+// (`node tools/sim-catalysts.mjs foes`: the wins of 16 good decks, then of the three of sim-hand).
 export const ENEMIES = [
   { id: 'grill', ai: 'rand', cards: [66, 60, 106, 107, 18, 71, 2, 32] },
   { id: 'tar', ai: 'rand', cards: [19, 22, 23, 37, 44, 48, 47, 77] },
   { id: 'perfume', ai: 'rand', cards: [68, 73, 27, 3, 4, 5, 61, 99] },
   { id: 'aldehydes', ai: 'high', cards: [56, 1, 98, 41, 58, 6, 57, 4] },
-  { id: 'nitro', ai: 'high', cards: [86, 85, 84, 88, 91, 92, 76, 89] },
-  { id: 'group1', ai: 'high', cards: [21, 35, 104, 10, 103, 96, 34, 101] },
-  { id: 'factory', ai: 'smart', cards: [105, 100, 110, 111, 81, 40, 53, 99] },
-  { id: 'metals', ai: 'smart', cards: [70, 79, 38, 28, 92, 91, 87, 90] },
-  { id: 'cloud', ai: 'smart', cards: [64, 55, 69, 83, 14, 111, 82, 57] },
+  { id: 'nitro', ai: 'high', cards: [86, 85, 84, 88, 91, 92, 76, 89], cats: ['filtro'] },
+  { id: 'group1', ai: 'high', cards: [21, 35, 104, 10, 103, 96, 34, 101], cats: ['latenza'] },
+  { id: 'factory', ai: 'smart', cards: [105, 110, 8, 81, 40, 55, 53, 49], cats: ['soglia', 'inalazione'] },
+  { id: 'metals', ai: 'smart', cards: [36, 38, 28, 96, 109, 108, 92, 91], cats: ['bioaccumulo', 'filtro'] },
+  { id: 'cloud', ai: 'smart', cards: [64, 69, 63, 83, 14, 56, 82, 57], cats: ['inalazione', 'soglia', 'latenza'] },
 ];
 
 // The last battle: one boss a day, in turn. Each keeps its story: Don Ciminiera the gases you breathe (carbon
-// monoxide, acrolein, hydrazine), Baronessa Nicotina the three tobacco alkaloids (nicotine, anabasine, nornicotine),
-// Lord Posacenere the heavy ash (cadmium, lead, benzene, cobalt, polonium), the Count the slow poisons (arsenic, lead,
-// mercury, polonium), the coins of the treasure (nickel) and the mould of the cell (aflatoxin, coumarin).
+// monoxide, acrolein, benzene, hydrazine, ammonia), Baronessa Nicotina the three tobacco alkaloids (nicotine, anabasine, nornicotine),
+// Lord Posacenere the heavy ash (cadmium, lead, polonium, selenium) and what burns with it, the Count the slow poisons (arsenic, lead,
+// mercury, cyanide), the coins of the treasure (nickel, cobalt) and the mould of the cell (aflatoxin, coumarin).
 export const BOSSES = [
-  { id: 'chimney', ai: 'smart', cards: [33, 7, 63, 83, 69, 57, 34, 82] },
-  { id: 'nicotine', ai: 'smart', cards: [80, 15, 93, 29, 13, 10, 34, 101] },
-  { id: 'ashtray', ai: 'smart', cards: [31, 70, 21, 38, 96, 34, 82, 12] },
-  { id: 'count', ai: 'smart', cards: [17, 70, 72, 79, 10, 96, 39, 101] },
+  { id: 'chimney', ai: 'smart', cards: [33, 7, 21, 63, 14, 83, 69, 57], cats: ['combustione', 'inalazione', 'filtro'] },
+  { id: 'nicotine', ai: 'smart', cards: [80, 15, 93, 29, 64, 13, 10, 104], cats: ['assuefazione', 'latenza', 'soglia'] },
+  { id: 'ashtray', ai: 'smart', cards: [31, 70, 21, 29, 81, 96, 102, 34], cats: ['filtro', 'soglia', 'latenza'] },
+  { id: 'count', ai: 'smart', cards: [17, 70, 72, 79, 10, 39, 38, 64], cats: ['bioaccumulo', 'ormesi', 'soglia'] },
 ];
+
+/** The catalysts an enemy plays with: none while the switch is off (on: for the tests). */
+export const catalystsOf = (enemy, on = CATALYSTS_ON) => on ? enemy.cats || [] : [];
 
 export const BATTLES = ENEMIES.length + 1;
 export const BOSS = ENEMIES.length;       // index of the last battle

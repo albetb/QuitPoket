@@ -3,7 +3,7 @@
 Raccolta dagli appunti del 24-29 dicembre 2026, controllata sul codice (commit `3dec272`) e completata con le risposte date il 29/12.
 Le idee su cui riflettere ancora stanno in `idee-gioco.md`, non qui.
 
-<details open>
+<details>
 <summary><h2>Come usare questo file</h2></summary>
 
 - Prima di iniziare leggi `CLAUDE.md` e `docs/decisioni.md`. Dopo ogni modifica di regole o testi aggiorna `docs/decisioni.md`.
@@ -16,7 +16,7 @@ Le idee su cui riflettere ancora stanno in `idee-gioco.md`, non qui.
 
 </details>
 
-<details open>
+<details>
 <summary><h2>Quale modello usare</h2></summary>
 
 Ogni punto porta una sigla: **[H]** Haiku, **[S]** Sonnet, **[O]** Opus. Serve a non spendere i crediti di Opus su lavori che non lo richiedono.
@@ -35,21 +35,21 @@ Regole pratiche:
 
 </details>
 
-<details open>
+<details>
 <summary><h2>Ordine consigliato (deciso il 31/12)</h2></summary>
 
 L'azzeramento si fa **una volta sola e per ultimo**, quando tutti i cambi di gioco, catalizzatori compresi, sono pronti.
 
 1. **Uscita 1, cose indipendenti, senza azzeramento:** S3, poi R7 con R8, poi R9 (da solo, perché tocca timer e date).
 2. **Uscita 2, nuove battaglie, senza azzeramento:** R11, poi R6 con i mazzi di nemici e boss rifatti, poi S5 (solo la misura; se serve una regola di recupero va scelta prima dei catalizzatori). Poi si prova tutti per qualche giorno.
-3. **Uscita 3, con l'azzeramento:** N3 (prima rifare le simulazioni con le statistiche nuove, poi metterli nell'app), R1, R2, R4 e infine R5. I catalizzatori non si pubblicano prima dell'azzeramento: chi li compra perderebbe la polvere.
+3. **Uscita 3, con l'azzeramento:** N3 (✅ fatto, spento), R1, R4 e infine R5, che accende i catalizzatori. R2 è annullato. I catalizzatori non si pubblicano prima dell'azzeramento: chi li compra perderebbe la polvere.
 4. **Dopo:** S1, S2, S4 (il pvp cambia con i catalizzatori), S6, S7, S8.
 
 </details>
 
 ---
 
-<details open>
+<details>
 <summary><h2>✅ 1. Bug</h2></summary>
 
 ### ✅ B2. (fatto il 30/12) [H] Nel popup della domenica la prima opzione appare già evidenziata (27/12 08:25)
@@ -109,7 +109,7 @@ L'azzeramento si fa **una volta sola e per ultimo**, quando tutti i cambi di gio
 
 ---
 
-<details open>
+<details>
 <summary><h2>✅ 2. Inconsistenze grafiche</h2></summary>
 
 ### ✅ G2. (fatto il 30/12) [H] Bustina: angoli interni come prima (25/12 11:56)
@@ -150,7 +150,7 @@ La riga bianca in alto doveva dare profondità, ma sembra solo una riga bianca (
 
 ---
 
-<details open>
+<details>
 <summary><h2>✅ 3. Modifiche all'interfaccia</h2></summary>
 
 ### ✅ I3. (fatto il 30/12) [H] Calendario: niente bordo quando si tocca un giorno (25/12 11:00 e 26/12 15:05)
@@ -219,7 +219,7 @@ Rifare la schermata di avvio "se possibile". Nota tecnica: su Android la crea il
 
 ---
 
-<details open>
+<details>
 <summary><h2>✅ 4. Animazioni da rifare</h2></summary>
 
 ### ✅ A3. (fatto il 31/12) [H] Pausa sulle Epiche quando si scorre veloce (27/12 08:39)
@@ -277,7 +277,8 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 - Un'Epica o di meglio, in qualsiasi versione, esce nel 21% delle bustine (oggi 14%); una Leggendaria di qualsiasi tipo ogni 30 (oggi ogni 65, senza contare le garanzie).
 - Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`): controllare che mostri bene i decimali. Aggiornare i test e `docs/decisioni.md`, "Carte e rarità".
 
-### R2. [S] Prezzi in polvere (26/12 12:16, rivisti il 31/12)
+### ❌ R2. (annullato il 31/12) [S] Prezzi in polvere (26/12 12:16, rivisti il 31/12)
+**Restano i prezzi di oggi** (10 doppioni, 5 per una Leggendaria): con i catalizzatori da comprare quelli nuovi allungavano troppo l'album. Quello che segue non vale più.
 - **Tutti potenze del 2:** Comune **16**, Non comune **64**, Rara **256**, Epica **1.024**, Leggendaria **2.048**. (Oggi 10 / 40 / 160 / 640 / 1.280; superati i 1.000 e 2.000 decisi prima.)
 - Cioè 16 doppioni della stessa rarità per una carta, 8 per una Leggendaria.
 - La polvere servirà anche per altro, come i catalizzatori (N3).
@@ -296,7 +297,7 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 | 11-20 | 2 | 2 |
 | 21 o più | 1 | 1 |
 
-`WEEK_BONUS = [[0, 5], [3, 4], [10, 3], [20, 2], [null, 1]]`. L'appunto diceva "20+", ma 20 è già nella fascia 11-20. Le fasce ora coincidono con i colori di `BASE_TIERS`: ogni colore ha un solo premio.
+`WEEK_BONUS = [[0, 5], [3, 4], [10, 3], [20, 2], [null, 1]]`. L'appunto diceva "20+", ma 20 è già nella fascia 11-20. **Dal 31/12 un premio in più per ogni fascia: 6 / 5 / 4 / 3 / 2**; quelli per chi abbassa la media crescono di conseguenza (gli esempi di R8 sono di prima). Le fasce ora coincidono con i colori di `BASE_TIERS`: ogni colore ha un solo premio.
 
 ### ✅ R8. (fatto il 31/12) [S] Premio per chi abbassa la media (27/12 16:56)
 - **-1:** 3 volte il premio della media **attuale**, non di quella nuova.
@@ -326,7 +327,8 @@ Si fa al primo avvio della nuova versione, **senza alzare `GAME_VERSION`**, con 
 - Un backup vecchio importato dopo deve essere azzerato allo stesso modo.
 - Scrivere un test con un salvataggio di prima.
 
-### ✅ R6. (fatto il 31/12) [O] Mazzo con un massimo di 20 punti (29/12 09:38)
+### ✅ R6. (fatto il 31/12) [O] Mazzo con un massimo di 24 punti (29/12 09:38)
+- **Da 20 a 24 punti** (chiesto il 31/12: con 20 non si fanno mazzi abbastanza rari). I boss passano da 26 a 30. Rifatti i mazzi dalla Fabbrica ai boss; `PROTO` 11. Dove qui sotto si legge 20, ora è 24.
 - ✅ **Fatto il 31/12:** costi per rarità e limite in `appsettings.js`, una pillola sola con carte e punti nell'editor (`anteprime/R6-pill-mazzo.png`), carte troppo care spente, `PROTO` 10, mazzi di nemici e boss rifatti e simulati, catalizzatori degli avversari scelti (solo studio, in `catalizzatori.md`).
 - **Deciso il 31/12:** niente stato "mazzo che sfora"; i mazzi salvati di prima perdono le carte più care finché rientrano, una volta sola (`fitDecks`).
 - **Resta da fare:** dire agli utenti che il modo di fare i mazzi è cambiato (testo da scrivere), e rifare le simulazioni dei catalizzatori (`set`, `triples`, `rules`, `problems`) prima di N3.
@@ -371,6 +373,15 @@ Simulazione rifatta il 31/12 con R1, R2 e R4. **Da rifare con i prezzi nuovi di 
 
 - Oggi sono circa 240 per 111 carte. Per il set da 60 le quote di rarità sono ipotizzate: 16 / 16 / 15 / 10 / 3.
 - Con le rarità di R11 (8 Leggendarie) diventano circa 305 e 345 per 111 carte.
+- **Rifatta il 31/12** con R11, R1, R4 e i premi della domenica a 6 / 5 / 4 / 3 / 2. Obiettivo: **non più di 3 mesi**. Giorni per chi resta a 10 al giorno, senza boss e con il boss vinto ogni giorno:
+
+| Prezzo di una carta | Bustine | Senza boss | Con il boss | Con i catalizzatori (2.250) |
+|---|---|---|---|---|
+| 16 doppioni, Leggendaria 8 (R2) | 337 | 130 | 91 | 147 / 104 |
+| 12 e 6 | 297 | 114 | 80 | 133 / 94 |
+| 10 e 5 (oggi) | 275 | 105 | 74 | 126 / 88 |
+| 8 e 4 | 250 | 97 | 67 | 116 / 81 |
+
 - La prima Leggendaria arriva in media alla 9ª bustina.
 - A fine album (111 carte) si hanno in media 14 carte neon diverse su 25, e il 41% dei giocatori ha la segreta.
 
@@ -415,10 +426,65 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - Se esce quando scatta una garanzia (R4), resta lei.
 - **Proposta per i set futuri:** ogni segreta nasconde una curiosità scientifica vera.
 
-### N3. (🔎 studio fatto il 31/12, non ancora nell'app: aspetta R6) [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
-**Proposta pronta in [catalizzatori.md](catalizzatori.md)**: 16 catalizzatori, cioè 10 effetti e 6 regole che valgono per tutti e due, con testi, prezzi e prove. **Deciso il 31/12: niente effetti basati sulla rarità**, solo sulla statistica chiave o su tutte le carte, e più regole simmetriche. Almeno 15 per questo set, nessun limite di regole per mazzo, Assuefazione conta tutta la partita. Le percentuali qui sotto sono quelle vecchie.
+### ✅ N3. (fatto il 31/12, spento fino all'azzeramento: da confermare con le immagini) [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
+**Proposta pronta in [catalizzatori.md](catalizzatori.md)**: 15 catalizzatori, cioè 9 effetti e 6 regole che valgono per tutti e due, con testi, prezzi e prove. **Deciso il 31/12: niente effetti basati sulla rarità**, solo sulla statistica chiave o su tutte le carte, e più regole simmetriche. Almeno 15 per questo set, nessun limite di regole per mazzo, Assuefazione conta tutta la partita.
 
-**Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. **Ogni espansione ha i suoi, che si comprano solo con la sua polvere** (deciso il 31/12). Schermate proposte: `anteprime/N3-catalizzatori.png`. **Si iniziano dopo aver provato il mazzo a 20 punti (R6) ed escono insieme all'azzeramento (R5).**
+**Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. **Ogni espansione ha i suoi, che si comprano solo con la sua polvere** (deciso il 31/12). Schermate proposte: `anteprime/N3-catalizzatori.png`. **Escono insieme all'azzeramento (R5).**
+
+**I 15 della prima versione.** "Vittorie": quante partite vince chi ha solo quell'effetto contro chi non ne ha (senza effetti: 50%), con i giocatori che ragionano (±1,5). **Rifatti il 31/12** con le statistiche di R11 e i mazzi da 24 punti. Nessuno costa più di 200.
+
+*9 effetti (1.300 polvere)*
+
+| Nome | Cosa fa | Vittorie | Prezzo |
+|---|---|---|---|
+| **Inalazione** | In difesa, i tuoi Polmoni valgono +1. | 55% | 100 |
+| **Combustione** | Le tue carte hanno +1 nei primi 5 turni. | 57% | 50 |
+| **Bioaccumulo** | Le tue carte hanno +1 negli ultimi 5 turni. | 59% | 100 |
+| **Filtro** | In difesa, il Cancro di chi ti attacca vale 1 in meno. | 57% | 150 |
+| **Dose soglia** | In attacco, il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 53% | 150 |
+| **Latenza** | Con Cancro, un punto in meno è un pareggio. | 56% | 150 |
+| **Reazione a catena** | Dopo 2 turni vinti di fila, le tue carte hanno +1 finché vinci. | 56% | 200 |
+| **Miscela** | La prima volta che attacchi con una statistica, +1. | 58% | 200 |
+| **Residuo** | Il primo piatto che perdi ti ridà la tua carta. | 59% | 200 |
+
+*6 regole (950 polvere)*: valgono per tutti e due, ma nell'app non si scrive: basta la descrizione. Tra due mazzi uguali si resta al 50%: premiano chi ci costruisce il mazzo.
+
+| Nome | Cosa fa | Prezzo |
+|---|---|---|
+| **Emivita** | La partita dura 12 turni. | 100 |
+| **Equilibrio** | Le parità le vince chi difende. | 150 |
+| **Respiro** | Si attacca un turno a testa. | 150 |
+| **Saturazione** | Il Cancro vale al massimo 4. | 150 |
+| **Assuefazione** | Non si attacca con la stessa statistica più di 2 volte in tutta la partita. | 200 |
+| **Ormesi** | Un 1 batte un 5. | 200 |
+
+Per tutti: uno 0 resta 0 e niente supera 5. In tutto 2.250 polvere.
+
+**Apnea è in riserva** (deciso il 31/12: "Con Polmoni, un punto in meno è un pareggio", 150): entra al posto di un altro effetto, se uno non convince. Provata anche fusa con Latenza: troppo forte (circa 70%).
+
+*Catalizzatori degli avversari*
+
+| Battaglia | Avversario | Catalizzatori |
+|---|---|---|
+| 1-4 | Griglia, Catrame, Profumieri, Aldeidi | nessuno |
+| 5 | La Famiglia N | Filtro |
+| 6 | Il Gruppo 1 | Latenza |
+| 7 | La Fabbrica | Dose soglia, Inalazione |
+| 8 | I Metalli Pesanti | Bioaccumulo, Filtro |
+| 9 | La Nube | Inalazione, Dose soglia, Latenza |
+| Boss | Don Ciminiera | Combustione, Inalazione, Filtro |
+| Boss | Baronessa Nicotina | Assuefazione, Latenza, Dose soglia |
+| Boss | Lord Posacenere | Filtro, Dose soglia, Latenza |
+| Boss | Conte di Montecicco | Bioaccumulo, Ormesi, Dose soglia |
+
+**Da fare, in ordine**
+1. ✅ Lista confermata: 15, senza Apnea.
+2. ✅ Simulazioni rifatte ed effetti indeboliti: ora tutti tra 53 e 59%, nessuna terna sopra l'80%.
+3. ✅ Scelti di nuovo i catalizzatori degli avversari che usavano Apnea.
+4. Metterli nell'app, spenti con un interruttore fino all'azzeramento (R5):
+   - ✅ parte 1 (31/12): motore (`js/catalysts.js`, `hand.js`), dati salvati e acquisto, avversari, sfida tra due telefoni, test. L'interruttore è `CATALYSTS_ON` in `js/appsettings.js`;
+   - ✅ parte 2 (31/12): lista in file da 3, editor del mazzo, battaglia, sfida tra due telefoni. Immagini: `anteprime/N3-schermate.png` e `anteprime/N3-battaglia.png`;
+   - da fare con R5: accendere `CATALYSTS_ON` e provare su due telefoni veri.
 
 **Deciso**
 - I 3 slot sono aperti da subito: il limite è non avere ancora comprato gli effetti.
@@ -430,6 +496,9 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - **Si usa solo il tipo**, non la forma della carta (una, due o più statistiche, carta debole o estrema): scartata.
 - **Primo effetto:** non regalato, ma a costo molto basso.
 - **Costo totale** per espansione: circa **2.500** polvere, cioè circa 80 bustine ad album pieno. Prezzi indicativi da 50 a 500.
+
+<details>
+<summary>Prime proposte (24/12), superate dalla lista qui sopra: nomi e percentuali sono vecchi</summary>
 
 **Effetti proposti e risultati.** Un effetto contro nessuno, mazzi della stessa rarità, senza il limite di 20 punti. Senza effetti si vince il 50%.
 
@@ -463,6 +532,8 @@ Dalla lista originale manca il test di: le carte con 1 o 2 in una stat valgono i
 - **Sacrificio:** quando perdi una Comune, la prossima carta ha +1. Con il mazzo a 20 punti le Comuni ci sono sempre.
 
 **Nomi proposti:** Equilibrio (vinci le parità), Combustione (primi 3 turni), Bioaccumulo (ultimi turni), Dose soglia (valore minimo), Residuo (riprendi una carta), Antidoto (-1 alle Leggendarie avversarie), Reazione a catena (bonus dopo una vittoria).
+
+</details>
 
 ### ✅ N4. (fatto il 31/12 con le regole di oggi per i mazzi: il mazzo va rivisto con R6; disegno confermato) [O] Nuovo boss: il conte di Montecicco (26/12 15:08)
 - **Quarto boss** nella rotazione giornaliera: `BOSSES` in `js/enemies.js`. La rotazione usa la lunghezza dell'elenco, quindi si adatta da sola.
@@ -517,7 +588,7 @@ Ricerca, da confermare con un professionista per la parte legale:
 
 ---
 
-<details open>
+<details>
 <summary><h2>✅ 8. Pulizia</h2></summary>
 
 - ✅ **P1.** (fatto il 30/12) [H] Nel `README.md` il link a `Tracker collezione di carte.md` è rotto: il file sta in `docs/`.
@@ -528,15 +599,15 @@ Ricerca, da confermare con un professionista per la parte legale:
 
 ---
 
-<details open>
+<details>
 <summary><h2>Decisioni che si prendono strada facendo</h2></summary>
 
 Tutto il resto è deciso. Queste si scelgono guardando le prove:
 
 1. ✅ Stile, nome e simbolo delle carte alternative (N1): Neon.
 2. ✅ Effetto particolare della carta segreta (N2): Specchio, con la sola molecola R.
-3. Punti esatti dei boss, partendo da 24, con le simulazioni (R6).
-4. Se tenere il mazzo a 20 punti, dopo averlo provato tutti (R6).
-5. Quali catalizzatori fare (N3): i 16 di [catalizzatori.md](catalizzatori.md), scelti per ogni mazzo. I valori si ricontrollano dopo R6.
+3. ✅ Punti dei boss (R6): 30.
+4. ✅ Punti del mazzo (R6): 24, non 20.
+5. Quali catalizzatori fare (N3): i 15 di [catalizzatori.md](catalizzatori.md), scelti per ogni mazzo. I valori si ricontrollano dopo R6.
 
 </details>

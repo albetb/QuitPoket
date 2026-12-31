@@ -21,7 +21,7 @@ export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holida
 
 const ALBUM = ['css/album.css', 'js/ui/album.js', 'js/ui/filters.js'];
 const RAIL = [...ALBUM, 'js/ui/rail.js', 'js/ui/drag.js', 'js/ui/flight.js'];
-const DUEL = ['css/duel.css', 'js/ui/duel.js', 'js/duel.js', 'js/enemies.js'];
+const DUEL = ['css/duel.css', 'js/ui/duel.js', 'js/ui/catalysts.js', 'js/duel.js', 'js/enemies.js'];
 const EDITOR = [...DUEL, 'css/album.css', 'css/packs.css', 'js/ui/filters.js'];
 const FIGHT = [...DUEL, 'css/packs.css', 'js/ui/fight.js', 'js/ui/foes.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/hand.js', 'js/ui/pile.js', 'js/hand.js', 'js/battle.js', 'js/ui/reveal.js'];
 const PACKS = ['css/packs.css', 'js/ui/packs.js', 'js/ui/drag.js', 'js/ui/burst.js', 'js/ui/volley.js', 'js/ui/paint.js', 'js/ui/reveal.js', 'js/ui/flight.js', 'js/ui/roll.js', 'js/packs.js'];

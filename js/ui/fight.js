@@ -6,15 +6,17 @@
 // has a mark (circle, triangle, square); in attack you play from the pile and say mark and statistic aloud, then tap the
 // mark the other says; in defence you tap the other's mark and statistic (then its card turns face up), play a card and
 // say its mark. Then the check code, "Rifai il turno", "Annulla ultimo turno" and the rematch. The rules are pure; this
-// module only draws and times them.
+// module only draws and times them. The catalysts of the two decks (js/catalysts.js) are symbols under the two names,
+// to tap to read them; a value they change is shown as it counts, with an arrow (ui/catalysts.js changeHTML).
 import { $, esc, buzz, dayOf } from '../util.js';
-import { HAND_TURNS, HAND_SIZE } from '../appsettings.js';
+import { HAND_SIZE } from '../appsettings.js';
 import { STATS, STAT_MAX, cardIndex } from '../cards.js';
 import { rng, options, winOdds } from '../battle.js';
-import { newHand, playHand, cpuAttack, cpuDefend, cardsOf } from '../hand.js';
-import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark, canAttack } from '../pvp.js';
+import { newHand, playHand, cpuAttack, cpuDefend, cardsOf, valueOf, compare, playable, turnsOf } from '../hand.js';
+import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark, canAttack, matchCatalysts } from '../pvp.js';
 import { rewardState } from '../duel.js';
-import { ENEMIES, BOSS } from '../enemies.js';
+import { ENEMIES, BOSS, catalystsOf } from '../enemies.js';
+import { catalystName } from '../catalysts.js';
 import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
@@ -26,13 +28,15 @@ import { aim, restRect, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
 import { foeTile } from './foes.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
+import { symbol, listHTML, changeHTML } from './catalysts.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (hand.js), the cards by their id in the game, the random numbers,
 // the phase and the last turn.
 // phase: deal | card (your choice: the pile or the hand) | cpu (the computer picks) | mark, stat, turn (between two
 // phones, the other's card and statistic, then the card turning) | fly | reveal | next (waiting for a tap) | take | end
-let cfg = null, b = null, look = () => null, rnd = null, phase = 'idle', last = null, tips = {};
+// cats: the catalysts each side brought, { p, e } (ids; the rules too, though they hold for both).
+let cfg = null, b = null, cats = { p: [], e: [] }, look = () => null, rnd = null, phase = 'idle', last = null, tips = {};
 // The counts on the boxes follow the cards on screen, not only the game: the cards still flying into a box (inc) or
 // not yet out of the pot (potOut) are not counted where they go, or are still counted where they are. Each card that
 // lands adds one. The cards played still count where they were until they leave the slot (keep), and the one that
@@ -80,8 +84,40 @@ const later = (ms, fn) => { const mine = b; setTimeout(() => { if (b && b === mi
 // (a tie with a long name), which would push them down while they leave.
 const pin = el => el && Object.assign(el.style, { position: 'absolute', top: el.offsetTop + 'px', left: el.offsetLeft + 'px', width: el.offsetWidth + 'px' });
 
+/* ---- the catalysts ---- */
+/** What card `id` of `side` is worth in statistic k this turn, and what is printed on it: { v, was }. */
+const read = (side, id, k) => { const c = look(id); return { v: valueOf(b, side, c, k), was: c.stats[k] || 0 }; };
+/** The same for a card of your hand (by key), with how it would end against the attacker's value: { v, was, d }. */
+const against = (k, av) => key => { const r = read('p', keyId(key), k); return { ...r, d: compare(b, 'p', k, r.v, av).d }; };
+
+/** A side's catalysts, under its name: one button, that opens what each does. Nothing without them. */
+const catsHTML = side => cats[side].length ? `<button class="ft-cats" data-act="cats" data-side="${side}" aria-expanded="false" aria-label="${esc(t('cats.title'))}: ${esc(cats[side].map(catalystName).join(', '))}">${cats[side].map(id => `<i data-cat="${id}">${symbol(id, 2.5)}</i>`).join('')}</button>` : '';
+
+/** What the catalysts of `side` do, in a bubble under the score; tapped anywhere (or null) it goes. The game goes on under
+ *  it: it is only read. */
+function readCats(side) {
+  const pop = $('ftPop'), open = pop && !pop.hidden;
+  if (!pop || (!open && !side)) return;
+  const on = !open && !!side;
+  pop.hidden = !on;
+  pop.innerHTML = on ? `<button class="ct-veil" data-act="cats" aria-label="${t('cats.close')}"></button><div class="ct-pop ${side}" role="status"><b class="ct-who">${side === 'p' ? t('fight.you') : foeName()}</b>${listHTML(cats[side], side === 'e')}</div>` : '';
+  for (const el of $('fight').querySelectorAll('.ft-cats')) el.setAttribute('aria-expanded', on && el.dataset.side === side);
+}
+
+/** Those that changed something in the turn light up under the names (a rule on both sides, where it is); null: none. */
+function lightCats(acted) {
+  for (const el of $('fight').querySelectorAll('.ft-cats [data-cat]')) {
+    const side = el.parentElement.dataset.side, on = !!acted?.some(x => x.id === el.dataset.cat && (!x.side || x.side === side));
+    el.classList.toggle('on', on);
+    if (on && !still()) el.animate([{ transform: 'none' }, { transform: 'scale(1.45)', offset: .35 }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' });
+  }
+}
+
+/** Their names, while the result waits for a tap: in the colour of their side, a rule in none. */
+const actedHTML = acted => acted?.length ? `<p class="ft-acted">${acted.map(x => `<span class="${x.side || ''}">${symbol(x.id, 2.5)}${esc(catalystName(x.id))}</span>`).join('')}</p>` : '';
+
 /**
- * Start a battle. Against the computer: c = { index, enemy, deck, tutorial, onAgain }. Between two phones:
+ * Start a battle. Against the computer: c = { index, enemy, deck, cats (its catalysts), tutorial, onAgain }. Between two phones:
  * c = { pvp: match (pvp.js, saved after every move), foe: the other's name, onClose }.
  */
 export function start(c) {
@@ -89,6 +125,7 @@ export function start(c) {
   tips = {};
   last = null;
   calm();
+  cats = (c.pvp ? matchCatalysts(c.pvp) : { p: c.cats || [], e: catalystsOf(c.enemy) }) || { p: [], e: [] };
   if (c.pvp) {
     // The other's cards are drawn from this phone's catalogue, with the statistics of the QR (those that count).
     const m = new Map([...matchCards(c.pvp)].map(([id, s]) => [id, { ...byId(s.id), stats: s.stats }]));
@@ -97,7 +134,7 @@ export function start(c) {
   } else {
     look = byId;
     rnd = rng((Date.now() ^ Math.floor(Math.random() * 2 ** 32)) >>> 0);
-    b = newHand(c.deck, c.enemy.cards, rnd);
+    b = newHand(c.deck, c.enemy.cards, rnd, cats);
   }
   hand?.clear();
   pile?.stop();
@@ -108,14 +145,16 @@ export function start(c) {
   // An empty place under each slot, where its card will go (it stays while a card is dealt over it).
   const holes = '<div class="ft-hole me" id="ftHoleMe"></div><div class="ft-hole foe" id="ftHoleFoe"></div>';
   const right = c.pvp ? `<button class="icon ft-quit" id="ftUndo" data-act="undo" aria-label="${t('pvp.undo')}" hidden>${UNDO}</button>` : '';
+  const under = (name, side) => cats[side].length ? `<span class="ft-nm">${name}${catsHTML(side)}</span>` : name;
   $('fight').innerHTML = `<div class="ft-top"><button class="icon ft-quit" data-act="quit" aria-label="${t(c.pvp ? 'pvp.quitTitle' : 'fight.quit')}">${X}</button><div class="ft-turn" id="ftTurn"></div><span class="ft-sp">${right}</span></div>
-<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b><span>${t('fight.you')}</span></div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b>${c.pvp ? '' : foeTile(c.enemy.id)}<span id="ftFoeN">${foeName()}</span></div></div>
+<div class="ft-score"><div class="ft-side me"><b><span id="ftP"></span></b>${under(`<span>${t('fight.you')}</span>`, 'p')}</div><div class="ft-pot"><span>${t('fight.pot')}</span><b id="ftPot">0</b></div><div class="ft-side foe"><b><span id="ftE"></span></b>${under(`<span id="ftFoeN">${foeName()}</span>`, 'e')}</div>${cats.p.length + cats.e.length ? '<div class="ft-pop" id="ftPop" hidden></div>' : ''}</div>
 <div class="ft-cards" id="ftCards">${holes}<div class="ft-slot me" id="ftMe"></div><div class="ft-slot foe" id="ftFoe"></div></div>
 <div class="ft-msg" id="ftMsg" aria-live="polite"></div>
 <div class="ft-act" id="ftAct"></div>
 <div class="ft-fly" id="ftFly" aria-hidden="true"></div><div class="hd" id="ftHand"></div>
 <div class="coach" id="ftCoach" hidden><p id="ftCoachT"></p><button class="btn pri" data-act="tip">${t('tut.ok')}</button></div>`;
   $('fight').classList.add('hand');
+  $('fight').classList.toggle('cats', cats.p.length + cats.e.length > 0);
   glow();
   // A rematch starts in the dialog already open.
   if (!$('fightDlg').open) $('fightDlg').showModal();
@@ -197,10 +236,11 @@ function nextHand() {
   glow();
   move = null;
   counts();
-  const sd = b.turn >= HAND_TURNS;
+  lightCats(null);
+  const max = turnsOf(b), sd = b.turn >= max;
   $('fightDlg').classList.toggle('sudden', sd);
-  turnLabel(sd, HAND_TURNS);
-  const wait = b.turn === HAND_TURNS ? (banner(), 2250) : still() ? 150 : 300;
+  turnLabel(sd, max);
+  const wait = b.turn === max ? (banner(), 2250) : still() ? 150 : 300;
   for (const [id, side] of [['ftMe', 'me'], ['ftFoe', 'foe']]) { $(id).style.transition = 'none'; $(id).className = 'ft-slot ' + side; $(id).innerHTML = ''; }
   void $('ftCards').offsetWidth;
   for (const id of ['ftMe', 'ftFoe']) $(id).style.transition = '';
@@ -373,11 +413,11 @@ function turnFoe() {
  *  with its values. */
 function defend() {
   phase = 'card';
-  const k = move.stat, v = look(move.a).stats[k] || 0;
-  $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, v, 0, 'foe pick')}</div>`;
+  const k = move.stat, { v, was } = read('e', move.a, k);
+  $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, v, 0, 'foe pick', was)}</div>`;
   const bars = $('ftAct').querySelector('.ft-bars');
   bars.style.marginTop = Math.max(0, (hand.top() - $('ftAct').getBoundingClientRect().top - bars.offsetHeight) / 2) + 'px';
-  hand.values(k, v);
+  hand.values(k, against(k, v));
   hit(k);
   $('ftMsg').textContent = t('pvp.play');
   hand.show(true);
@@ -401,12 +441,13 @@ const pileCard = k => `<span class="pl-sh"></span>${marked(cardHTML(look(keyId(k
 
 /** The statistics of a card of the pile (by key) as buttons: the same square as on the card, each in its button;
  *  those that cannot be played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro
- *  to a card all at 0). */
+ *  to a card all at 0). With the catalysts, one that a rule forbids is crossed out, and one worth another value than
+ *  the card's own has it on its corner: the card itself stays as it is, as in the slot and in the flights. */
 function statButtons(key) {
-  const c = look(keyId(key)), can = options(c);
+  const c = look(keyId(key)), can = playable(b, 'p', c, look), all = options(c);
   return STATS.map(s => {
-    const v = c.stats[s.id] || 0;
-    return `<button class="pl-s" data-card="${key}" data-stat="${s.id}"${can.includes(s.id) ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${v}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b></button>`;
+    const v = c.stats[s.id] || 0, ok = can.includes(s.id), w = ok ? valueOf(b, 'p', c, s.id) : v;
+    return `<button class="pl-s${!ok && all.includes(s.id) ? ' no' : ''}" data-card="${key}" data-stat="${s.id}"${ok ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${w}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b>${w === v ? '' : `<i class="pl-w ${w > v ? 'up' : 'down'}">${w}</i>`}</button>`;
   }).join('');
 }
 
@@ -469,7 +510,8 @@ function pickPile(key, k) {
   el.classList.add('go');
   fl?.el.querySelector(`.pl-s[data-stat="${k}"]`)?.classList.add('on'); // its glass stays in flight (duel.css .plain)
   move = { a: id, stat: k };
-  if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look);
+  const val = read('p', id, k);
+  if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look, b);
   else $('ftUndo').hidden = true; // the card is on its way: undo comes back with the next turn, or "Rifai il turno"
   // At once (no wait: the flight starts with the tap).
   {
@@ -479,7 +521,7 @@ function pickPile(key, k) {
     Object.assign(el.style, { position: 'absolute', margin: '0', zIndex: '2', ...where });
     $('fight').classList.remove('pile');
     $('ftMsg').textContent = '';
-    el.insertAdjacentHTML('beforebegin', `<div class="ft-bars">${barHTML(k, look(id).stats[k] || 0, 0, 'pick')}</div>`);
+    el.insertAdjacentHTML('beforebegin', `<div class="ft-bars">${barHTML(k, val.v, 0, 'pick', val.was)}</div>`);
     if (!cfg.pvp) pin($('ftAct').querySelector('.ft-bars'));
     const land = () => {
       el.remove();
@@ -590,18 +632,19 @@ function cpuHand() {
   $('ftMsg').textContent = t('fight.thinking', { name });
   $('ftMsg').classList.add('wait');
   later(650, () => {
-    move = cpuAttack(b.hand.e, cfg.enemy.ai, rnd, odds, look);
+    move = cpuAttack(b.hand.e, cfg.enemy.ai, rnd, odds, look, b);
+    const { v, was } = read('e', move.a, move.stat);
     foeCard(move.a, true);
     $('ftMsg').classList.remove('wait');
     $('ftMsg').textContent = t('fight.chose', { name });
-    $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(move.stat, look(move.a).stats[move.stat] || 0, 0, 'foe pick')}</div>`;
+    $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(move.stat, v, 0, 'foe pick', was)}</div>`;
     // In the middle of the room between the message and the hand (its values included).
     const bars = $('ftAct').querySelector('.ft-bars'), room = hand.top() - $('ftAct').getBoundingClientRect().top;
     bars.style.marginTop = Math.max(0, (room - bars.offsetHeight) / 2) + 'px';
     pin(bars);
     bars.style.marginTop = '0'; // pinned where the margin put it
     buzz(20);
-    later(700, () => { hand.values(move.stat, look(move.a).stats[move.stat] || 0); hit(move.stat); coach(tipsFor('e'), chooseCard); });
+    later(700, () => { hand.values(move.stat, against(move.stat, v)); hit(move.stat); coach(tipsFor('e'), chooseCard); });
   });
 }
 
@@ -648,17 +691,19 @@ function onArrive(key) {
 }
 
 /* ---- the statistic bars ---- */
-// One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar.
-const barHTML = (k, v, i, cls = '') => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
+// One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar. was: the
+// value on the card, if the catalysts changed it.
+const barHTML = (k, v, i, cls = '', was = v) => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>${changeHTML(v, was)}`}</span></button>`;
 
 /* ---- the comparison ---- */
-const valHTML = (v, k) => `<span class="ft-val">${ICONS[k]}<b>${v}</b></span>`;
+const valHTML = (v, k, was) => `<span class="ft-val">${ICONS[k]}<b>${v}</b>${changeHTML(v, was)}</span>`;
 
-/** Where the cards of the turn just played go: both to the winner (and the pot after them), or both to the pot. A tie
+/** Where the cards of the turn just played go: both to the winner (and the pot after them, less the card Residuo gives
+ *  back to the loser: res.back), or both to the pot. A tie
  *  that empties both decks gives each side its own cards back (battle.js), the pot's too. */
 function planOf(res, potBefore) {
   const w = res.win;
-  if (w) return { field: [w, w], pot: Array(res.pot).fill(w) };
+  if (w) return { field: [w, w], pot: Array.from({ length: res.pot }, (_, i) => res.back !== null && !i ? w === 'p' ? 'e' : 'p' : w) };
   if (b.pot.length) return { field: ['pot', 'pot'], pot: [] };
   return { field: ['p', 'e'], pot: Array.from({ length: potBefore }, (_, i) => i % 2 ? 'e' : 'p') };
 }
@@ -681,8 +726,9 @@ function reveal(k) {
     turnShade($('ftFoe').querySelector('.tcard'), $('ftFoe').querySelector('.ft-shade'));
   }
   later(480, () => {
-    $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k));
-    $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k));
+    $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k, res.pp));
+    $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k, res.ep));
+    lightCats(res.acted);
     const w = res.win;
     $('ftMe').classList.add(w === 'p' ? 'win' : w ? 'lose' : 'tie');
     $('ftFoe').classList.add(w === 'e' ? 'win' : w ? 'lose' : 'tie');
@@ -722,7 +768,7 @@ function showNext() {
   // No button: the whole screen (except the quit button, and between two phones the check pill) is one transparent
   // button, with a hint where the bars were.
   $('ftAct').classList.toggle('check', !!cfg.pvp);
-  $('ftAct').innerHTML = `${cfg.pvp ? codeHTML() : ''}<p class="ft-hint" aria-hidden="true"><span>${t('fight.tap')}</span></p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
+  $('ftAct').innerHTML = `${cfg.pvp ? codeHTML() : ''}${actedHTML(last.acted)}<p class="ft-hint" aria-hidden="true"><span>${t('fight.tap')}</span></p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
   if (bars) {
     bars.classList.add('leave');
     $('ftAct').prepend(bars);
@@ -849,7 +895,7 @@ function tipsAfter(res) {
   // in the tutorial or later, so that whoever finished the tutorial without a tie learns it too.
   if (!res.win) return cfg.pvp || b.over || duel().seen.tie ? [] : ['tie'];
   if (!cfg.tutorial) return [];
-  if (!tips.won) return ['won'];
+  if (!tips.won) return b.att === res.win ? ['won'] : []; // not with Respiro, where the winner does not attack next
   return tips.goal ? [] : ['goal'];
 }
 
@@ -864,7 +910,7 @@ function showTip() {
   if (!k) { $('ftCoach').hidden = true; $('fight').classList.remove('coaching'); const f = tipThen; tipThen = null; return f?.(); }
   tips[k] = true;
   if (k === 'tie') duelSeen('tie');
-  $('ftCoachT').textContent = t('tut.' + k, { n: HAND_TURNS });
+  $('ftCoachT').textContent = t('tut.' + k, { n: turnsOf(b) });
   $('ftCoach').hidden = false;
   $('fight').classList.add('coaching');
   $('ftCoach').querySelector('button').focus({ preventScroll: true });
@@ -910,7 +956,7 @@ function end() {
   hand = null;
   pile?.stop();
   pile = null;
-  $('fight').classList.remove('hand', 'pile');
+  $('fight').classList.remove('hand', 'pile', 'cats');
   $('fight').innerHTML = `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
 <h2 class="end-t">${title}</h2>
 <p class="end-p">${text}</p>
@@ -967,7 +1013,8 @@ export function init(cat, opts) {
     const mk = e.target.closest('[data-mark]');
     if (mk) return tapMark(+mk.dataset.mark);
     if (s?.classList.contains('ask')) return defStat(s.dataset.stat);
-    const act = e.target.closest('[data-act]')?.dataset.act;
+    const btn = e.target.closest('[data-act]'), act = btn?.dataset.act;
+    if (act === 'cats') return readCats(btn.dataset.side);
     if (act === 'tip') return showTip();
     if (act === 'next') return next();
     if (act === 'change') return phase === 'next' && rewind();
@@ -994,7 +1041,7 @@ export function init(cat, opts) {
   });
   $('fight').addEventListener('contextmenu', e => e.preventDefault());
   // Esc or the back gesture: during a battle, ask first; on the end screen it is like "Esci".
-  $('fightDlg').addEventListener('cancel', e => { e.preventDefault(); if (phase === 'end') close(); else askQuit(); });
+  $('fightDlg').addEventListener('cancel', e => { e.preventDefault(); readCats(null); if (phase === 'end') close(); else askQuit(); });
   $('quitYes').addEventListener('click', () => { $('quitDlg').close(); close(); });
   $('quitNo').addEventListener('click', () => $('quitDlg').close());
   $('undoYes').addEventListener('click', () => { $('undoDlg').close(); if (UNDO_AT.includes(phase) && !$('ftUndo').hidden) rewind(); });

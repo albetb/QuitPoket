@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { options } from '../js/battle.js';
 import { cardIndex } from '../js/cards.js';
-import { PROTO, FOE, MARKS, b45encode, b45decode, makeOffer, encode, decode, pairError, newMatch, isA, matchCards, replay, checkCode, stateHash, cardOfMark, canAttack } from '../js/pvp.js';
-import { HAND_SIZE } from '../js/appsettings.js';
+import { PROTO, FOE, MARKS, b45encode, b45decode, makeOffer, encode, decode, pairError, newMatch, isA, matchCards, replay, checkCode, stateHash, cardOfMark, canAttack, protoOf, matchCatalysts } from '../js/pvp.js';
+import { playable } from '../js/hand.js';
+import { HAND_SIZE, CATALYSTS_ON } from '../js/appsettings.js';
 import { DECK_SIZE, DECK_NAME_MAX } from '../js/appsettings.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url), 'utf8'));
@@ -231,4 +232,77 @@ test('pvp: both versions of a card in a deck, or a version that does not exist, 
   const bytes = b45decode(encode(makeOffer(deck(DA), '', 3)).slice(2));
   bytes[5 + DECK_SIZE] |= 0xc0;
   assert.deepEqual(decode('QP' + b45encode(bytes)), { err: 'invalid' });
+});
+
+/* ---- catalysts (N3): the switch is passed as true ---- */
+const CA = ['residuo', 'miscela', 'respiro'], CB = ['filtro', 'assuefazione'];
+const offers = (a, b, on = true) => [makeOffer(deck(DA), 'Metalli', 10, a, on), makeOffer(deck(DB), '', 20, b, on)];
+
+test('pvp: with the switch off the QR is the one from before them, catalysts or not', () => {
+  assert.deepEqual([PROTO, protoOf(false), protoOf(true)], [protoOf(CATALYSTS_ON), 11, 12]);
+  const [a] = offers(CA, [], false);
+  assert.deepEqual(a, { nonce: 10, name: 'Metalli', cards: a.cards });
+  // The same characters as before N3 (but the version, 11: 24 points).
+  assert.equal(encode(a, false), 'QPQH1000-B1D+0UU36:6X74V10OQ0LB0HWGARHV92MU4I60O-07$CAECXVD');
+  assert.deepEqual(newMatch(a, a, false).proto, 11);
+});
+
+test('pvp: the catalysts travel in the QR, and only a good list is accepted', () => {
+  for (const cats of [[], ['ormesi'], CB, CA]) {
+    const [o] = offers(cats, []), text = encode(o, true);
+    assert.deepEqual(decode(text, true).offer, { ...o, cats });
+    assert.ok(text.length < 80);
+    assert.deepEqual(decode(text, false), { err: 'version' });
+  }
+  assert.deepEqual(decode(encode(offers([], [], false)[0], false), true), { err: 'version' });
+  const at = 5 + DECK_SIZE + 2 + 15, good = b45decode(encode(offers(CA, [])[0], true).slice(2));
+  const read = (...slots) => { const b = [...good]; b.splice(at, 3, ...slots); return decode('QP' + b45encode(b), true); };
+  assert.deepEqual(read(4, 14, 0).offer.cats, CB);
+  for (const bad of [[4, 4, 0], [16, 0, 0], [255, 1, 2], [0, 4, 0], [4, 0, 5]]) assert.deepEqual(read(...bad), { err: 'invalid' }, bad.join());
+});
+
+test('pvp: with catalysts the two phones stay in step, memory included; undo goes back to it', () => {
+  const flip = id => id >= FOE ? id - FOE : id + FOE;
+  let acted = 0;
+  for (let game = 0; game < 6; game++) {
+    const [a, b] = offers(CA, CB);
+    const ma = { ...newMatch(a, decode(encode(b, true), true).offer, true), game }, mb = { ...newMatch(b, decode(encode(a, true), true).offer, true), game };
+    assert.deepEqual([ma.proto, matchCatalysts(ma), matchCatalysts(mb)], [12, { p: CA, e: CB }, { p: CB, e: CA }]);
+    for (let turn = 0; ; turn++) {
+      const ba = replay(ma), bb = replay(mb), look = id => matchCards(ma).get(id);
+      assert.deepEqual(checkCode(ba, true), checkCode(bb, false), `turn ${turn}`);
+      assert.deepEqual([ba.fx.p, ba.fx.e, ba.fx.rules], [bb.fx.e, bb.fx.p, bb.fx.rules]);
+      assert.deepEqual([ba.mem.p, ba.mem.e], [bb.mem.e, bb.mem.p]);
+      assert.deepEqual([ba.p, ba.hand.e], [bb.e.map(flip), bb.hand.p.map(flip)]);
+      if (ba.over) { acted += ba.mem.p.back; break; }
+      const id = ba.hand[ba.att].find(x => playable(ba, ba.att, look(x), look).length), d = ba.hand[ba.att === 'p' ? 'e' : 'p'][0];
+      const mv = [ba.mark[id], playable(ba, ba.att, look(id), look)[0], ba.mark[d]];
+      const next = replay({ ...ma, moves: [...ma.moves, mv] });
+      assert.deepEqual(replay({ ...ma, moves: [...ma.moves, mv].slice(0, -1) }), ba);
+      assert.notEqual(stateHash(next, true), stateHash(ba, true));
+      ma.moves.push(mv); mb.moves.push(mv);
+    }
+  }
+  assert.ok(acted > 0); // Residuo came into play in some of them
+});
+
+test('pvp: the check code covers the catalysts and their memory', () => {
+  const [a, b] = offers(CA, CB), h = replay(newMatch(a, b, true)), hash = f => { const c = structuredClone(h); f(c); return stateHash(c, true); };
+  const was = hash(() => {});
+  for (const f of [c => { c.mem.p.back = true; }, c => { c.mem.e.run = 1; }, c => { c.mem.e.used.cancer = 1; }, c => { c.fx.p = []; }, c => { c.fx.rules = []; }]) assert.notEqual(hash(f), was);
+});
+
+test('pvp: a statistic Assuefazione forbids is not a move', () => {
+  const [a, b] = offers(CA, CB), m = newMatch(a, b, true), h = replay(m), look = id => matchCards(m).get(id);
+  const id = h.hand.p.find(x => options(look(x)).length > 1), [no, yes] = options(look(id));
+  assert.ok(canAttack(h, h.mark[id], no, look));
+  h.mem.p.used[no] = 2;
+  assert.deepEqual([canAttack(h, h.mark[id], no, look), canAttack(h, h.mark[id], yes, look)], [false, true]);
+});
+
+test('pvp: if one of the two has none, both play without', () => {
+  const [a, b] = offers(CA, []), m = newMatch(a, b, true), [a0, b0] = offers([], [], false);
+  assert.equal(matchCatalysts(m), null);
+  assert.deepEqual(replay(m), replay(newMatch(a0, b0, false)));
+  assert.equal(stateHash(replay(m), true), stateHash(replay(newMatch(a0, b0, false)), true));
 });

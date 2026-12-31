@@ -127,6 +127,7 @@
 <link rel="modulepreload" href="js/events.js">
 <link rel="modulepreload" href="js/actions.js">
 <link rel="modulepreload" href="js/battle.js">
+<link rel="modulepreload" href="js/catalysts.js">
 <link rel="modulepreload" href="js/hand.js">
 <link rel="modulepreload" href="js/duel.js">
 <link rel="modulepreload" href="js/enemies.js">
@@ -154,6 +155,7 @@
 <link rel="modulepreload" href="js/ui/paint.js">
 <link rel="modulepreload" href="js/ui/hand.js">
 <link rel="modulepreload" href="js/ui/pile.js">
+<link rel="modulepreload" href="js/ui/catalysts.js">
 <link rel="modulepreload" href="js/ui/drag.js">
 <link rel="modulepreload" href="js/ui/rail.js">
 <link rel="modulepreload" href="js/ui/sun.js">
@@ -454,6 +456,7 @@
    <input id="dkName" type="text" autocomplete="off" enterkeyhint="done" hidden data-i18n-attr="aria-label:deck.name">
    <span id="dkPower"></span><span class="dk-sum" id="dkSum" aria-live="polite"></span>
   </div>
+  <div class="ct-row" id="dkCats" hidden></div>
   <div class="fbar" id="dkBar"></div>
   <div class="dkgrid" id="dkGrid"></div>
   <div class="row dk-foot"><button class="btn danger" id="dkDel" data-i18n="deck.delete"></button><button class="btn" id="dkCancel" data-i18n="common.cancel"></button><button class="btn pri" id="dkSave" data-i18n="deck.save"></button></div>
@@ -465,6 +468,35 @@
   <h3 id="dkDelT" data-i18n="deck.delTitle"></h3>
   <p id="dkDelTxt"></p>
   <div class="row"><button class="btn" id="dkDelNo" autofocus data-i18n="common.cancel"></button><button class="btn danger" id="dkDelYes" data-i18n="common.delete"></button></div>
+ </div>
+</dialog>
+
+<!-- the catalysts (js/ui/catalysts.js): the list, the purchase, the explanation of the first time -->
+<dialog id="catDlg" aria-labelledby="catT">
+ <div class="ct-sheet">
+  <div class="grab"></div>
+  <div class="ct-head"><h3 id="catT" data-i18n="cats.title"></h3><span class="ct-dust" id="catDust" role="img"></span></div>
+  <div class="cg" id="catGrid"></div>
+  <div class="cg-d"><span class="ct-t" aria-live="polite"><b id="catName"></b><small id="catText"></small></span><span class="cg-b"><button class="btn" id="catGo"></button><small id="catWhy"></small></span></div>
+ </div>
+</dialog>
+
+<dialog id="catBuyDlg" class="pop" aria-labelledby="catBuyT">
+ <div class="popin">
+  <div class="popicon" id="catBuyI"></div>
+  <h3 id="catBuyT"></h3>
+  <p id="catBuyP"></p>
+  <div class="cost" id="catCost"></div>
+  <div class="row"><button class="btn" id="catBuyNo" autofocus data-i18n="common.cancel"></button><button class="btn forge" id="catBuyYes" data-i18n="cats.buy"></button></div>
+ </div>
+</dialog>
+
+<dialog id="catIntroDlg" class="pop" aria-labelledby="catIntroT">
+ <div class="popin">
+  <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#art-t-accent"/><path d="M25 13.5h14a2 2 0 0 1 0 4h-1.4v9.6l10.6 16.6a4.6 4.6 0 0 1-3.9 7.1H19.7a4.6 4.6 0 0 1-3.9-7.1l10.6-16.6v-9.6H25a2 2 0 0 1 0-4z" fill="#fff" filter="url(#art-gsh)"/><path d="M24.6 37h14.8l5 7.8a1.7 1.7 0 0 1-1.5 2.6H21.1a1.7 1.7 0 0 1-1.5-2.6z" fill="var(--accent2)"/><g fill="#fff"><circle cx="28.5" cy="42.8" r="1.9"/><circle cx="35" cy="41" r="1.3"/></g></svg></div>
+  <h3 id="catIntroT" data-i18n="cats.title"></h3>
+  <p id="catIntroP"></p>
+  <button class="btn pri" id="catIntroOk" autofocus data-i18n="deck.introOk"></button>
  </div>
 </dialog>
 

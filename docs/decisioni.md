@@ -106,11 +106,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
     media e quello della media reale della settimana arrotondata per difetto (0,9 vale 0): chi dichiara 0 e ne
     fuma 3 al giorno prende il premio di 3. Vale anche per la domenica passata senza scelta.
-  - **Abbassa di 1**: premio grande, cioè 3 × il premio piccolo della media **attuale**, non di quella nuova (dal 31/12/2026). Es. da 10 a 9: 9; da 1 a 0: 12. Offerta solo se la media della settimana è **strettamente minore di
+  - **Abbassa di 1**: premio grande, cioè 3 × il premio piccolo della media **attuale**, non di quella nuova (dal 31/12/2026). Es. da 10 a 9: 12; da 1 a 0: 15. Offerta solo se la media della settimana è **strettamente minore di
     media + 1** e la media non è già 0.
   - **Abbassa di 2**: 3 × il premio piccolo della media attuale più 2 × quello della media attuale meno 1. Le bustine
-    della settimana contano una volta sola: è una domenica sola, non due. Es. da 10 a 8: 9 + 6 = 15; da 3 a 1:
-    12 + 8 = 20. Se uno dei due passi porta a una media già raggiunta, il suo 2 × non c'è. Offerta solo se la media della settimana è **strettamente minore di media − 2**
+    della settimana contano una volta sola: è una domenica sola, non due. Es. da 10 a 8: 12 + 8 = 20; da 3 a 1:
+    15 + 10 = 25. Se uno dei due passi porta a una media già raggiunta, il suo 2 × non c'è. Offerta solo se la media della settimana è **strettamente minore di media − 2**
     (`DOWN2_GAP`): con media 10 serve meno di 8, quindi solo da media 3 in su. Sta sopra "Abbassa di 1", che
     resta, e con due frecce giù. Quando c'è, "Alza di 1" non c'è: con una settimana così non avrebbe senso.
   - **Alza di 1**: nessun premio. Offerta se la media non è già 99, il massimo (`MAX_BASE`), e se non c'è
@@ -120,7 +120,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   domenica: dalle 9 della domenica prima), o dalla data "Conta a partire dal", se è dopo. Le sigarette di oggi contano
   solo se registrate prima che il popup appaia; mentre è aperto i numeri non cambiano. Se il popup non è mai apparso, i 7 giorni finiscono alle 4 di notte
   tra domenica e lunedì. I giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
-- Premio piccolo per media: 0 → 5, 1–3 → 4, 4–10 → 3, 11–20 → 2, 21 e oltre → 1 (più bassi dal 31/12/2026; ogni colore della tabella ha un solo premio). Più la media è bassa, più bustine.
+- Premio piccolo per media: 0 → 6, 1–3 → 5, 4–10 → 4, 11–20 → 3, 21 e oltre → 2 (dal 31/12/2026; ogni colore della tabella ha un solo premio). Più la media è bassa, più bustine.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo della media attuale (altrimenti su e giù darebbe il premio grande ogni due settimane).
 - **Ogni scelta chiede conferma** ("Sei sicuro?" con una frase sulle conseguenze), anche "Resta" (dal 30/12/2026).
@@ -334,7 +334,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
     ultime 2 carte, senza doverli rifare.
 - **Punti del mazzo (R6, dal 31/12/2026)**: ogni carta costa i punti della sua rarità (Comune 1, Non comune 2, Rara 3,
   Epica 4, Leggendaria 5; una versione alternativa o la segreta costano come la carta normale) e un mazzo di 8 carte
-  non può superare **20 punti** (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
+  non può superare **24 punti** (20 il primo giorno: troppo pochi per un mazzo abbastanza raro) (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
   le Comuni servono di nuovo: sono loro che permettono di portare le carte forti. Non si possono tenere più di tre
   Leggendarie (15 punti più 5 Comuni fanno esattamente 20).
   - **Una carta che non ci sta non si può mettere**: nell'editor è spenta e scolorita, e toccandola lampeggia la
@@ -352,15 +352,20 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
     più care (a parità l'ultima della lista) finché il mazzo rientra. Resta un mazzo di meno di 8 carte, che non entra
     in battaglia (`validDeck`) e si ricompone nell'editor, come un mazzo che non c'è. Nessuna carta della collezione si
     perde e `GAME_VERSION` non si alza.
-  - Il limite vale anche **tra due telefoni**: `PROTO` passa da 9 a 10 (le due app devono contare allo stesso modo) e
+  - Il limite vale anche **tra due telefoni**: `PROTO` è passato da 9 a 10, e a 11 con i 24 punti (le due app devono contare allo stesso modo) e
     un QR con un mazzo oltre i punti viene rifiutato con il suo messaggio.
-  - **Avversari**: i 9 nemici stanno nei 20 punti come il giocatore, i boss arrivano a **26** (`BOSS_POINTS`), altrimenti
+  - **Avversari**: i 9 nemici stanno nei 24 punti come il giocatore, i boss arrivano a **30** (`BOSS_POINTS`), altrimenti
     il Conte non terrebbe insieme i veleni, le monete e la muffa. I mazzi sono stati rifatti tutti: vedi
     [modalita-sfida.md](modalita-sfida.md).
+- **Catalizzatori (N3)**: fino a 3 per mazzo, comprati una volta con la polvere della loro collezione e usabili in più
+  mazzi. Sono 15: 9 effetti solo per te e 6 regole che valgono per tutti e due. Nell'app non si dice quali sono regole e quali
+  effetti: basta la descrizione di cosa fanno. Il prezzo va da 50 (Combustione, la più utile a chi inizia) a 200. Uno 0 resta 0 e niente supera 5. Anche gli
+  avversari dalla 5ª battaglia ne hanno. Tra due telefoni, se uno dei due non ne ha si gioca senza. La lista è in
+  file da 3, l'acquisto chiede conferma e non si annulla. **Motore e schermate sono nel codice ma spenti** (`CATALYSTS_ON` in `appsettings.js`) fino all'azzeramento (R5). Tutto in [catalizzatori.md](catalizzatori.md).
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
-  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 24, viola da 32, oro
-  da 40. Con i punti il mazzo più forte possibile vale 46 (prima 83), quindi le fasce salgono di 8 a partire dalla
-  potenza di un mazzo di 8 buone Comuni (16); erano 15/30/45/60.
+  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
+  da 46. Con 24 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
+  un mazzo di 8 buone Comuni (16).
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
 - 10 battaglie in ordine di difficoltà vera (da una simulazione, non dalla potenza del mazzo), ognuna una famiglia vera di sostanze. **1 bustina extra** alla prima vittoria di ognuna;

@@ -62,10 +62,6 @@
 .bt.boss.locked .foe-art{color:#fff}
 .foe-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 3px 8px rgba(224,169,42,.3)}
 .foe-ic .foe-art{width:24px;height:24px}
-/* by the score: slanted as the count beside it; on a narrow phone the room goes to the name */
-.ft-side .foe-ic{transform:skewX(8deg)}
-.ft-side .foe-art{transform:skewX(-8deg)}
-@media(max-width:374px){.ft-side .foe-ic{display:none}}
 .bt.boss.locked{box-shadow:0 3px 8px var(--sh)}
 .bt-mark{flex:none;position:relative;width:46px;height:46px;display:grid;place-items:center;color:var(--mute)}
 .bt-mark .pack{--pw:27px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent2) 30%,transparent)}
@@ -139,6 +135,77 @@
 .dk-foot{margin-top:0}
 .dk-foot .btn{padding:0 10px}
 
+/* ---- the catalysts (ui/catalysts.js) ---- */
+/* a symbol on its tile of the accent; grey, one not bought yet */
+.ct-i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
+.ct-i svg{width:21px;height:21px}
+/* on a deck's card: "in use" on the left, the three places on the right; at the bottom, so that two cards side by side
+   have them on the same line also where they do not fit beside "in use" */
+.dk-use.has-ct{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;min-height:22px;margin-top:auto}
+.dk:has(.has-ct) .dk-pick{height:100%}
+.dk:not(.dk-noedit,.dk-show) .has-ct{margin-right:-30px}
+/* as wide as the rarities above them (.dk-gems: 58px and the tips of its diamonds) */
+.ct-m{display:flex;gap:4px;margin-left:auto}
+.ct-m>span{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
+.ct-m>.no{background:none;border:1.5px dashed color-mix(in srgb,var(--mute) 45%,transparent)}
+.ct-m svg{width:13px;height:13px}
+/* in the editor: three buttons, symbol over name */
+.ct-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.ct-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:62px;padding:0 2px;border-radius:15px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);font:800 12.5px/1.05 Nunito,sans-serif;letter-spacing:-.2px;color:var(--ink)}
+.ct-slot>b{font-weight:800;max-width:100%;text-align:center}
+.ct-slot .ct-i{width:28px;height:28px;border-radius:9px}
+.ct-slot .ct-i svg{width:18px;height:18px}
+.ct-slot.no{background:none;box-shadow:none;border:2px dashed var(--line);color:var(--accent2)}
+.ct-slot.no svg{width:20px;height:20px}
+/* the list: only the grid scrolls, the title and the panel stay */
+#catDlg{overflow:hidden}
+.ct-sheet{display:flex;flex-direction:column;max-height:calc(100dvh - 12px);padding:10px 16px max(18px,env(safe-area-inset-bottom))}
+.ct-sheet .grab{flex:none}
+.ct-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px}
+.ct-head h3{font-size:24px}
+.ct-dust{display:inline-flex;align-items:center;gap:5px;color:var(--dust);font:900 18px Nunito,sans-serif}
+.ct-dust svg{width:19px;height:19px}
+.cg{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 -16px;padding:12px 16px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.cg::-webkit-scrollbar{display:none}
+.cg-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 3px 7px;border-radius:16px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink);font:800 12.5px/1.1 Nunito,sans-serif;letter-spacing:-.2px}
+.cg-t .nm{display:block;max-width:100%;height:16px;line-height:16px;white-space:nowrap;overflow:hidden}
+.cg-t .nm.two{height:auto;line-height:1.05;white-space:normal}
+.cg-t.buy .ct-i{background:var(--line);color:var(--mute)}
+.cg-t.on{background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--accent)}
+/* the one selected, whose words are in the panel */
+.cg-t[aria-pressed=true]{outline:3px solid var(--dust);outline-offset:0}
+.cg-p{display:inline-flex;align-items:center;gap:2px;height:14px;font-size:12px;font-weight:900;color:var(--dust)}
+.cg-p svg{width:12px;height:12px}
+.cg-p.ok{color:var(--accent2)}
+.cg-d{flex:none;display:flex;align-items:center;gap:12px;min-height:80px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.ct-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.ct-t b{font-weight:900;font-size:16px;line-height:1.2}
+.ct-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
+.cg-b{flex:none;width:96px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cg-b .btn{width:100%;min-height:44px;padding:0 6px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.cg-b .btn.forge{color:var(--dust)}
+.cg-b .btn svg{width:17px;height:17px}
+.cg-b small{font-weight:800;font-size:11px;line-height:1.15;text-align:center;color:var(--mute)}
+.cg-b small:empty{display:none}
+#catBuyI .ct-i{width:64px;height:64px;border-radius:19px;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+#catBuyI svg{width:36px;height:36px}
+#catCost{margin-top:4px}
+@media (max-width:350px){.ct-slot,.cg-t{font-size:11.5px}.cg-d{gap:8px;min-height:110px}.ct-head h3{font-size:22px}}
+/* to read: symbol, name and what it does, one under the other */
+.ct-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.ct-list li{display:flex;align-items:center;gap:10px}
+.ct-list .ct-i{width:32px;height:32px;border-radius:10px}
+.ct-list .ct-i svg{width:19px;height:19px}
+.ct-list .ct-t{gap:0}
+.ct-list .ct-t b{font-size:14.5px}
+.ct-list .ct-t small{margin:0}
+/* the opponent's in its red, as everything of its in a battle */
+:is(#preBody,.ct-pop.e,.pv-cats) .ct-list .ct-i{background:linear-gradient(160deg,#ff8a80,var(--bad))}
+#preBody .ct-list{margin:0 0 14px;padding:11px 13px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+/* the arrow beside a value they changed */
+.chg{flex:none;display:block;width:13px;height:13px;margin-left:-3px}
+.chg svg{display:block;width:100%;height:100%}
+
 /* ---- before a battle ---- */
 .pre-step{text-align:center;color:var(--mute);font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 #preBody h3{text-transform:none;margin-top:4px;font-size:26px}
@@ -193,6 +260,30 @@
 .ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff;transform:skewX(-8deg)}
 .ft-side.me b{background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
+/* the catalysts of each side under its name (ui/fight.js): only the symbols, one button to read them. Over the hint and
+   the whole screen that goes on to the next turn, but only they take taps. */
+.ft.cats .ft-score{z-index:5;pointer-events:none}
+.ft-side>.ft-nm{flex:1;overflow:visible;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ft-side.foe>.ft-nm{align-items:flex-end}
+.ft-nm>span{display:block;max-width:100%;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-cats{position:relative;display:flex;gap:3px;padding:0;color:var(--accent2);pointer-events:auto}
+.ft-cats::before{content:"";position:absolute;inset:-22px -8px -10px}
+.ft-side.foe .ft-cats{color:var(--bad)}
+.ft-cats i{display:block;width:18px;height:18px;opacity:.7}
+.ft-cats i.on{opacity:1}
+.ft-cats svg{display:block;width:100%;height:100%}
+.ft-pop{pointer-events:auto}
+.ct-veil{position:fixed;inset:0;cursor:default}
+.ct-pop{position:absolute;z-index:1;top:calc(100% + 8px);left:0;right:0;padding:13px 15px 15px;border-radius:20px;background:var(--card);box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);animation:popin .2s ease-out;pointer-events:none}
+.ct-pop.e{box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--bad) 45%,transparent)}
+.ct-who{display:block;margin-bottom:9px;font-weight:900;font-size:13px;color:var(--mute)}
+/* those that acted in the turn, over "tap to go on" */
+.ft-acted{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0;font-weight:800;font-size:14px;color:var(--mute);animation:popin .25s ease-out}
+.ft-acted span{display:inline-flex;align-items:center;gap:5px}
+.ft-acted svg{width:17px;height:17px}
+.ft-acted .p{color:var(--accent2)}
+.ft-acted .e{color:var(--bad)}
+.ft-act.check .ft-acted{margin-top:14px}
 .ft-pot{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
 .ft-pot b{font:900 20px Nunito,sans-serif;color:var(--ink)}
 .ft-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-items:center;flex:none;margin-top:14px}
@@ -299,6 +390,13 @@
 .pl-s:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
 .pl-s:disabled{cursor:default}
 .pl-s:disabled::after{content:none}
+/* with the catalysts: one a rule forbids now (faded into the card, a line across), and what another is worth, on its
+   corner; in flight (.plain) they go with the glass */
+.pl-s.no::after{content:"";inset:0;border-radius:2.6cqw;box-shadow:none;background:linear-gradient(to top right,transparent calc(50% - .75cqw),var(--mute) calc(50% - .65cqw),var(--mute) calc(50% + .65cqw),transparent calc(50% + .75cqw)),color-mix(in srgb,var(--card) 78%,transparent)}
+.pl-w{position:absolute;z-index:1;top:min(-5px,-2.2cqw);right:min(-5px,-1.4cqw);display:grid;place-items:center;width:max(15px,6.6cqw);height:max(15px,6.6cqw);border-radius:50%;color:#fff;font:900 max(11px,4.9cqw)/1 Nunito,sans-serif;font-style:normal;box-shadow:0 0 0 .5cqw var(--card),0 1cqw 2cqw var(--sh)}
+.pl-w.up{background:var(--good)}
+.pl-w.down{background:var(--bad)}
+.pl-c.plain .pl-w{opacity:0}
 /* a statistic chosen: nothing else can be tapped; the cards then leave the pile for the flights' layer (fight.js):
    the chosen one flies into the slot, the others slide down off the screen */
 .pl.go{pointer-events:none}
@@ -348,6 +446,9 @@
 .sb-in svg{flex:none;width:24px;height:24px;color:var(--accent2)}
 .sb-name{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb .sbar{flex:none;width:58px;height:7px}
+.sb .chg{width:16px;height:16px;margin-left:-8px;color:var(--accent2)}
+/* the arrow takes its room from the bar, not from the name */
+.sb:has(.chg) .sbar{width:40px}
 .sb-v{min-width:20px;text-align:right;font:900 24px Nunito,sans-serif}
 /* the chosen bar goes back to the place of the first one before growing: the lower ones, further
    left, would go past the edge of the screen */
@@ -412,6 +513,8 @@
 .pv-qr svg{display:block;width:100%;height:100%}
 .pv-decks h3{margin:0 0 -2px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
 .pv-decks .dk-list{margin-top:8px}
+.pv-cats h3{margin:0 0 9px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.pv-nocats{margin:0;font-weight:700;font-size:15px;line-height:1.35;color:var(--mute)}
 .pv-scan{display:flex;align-items:center;justify-content:center;gap:10px}
 .pv-scan svg{width:22px;height:22px}
 .pv-ok{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--good)}

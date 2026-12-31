@@ -116,7 +116,7 @@ statistiche (6–9 combinazioni), chi difende tra 3 carte su una sola statistica
   |---|---|---|---|---|---|---|---|---|
   | Vittorie | ~100% | 72% | 67% | 52% | 45% | 48% | 44% | 21–31% |
 
-  **Questa tabella è di prima di R6.** Dal 31/12/2026 un mazzo vale al massimo 20 punti (i boss 26) e tutti i mazzi
+  **Questa tabella è di prima di R6.** Dal 31/12/2026 un mazzo vale al massimo 24 punti (i boss 30) e tutti i mazzi
   degli avversari sono stati rifatti: le percentuali nuove, i mazzi e come sono stati scelti sono in
   [modalita-sfida.md](modalita-sfida.md#i-10-nemici). Anche i tre mazzi del giocatore del simulatore ora stanno nei
   punti, quindi non si confrontano con questi numeri.

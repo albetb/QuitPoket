@@ -41,7 +41,7 @@ export const MAX_DUST = 99999;      // dust balance of each collection: beyond i
 
 // ---- Sunday bonus (weekly.js) ----
 // Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.
-export const WEEK_BONUS = [[0, 5], [3, 4], [10, 3], [20, 2], [null, 1]];
+export const WEEK_BONUS = [[0, 6], [3, 5], [10, 4], [20, 3], [null, 2]];
 export const BIG = 3;               // lowering the average gives BIG times the bonus of the average one leaves
 export const DOWN2_GAP = 2;         // a week below the average - DOWN2_GAP offers going down by 2 (and no going up)
 
@@ -67,23 +67,45 @@ export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
 export const DECK_SIZE = 8;         // cards in a deck, the player's and every enemy's (10 before the "Mano di 3")
 export const MAX_DECKS = 4;         // decks the player can save
 // What a card costs in a deck, by rarity (0 Common … 4 Legendary), and the points a deck of DECK_SIZE cards may spend:
-// so the strongest cards need the weak ones to be played at all (R6). An alternative version costs as the normal card.
+// so the strongest cards need the weak ones to be played at all (R6; 24, it was 20 for a day: too few for rare decks). An alternative version costs as the normal card.
 // To take the limit away, set DECK_POINTS to DECK_SIZE * RARITY_COST.at(-1) (40): every deck then fits.
 export const RARITY_COST = [1, 2, 3, 4, 5];
-export const DECK_POINTS = 20;
+export const DECK_POINTS = 24;
 // The enemies' decks keep to the same points; only the bosses of the last battle may spend a few more, or the Count
 // could not hold its poisons, its coins and its mould together (js/enemies.js; a test checks both limits).
-export const BOSS_POINTS = 26;
+export const BOSS_POINTS = 30;
 // A deck's power (the sum of its cards' statistics) takes a rarity's colour: from this power on, the next one up.
-// With the points (R6) the strongest deck of 8 is worth 46, so the tiers go by 8 from the power of a deck of 8 good
-// Commons (16, green): green 16, blue 24, purple 32, gold 40. The enemies go from 14 to 36 and the bosses from 33 to
-// 45. They were 15/30/45/60 when a deck could reach 83.
-export const POWER_TIERS = [16, 24, 32, 40];
+// With 24 points the strongest deck of 8 is worth 56, so the tiers go by 10 from the power of a deck of 8 good Commons
+// (16, green): green 16, blue 26, purple 36, gold 46. The enemies go from 14 to 45 and the bosses from 42 to 52.
+export const POWER_TIERS = [16, 26, 36, 46];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
 // The rules of the battles against the computer, "Mano di 3" (hand.js, docs/variante-mano.md).
 export const HAND_TURNS = 20;       // after this many turns the side with more cards (deck and hand) wins
 export const HAND_SIZE = 3;         // cards in hand
+
+// ---- Catalysts (catalysts.js; docs/catalizzatori.md) ----
+// The switch of N3. While it is false nothing of the catalysts can be seen, bought or played: battles, saves and the QR
+// between two phones are as if they did not exist. It is turned on together with the reset of R5 (docs/da-fare.md), not
+// before: the reset clears the dust and the decks, and whoever had bought one would lose it.
+export const CATALYSTS_ON = false;
+export const CATALYST_SLOTS = 3;    // catalysts in a deck
+// What each costs, in the dust of its collection: by how hard it is to understand, not by how strong it is.
+export const CATALYST_PRICES = {
+  inalazione: 100, combustione: 50, bioaccumulo: 100, filtro: 150, soglia: 150, latenza: 150, reazione: 200, miscela: 200, residuo: 200,
+  emivita: 100, equilibrio: 150, respiro: 150, saturazione: 150, assuefazione: 200, ormesi: 200,
+};
+// Their numbers, tuned with tools/sim-catalysts.mjs (which has its own copy: a test compares the two). Changing one
+// changes the game between two phones: raise PROTO in pvp.js too.
+export const CATALYST_NUM = {
+  combustione: 5,   // the first turns with +1
+  bioaccumulo: 5,   // the last turns with +1 (and the tie-break)
+  soglia: 3,        // what a 1 or a 2 is worth in attack
+  reazione: 2,      // turns won in a row before the +1
+  emivita: 12,      // turns of the game, instead of HAND_TURNS
+  saturazione: 4,   // the most that cancer is worth
+  assuefazione: 2,  // attacks with the same statistic, in the whole game
+};
 
 // ---- Average pill colour (ui/tracker.js) ----
 // [highest average, rarity index whose colour it takes], from the lowest; null = any higher average. The limits must

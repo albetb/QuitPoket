@@ -3,13 +3,14 @@
 // no QR reader of its own (iPhone). Rules in docs/modalita-sfida.md, "Sfida tra due giocatori".
 import { state, loadPvp, savePvp } from '../store.js';
 import { $, esc, buzz } from '../util.js';
-import { battleDeck, fitsPoints } from '../duel.js';
+import { battleDeck, battleCatalysts, fitsPoints } from '../duel.js';
 import { cardIndex } from '../cards.js';
 import { DECK_POINTS } from '../appsettings.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
-import { PROTO, makeOffer, encode, decode, pairError, newMatch, replay } from '../pvp.js';
+import { PROTO, makeOffer, encode, decode, pairError, newMatch, matchCatalysts, replay } from '../pvp.js';
 import { t } from '../i18n.js';
 import { ICONS } from './card.js';
+import { listHTML } from './catalysts.js';
 import * as fight from './fight.js';
 
 let byId = () => null, deckCard = () => '', onClose = () => {};
@@ -71,7 +72,14 @@ const foeName = o => o.name || t('pvp.foe');
 
 function makeMine() {
   const d = duel(), ids = battleDeck(state.game, byId);
-  offer = ids ? makeOffer(ids.map(byId), d.names[d.sel] || '', nonce) : null;
+  offer = ids ? makeOffer(ids.map(byId), d.names[d.sel] || '', nonce, battleCatalysts(state.game)) : null;
+}
+
+/** Before the start, the catalysts of the friend's deck; if one of the two has none, that the game is without. */
+function catsHTML() {
+  if (!offer || !theirs || !(offer.cats?.length || theirs.cats?.length)) return '';
+  const m = matchCatalysts({ mine: offer, theirs });
+  return m ? `<div class="pv-cats"><h3>${t('cats.theirs')}</h3>${listHTML(m.e, true)}</div>` : `<p class="pv-nocats">${t('cats.none')}</p>`;
 }
 
 function draw() {
@@ -88,7 +96,7 @@ function draw() {
     const decks = d.decks.length > 1
       ? `<div class="pv-decks"><h3>${t('pvp.deck')}</h3><div class="dk-list">${d.decks.map((_, i) => deckCard(d, i, { edit: false })).join('')}</div></div>` : '';
     const read = theirs
-      ? `<div class="pv-ok">${ICONS.owned}<span>${t('pvp.scanned', { name: esc(foeName(theirs)) })}</span></div><button class="btn" data-act="scan">${t('pvp.rescan')}</button>`
+      ? `<div class="pv-ok">${ICONS.owned}<span>${t('pvp.scanned', { name: esc(foeName(theirs)) })}</span></div>${catsHTML()}<button class="btn" data-act="scan">${t('pvp.rescan')}</button>`
       : `<button class="btn pri pv-scan" data-act="scan">${CAM}<span>${t('pvp.scan')}</span></button>`;
     body = `<section class="pv-box"><p class="pv-step"><b>1</b>${t('pvp.show')}</p>
 <div class="pv-qr" role="img" aria-label="${t('pvp.qr')}">${qr}</div>${decks}</section>

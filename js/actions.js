@@ -7,7 +7,7 @@ import { settleWeeks, choose, autoKeep } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { eventToday, claimEvent } from './events.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew, copies, withVersions, EPIC, LEGEND } from './cards.js';
-import { duelOf, fitDecks as cutDecks, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
+import { duelOf, fitDecks as cutDecks, saveDeck as storeDeck, deleteDeck as dropDeck, buyCatalyst as payCatalyst, winBattle as recordWin } from './duel.js';
 import { dayOf } from './util.js';
 
 export const ctx = { charge: dayCharge, get media() { return state.cfg.base; } };
@@ -225,11 +225,19 @@ export function fitDecks(byId) {
   if (state.game && cutDecks(state.game, byId)) commit();
 }
 
-/** Save a deck, named `name`, at index i (null = new). byId: the catalogue (the deck's points). Returns its index, or -1. */
-export function saveDeck(i, ids, byId, name) {
-  const r = storeDeck(state.game, i, ids, byId, name);
+/** Save a deck, named `name`, at index i (null = new), with its catalysts (null: those it had). byId: the catalogue (the
+ *  deck's points). Returns its index, or -1. */
+export function saveDeck(i, ids, byId, name, cats = null) {
+  const r = storeDeck(state.game, i, ids, byId, name, cats);
   if (r >= 0) update();
   return r;
+}
+
+/** Buy a catalyst (catalysts.js), saved at once: cancelling the deck's changes does not give it back. */
+export function buyCatalyst(id) {
+  const ok = !!state.game && payCatalyst(state.game, id);
+  if (ok) update();
+  return ok;
 }
 
 export function deleteDeck(i) { dropDeck(state.game, i); update(); }

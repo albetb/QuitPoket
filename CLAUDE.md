@@ -74,6 +74,8 @@ giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato a
 `ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
 volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
 opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).
+**Catalizzatori (`catalysts.js`, puro)**: i modificatori di un mazzo, giocati da `hand.js` (`h.fx`, `h.mem`); **spenti** con `CATALYSTS_ON` in `appsettings.js` fino a R5. Simboli, lista e pezzi delle schermate in `ui/catalysts.js`.
+Un valore in battaglia si legge con `valueOf()` e le statistiche giocabili con `playable()`, non dalla carta. Stesse regole in `tools/sim-catalysts.mjs` (un test le confronta): si cambiano insieme, alzando `PROTO`. Dettagli in [docs/catalizzatori.md](docs/catalizzatori.md).
 **Pressione dei pulsanti (`ui/press.js`)**: un effetto solo per tutti (più piccolo, ombra più corta, rimbalzo), dato da sé a ogni
 `button`: niente `:active` con `scale` nei CSS; chi non deve averlo va in `LEFT`.
 **Ombre degli oggetti di gioco (`ui/sun.js`)**: le proietta un sole sopra lo schermo, lontano dal punto sotto di lui;

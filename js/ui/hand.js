@@ -10,6 +10,7 @@
 // and opacity move, on layers that are there from the start (duel.css: the card's face, its shadow), so nothing is
 // painted while they do; the sheen of the Epics and Legendaries waits meanwhile (.mv).
 import { cardHTML, ICONS, lean } from './card.js';
+import { changeHTML } from './catalysts.js';
 import { held, leverOf, TUNE, still, share, MOVE, write, castShade } from './drag.js';
 import { aim, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
 import { point, tangent } from './flight.js';
@@ -326,17 +327,18 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     /** The top of the hand's cards when up (in the page), the values over them included. */
     top() { return org.top + places(1, room, w)[0].y - w * 7 / 10 - 16; },
     enable(on) { enabled = on; },
-    /** The big value over each card (defence): of statistic k, against the attacker's value av: green if the card
-     *  would win the turn, grey if it would tie (the pot), red if it would lose. k null: none. */
-    values(k, av = 0) {
+    /** The big value over each card (defence), of statistic k: green if the card would win the turn, grey if it would
+     *  tie (the pot), red if it would lose. k null: none. read(id) -> { v: what it is worth, was: on the card, d: 1 it
+     *  wins | 0 a tie | -1 it loses }. */
+    values(k, read) {
       for (const c of cards.values()) {
-        const v = k ? card(c.id).stats[k] || 0 : 0;
+        const { v, was, d } = k ? read(c.id) : { v: 0, was: 0, d: 0 };
         c.val.dataset.on = k ? '1' : '';
         c.val.hidden = !k || c.mode !== 'hand';
-        c.val.classList.toggle('win', v > av);
-        c.val.classList.toggle('tie', v === av);
-        c.val.classList.toggle('lose', v < av);
-        if (k) c.val.innerHTML = `${ICONS[k]}<b>${v}</b>`;
+        c.val.classList.toggle('win', d > 0);
+        c.val.classList.toggle('tie', !d);
+        c.val.classList.toggle('lose', d < 0);
+        if (k) c.val.innerHTML = `${ICONS[k]}<b>${v}</b>${changeHTML(v, was)}`;
       }
     },
     get order() { return order; },

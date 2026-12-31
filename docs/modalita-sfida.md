@@ -51,9 +51,9 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
 - **Mazzo di 8 carte** (`DECK_SIZE`), uguale per tutti e due. I mazzi si preparano **prima della partita**, con le carte della propria collezione, e se ne possono **salvare fino a 4**.
   - **Punti del mazzo (R6, dal 31/12/2026)**: ogni carta costa i punti della sua rarità (`RARITY_COST`: Comune 1, Non
     comune 2, Rara 3, Epica 4, Leggendaria 5; le versioni costano come la carta normale) e il mazzo non può superare
-    `DECK_POINTS` = **20 punti**. Un mazzo di sole Comuni costa 8, uno di sole Non comuni 16; tre Leggendarie più
-    cinque Comuni fanno esattamente 20, quattro Leggendarie non ci stanno. Nell'editor i punti usati stanno in una
-    pillola accanto al numero di carte (17/20) e le carte che non ci stanno più sono spente e scolorite: **non si
+    `DECK_POINTS` = **24 punti** (20 il primo giorno: troppo pochi). Un mazzo di sole Comuni costa 8, uno di sole Rare
+    24; quattro Leggendarie più quattro Comuni fanno esattamente 24, cinque Leggendarie non ci stanno. Nell'editor i punti usati stanno in una
+    pillola accanto al numero di carte (17/24) e le carte che non ci stanno più sono spente e scolorite: **non si
     possono mettere**, e toccandole lampeggia la pillola dei punti, come con il mazzo pieno. Nel conto resta sempre
     almeno un punto per ogni posto libero, così un mazzo iniziato non diventa mai impossibile da finire.
   - **Mazzi salvati prima dei punti**: si sistemano una volta sola all'avvio (`fitDecks` in `duel.js`, chiamata da
@@ -74,7 +74,7 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
 - Alla fine dei 20 turni le carte nel **piatto non contano** per nessuno.
 - **Lingue diverse**: due telefoni in lingue diverse possono sfidarsi. Il QR contiene solo numeri e ognuno vede le carte nella propria lingua.
 - **Statistiche giocabili: le 5 della carta** (cancro, polmoni, cuore, riproduzione, dipendenza), senza il totale, e solo quelle sopra 0 (le carte tutte a zero: solo Cancro, con valore 0).
-- **Mazzo a punti**: 8 carte diverse della propria collezione, senza limiti di rarità ma entro i 20 punti (sopra).
+- **Mazzo a punti**: 8 carte diverse della propria collezione, senza limiti di rarità ma entro i 24 punti (sopra).
 - **Mazzi mescolati** a inizio partita (tra due telefoni con il seme comune): nessuno sa quale carta esce.
 - **Nessuna ricompensa nella sfida tra due giocatori**: è solo per divertimento (niente polvere né bustine, così non si può giocare contro se stessi con due telefoni per accumularli). I premi ci sono solo contro il computer (vedi sotto).
 - La sfida tra due giocatori è **bloccata finché non si vince la prima battaglia contro il computer** (vedi "Sblocco").
@@ -106,15 +106,15 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
 ### Mazzi dei nemici
 
 - **Mazzi fissi, scelti da noi** (in `js/enemies.js`, non generati), uno per battaglia, di difficoltà crescente. La prima ha solo carte deboli, così si vince con le carte delle bustine di benvenuto.
-- **Punti (R6, 31/12/2026)**: i 9 nemici stanno nei **20 punti** del giocatore, i boss arrivano a **26** (`BOSS_POINTS`). I mazzi sono stati rifatti tutti con il simulatore (`node tools/sim-hand.mjs pick`, che prova tutti i mazzi della famiglia entro i punti): prima costavano da 9 a 34 punti.
-- **Battaglia finale: quattro mazzi** di difficoltà più o meno uguale. Con i punti **non possono più avere 3 Leggendarie e 5 tra Epiche e Rare** (costerebbero 30): ne hanno **1 o 2**, e accanto carte deboli che le fanno entrare. Deve restare difficile da battere.
+- **Punti (R6, 31/12/2026)**: i 9 nemici stanno nei **24 punti** del giocatore, i boss arrivano a **30** (`BOSS_POINTS`). I mazzi sono stati rifatti tutti con il simulatore (`node tools/sim-hand.mjs pick`, che prova tutti i mazzi della famiglia entro i punti): prima costavano da 9 a 34 punti.
+- **Battaglia finale: quattro mazzi** di difficoltà più o meno uguale. Con i punti **non possono più avere 3 Leggendarie e 5 tra Epiche e Rare** (costerebbero 32 o più): ne hanno **1 o 2**, e accanto carte deboli che le fanno entrare. Deve restare difficile da battere.
 - Ogni giorno la battaglia finale usa **uno dei quattro boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, poi il Conte di Montecicco (dal 31/12/2026), e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
   - Il boss dipende **solo dal giorno** (che finisce alle 4 di notte): tutti quelli che giocano nello stesso giorno trovano lo stesso boss, e ricaricare l'app o perdere e rigiocare non lo cambia.
   - Calcolo: numero di giorni tra una data fissa di partenza e la data di oggi (giorno locale, come il resto dell'app), modulo il numero dei boss. Si contano i giorni di calendario, non le ore, così l'ora legale non sposta il conto.
   - Il premio del giorno dipende **dalla data, non dal boss** (`duel.daily`): aggiungere un boss cambia chi si incontra oggi, ma la bustina non si prende due volte e non si perde.
   - **A cavallo delle 4 di notte**: si combatte il boss mostrato nel foglio aperto o già in battaglia; quello nuovo arriva riaprendo il foglio (anche con Riprova). La bustina conta per il giorno in cui si vince.
 - Le Leggendarie sono 8 in tutto: i quattro mazzi finali ne condividono qualcuna, ed è normale (il computer non le "possiede").
-- Un test controlla che ogni mazzo abbia 8 carte diverse ed esistenti, che stia nei punti (20 i nemici, 26 i boss) e che ogni boss abbia almeno una Leggendaria.
+- Un test controlla che ogni mazzo abbia 8 carte diverse ed esistenti, che stia nei punti (24 i nemici, 30 i boss) e che ogni boss abbia almeno una Leggendaria.
 - I mazzi da 8 vengono da quelli da 10 delle regole di prima, scelti con il simulatore: come, in [variante-mano.md](variante-mano.md#il-computer).
 
 ### Il computer
@@ -138,40 +138,40 @@ Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa c
 | 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Dibenzo[a,i]pirene, Naftalene | 0/5/3/0/0 | 19 | 97% |
 | 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 0/8/0/0/0 | 16 | 100% |
 | 4 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Crotonaldeide, Furfurale, 2,3-Pentandione, Furano, Acetoina | 2/2/3/0/1 | 20 | 81% |
-| 5 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 2/3/3/0/0 | 17 | 66% |
-| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | Benzene, Diossine, o-Toluidina, Aflatossina B1, Stirene, Polonio-210, Catecolo, Chinolina | 2/2/2/2/0 | 20 | 60% |
-| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Nitrobenzene, Cresoli, Etilbenzene, Glicole propilenico | 1/2/5/0/0 | 20 | 52% |
-| 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco, con le nitrosammine del concime nitrico | Piombo, Nichel, Cobalto, Berillio, NSAR, NPYR, NMEA, NPIP | 4/0/1/3/0 | 19 | 47% |
-| 9 | **La Nube** | i gas e i vapori del fumo | Acido cianidrico, Ossido di etilene, Isoprene, 2-Nitropropano, Ammoniaca, Cloruro di vinile, Nitrometano, Furano | 4/0/2/2/0 | 18 | 40% |
-| 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | — | 21–24 | 18–30% |
+| 5 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 2/3/3/0/0 | 17 | 67% |
+| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | Benzene, Diossine, o-Toluidina, Aflatossina B1, Stirene, Polonio-210, Catecolo, Chinolina | 2/2/2/2/0 | 20 | 66% |
+| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Acetato di vinile, Acrilammide, Nitrobenzene, Cresoli, Ossido di etilene, Etilbenzene, Glicole dietilenico | 2/1/4/1/0 | 20 | 52% |
+| 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco, con due nitrosammine del concime nitrico | Cromo, Cobalto, Berillio, Polonio-210, Uranio-238, Uranio-235, NSAR, NPYR | 2/1/1/3/1 | 24 | 45% |
+| 9 | **La Nube** | i gas e i vapori del fumo | Acido cianidrico, Isoprene, Idrazina, 2-Nitropropano, Ammoniaca, Formaldeide, Nitrometano, Furano | 4/0/1/2/1 | 20 | 42% |
+| 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | — | 24–28 | 12–19% |
 
 Vittorie: media dei tre mazzi del giocatore di `tools/sim-hand.mjs` (solo Comuni e Non comuni, fino alle Rare, il
-meglio del gioco, tutti entro i 20 punti), 12.000 partite per battaglia, errore ±1%. Con i 16 mazzi veri di
+meglio del gioco, tutti entro i 24 punti), 10.000 partite per battaglia, errore ±1%. Con i 16 mazzi veri di
 `tools/sim-catalysts.mjs` (`battles`, giocatori che sanno giocare) le prime sei battaglie sono quasi regalate
-(89–100%) e la discesa comincia dalla 7ª: 77%, 63%, 60%, boss 38–56%. Con i giocatori che ragionano (il controllo dei
-boss): 74%, 56%, 56%, boss 30–56%, sempre sotto la 9ª. Le tabelle complete sono in
+(95–100%) e la discesa comincia dalla 7ª: 77%, 68%, 60%, boss 47–52%. Con i giocatori che ragionano (±4): 82%, 73%,
+74%, boss 38–66%. Le tabelle complete sono in
 [catalizzatori.md](catalizzatori.md#catalizzatori-degli-avversari-scelti-il-3112-con-r6).
 
 **Cosa è cambiato con i punti (R6)**: le Aldeidi hanno perso Ammoniaca e Diacetile (ora il mazzo è solo carbonili
 degli zuccheri bruciati); il Gruppo 1 tiene cinque cancerogeni certi e tre carte da poco (stirene, catecolo,
-chinolina); i Metalli possono pagarne solo quattro e negli altri posti ci sono le nitrosammine del concime nitrico,
-che vengono dallo stesso terreno; La Nube ha lasciato il Monossido di carbonio a Don Ciminiera; i boss hanno al
-massimo due Leggendarie.
+chinolina); i Metalli sono sei, e negli altri due posti ci sono le nitrosammine del concime nitrico, che vengono
+dallo stesso terreno; La Nube ha lasciato il Monossido di carbonio a Don Ciminiera; i boss hanno al massimo due
+Leggendarie. Dalla Fabbrica in poi i mazzi sono stati rifatti passando da 20 a 24 punti.
 
 **Il boss del giorno**: quattro boss diversi, ognuno con il suo nome e il suo mazzo. Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono quattro versioni dello stesso scontro finale.
 
 | Boss | Perché il nome | EN / ES | Mazzo (C/NC/R/E/L, punti) | Vittorie |
 |---|---|---|---|---|
-| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Monossido di carbonio, Acroleina (L), Idrazina (E), 2-Nitropropano, Isoprene, Furano, Catecolo, Nitrometano — 5/0/0/1/2, 19 | 18% |
-| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina, e con gli altri due alcaloidi del tabacco | Baroness Nicotine / Baronesa Nicotina | Nicotina (L), Anabasina, Nornicotina, 1,3-Butadiene (E), 2-Naftilammina (E), Aflatossina B1 (R), Catecolo, Chinolina — 2/2/1/2/1, 22 | 25% |
-| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Cadmio (L), Piombo (E), Benzene (E), Cobalto (R), Polonio-210 (NC), Catecolo, Nitrometano, 1-Naftilammina — 3/1/1/2/1, 21 | 23% |
-| **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio, e il Polonio-210 dei veleni di oggi), le monete del tesoro (Nichel), la muffa della cella (Aflatossina B1 e la Cumarina del fieno ammuffito) | Count of Monte Cigristo / Conde de Montecolilla | Arsenico (L), Piombo (E), Mercurio (E), Nichel (E), Aflatossina B1 (R), Polonio-210 (NC), Cumarina, Chinolina — 2/1/1/3/1, 24 | 30% |
+| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Monossido di carbonio, Acroleina (L), Benzene, Idrazina (E), Ammoniaca (R), 2-Nitropropano, Isoprene, Furano — 3/0/1/2/2, 24 | 12% |
+| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina, e con gli altri due alcaloidi del tabacco | Baroness Nicotine / Baronesa Nicotina | Nicotina (L), Anabasina, Nornicotina, 1,3-Butadiene, Acido cianidrico, 2-Naftilammina (E), Aflatossina B1, o-Toluidina — 0/2/2/3/1, 27 | 17% |
+| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Cadmio (L), Piombo, Benzene, 1,3-Butadiene (E), Nitrobenzene, Selenio (R), Polonio-210 (NC), Catecolo — 1/1/2/3/1, 26 | 19% |
+| **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio, Acido cianidrico), le monete del tesoro (Nichel, Cobalto), la muffa della cella (Aflatossina B1 e la Cumarina del fieno ammuffito) | Count of Monte Cigristo / Conde de Montecolilla | Arsenico (L), Piombo, Mercurio, Nichel, Acido cianidrico (E), Aflatossina B1, Cobalto (R), Cumarina — 1/0/2/4/1, 28 | 16% |
 
-I boss sono i più duri di tutti su tutti e due i panel di mazzi del giocatore, ma non sono più i mazzi di **potenza**
-più alta (lo è La Nube): la potenza è una somma, i punti no. Prima di R6 i quattro mazzi costavano 33-34 punti e il
+I boss sono i più duri di tutti su tutti e due i panel di mazzi del giocatore, ma non sempre i mazzi di **potenza**
+più alta (i Metalli superano due boss): la potenza è una somma. Prima di R6 i quattro mazzi costavano 33-34 punti e il
 giocatore ne vinceva il 7-13%. Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
 
-**Il disegno**: il Conte è una cicca con cilindro, maschera e mantello (`js/ui/foes.js`). È l'unico avversario ad averne uno: nella lista sta al posto del 10, in battaglia e nel tabellone di fine partita accanto al nome o alle carte. In battaglia, sotto i 375px di larghezza, non c'è: il posto serve al nome. Gli altri tengono il numero.
+**Il disegno**: il Conte è una cicca con cilindro, maschera e mantello (`js/ui/foes.js`). È l'unico avversario ad averne uno: nella lista sta al posto del 10, e nel tabellone di fine partita accanto al nome. In battaglia non c'è (tolto il 31/12/2026). Gli altri tengono il numero.
 
 Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app sul tabacco).
 
@@ -182,7 +182,7 @@ R6; le prove precedenti sono in [variante-mano.md](variante-mano.md#il-computer)
 regalate (servono a imparare e a ricevere le prime bustine), poi la percentuale scende fino ai boss, difficili anche
 con le carte migliori, come voluto. Con le sole Comuni e Non comuni la salita è ripida (0% dalla 5ª in poi): da tenere
 d'occhio provando. I catalizzatori degli avversari (N3), già scelti e simulati, sono in
-[catalizzatori.md](catalizzatori.md): nel codice non c'è ancora niente.
+[catalizzatori.md](catalizzatori.md): nel codice ci sono, spenti (`CATALYSTS_ON`).
 
 ### Il turno contro il computer
 
@@ -277,8 +277,8 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 
 #### Come è fatto
 
-- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`, ora 10), nonce (4 byte), gli 8 numeri di carta, la loro versione (2 bit l'una: normale, neon o segreta), le 40 statistiche da 3 bit (15 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 50 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due"), e una partita salvata con un altro `proto` viene scartata (`playable` in `ui/pvp.js`).
-- **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), se il mazzo supera i **20 punti** (con lo stesso `PROTO` non può succedere: solo un QR manomesso), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
+- **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`, ora 10; 11 con i catalizzatori accesi, che aggiungono 3 byte prima del nome), nonce (4 byte), gli 8 numeri di carta, la loro versione (2 bit l'una: normale, neon o segreta), le 40 statistiche da 3 bit (15 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 50 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due"), e una partita salvata con un altro `proto` viene scartata (`playable` in `ui/pvp.js`).
+- **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), se il mazzo supera i **24 punti** (con lo stesso `PROTO` non può succedere: solo un QR manomesso), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
 - **Ognuno gioca dal proprio lato**: in `hand.js` il proprio mazzo è sempre `p`, quello dell'altro `e` (le regole sono simmetriche). Gli ID delle carte dell'altro sono spostati di 10000 (`FOE`: sopra gli ID di ogni versione, vedi `VERSION` in `cards.js`), così la stessa carta può stare in tutti e due i mazzi. La versione di ogni carta viaggia nel QR: l'altro la vede com'è, ed entra nel codice di controllo. Le carte dell'altro si disegnano dal proprio catalogo (nella propria lingua), con le statistiche del QR.
 - **La partita è la lista delle mosse**: lo stato si ricalcola da capo (`replay`, con `newHand`). Una mossa è `[forma di chi attacca, statistica, forma di chi difende]`, cioè quello che si dice a voce, uguale sui due telefoni (`playMove`, `cardOfMark`, `MARKS` in `pvp.js`). "Rifai il turno" e "Annulla ultimo turno" tolgono l'ultima mossa; la rivincita aumenta il numero della partita (nuovo seme) e cambia chi comincia.
 - **Salvataggio**: la partita in corso sta in `localStorage` (`qp-pvp`), fuori dallo stato e dal backup, e si cancella con gli altri dati. Dopo una ricarica, il pulsante "Sfida un amico" dice "Partita in corso" e la riprende. Uscire (X o "Esci") la cancella.

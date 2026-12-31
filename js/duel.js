@@ -7,13 +7,17 @@
 //   sel,     // index of the deck used in battle
 //   won,     // battles won so far (they are won in order: battle i is open when i <= won)
 //   daily,   // 'YYYY-MM-DD' of the last daily boss pack
-//   seen,    // { tab, deck, learn, redo, pvp, tie }: explanations already shown ('tutorial': the old rules' one)
+//   seen,    // { tab, deck, learn, redo, pvp, tie, cats }: explanations already shown ('tutorial': the old rules' one)
 //   v,       // 3: decks of the "Mano di 3" (8 cards) and within DECK_POINTS points; missing in games from before
 //   redo,    // true: the first battle gives its pack once more (whoever had won it with the old rules)
+//   cats,    // ['filtro', ...] the catalysts bought (catalysts.js); missing until the first
+//   deckCats, // [['filtro', ...], ...] those of each deck, same order as decks; missing until a deck is given some
 // }
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, RARITY_COST, DECK_POINTS } from './appsettings.js';
+// The functions of the catalysts take the switch as their last parameter, for the tests: the app leaves the default.
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, RARITY_COST, DECK_POINTS, CATALYSTS_ON, CATALYST_SLOTS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
-import { baseId, copies } from './cards.js';
+import { baseId, copies, dustIn, addDust } from './cards.js';
+import { catalystOf } from './catalysts.js';
 import { nextKey } from './util.js';
 
 export function duelOf(g) {
@@ -63,17 +67,54 @@ export const powerTier = n => POWER_TIERS.filter(min => n >= min).length;
 /** A deck name as saved: trimmed, spaces collapsed, at most DECK_NAME_MAX characters ('' = the default name). */
 export const cleanName = s => [...String(s ?? '').replace(/\s+/g, ' ').trim()].slice(0, DECK_NAME_MAX).join('').trim();
 
-/**
- * Save deck ids, named `name`, at index i (null = a new one). Returns its index, or -1 if it is not valid or there is
- * no room.
- */
-export function saveDeck(g, i, ids, byId, name = '') {
+/* ---- catalysts ---- */
+/** The catalysts bought, those this version of the app knows. */
+export const ownedCatalysts = g => {
+  const l = duelOf(g).cats;
+  return Array.isArray(l) ? [...new Set(l)].filter(id => catalystOf(id)) : [];
+};
+
+/** Buy a catalyst, once, with the dust of its collection. Returns false if it cannot be. */
+export function buyCatalyst(g, id, on = CATALYSTS_ON) {
+  const c = catalystOf(id);
+  if (!on || !c || ownedCatalysts(g).includes(id) || dustIn(g, c.set) < c.price) return false;
+  addDust(g, -c.price, c.set);
   const d = duelOf(g);
-  if (!validDeck(g, ids, byId)) return -1;
-  if (i === null || i === undefined) {
-    if (d.decks.length >= MAX_DECKS) return -1;
-    i = d.decks.push([...ids]) - 1;
-  } else d.decks[i] = [...ids];
+  d.cats = [...(Array.isArray(d.cats) ? d.cats : []), id];
+  return true;
+}
+
+/** Catalysts a deck can have: owned, different, at most CATALYST_SLOTS (fewer or none is fine). */
+export const validCatalysts = (g, cats) =>
+  cats.length <= CATALYST_SLOTS && new Set(cats).size === cats.length && cats.every(id => ownedCatalysts(g).includes(id));
+
+/** The catalysts of deck i, as the editor starts from them: a list of its own, only what is valid (a backup can hold anything). */
+export function deckCatalysts(g, i) {
+  const own = ownedCatalysts(g), l = duelOf(g).deckCats?.[i];
+  return Array.isArray(l) ? [...new Set(l)].filter(id => own.includes(id)).slice(0, CATALYST_SLOTS) : [];
+}
+
+/** The catalysts the player brings into battle: those of the deck used; none while the switch is off. */
+export const battleCatalysts = (g, on = CATALYSTS_ON) => on ? deckCatalysts(g, duelOf(g).sel) : [];
+
+/** One list for each deck, none where there was nothing (decks from before the catalysts). */
+const alignCats = d => { d.deckCats = d.decks.map((_, i) => Array.isArray(d.deckCats?.[i]) ? d.deckCats[i] : []); };
+
+/**
+ * Save deck ids, named `name`, at index i (null = a new one), with its catalysts `cats` (null: those it had). The editor
+ * keeps its own list of both until here, so leaving without saving changes neither. Returns its index, or -1 if it is
+ * not valid (nothing is saved) or there is no room.
+ */
+export function saveDeck(g, i, ids, byId, name = '', cats = null, on = CATALYSTS_ON) {
+  const d = duelOf(g);
+  if (!on) cats = null;
+  if (!validDeck(g, ids, byId) || (cats && !validCatalysts(g, cats))) return -1;
+  const isNew = i === null || i === undefined;
+  if (isNew && d.decks.length >= MAX_DECKS) return -1;
+  if (cats || d.deckCats) alignCats(d);
+  if (isNew) i = d.decks.push([...ids]) - 1;
+  else d.decks[i] = [...ids];
+  if (d.deckCats) d.deckCats[i] = cats ? [...cats] : d.deckCats[i] || [];
   d.names[i] = cleanName(name);
   d.sel = i;
   return i;
@@ -81,6 +122,7 @@ export function saveDeck(g, i, ids, byId, name = '') {
 
 export function deleteDeck(g, i) {
   const d = duelOf(g);
+  if (d.deckCats) { alignCats(d); d.deckCats.splice(i, 1); }
   d.decks.splice(i, 1);
   d.names.splice(i, 1);
   if (d.sel >= d.decks.length) d.sel = Math.max(0, d.decks.length - 1);

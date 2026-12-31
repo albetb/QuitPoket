@@ -155,6 +155,9 @@ function statsRow(c) {
   }).join('');
 }
 
+/** Dust about to be spent: what you have, what it costs, what is left (a card to craft, a catalyst to buy). */
+export const costHTML = (have, cost) => `<div><span>${t('craft.have')}</span><b>${ICONS.dust}${have}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${ICONS.dust}${have - cost}</b></div>`;
+
 /** Front: the molecule from the top, with the rarity in its upper corner and the formula in the lower one; name,
  *  family; statistics (`stats`: their HTML, if not the card's own bars: the buttons of a battle's pile). No serial
  *  number (docs/decisioni.md): the collection is followed in the binder. */

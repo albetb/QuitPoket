@@ -1,6 +1,7 @@
 // The simulator of the catalysts (passive effects of a deck, docs/catalizzatori.md): how much each one is worth, alone
-// and in threes, in the "Mano di 3" with decks of at most 20 points. A study: nothing here is in the app.
-//   node tools/sim-catalysts.mjs check      without effects it plays the same games as js/hand.js, turn by turn
+// and in threes, in the "Mano di 3" with decks of at most DECK_POINTS points. The 15 of the set are in the app too (js/catalysts.js,
+// js/hand.js), written apart: tests/catalysts.test.js checks that the two play the same game.
+//   node tools/sim-catalysts.mjs check      it plays the same games as js/hand.js, turn by turn, without effects and with random catalysts
 //   node tools/sim-catalysts.mjs table      each effect of the table of N3 alone against no effect ("extra": the variants tried)
 //   node tools/sim-catalysts.mjs set        the proposed set: alone, and with the deck that suits it best (--fit=<games>: thinking)
 //   node tools/sim-catalysts.mjs triples    every three of the set against nothing (--rules=1: its rules too; --think=3 --part=1/4 --with=<id>: thinking)
@@ -12,15 +13,15 @@
 // such games). The same options give the same numbers. A thinking test of 10000 games takes about half a minute.
 import fs from 'node:fs';
 import os from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { rng, shuffle, winOdds } from '../js/battle.js';
-import { newHand, playHand, cpuAttack, cpuDefend } from '../js/hand.js';
+import { newHand, playHand, cpuAttack, cpuDefend, playable, valueOf, compare, turnsOf } from '../js/hand.js';
 import { rollPack } from '../js/cards.js';
-import { DECK_SIZE, HAND_SIZE, HAND_TURNS } from '../js/appsettings.js';
+import { DECK_SIZE, HAND_SIZE, HAND_TURNS, DECK_POINTS } from '../js/appsettings.js';
 
 const HARD_TURNS = HAND_TURNS * 4; // as in js/hand.js
-const COST = [1, 2, 3, 4, 5], POINTS = 20; // R6 (docs/da-fare.md)
+const COST = [1, 2, 3, 4, 5], POINTS = DECK_POINTS;
 const MAX = 5;
 const K = ['cancer', 'lungs', 'heart', 'repro', 'addict'], [CANCER, LUNGS, HEART, REPRO, ADDICT] = [0, 1, 2, 3, 4];
 
@@ -33,27 +34,27 @@ const byId = new Map(cards.map(c => [c.id, c]));
 const cost = ids => ids.reduce((n, id) => n + COST[byId.get(id).r], 0);
 
 /* ---- decks ---- */
-// Made by "decks" (again on 31/12/2026, with the statistics and the rarities of R11 and the 20 points of R6) and
+// Made by "decks" (again on 31/12/2026, with the statistics and the rarities of R11, and again for 24 points) and
 // kept here, so that the tests do not depend on the search. best: the strongest found with every
 // card; have<N>: the strongest with the cards of a player who has opened N boosters; fair: put together by eye (a
 // random mix of rarities, good cards of each).
 const DECKS = {
-  best1: [31, 56, 14, 40, 85, 32, 92, 101], // 3-2-1-0-2, 20 points, wins  57.5%
-  best2: [31, 56, 43, 85, 96, 59, 60, 101], // 3-2-1-0-2, 20 points, wins  57.0%
-  best3: [7, 31, 43, 47, 97, 24, 49, 87], // 3-2-1-0-2, 20 points, wins  56.6%
-  best4: [7, 31, 43, 16, 73, 50, 92, 106], // 3-2-1-0-2, 20 points, wins  56.3%
-  best5: [31, 28, 14, 100, 66, 39, 60, 71], // 3-1-2-1-1, 20 points, wins  53.9%
-  best6: [31, 56, 77, 67, 88, 26, 82, 83], // 3-2-1-0-2, 20 points, wins  53.7%
-  have30a: [36, 28, 76, 16, 73, 96, 32, 34], // 2-3-1-1-1, 20 points, wins  40.8%
-  have30b: [31, 13, 14, 43, 88, 69, 83, 87], // 3-1-2-1-1, 20 points, wins  53.8%
-  have60a: [25, 108, 109, 47, 96, 97, 49, 50], // 2-3-0-3-0, 20 points, wins  28.5%
-  have60b: [31, 28, 14, 43, 46, 42, 75, 107], // 3-1-2-1-1, 20 points, wins  52.7%
-  have120a: [31, 25, 14, 67, 88, 96, 32, 60], // 2-3-1-1-1, 20 points, wins  53.5%
-  have120b: [56, 25, 14, 47, 88, 99, 90, 106], // 2-3-1-1-1, 20 points, wins  51.3%
-  fair1: [80, 28, 70, 1, 57, 90, 106, 107], // 4-0-1-2-1, 20 points, wins  41.9%
-  fair2: [28, 64, 70, 30, 40, 34, 57, 90], // 3-2-0-3-0, 19 points, wins  41.5%
-  fair3: [80, 1, 8, 100, 23, 37, 83, 90], // 2-2-3-0-1, 20 points, wins  45.7%
-  fair4: [7, 17, 21, 19, 42, 69, 71, 106], // 4-1-0-1-2, 20 points, wins  56.2%
+  best1: [31, 33, 56, 80, 20, 45, 65, 90], // 4-0-0-0-4, 24 points, wins  61.9%
+  best2: [7, 33, 56, 80, 12, 39, 101, 106], // 4-0-0-0-4, 24 points, wins  56.7%
+  best3: [31, 33, 80, 28, 19, 75, 82, 106], // 3-1-0-1-3, 24 points, wins  60.8%
+  best4: [31, 56, 80, 28, 74, 65, 69, 87], // 3-1-0-1-3, 24 points, wins  57.4%
+  best5: [31, 33, 80, 28, 27, 24, 45, 50], // 3-1-0-1-3, 24 points, wins  56.8%
+  best6: [31, 56, 80, 43, 110, 75, 90, 101], // 3-0-2-0-3, 24 points, wins  56.2%
+  have30a: [36, 28, 10, 27, 46, 66, 96, 99], // 0-5-1-1-1, 22 points, wins  32.4%
+  have30b: [31, 11, 100, 111, 16, 30, 85, 42], // 1-3-2-1-1, 22 points, wins  40.9%
+  have60a: [56, 25, 43, 100, 111, 85, 24, 106], // 2-1-3-1-1, 22 points, wins  41.6%
+  have60b: [7, 31, 28, 14, 43, 96, 39, 59], // 2-1-2-1-2, 24 points, wins  56.1%
+  have120a: [31, 25, 28, 111, 5, 46, 66, 67], // 0-4-1-2-1, 24 points, wins  47.3%
+  have120b: [56, 25, 43, 44, 30, 46, 96, 82], // 1-3-2-1-1, 22 points, wins  38.0%
+  fair1: [31, 35, 64, 70, 94, 47, 83, 90], // 2-1-1-3-1, 24 points, wins  51.6%
+  fair2: [80, 28, 70, 43, 94, 23, 57, 60], // 2-1-2-2-1, 23 points, wins  36.0%
+  fair3: [17, 31, 28, 44, 94, 96, 75, 90], // 2-1-2-1-2, 24 points, wins  49.3%
+  fair4: [7, 17, 31, 38, 40, 96, 83, 101], // 2-2-1-0-3, 24 points, wins  54.0%
 };
 
 /* ---- the game ---- */
@@ -244,7 +245,8 @@ function thinkDefend(g, a, k, rnd) {
 // a card and one of its statistics at random, 'high' its highest value. 'smart' is the quick player above.
 function aiAttack(g, ai, rnd) {
   const s = g.att, hand = g.hand[s];
-  if (ai === 'rand') { const c = hand[Math.floor(rnd() * hand.length)], o = options(g, s, c); return [c, o[Math.floor(rnd() * o.length)]]; }
+  // (Among the cards that can be played: with Assuefazione one may have no statistic left.)
+  if (ai === 'rand') { const some = hand.filter(c => options(g, s, c).length), c = some[Math.floor(rnd() * some.length)], o = options(g, s, c); return [c, o[Math.floor(rnd() * o.length)]]; }
   let best = null, bs = -1;
   for (const c of hand) for (const k of options(g, s, c)) {
     const v = value(g, s, c, k, null);
@@ -368,6 +370,8 @@ fx('x_rarer2two', '+2 contro 2 rarita in piu', { vs: true, val: (v, c, k, g, s, 
 fx('x_rarer2top', '+1 0 too contro 2 rarita in piu', { vs: true, val: (v, c, k, g, s, att, foe) => foe && foe.r >= c.r + 2 ? v + 1 : v });
 fx('x_neardef', 'difesa: -1 e pareggio', { near: (k, g, s, att) => !att });
 fx('x_nearcl', 'cancro o polmoni: -1 e pareggio', { near: k => k <= LUNGS });
+fx('x_nearcldef', 'cancro o polmoni, in difesa: -1 e pareggio', { near: (k, g, s, att) => k <= LUNGS && !att });
+fx('x_nearclatt', 'cancro o polmoni, in attacco: -1 e pareggio', { near: (k, g, s, att) => k <= LUNGS && att });
 fx('x_again2', 'ogni pareggio ritocca a te', again(Infinity));
 fx('x_behind', 'se hai meno carte: +1', { val: (v, c, k, g, s) => count(g, s) < count(g, 1 - s) ? up(v) : v });
 fx('x_behind4', 'se hai 4 carte meno: +1', { val: (v, c, k, g, s) => count(g, s) <= count(g, 1 - s) - 4 ? up(v) : v });
@@ -398,6 +402,17 @@ fx('z_second', 'secondo piatto perso', { back: (g, L, mine, pot) => { if (!pot.l
 fx('w_sacr1', 'perdi una Comune o Non comune: +1', next(1, (g, x, win, m) => win === 1 - x && m[x].r <= 1));
 fx('w_sacr2', 'perdi una Comune o Non comune: +2', next(2, (g, x, win, m) => win === 1 - x && m[x].r <= 1));
 fx('w_again2', 'primi due pareggi: ritocca a te', again(2));
+// Weaker versions tried on 31/12/2026, after R11 had made nearly every effect too strong.
+for (const t of [18, 19]) fx('v_late' + t, '+1 dal turno ' + t, { val: (v, c, k, g) => g.turn >= t - 1 ? up(v) : v });
+fx('v_last5', '+1 negli ultimi 5 turni', { val: (v, c, k, g) => g.turn >= g.limit - 5 ? up(v) : v });
+fx('v_last4', '+1 negli ultimi 4 turni', { val: (v, c, k, g) => g.turn >= g.limit - 4 ? up(v) : v });
+fx('v_last3', '+1 negli ultimi 3 turni (con Emivita, di 12) e nello spareggio', { val: (v, c, k, g) => g.turn >= g.limit - 3 ? up(v) : v });
+fx('v_chaindef', 'dopo un turno vinto, +1 se poi difendi', { val: (v, c, k, g, s, att) => !att && g.sd[s].won ? up(v) : v, after: (g, x, win) => { g.sd[x].won = win === x; } });
+fx('v_chain2', 'dopo 2 turni vinti di fila, +1', { val: (v, c, k, g, s) => g.sd[s].run >= 2 ? up(v) : v, after: (g, x, win) => { g.sd[x].run = win === x ? (g.sd[x].run || 0) + 1 : 0; } });
+fx('v_versfirst', 'la prima volta che attacchi con una statistica, +1', { val: (v, c, k, g, s, att) => att && !(g.sd[s].seen >> k & 1) ? up(v) : v, after: (g, x, win, m, p, k, s) => { if (x === s) g.sd[x].seen |= 1 << k; } });
+fx('v_versnew2', 'attacchi con una stat diversa dalle ultime due: +1', { val: (v, c, k, g, s, att) => att && g.sd[s].last >= 0 && g.sd[s].last !== k && g.sd[s].prev !== k ? up(v) : v, after: (g, x, win, m, p, k, s) => { if (x === s) { g.sd[x].prev = g.sd[x].now ?? -1; g.sd[x].now = k; } } });
+fx('v_min3cldef', 'in difesa Cancro e Polmoni a 1 o 2 valgono 3', { val: (v, c, k, g, s, att) => !att && k <= LUNGS && v ? Math.max(v, 3) : v });
+fx('v_min3clatt', 'in attacco Cancro e Polmoni a 1 o 2 valgono 3', { val: (v, c, k, g, s, att) => att && k <= LUNGS && v ? Math.max(v, 3) : v });
 const EXTRA = Object.keys(FX).filter(x => !TABLE.includes(x));
 fx('w_min3cl', 'min 3 in Cancro e Polmoni (0 resta 0)', { val: (v, c, k) => k <= LUNGS && v ? Math.max(v, 3) : v });
 fx('w_min2x', 'min 3 alle carte Rare o meno (0 resta 0)', { val: (v, c) => v && c.r <= 2 ? Math.max(v, 3) : v });
@@ -449,38 +464,38 @@ one('t_losslung', 'Persa una carta Polmoni, la prossima ha +2', next(2, (g, x, w
 one('t_tie2', 'Dopo un pareggio, la prossima carta ha +2', next(2, (g, x, win) => win === null));
 // The effects of the set proposed in docs/catalizzatori.md, and those in reserve.
 const SET = [], RESERVE = [];
-const pick = (to, id, label, from) => { fx(id, label, FX[from]); FX[id].label = label; to.push(id); };
-pick(SET, 'inalazione', 'Le carte Polmoni difendono con +1', 't_lungsdef');
-pick(SET, 'apnea', 'Con Polmoni, un punto in meno è un pareggio', 'near_lungs');
+const pick = (to, id, label, from) => { fx(id, label, FX[from]); Object.assign(FX[id], { id, label }); to.push(id); }; // its own id: effects() looks for 'soglia'
+pick(SET, 'inalazione', 'In difesa, i Polmoni valgono +1', 'x_plus_lun_def');
 pick(SET, 'filtro', 'In difesa, il Cancro di chi attacca vale 1 in meno', 'y_foecandef');
-pick(SET, 'soglia', 'Cancro e Polmoni a 1 o 2 valgono 3', 'w_min3cl');
+pick(SET, 'soglia', 'In attacco, Cancro e Polmoni a 1 o 2 valgono 3', 'v_min3clatt');
 pick(SET, 'latenza', 'Con Cancro, un punto in meno è un pareggio', 'near_cancer');
-pick(SET, 'combustione', '+1 a tutto nei primi 8 turni', 'y_e8');
-pick(SET, 'bioaccumulo', '+1 a tutto dal turno 16', 'late16up');
-pick(SET, 'reazione', 'Dopo un turno vinto, +1 alla carta dopo', 'x_chain');
-pick(SET, 'miscela', 'Attacchi con una stat diversa dall\'ultima volta: +1', 'x_vers');
+pick(SET, 'combustione', '+1 a tutto nei primi 5 turni', 'x_early5');
+pick(SET, 'bioaccumulo', '+1 a tutto negli ultimi 5 turni', 'v_last5');
+pick(SET, 'reazione', 'Dopo 2 turni vinti di fila, +1 finché non perdi', 'v_chain2');
+pick(SET, 'miscela', 'La prima volta che attacchi con una statistica, +1', 'v_versfirst');
 pick(SET, 'residuo', 'Il primo piatto che perdi: riprendi la tua carta', 'y_once');
 // The rules of the set, by the names they have in the document.
 const SETRULES = { equilibrio: 'r_tiedef', respiro: 'r_alt', emivita: 'r_12t', saturazione: 'r_capcan4', assuefazione: 'r_max2', ormesi: 'r_1b5' };
 for (const [id, from] of Object.entries(SETRULES)) fx(id, FX[from].label, FX[from]);
 for (const id in SETRULES) FX[id].id = id;
+pick(RESERVE, 'apnea', 'Con Polmoni, un punto in meno è un pareggio', 'near_lungs');
 pick(RESERVE, 'inerzia', 'Dopo il primo pareggio attacchi tu', 'again');
 pick(RESERVE, 'raddoppio', 'Il Cancro a 1 o 2 vale il doppio', 'low_cancer');
 
 /* ---- the battles against the computer (R6) ---- */
 // The catalysts chosen for each opponent: battles 1-4 none, 5-6 one, 7-8 two, 9 and the bosses three, each picked to
 // help that bot's own way of playing and that enemy's deck (the table with the numbers is in docs/catalizzatori.md).
-// A study: none of this is in js/enemies.js, and it is switched on only with N3.
-const BATTLE_FX = {
+// The same as `cats` in js/enemies.js (a test compares them), where they are off until CATALYSTS_ON.
+export const BATTLE_FX = {
   grill: [], tar: [], perfume: [], aldehydes: [],
   nitro: ['filtro'],                                   // the filter keeps a little of your tar: in defence your Cancro is worth 1 less
   group1: ['latenza'],                                 // the latency of cancer: with Cancro, one point less is a tie
-  factory: ['soglia', 'apnea'],                        // solvent vapours: its many Polmoni 1-2 are worth 3, and tie at -1
-  metals: ['bioaccumulo', 'filtro'],                   // metals pile up in the plant: +1 from turn 16, and they filter
-  cloud: ['inalazione', 'apnea', 'soglia'],            // the smoke in the lungs: +1 in defence, ties at -1, 1-2 worth 3
-  chimney: ['combustione', 'inalazione', 'apnea'],     // it burns from the first puff and breathes you in
+  factory: ['soglia', 'inalazione'],                   // solvent vapours: you breathe them, and a little is enough
+  metals: ['bioaccumulo', 'filtro'],                   // metals pile up in the plant: +1 in the last 3 turns, and they filter
+  cloud: ['inalazione', 'soglia', 'latenza'],          // the smoke in the lungs, a little is enough, the harm comes later
+  chimney: ['combustione', 'inalazione', 'filtro'],    // it burns from the first puff, breathes you in and has its own filter
   nicotine: ['assuefazione', 'latenza', 'soglia'],     // tolerance, latency and threshold dose: her deck has five statistics, yours one
-  ashtray: ['filtro', 'soglia', 'apnea'],              // the ash filters, a little dust is enough, and it chokes you
+  ashtray: ['filtro', 'soglia', 'latenza'],            // the ash filters, a little dust is enough, the harm comes later
   count: ['bioaccumulo', 'ormesi', 'soglia'],          // the slow poison: it piles up, a 1 beats a 5, and a small dose is enough
 };
 
@@ -649,6 +664,59 @@ function check(n) {
   console.log(`${n} partite, ${turns} turni: identici a js/hand.js`);
 }
 
+/** The same with random catalysts: decks and catalysts (0-3 a side) at random, half of the games with moves at random and
+ *  half with the computer's three ways of playing; at every turn the statistics that can be played, every value, every
+ *  comparison, the computer's choices, the cards and what the catalysts remember must be the same as in js/hand.js.
+ *  Throws at the first difference; returns { games, turns }. */
+export function checkFx(n, from = 0) {
+  const odds = winOdds(catalog), cat = new Map(catalog.map(c => [c.id, c])), get = id => cat.get(id), ids = l => l.map(c => c.id).join();
+  const ALL = [...SET, ...Object.keys(SETRULES)], SIDES = ['p', 'e'];
+  let turns = 0;
+  for (let i = from; i < from + n; i++) {
+    const r = rng(i * 7919 + 3), [a, b] = [0, 1].map(() => shuffle(cards, r).slice(0, DECK_SIZE)), [fa, fb] = [0, 1].map(() => shuffle(ALL, r).slice(0, Math.floor(r() * 4)));
+    const g = newGame(a, b, effects(fa), effects(fb), rng(i)), h = newHand(a.map(c => c.id), b.map(c => c.id), rng(i), { p: fa, e: fb });
+    const ai = ['rand', 'high', 'smart'][i % 3], r1 = rng(i + 1), r2 = rng(i + 1);
+    const same = (what, x, y) => { if (String(x) !== String(y)) throw new Error(`Partita ${i} (${fa.join('+')} contro ${fb.join('+')}), turno ${h.turn + 1}, ${what}: ${y} invece di ${x}`); };
+    while (g.over === null) {
+      const s = g.att, o = 1 - s;
+      same('chi attacca', SIDES[s], h.att);
+      for (const c of g.hand[s]) same('statistiche di ' + c.id, options(g, s, c).map(k => K[k]), playable(h, SIDES[s], get(c.id), get));
+      for (let k = 0; k < 5; k++) {
+        const [mine, his] = [0, 1].map(x => g.hand[x].map(c => { const v = value(g, x, c, k, null); same(`${K[k]} di ${c.id}`, v, valueOf(h, SIDES[x], get(c.id), K[k])); return v; }));
+        for (const v of mine) for (const w of his) same(`${v} contro ${w} in ${K[k]}`, outcome(g, 0, k, v, w), compare(h, 'p', K[k], v, w).d);
+      }
+      let c, k, d;
+      if (i % 2) {
+        const can = g.hand[s].flatMap(x => options(g, s, x).map(y => [x, y]));
+        [c, k] = can[Math.floor(r() * can.length)];
+        d = g.hand[o][Math.floor(r() * g.hand[o].length)];
+      } else {
+        [c, k] = ai === 'smart' ? attack(g) : aiAttack(g, ai, r1);
+        d = ai === 'smart' ? defend(g, c, k) : aiDefend(g, c, k, ai, r1);
+        const m = cpuAttack(h.hand[h.att], ai, r2, odds, get, h);
+        same('attacco', [c.id, K[k]], [m.a, m.stat]);
+        same('difesa', d.id, cpuDefend(h.hand[SIDES[o]], m.stat, get(m.a).stats[m.stat] || 0, ai, r2, get, h));
+      }
+      const v = [value(g, 0, s ? d : c, k, null), value(g, 1, s ? c : d, k, null)], win = play(g, c, k, d);
+      const res = playHand(h, { a: c.id, stat: K[k], d: d.id }, get);
+      same('risultato', [win === null ? 'pari' : SIDES[win], ...v], [res.win || 'pari', res.pv, res.ev]);
+      same('carte', [ids(g.deck[0]), ids(g.deck[1]), ids(g.hand[0]), ids(g.hand[1]), g.pot.map(ids).join('|')].join(';'), [h.p, h.e, h.hand.p, h.hand.e, h.pot.map(x => x.join()).join('|')].join(';'));
+      same('fine', { 0: 'p', 1: 'e', 0.5: 'draw' }[g.over] ?? null, h.over);
+      same('turni', g.limit, turnsOf(h));
+      // The simulator remembers only what somebody's effects need.
+      if (h.fx) for (const x of [0, 1]) {
+        const m = h.mem[SIDES[x]], sd = g.sd[x], used = K.map(q => m.used[q]);
+        if (sd.used) same('attacchi contati', sd.used, used);
+        if (sd.fx.some(f => f.id === 'miscela')) same('statistiche usate', sd.seen || 0, used.reduce((t, u, q) => t | (u ? 1 << q : 0), 0));
+        if (sd.fx.some(f => f.id === 'reazione')) same('vinti di fila', sd.run, m.run);
+        same('Residuo', !!sd.took, m.back);
+      }
+      turns++;
+    }
+  }
+  return { games: n, turns };
+}
+
 /* ---- made to measure ---- */
 /** The strongest deck found for these effects (the best of 6 climbs against DECKS) and its wins against DECKS without effects. */
 async function fitted(sets, n, slow = 0) {
@@ -673,7 +741,7 @@ if (!isMainThread) {
       : run(job);
     parentPort.postMessage({ i, res });
   });
-} else {
+} else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { // not when a test imports it
   const mode = process.argv[2], opt = Object.fromEntries(process.argv.slice(3).map(x => x.replace(/^--/, '').split('=')));
   const n = +opt.n || 51200, t0 = Date.now();
   if (mode === 'foes') {
@@ -721,7 +789,11 @@ if (!isMainThread) {
     foes.forEach((en, i) => console.log(`${String(i + 1).padStart(2)} ${en.id.padEnd(10)} ${en.ai.padEnd(5)} ${cols.map((_, j) => `${pct(out[i * cols.length + j].p)} ±${pct(out[i * cols.length + j].err).trim()}`).join('  ')}  ${(BATTLE_FX[en.id] || []).join('+')}`));
   }
   else if (mode === 'decks') await makeDecks();
-  else if (mode === 'check') check(+opt.n || 20000);
+  else if (mode === 'check') {
+    check(+opt.n || 20000);
+    const { games, turns } = checkFx(+opt.n || 20000);
+    console.log(`${games} partite con catalizzatori a caso, ${turns} turni: identici a js/hand.js`);
+  }
   else if (mode === 'table' || mode === 'extra' || mode === 'new') {
     const ids = opt.only ? opt.only.split(',') : mode === 'extra' ? EXTRA : mode === 'new' ? NEW : TABLE;
     const res = await all([{ a: [], n, slow: +opt.think || 0 }, ...ids.map(id => ({ a: [id], n, slow: +opt.think || 0 }))]);

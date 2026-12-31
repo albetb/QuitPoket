@@ -1,43 +1,58 @@
 # Catalizzatori: studio e proposta (N3)
 
-**Rivisto il 31/12/2026: 16 catalizzatori.** Niente effetti basati sulla rarità, e più **regole che valgono per tutti e due**. Dove è scritto, i numeri sono ancora del primo set.
+**Rivisto il 31/12/2026: 15 catalizzatori.** Apnea è passata in riserva: entra se un altro effetto non convince; dove compare qui sotto, i numeri sono di quando c'era. **Valori rifatti lo stesso giorno** con le statistiche di R11 e i mazzi nuovi: Inalazione, Combustione, Bioaccumulo, Dose soglia, Reazione a catena e Miscela erano saliti al 61-69% e sono stati indeboliti. Niente effetti basati sulla rarità, e più **regole che valgono per tutti e due**. Dove è scritto, i numeri sono ancora del primo set.
 
-Studio del 31/12/2026. **Nell'app non c'è ancora niente**: si inizia dopo aver provato il mazzo a 20 punti (R6 in [da-fare.md](da-fare.md)).
+Studio del 31/12/2026. **Il motore è nell'app, spento** (parte 1 di N3, sotto "Nel codice"): nessuno lo vede e non cambia niente finché `CATALYSTS_ON` è `false`. Mancano le schermate (parte 2).
 Schermate proposte: `anteprime/N3-catalizzatori.png`.
 
-**In breve:** 16 catalizzatori: 10 **effetti** (solo per te, da soli portano le vittorie dal 50% al 54-60%) e 6 **regole** (valgono per tutti e due: non danno vittorie da sole, premiano chi ci costruisce il mazzo).
+**In breve:** 15 catalizzatori: 9 **effetti** (solo per te, da soli portano le vittorie dal 50% al 54-60%) e 6 **regole** (valgono per tutti e due: non danno vittorie da sole, premiano chi ci costruisce il mazzo).
 
 ## Deciso il 31/12
 
 1. **Uno 0 resta 0.** Un effetto non alza mai una statistica a 0. Senza questa regola molti effetti arrivano al 63-80%, perché quasi tutti hanno 0 in Cuore, Riproduzione e Dipendenza. In più tra due telefoni non cambia quali statistiche si possono giocare.
 2. **Niente effetti basati sulla rarità** (né "le tue Comuni", né "le Leggendarie avversarie"): solo sulla statistica chiave della carta (la più alta) o su tutte le carte. Chi ha già 5 non sale oltre.
 3. **Ogni mazzo ha i suoi catalizzatori**, salvati con il mazzo: ogni mazzo può avere una strategia diversa.
-4. **Contro il computer** anche gli avversari hanno effetti: battaglie 1-4 nessuno, 5-6 uno, 7-8 due, 9 e boss tre (deciso il 31/12), scelti perché aiutino la strategia di quel bot. Altrimenti chi ne usa tre trova le battaglie troppo facili. **Scelti e simulati con R6** (sotto, "Catalizzatori degli avversari"); nel codice non c'è ancora niente.
+4. **Contro il computer** anche gli avversari hanno effetti: battaglie 1-4 nessuno, 5-6 uno, 7-8 due, 9 e boss tre (deciso il 31/12), scelti perché aiutino la strategia di quel bot. Altrimenti chi ne usa tre trova le battaglie troppo facili. **Scelti e simulati con R6** (sotto, "Catalizzatori degli avversari").
 5. **Almeno 15 catalizzatori** in questo set.
 6. **Nessun limite di regole per mazzo:** tutti e tre i posti possono essere regole. Una regola scelta da tutti e due vale una volta sola.
 7. **Assuefazione conta tutta la partita**, non i turni di fila: ognuno conta i propri attacchi.
 8. **Tra due telefoni, se uno dei due non ha effetti si gioca senza per tutti e due.** Altrimenti chi non ne ha perde circa 7 volte su 10. Se li hanno tutti e due, ognuno vede quelli dell'altro prima di iniziare.
 
+## Nel codice (parte 1, 31/12/2026)
+
+- **L'interruttore** è `CATALYSTS_ON` in `js/appsettings.js`, con i prezzi, i 3 posti e i numeri da tarare (`CATALYST_NUM`). Si accende insieme all'azzeramento (R5). Le funzioni che lo guardano lo ricevono come ultimo parametro, così i test provano tutti e due i casi.
+- **`js/catalysts.js`** (puro): i 15, ognuno con un nome fisso (quello dei salvataggi), un numero fisso (quello del QR) e quello che fa. Nomi e testi nei locales (`catalyst.<id>`, `catalyst.<id>.text`).
+- **`js/hand.js`**: `newHand` riceve i catalizzatori dei due lati. Quello che ricordano (`h.mem`: turni vinti di fila, attacchi per statistica, Residuo usato) sta nella partita. Senza catalizzatori la partita è identica a prima.
+- **Dati** (`js/duel.js`): `duel.cats` sono quelli comprati, `duel.deckCats` quelli di ogni mazzo. Nascono al primo uso, `GAME_VERSION` non cambia. "Annulla" nell'editor non deve fare niente: il mazzo cambia solo con `saveDeck`, l'acquisto subito.
+- **Avversari**: campo `cats` in `js/enemies.js`, da leggere con `catalystsOf()`.
+- **Due telefoni** (`js/pvp.js`): 3 byte nel QR e `PROTO` 12, solo con l'interruttore acceso; spento, il QR è quello di prima (11, con i 24 punti). **Se si cambia un effetto o un numero, `PROTO` va alzato ancora.**
+- **Controllo**: i test giocano 3.000 partite con carte e catalizzatori a caso in `js/hand.js` e nel simulatore, e ogni turno deve essere uguale; `node tools/sim-catalysts.mjs check` ne gioca 20.000.
+- Uno 0 stampato resta 0, ma Filtro può portare a 0 un Cancro 1: la carta può attaccare lo stesso.
+
 ## Le schermate
 
 - **Nella Sfida** non c'è una sezione a parte: ogni mazzo mostra i suoi tre posti, con i simboli dei catalizzatori scelti.
 - **Nell'editor del mazzo**, sotto il nome, ci sono i tre posti con simbolo e nome. Toccandone uno si apre la lista.
-- **La lista** parla di quel mazzo ("Nel mazzo Polmoni: 2 di 3"): "Togli" se è nel mazzo, "Usa" se è già comprato, il prezzo se manca.
+- **La lista** ha i 15 in file da 3, dal meno caro al più caro (simbolo, nome e "Nel mazzo", "Tuo" o il prezzo). Non si dice quali sono effetti e quali regole. Toccandone uno, un riquadro fisso in basso dice cosa fa e ha un pulsante solo: prezzo, "Usa" o "Togli". Sui telefoni piccoli scorre solo la griglia.
+- **L'acquisto chiede conferma** (cosa fa, Hai, Costa, Ti resta), come quando si crea una carta.
 - **Un catalizzatore si compra una volta** e si può usare in più mazzi insieme.
 - **Ogni espansione ha i suoi catalizzatori**, che si comprano solo con la polvere di quell'espansione (`dustIn`, `addDust` in `js/cards.js`). In questa lista il numero in alto è la polvere della prima collezione.
 - "Annulla" nell'editor annulla anche il cambio dei catalizzatori, ma non gli acquisti.
-- Con tre già scelti, "Usa" resta spento finché non se ne toglie uno.
+- Con tre già scelti, "Usa" resta spento finché non se ne toglie uno ("Già 3 nel mazzo").
+- **Prima di una battaglia** e dopo aver letto il QR si leggono quelli dell'avversario, con parole sue ("Le sue carte hanno +1…", `cats.foe.*`: se cambia un effetto vanno cambiati anche questi).
+- **In battaglia** i simboli stanno sotto i due nomi; toccandoli si apre un fumetto che li spiega. Un valore cambiato si vede già finale, con una freccia su o giù ("4 +1" si leggerebbe 5); nella pila è un bollino sulla statistica. La carta non cambia mai. Le statistiche vietate da Assuefazione sono sbarrate. A fine turno i simboli che hanno agito pulsano e i loro nomi stanno sopra "Tocca per continuare".
+- Simboli e pezzi comuni in `js/ui/catalysts.js`. Immagini: `anteprime/N3-schermate.png`, `anteprime/N3-battaglia.png`.
 
 ## Le 6 regole (valgono per tutti e due)
 
 | Nome (it / en / es) | Testo nell'app | Prezzo | Da capire |
 |---|---|---|---|
-| **Emivita** / Half-life / Semivida | Per tutti: la partita dura 12 turni. | 100 | facile |
-| **Equilibrio** / Equilibrium / Equilibrio | Per tutti: le parità le vince chi difende. | 150 | facile |
-| **Respiro** / Breath / Respiro | Per tutti: si attacca un turno a testa. | 150 | facile |
-| **Saturazione** / Saturation / Saturación | Per tutti: il Cancro vale al massimo 4. | 150 | facile |
-| **Assuefazione** / Tolerance / Tolerancia | Per tutti: non si attacca con la stessa statistica più di 2 volte. | 200 | media |
-| **Ormesi** / Hormesis / Hormesis | Per tutti: un 1 batte un 5. | 200 | media |
+| **Emivita** / Half-life / Semivida | La partita dura 12 turni. | 100 | facile |
+| **Equilibrio** / Equilibrium / Equilibrio | Le parità le vince chi difende. | 150 | facile |
+| **Respiro** / Breath / Respiro | Si attacca un turno a testa. | 150 | facile |
+| **Saturazione** / Saturation / Saturación | Il Cancro vale al massimo 4. | 150 | facile |
+| **Assuefazione** / Tolerance / Tolerancia | Non si attacca con la stessa statistica più di 2 volte. | 200 | media |
+| **Ormesi** / Hormesis / Hormesis | Un 1 batte un 5. | 200 | media |
 
 **Servono, se valgono anche per l'altro?** Sì, ma in modo diverso dagli effetti. Tra due mazzi uguali si resta al 50%. Il vantaggio nasce dal mazzo: tu la conosci e ci costruisci sopra, l'altro la subisce.
 
@@ -58,44 +73,45 @@ Quanto vincono 16 mazzi normali contro mazzi che insistono su una cosa sola (gio
 - **Assuefazione è quella che premia di più chi si prepara** (giocatore veloce): il miglior mazzo di sempre scende dal 65% al 53%, uno fatto apposta arriva al 69%.
 - **Equilibrio** toglie i pareggi e quindi i piatti: serve soprattutto contro chi usa Residuo o Apnea. Se li hai tu, non metterla.
 - **Saturazione** quasi annulla Ormesi sul Cancro (i 5 diventano 4). Tra chi ragiona da sola sposta poco: conta nelle combinazioni, per esempio con Dose soglia.
-- **Emivita** toglie del tutto Bioaccumulo (che parte dal turno 16) e rende più importante Combustione.
+- **Emivita** anticipa Bioaccumulo (gli ultimi 5 turni diventano 8-12) e rende più importante Combustione.
 - **Insieme:** provate tutte le coppie, tutte le terne di regole e anche tutte e sei: la partita resta normale (durata, pareggi, statistiche giocate).
 
 **Regole provate e lasciate fuori** (spostano poco, o aiutano i mazzi già forti): 4 carte in mano; 2 carte in mano; partita da 30 turni; niente Cancro nei primi 6 turni; Polmoni +1 per tutti; ogni 4 turni vince il più basso (difficile da seguire).
 
-## I 10 effetti (solo per te)
+## I 9 effetti (solo per te)
 
-Vittorie: un solo effetto contro nessun effetto, con due giocatori che ragionano (errore ±0,8). Senza effetti: 50,0%.
+Vittorie: un solo effetto contro nessun effetto, con due giocatori che ragionano e mazzi da 24 punti (31/12, errore ±1,5). Senza effetti: 50%.
 
 | Nome (it / en / es) | Testo nell'app | Vittorie | Prezzo | Da capire |
 |---|---|---|---|---|
-| **Inalazione** / Inhalation / Inhalación | Le tue carte Polmoni difendono con +1. | 54,1% | 50 | facile |
-| **Combustione** / Combustion / Combustión | Le tue carte hanno +1 nei primi 8 turni. | 56,9% | 100 | facile |
-| **Bioaccumulo** / Bioaccumulation / Bioacumulación | Le tue carte hanno +1 dal turno 16. | 56,1% | 100 | facile |
-| **Filtro** / Filter / Filtro | In difesa, il Cancro di chi ti attacca vale 1 in meno. | 58,2% | 150 | facile |
-| **Dose soglia** / Threshold dose / Dosis umbral | Il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 56,1% | 150 | facile |
-| **Reazione a catena** / Chain reaction / Reacción en cadena | Dopo un turno vinto, la tua prossima carta ha +1. | 58,0% | 200 | media |
-| **Apnea** / Apnea / Apnea | Con Polmoni, un punto in meno è un pareggio. | 53,5% | 150 | media |
-| **Latenza** / Latency / Latencia | Con Cancro, un punto in meno è un pareggio. | 54,1% | 150 | media |
-| **Miscela** / Blend / Mezcla | Se attacchi con una statistica diversa dall'ultima volta, +1. | 59,7% | 200 | media |
-| **Residuo** / Residue / Residuo | Il primo piatto che perdi ti ridà la tua carta. | 57,7% | 300 | media |
+| **Inalazione** / Inhalation / Inhalación | In difesa, i tuoi Polmoni valgono +1. | 55% | 100 | facile |
+| **Combustione** / Combustion / Combustión | Le tue carte hanno +1 nei primi 5 turni. | 57% | 50 | facile |
+| **Bioaccumulo** / Bioaccumulation / Bioacumulación | Le tue carte hanno +1 negli ultimi 5 turni. | 59% | 100 | facile |
+| **Filtro** / Filter / Filtro | In difesa, il Cancro di chi ti attacca vale 1 in meno. | 57% | 150 | facile |
+| **Dose soglia** / Threshold dose / Dosis umbral | In attacco, il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 53% | 150 | facile |
+| **Reazione a catena** / Chain reaction / Reacción en cadena | Dopo 2 turni vinti di fila, le tue carte hanno +1 finché vinci. | 56% | 200 | media |
+| **Latenza** / Latency / Latencia | Con Cancro, un punto in meno è un pareggio. | 56% | 150 | media |
+| **Miscela** / Blend / Mezcla | La prima volta che attacchi con una statistica, +1. | 58% | 200 | media |
+| **Residuo** / Residue / Residuo | Il primo piatto che perdi ti ridà la tua carta. | 59% | 200 | media |
 
-Totale con le 6 regole: **2.500** polvere (1.550 gli effetti, 950 le regole). Il primo quasi regalato, i più complicati costano di più. Il prezzo segue la difficoltà, non la forza.
+Totale con le 6 regole: **2.250** polvere (1.300 gli effetti, 950 le regole). Nessuno costa più di 200 (deciso il 31/12). Il primo quasi regalato, i più complicati costano di più. Il prezzo segue la difficoltà, non la forza.
 
 **Valori esatti**
 - "+1" vale per tutte le statistiche sopra 0, in attacco e in difesa. Mai oltre 5, mai sotto 0.
 - Ordine: prima Dose soglia, poi i più, poi i meno dell'avversario, infine il limite 0-5.
-- Bioaccumulo vale negli ultimi 5 turni (dal 16 al 20) e nello spareggio. Nella tabella delle terne partiva ancora dal 17; rifatte con il 16 le 120 di soli effetti, la più forte (Inalazione + Bioaccumulo + Residuo) vince il 75,8%.
-- Carta Polmoni: quella che ha in Polmoni il suo valore più alto (anche a pari merito). Il +1 vale su ogni statistica sopra 0.
+- Combustione vale nei turni 1-5: vincendoli tutti e 5 la partita non è ancora finita, all'altro restano 3 carte. Con 6 turni 59%, con 4 circa un punto meno di 5.
+- Bioaccumulo vale negli ultimi 5 turni (16-20; con Emivita 8-12) e nello spareggio.
+- Inalazione tocca solo la statistica Polmoni, su tutte le tue carte, quando difendi.
+- Dose soglia vale solo quando attacchi.
 - Assuefazione: ognuno conta i propri attacchi. Se nessuna carta in mano ha una statistica permessa, per quel turno la regola non vale.
 - Ormesi: solo 1 contro 5, con i valori già cambiati dagli effetti.
 - Respiro: dopo ogni turno attacca l'altro, anche se hai vinto.
 - Residuo: torna in fondo al mazzo la tua carta del primo pareggio di quel piatto. Una volta per partita.
-- Reazione a catena vale solo per il turno dopo.
+- Reazione a catena: serve aver vinto gli ultimi 2 turni o più, in attacco o in difesa. Un pareggio o una sconfitta azzera il conto.
 - Equilibrio fa vincere a chi difende anche i pareggi creati da Apnea e Latenza.
 - Saturazione si applica per ultima, dopo tutti i +1.
 - Emivita: dopo 12 turni vince chi ha più carte; a pari carte decide il turno vinto dopo, come oggi.
-- Miscela: conta la tua ultima statistica in attacco; al primo attacco non dà niente.
+- Miscela: vale una volta per ognuna delle 5 statistiche, solo in attacco, anche al primo attacco della partita.
 
 **Il set non è bilanciato tra le statistiche:** Inalazione solo Polmoni, Filtro solo Cancro, Apnea solo Polmoni, Latenza solo Cancro, Dose soglia entrambi. Nessuno usa rarità, famiglie o forma della carta.
 
@@ -103,9 +119,14 @@ Totale con le 6 regole: **2.500** polvere (1.550 gli effetti, 950 le regole). Il
 
 **Tolti:** Antidoto (Leggendarie) e Reagente (Comuni e Non comuni), perché basati sulla rarità; il vecchio Equilibrio, che lascia il nome alla regola; Inerzia, che con Respiro non ha senso.
 
-**In riserva:** Inerzia, "Dopo il primo pareggio attacchi tu" (54,5%). Vecchio Equilibrio, "In difesa vinci le parità di Cancro" (56,0%). "Dopo un turno perso, la tua prossima carta ha +1" (54,9%): non insieme a Reazione a catena, o il +1 ci sarebbe quasi sempre. "Le carte non Cancro difendono con +1" (55,4%). Raddoppio / Doubling / Duplicación, "Il tuo Cancro a 1 o 2 vale il doppio" (55,1%): è l'effetto mai provato della lista, funziona ma somiglia troppo a Dose soglia.
+**In riserva:** Apnea / Apnea / Apnea, "Con Polmoni, un punto in meno è un pareggio" (53,5%, prezzo 150), la prima a entrare. Fusa con Latenza è troppo forte: con i mazzi nuovi 69,8%, solo in difesa 63,5%, solo in attacco 58,4%. Inerzia, "Dopo il primo pareggio attacchi tu" (54,5%). Vecchio Equilibrio, "In difesa vinci le parità di Cancro" (56,0%). "Dopo un turno perso, la tua prossima carta ha +1" (54,9%): non insieme a Reazione a catena, o il +1 ci sarebbe quasi sempre. "Le carte non Cancro difendono con +1" (55,4%). Raddoppio / Doubling / Duplicación, "Il tuo Cancro a 1 o 2 vale il doppio" (55,1%): è l'effetto mai provato della lista, funziona ma somiglia troppo a Dose soglia.
 
 ## Combinazioni
+
+**Set finale (31/12, statistiche di R11, mazzi da 24 punti):** le 84 terne dei 9 effetti contro nessun effetto,
+giocatore veloce, errore ±1,1. In media 70%; 13 oltre il 75%, nessuna oltre l'80%. Le più forti: Inalazione +
+Bioaccumulo + Residuo 79%, Filtro + Bioaccumulo + Residuo 78,5%, Combustione + Bioaccumulo + Residuo 78%. **Residuo resta in quasi tutte le prime**: se provando è troppo, il correttivo è qui sotto. Le tabelle che
+seguono sono dei valori vecchi.
 
 **Tabelle del primo set**, prima di togliere Antidoto, Reagente, Inerzia e il vecchio Equilibrio: servono come ordine di grandezza.
 
@@ -152,8 +173,8 @@ Totale con le 6 regole: **2.500** polvere (1.550 gli effetti, 950 le regole). Il
 
 ## Catalizzatori degli avversari (scelti il 31/12 con R6)
 
-Uno per ogni avversario, **solo come scelta studiata**: `js/enemies.js` non li conosce e non ha campi vuoti per loro;
-la tabella sta in `BATTLE_FX` in `tools/sim-catalysts.mjs` e si accenderà con N3. Quanti: battaglie 1-4 nessuno, 5-6
+Stanno in `js/enemies.js` (`cats`), spenti fino a N3, e uguali in `BATTLE_FX` in `tools/sim-catalysts.mjs` (un test
+controlla). Quanti: battaglie 1-4 nessuno, 5-6
 uno, 7-8 due, 9 e boss tre. Ognuno è scelto perché **aiuti la strategia di quel bot** e il suo mazzo (i mazzi nuovi
 sono in [modalita-sfida.md](modalita-sfida.md#i-10-nemici)), e perché si capisca dal nome del nemico.
 
@@ -162,70 +183,40 @@ sono in [modalita-sfida.md](modalita-sfida.md#i-10-nemici)), e perché si capisc
 | 1-4 | Griglia, Catrame, Profumieri, Aldeidi | nessuno | si impara a giocare |
 | 5 | La Famiglia N | **Filtro** | tutte le sue carte sono Cancro e attacca con il valore più alto: in difesa il tuo Cancro vale 1 in meno |
 | 6 | Il Gruppo 1 | **Latenza** | cancerogeni certi: con il Cancro un punto in meno è un pareggio, e il suo mazzo è quasi tutto Cancro 4 |
-| 7 | La Fabbrica | **Dose soglia + Apnea** | vapori di solventi: il suo mazzo è pieno di Polmoni 1-2, che diventano 3, e pareggia a -1 |
-| 8 | I Metalli Pesanti | **Bioaccumulo + Filtro** | i metalli si accumulano nella pianta: +1 dal turno 16, e la pianta filtra il tuo Cancro |
-| 9 | La Nube | **Inalazione + Apnea + Dose soglia** | il fumo nei polmoni: difende con +1, pareggia a -1 e i suoi 1-2 valgono 3 |
-| B | Don Ciminiera | **Combustione + Inalazione + Apnea** | brucia dalla prima boccata (+1 nei primi 8 turni) e ti respira dentro |
+| 7 | La Fabbrica | **Dose soglia + Inalazione** | vapori di solventi: li respiri, e i suoi tanti Polmoni 1-2 diventano 3 quando attacca |
+| 8 | I Metalli Pesanti | **Bioaccumulo + Filtro** | i metalli si accumulano nella pianta: +1 negli ultimi 5 turni, e la pianta filtra il tuo Cancro |
+| 9 | La Nube | **Inalazione + Dose soglia + Latenza** | il fumo nei polmoni: difende con +1, i suoi 1-2 valgono 3, e il danno arriva dopo |
+| B | Don Ciminiera | **Combustione + Inalazione + Filtro** | brucia dalla prima boccata (+1 nei primi 5 turni), ti respira dentro e ha il suo filtro |
 | B | Baronessa Nicotina | **Assuefazione + Latenza + Dose soglia** | assuefazione, latenza e dose soglia: il suo mazzo gioca cinque statistiche diverse, il tuo una sola, e la regola vale per tutti e due |
-| B | Lord Posacenere | **Filtro + Dose soglia + Apnea** | la cenere filtra, ne basta poca e soffoca |
+| B | Lord Posacenere | **Filtro + Dose soglia + Latenza** | la cenere filtra, ne basta poca e il danno arriva dopo |
 | B | Conte di Montecicco | **Bioaccumulo + Ormesi + Dose soglia** | il veleno lento: si accumula, un 1 batte un 5 (la vendetta a piccole dosi) e una dose minima basta |
 
-**Quanto spostano** (vittorie del giocatore, 20.480 partite per casella, errore ±0,7; giocatore veloce). Due panel: i
-**tre mazzi** di `tools/sim-hand.mjs` (un principiante, fino alle Rare, il meglio del gioco, tutti entro i 20 punti) e
-i **16 mazzi veri** di `DECKS`, cercati al computer. "Tu 3" = il giocatore con la terna più forte conosciuta
-(Inalazione + Bioaccumulo + Residuo).
+**Quanto spostano** (vittorie del giocatore, mazzi da 24 punti; "tutti e due" = anche lui ne ha tre: Bioaccumulo + Filtro
++ Residuo). "3 mazzi" sono quelli di `tools/sim-hand.mjs`, "16 mazzi" quelli di `DECKS`, tutti e due con il giocatore
+veloce (±1); "ragiona" sono i 16 mazzi con i giocatori che ragionano (±4).
 
-| # | Avversario | 3 mazzi: niente | 3 mazzi: lui | 3 mazzi: tu 3 | 3 mazzi: tutti e due | 16 mazzi: niente | 16 mazzi: lui | 16 mazzi: tu 3 | 16 mazzi: tutti e due |
-|---|---|---|---|---|---|---|---|---|---|
-| 4 | Aldeidi | 81,1 | 81,1 | 97,3 | 97,3 | 89,2 | 89,2 | 99,2 | 99,2 |
-| 5 | Famiglia N | 66,3 | 65,6 | 66,7 | 66,6 | 97,8 | 89,1 | 100,0 | 99,7 |
-| 6 | Gruppo 1 | 59,8 | 58,3 | 66,7 | 65,7 | 98,4 | 81,9 | 99,9 | 94,9 |
-| 7 | Fabbrica | 52,1 | 42,3 | 69,8 | 61,5 | 77,3 | 40,8 | 96,0 | 82,7 |
-| 8 | Metalli | 46,4 | 26,4 | 61,4 | 56,2 | 63,4 | 38,0 | 84,3 | 68,5 |
-| 9 | Nube | 40,4 | 23,0 | 64,2 | 51,5 | 60,1 | 36,3 | 88,2 | 72,4 |
-| B | Ciminiera | 18,5 | 7,1 | 65,6 | 31,1 | 56,0 | 27,4 | 84,7 | 62,8 |
-| B | Nicotina | 25,7 | 19,1 | 48,7 | 46,9 | 47,9 | 20,4 | 76,9 | 52,8 |
-| B | Posacenere | 22,9 | 19,6 | 57,1 | 51,6 | 37,5 | 23,1 | 69,7 | 50,2 |
-| B | Conte | 30,0 | 20,4 | 58,5 | 50,9 | 56,0 | 41,0 | 79,9 | 67,1 |
+| # | Avversario | 3 mazzi: niente | 3 mazzi: solo lui | 3 mazzi: tutti e due | 16 mazzi: niente | 16 mazzi: tutti e due | Ragiona: tutti e due |
+|---|---|---|---|---|---|---|---|
+| 5 | Famiglia N | 66,7 | 66,7 | 80,5 | 99,0 | 100 | |
+| 6 | Gruppo 1 | 65,9 | 65,1 | 71,6 | 99,5 | 99,7 | |
+| 7 | Fabbrica | 52,1 | 43,1 | 62,7 | 77,2 | 82,8 | 90,8 |
+| 8 | Metalli | 44,9 | 33,1 | 65,9 | 67,8 | 78,2 | 73,0 |
+| 9 | Nube | 41,5 | 32,3 | 54,1 | 60,2 | 69,3 | 77,0 |
+| B | Ciminiera | 12,2 | 4,9 | 24,5 | 51,0 | 49,6 | 48,0 |
+| B | Nicotina | 16,9 | 20,8 | 46,9 | 46,7 | 64,6 | 57,4 |
+| B | Posacenere | 18,8 | 18,8 | 46,7 | 48,7 | 66,8 | 51,6 |
+| B | Conte | 16,4 | 5,6 | 16,9 | 51,7 | 52,8 | 55,9 |
 
-**Con i giocatori che ragionano** (2.560 partite per casella, errore ±1,9; ragionano tutti e due, quindi anche il
-computer gioca meglio; 16 mazzi). È il controllo dei boss:
-
-| # | Avversario | niente | lui | tu 3 | tutti e due |
-|---|---|---|---|---|---|
-| 4 | Aldeidi | 93,4 | 93,4 | 99,5 | 99,5 |
-| 5 | Famiglia N | 98,9 | 92,6 | 100,0 | 99,5 |
-| 6 | Gruppo 1 | 95,9 | 87,5 | 99,4 | 97,1 |
-| 7 | Fabbrica | 74,3 | 47,2 | 93,9 | 84,7 |
-| 8 | Metalli | 56,1 | 35,9 | 77,4 | 62,0 |
-| 9 | Nube | 55,9 | 31,7 | 84,3 | 66,2 |
-| B | Ciminiera | 55,6 | 30,5 | 76,5 | 59,3 |
-| B | Nicotina | 53,9 | 26,0 | 75,0 | 56,9 |
-| B | Posacenere | 29,8 | 15,9 | 53,7 | 41,2 |
-| B | Conte | 48,9 | 36,8 | 77,1 | 62,6 |
-
-Anche ragionando i boss restano tutti sotto la 9ª battaglia (55,9%) senza catalizzatori. Con tutti i catalizzatori
-accesi la Nube (66,2%) e il Conte (62,6%) si scambiano di posto con i Metalli (62,0%): differenze di pochi punti, da
-riguardare quando N3 entrerà davvero.
-
-- **La curva regge in tutte e quattro le colonne**: scende dalla 4ª alla 9ª e i boss restano sotto la 9ª (con i 16
-  mazzi e tutti i catalizzatori accesi la Nube, 72,4%, e il Conte, 67,1%, si avvicinano: è il caso da riguardare quando
-  i catalizzatori entreranno davvero).
-- **Contro un giocatore senza catalizzatori** i boss diventano duri (7-27%): è il caso che non capiterà, perché gli
-  avversari si accendono con N3, cioè quando il giocatore può comprare i suoi.
-- **Lasciati al giocatore**: Miscela, Residuo e Reazione a catena. Contro un mazzo da principiante, tutto su una
-  statistica, portano le vittorie al 3-8%: troppo.
-- **Provata e scartata, Saturazione per Lord Posacenere** ("il Cancro vale al massimo 4"): gli taglia il Cadmio 5, e
-  con la terna del giocatore accesa lo rendeva *più facile* (60,7% invece di 57,1%). Al suo posto Apnea.
-- **Perché non Combustione o Bioaccumulo dappertutto**: i "+1 a tutto" schiacciano i mazzi deboli (i Metalli con
-  Combustione + Reazione a catena portavano il principiante dal 46% al 9%). Gli effetti condizionati (Filtro, Apnea,
-  Latenza, Ormesi) tolgono molto ai mazzi forti e poco ai principianti: sono quelli giusti per il computer.
+- **La difficoltà sale fino ai boss** in tutte le colonne, con Metalli e Nube quasi pari per chi ragiona.
+- **Scartata per la Nube, Respiro**: le toglie i turni di fila e la rende più facile (61% invece di 42%).
+- **Un giocatore con Latenza batte quasi sempre la Famiglia N e il Gruppo 1**, che attaccano quasi solo con il Cancro:
+  è il modo giusto di usarla.
 
 ## Tra due telefoni
 
-I giocatori continuano a dire solo forma e statistica: **i conti li fanno i telefoni**, uguali, dalle stesse mosse. A voce non c'è niente da calcolare. Lo schermo deve però mostrare il valore già cambiato (per esempio 3+1).
+I giocatori continuano a dire solo forma e statistica: **i conti li fanno i telefoni**, uguali, dalle stesse mosse. A voce non c'è niente da calcolare. Lo schermo deve però mostrare il valore già cambiato (il valore finale con una freccia).
 
-Cosa va cambiato rispetto a oggi:
+Cosa va cambiato rispetto a oggi (tutto fatto nella parte 1, tranne le schermate):
 - **Regole:** quelle dei due mazzi vanno mostrate prima di iniziare e restare visibili durante la partita, perché cambiano cosa può fare anche l'altro.
 - **QR:** porta anche i 3 effetti (3 byte, circa 5 caratteri in più). `PROTO` va alzato, anche ogni volta che si cambia il valore di un effetto, se no i due telefoni farebbero conti diversi.
 - **Codice di controllo** (`stateHash`): deve comprendere gli effetti e la loro memoria (bonus in attesa, Residuo già usato, statistiche già usate in attacco).
@@ -261,12 +252,13 @@ Prove di N3 rifatte con il limite di 20 punti (errore ±0,4, giocatore veloce). 
 
 ## Come ho provato
 
-- **Strumento:** `node tools/sim-catalysts.mjs` (i comandi sono in cima al file). Usa carte, mescolamento e numeri veri, e un turno riscritto che accetta gli effetti. Controllo: senza effetti, 20.000 partite (387.710 turni) sono identiche a `js/hand.js`, mossa per mossa.
-- **Mazzi:** 16, tutti entro 20 punti, **rifatti il 31/12 con le statistiche e le rarità di R11** (i vecchi, con le
+- **Strumento:** `node tools/sim-catalysts.mjs` (i comandi sono in cima al file). Usa carte, mescolamento e numeri veri, e un turno riscritto che accetta gli effetti. Controllo: senza effetti, 20.000 partite (387.710 turni) sono identiche a `js/hand.js`, mossa per mossa; dal 31/12 anche con catalizzatori a caso.
+- **Due errori corretti nel simulatore** mentre si scriveva il motore: Dose soglia non passava davvero prima dei +1 se era in un posto dopo (conta solo per il Conte: rifatto, differenze di 0,1 punti), e il bot `rand` con Assuefazione poteva scegliere una carta senza statistiche permesse.
+- **Mazzi:** 16, tutti entro 24 punti, **rifatti il 31/12 con le statistiche e le rarità di R11** (i vecchi, con le
   rarità di prima, sforavano i punti: 13 su 16). 6 molto forti cercati al computer, 6 fatti con le carte di chi ha
   aperto 30, 60 o 120 bustine, 4 scelti a occhio. Ogni mazzo contro ogni altro e contro se stesso, ognuno attacca per
-  primo metà delle volte. **Le percentuali degli effetti e delle terne qui sopra sono ancora quelle dei vecchi mazzi**:
-  vanno rifatte prima di costruire N3 (`set`, `triples`, `rules`, `problems`).
+  primo metà delle volte. I 9 effetti e le loro terne sono rifatti con questi mazzi; le tabelle delle regole e delle
+  combinazioni vecchie no.
 - **Giocatore veloce:** quello "smart" dell'app, che però legge i valori con gli effetti di tutti e due e sa quanto vale un pareggio.
 - **Giocatore che ragiona:** per ogni mossa possibile gioca 8 prove di 4 turni, con le carte che non vede rimescolate, e tiene la migliore. Scopre da solo come sfruttare un effetto. Batte quello veloce il 65% delle volte, quindi le sue percentuali contano di più. Sa quali carte ha l'altro mazzo, non dove sono: un piccolo vantaggio, uguale per tutti e due.
 - **Errore:** al 95%. Per i 12 effetti ±0,8 (16.384 partite l'uno) e ±0,4 con il giocatore veloce (51.200). La prima passata delle 220 terne ha solo ±4, per questo le più forti sono state rifatte.
@@ -279,6 +271,6 @@ Prove di N3 rifatte con il limite di 20 punti (errore ±0,4, giocatore veloce). 
   valori con gli effetti; il giocatore attacca per primo, come nell'app. Controllo: con `--panel=naive` e senza effetti
   ridà gli stessi numeri di `tools/sim-hand.mjs` (81,0 contro 80,5 alla 4ª, 66,3 contro 66,2 alla 5ª).
 
-**Cosa resta incerto:** il limite di 20 punti è nell'app da R6, ma i catalizzatori no: i mazzi veri che la gente farà
+**Cosa resta incerto:** il limite (24 punti) è nell'app da R6, ma i catalizzatori sono ancora spenti: i mazzi veri che la gente farà
 con i punti saranno diversi da questi 16. Se cambiano limite, costi o statistiche, rilanciare `decks`, poi `set` e
 `triples`, prima di costruire.

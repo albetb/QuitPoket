@@ -12,5 +12,5 @@ const ART = {
 
 /** The drawing of opponent `id`, or '' (its name is always beside it: hidden from screen readers). */
 export const foeArt = id => ART[id] ? `<svg class="foe-art" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${ART[id]}</svg>` : '';
-/** The same on its small gold tile, for the battle and its end. */
+/** The same on its small gold tile, for the end of a battle. */
 export const foeTile = id => ART[id] ? `<i class="foe-ic">${foeArt(id)}</i>` : '';
