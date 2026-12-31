@@ -45,7 +45,8 @@ un gioco di versione diversa viene ricreato da zero.
 **Catalogo delle carte**: `data/sostanze.tsv` → `npm run cards` → `data/sostanze.json`, caricato a runtime
 (dettagli in `.claude/rules/catalogo.md`).
 
-**Carte e bustine (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere, creazione. La carta Leggendaria
+**Carte e bustine (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere (`g.dust = {collezione: n}`: ogni
+collezione ha la sua, leggerla con `dustIn` e cambiarla con `addDust`), creazione. La carta Leggendaria
 garantita del benvenuto è decisa in `actions.openPacks`, insieme a quella dopo 100 bustine senza
 Leggendarie (`game.dry`, `pityDue`/`countDry`).
 **Versioni di una carta** (le alternative "neon" di Epiche e Leggendarie; la **carta segreta** 80R, id 2080): `VERSIONS` in `cards.js`. Una versione è una carta

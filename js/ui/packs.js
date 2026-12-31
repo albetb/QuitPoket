@@ -167,12 +167,14 @@ function unpack(count = 1, hit = null) {
   else volley(p, packs, label, first, { dy });
 }
 
-/** The card at `idx`, face down, those after it in a pile under it. `at`: for the first one, where the pack was. */
+/** The card at `idx`, face down, those after it in its own pack in a pile under it. `at`: for the first one, where the pack was. */
 function showCard(from = 'pile', at = null) {
   stage().classList.remove('many');
   const r = res[idx], i = idx - res.findIndex(c => c.pack === r.pack), n = res.filter(c => c.pack === r.pack).length;
   const step = packs > 1 ? t('packs.stepMany', { p: r.pack + 1, np: packs, i: i + 1, n }) : t('packs.step', { i: i + 1, n });
-  dealt = deal(stage(), r.card, { step, glow, from, at, rest: res.length - 1 - idx });
+  // The first of the next pack: under the card before it there was no pile left, so it comes up with its own.
+  if (from === 'pile' && !i) from = 'below';
+  dealt = deal(stage(), r.card, { step, glow, from, at, rest: n - 1 - i });
   if (keyed) stage().querySelector('[data-deal]').focus({ preventScroll: true });
   if (packs > 1 && idx === res.length - 1 && !still()) setTimeout(rowAhead, 800);
 }

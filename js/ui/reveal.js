@@ -330,7 +330,7 @@ export function swap(stage, html) {
  * false when the card is already turned, so the caller moves on. o = { tag: [class, text], hint, label },
  * the texts shown once it is turned (label: the card's new aria-label).
  * cancel() stops a charge-up from turning the card (the stage was closed meanwhile). state() says where it is.
- * from: 'below' (it comes up from below) or 'burst' (it is there with the others when the pack blows up, burst.js; `at`: the pack's
+ * from: 'below' (it comes up from below, with its pile if it has one: the first card of the next pack) or 'burst' (it is there with the others when the pack blows up, burst.js; `at`: the pack's
  * rect) or 'pile' (taken from the pile of those still to turn, and the card before it, if still on the stage, leaves to
  * the right: pack opening; `rest`: how many are left under it) or 'here' (the card already on the stage, face down, becomes
  * this one: it moves to its new place with a little jump; crafting, where the card asked for is the one made).
@@ -358,9 +358,9 @@ export function deal(stage, card, { step, glow, from = 'below', rest = null, at 
   // A Legendary's charge-up is made ready while it waits face down, once it has come in.
   const ready = charges(card) ? ahead(() => legendKit(el, card), 650) : null;
   glow();
-  // From the pile, a moment after the card before it started leaving, so it rises under it, not through it.
+  // From the pile or from below, a moment after the card before it started leaving, so it rises under it, not through it.
   if (here) settle(spot, y0 - spot.getBoundingClientRect().top);
-  else if (from === 'pile') draw(spot, leaving ? AFTER_LEAVE : 0); else if (from === 'burst') unveil(spot, at); else rise(spot);
+  else if (from === 'pile') draw(spot, leaving ? AFTER_LEAVE : 0); else if (from === 'burst') unveil(spot, at); else rise(spot, leaving ? AFTER_LEAVE : 0);
 
   // `blast`: its back has just blown up (chargeUp), so it does not turn: its front is there at once, and it lands.
   function flip(o, blast = false) {

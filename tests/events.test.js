@@ -9,7 +9,7 @@ const EV = [
   { id: 'b', from: '2027-01-11', dust: 10, need: 'opened' },
 ];
 const NEEDS = { opened: g => g.opened > 0 };
-const game = () => ({ extra: 0, dust: 0, opened: 0 });
+const game = () => ({ extra: 0, dust: {}, opened: 0 });
 
 test('events: only between from and to, both included; no to = one day', () => {
   const g = game();
@@ -31,14 +31,14 @@ test('events: until ends the event at that local time on its last day', () => {
 });
 
 test('events: taken once, gifts within the limits', () => {
-  const g = { ...game(), extra: MAX_EXTRA - 1, dust: 5 };
+  const g = { ...game(), extra: MAX_EXTRA - 1, dust: { 1: 5 } };
   const e = eventToday(g, '2027-01-10', EV, NEEDS);
   assert.deepEqual(claimEvent(g, e, '2027-01-10'), { packs: 1, dust: 25 });
   assert.equal(g.extra, MAX_EXTRA);
-  assert.equal(g.dust, 30);
+  assert.deepEqual(g.dust, { 1: 30 });
   assert.equal(claimEvent(g, e, '2027-01-11'), null);
   assert.equal(eventToday(g, '2027-01-11', EV, NEEDS), null);
-  const h = { ...game(), dust: MAX_DUST };
+  const h = { ...game(), dust: { 1: MAX_DUST } };
   assert.deepEqual(claimEvent(h, EV[0], '2027-01-10'), { packs: 3, dust: 0 });
 });
 

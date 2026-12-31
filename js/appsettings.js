@@ -35,7 +35,7 @@ export const NEW_RESET_HOUR = 6;    // at this hour every card obtained before i
 
 // ---- Limits (not said to the user: the number just turns red when reached) ----
 export const MAX_EXTRA = 999;       // extra packs waiting (Sunday, holidays, battles): beyond it they are lost
-export const MAX_DUST = 99999;      // dust balance: beyond it it is lost
+export const MAX_DUST = 99999;      // dust balance of each collection: beyond it it is lost
 
 // ---- Sunday bonus (weekly.js) ----
 // Extra packs for keeping the average: [highest average, packs], from the lowest; null = any higher average.
@@ -49,7 +49,8 @@ export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift 
 
 // ---- Special events (events.js) ----
 // Gifts for whoever opens the app between `from` and `to` (day keys, both included; no `to` = one day), once each.
-// id: never reused (it marks the event as taken). Gifts: packs (extra), dust. need: a condition in events.NEEDS.
+// id: never reused (it marks the event as taken). Gifts: packs (extra), dust (of the
+// collection `set`; no `set` = the first). need: a condition in events.NEEDS.
 // until: 'HH:MM' local time at which the event ends on its last day (no until = until midnight).
 // Texts: 'event.<id>.title' and 'event.<id>.text' ({packs}, {dust}) in every locale.
 // A past event is taken out of the list (with its texts) and its id goes to PAST_EVENTS: never to be used again.

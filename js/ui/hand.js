@@ -2,7 +2,7 @@
 // bottom, to play into your slot with a tap (it flies there, growing) or by dragging it there; dragged along the hand
 // they reorder, the others opening a gap where it will go. Used in defence (in attack the hand is a pile: ui/pile.js).
 //
-// From lootislife-rpg's hand (HandLayoutController, HandInsertController, HandDragController): every card has a place
+// How it moves: every card has a place
 // to be and closes on it by a share of the way each frame (a lerp, so every move is smooth and can change halfway);
 // the dragged card follows the finger with drag.js's physics (the lever, the turn, the 3D lean, the lift off its
 // shadow). The cards are in a layer over the whole battle screen, so they can fly into the slot; their places come
@@ -22,7 +22,7 @@ const TILT = 1.8;
 const DROP = .03;
 const LIFTED = 9;        // z-index of a card dragged or flying, over the hand (the hand's are 1…n, left to right)
 const BOTTOM = 14;       // px under the cards, to the bottom of the room
-const SPEED = 12;        // the hand closing on its places (per second, as in lootislife)
+const SPEED = 12;        // the hand closing on its places (per second)
 const FLY_MS = 460;      // a tapped card flying into the slot
 const SLIDE_MS = 420;    // the hand sliding down off the screen, or back up
 // How much higher a card of the hand is at the top of its lift, for its shadow (sun.js): less than a pack (drag.js

@@ -2,7 +2,8 @@
 // between its days `from` and `to` (day keys, both included, local time: `to` lasts until its midnight), once per
 // player (g.events[id] = the day it was taken), and only if its condition `need` (a name in NEEDS) holds.
 // Its texts are `event.<id>.title` and `event.<id>.text` in the locales. The gift is given by the pop-up's button.
-import { EVENTS, MAX_EXTRA, MAX_DUST } from './appsettings.js';
+import { EVENTS, MAX_EXTRA } from './appsettings.js';
+import { addDust } from './cards.js';
 
 /**
  * What the player must have done for an event to show: name -> (g, today) => boolean. An event without `need`
@@ -10,10 +11,10 @@ import { EVENTS, MAX_EXTRA, MAX_DUST } from './appsettings.js';
  */
 export const NEEDS = {};
 
-/** How each kind of gift is given: kind -> (g, n) => what was actually given. A new kind of gift is added here. */
+/** How each kind of gift is given: kind -> (g, n, event) => what was actually given. A new kind of gift is added here. */
 const GIVE = {
   packs: (g, n) => { const was = g.extra; g.extra = Math.min(MAX_EXTRA, g.extra + n); return g.extra - was; },
-  dust: (g, n) => { const was = g.dust; g.dust = Math.min(MAX_DUST, g.dust + n); return g.dust - was; },
+  dust: (g, n, e) => addDust(g, n, e.set), // of the collection `set`, else of the first
 };
 /** The kinds of gift, in the order they are shown. */
 export const GIFTS = Object.keys(GIVE);
@@ -36,6 +37,6 @@ export function claimEvent(g, e, today) {
   if (g.events?.[e.id]) return null;
   (g.events ??= {})[e.id] = today;
   const got = {};
-  for (const [k, n] of Object.entries(giftsOf(e))) got[k] = GIVE[k](g, n);
+  for (const [k, n] of Object.entries(giftsOf(e))) got[k] = GIVE[k](g, n, e);
   return got;
 }

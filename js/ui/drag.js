@@ -2,7 +2,7 @@
 // little behind, turns as if pulled from where it was taken, leans in 3D toward that point, rises off its shadow; let
 // go, it springs back home with a small bounce. A tap (no movement) is left to the element's own click.
 //
-// The motion is lootislife-rpg's hand (HandDragController): the card closes on the finger by a share of the way each
+// The motion: the card closes on the finger by a share of the way each
 // frame; the LEVER is how far from the centre it was taken (-1..1 on each axis, nothing under LEVER0); the turn is a
 // torque, movement × lever, up to MAX_TILT degrees, growing with the speed from MIN_SPEED. Here the shares are worked
 // out from the frame's length (1 - e^(-k·dt)), so a slow phone moves the same way. The pure part is tested in Node
@@ -13,7 +13,7 @@ import { ray, screen } from './sun.js';
 import { lean } from './card.js';
 
 export const TUNE = {
-  follow: 26,       // how fast it closes on the finger (per second; lootislife: 18, here quicker under the finger)
+  follow: 26,       // how fast it closes on the finger (per second; at 18 it fell too far behind)
   turn: 10,         // how fast the turn and the 3D lean reach their aim (per second)
   maxTilt: 12,      // the most it turns (degrees)
   minSpeed: 120,    // px/s below which it does not turn

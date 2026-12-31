@@ -21,7 +21,7 @@ Regole di prodotto: sezione "Eventi speciali" di `docs/decisioni.md`.
    - `until` (facoltativo): `'HH:MM'` ora locale; nell'**ultimo giorno** l'evento finisce a quell'ora. Senza `until`
      dura fino a mezzanotte. Un popup già aperto resta e il regalo si può prendere; dopo l'ora non ne compaiono di nuovi.
    - Premi: `packs: N` (bustine extra, fuori dal limite di 4, tetto `MAX_EXTRA`) e/o `dust: N` (polvere, tetto
-     `MAX_DUST`). Almeno uno dei due. Un premio a 0 o assente non viene dato né mostrato.
+     `MAX_DUST`; della prima collezione, o di quella in `set: N`). Almeno uno dei due. Un premio a 0 o assente non viene dato né mostrato.
    - `need` (facoltativo): nome di una condizione in `NEEDS` di `js/events.js`, `(g, today) => boolean`. Il popup appare
      appena è vera, entro i giorni dell'evento. Senza `need` vale per tutti. Oggi `NEEDS` è vuoto: una condizione
      nuova si aggiunge lì, con un test.

@@ -81,7 +81,6 @@ function route() {
   $('title').textContent = t(VIEWS[v]);
   document.body.classList.toggle('lock', v === 'pacchetti');
   $('openSet').hidden = v !== 'tracker';
-  $('alDust').hidden = v !== 'album';
   $('openRates').hidden = v !== 'pacchetti';
   if (v === 'pacchetti') {
     packsSeen();

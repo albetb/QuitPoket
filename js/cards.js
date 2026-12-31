@@ -54,6 +54,24 @@ export const copies = (g, id) => (id < VERSION ? g.coll : g.alt)?.[id] || 0;
 /** What a duplicate of this card is worth. */
 export const dustOf = c => RARITIES[c.rarity].dust * VERSIONS[c.ver || 0].dust;
 
+/* ---- dust, one balance for each collection ---- */
+// A duplicate gives dust of its own collection, that pays only for what is of that collection (its missing cards; one
+// day its catalysts). g.dust = {collection: balance}. A card says which it is of in `set`; without it, of the first.
+export const FIRST_SET = 1;
+export const setOf = c => c.set || FIRST_SET;
+export const dustIn = (g, set = FIRST_SET) => g.dust?.[set] || 0;
+/** Add n (negative: spend) to a collection's dust, up to MAX_DUST. Returns how much it changed. */
+export function addDust(g, n, set = FIRST_SET) {
+  const was = dustIn(g, set);
+  g.dust = { ...g.dust, [set]: Math.min(MAX_DUST, was + n) };
+  return g.dust[set] - was;
+}
+/** The dust of a saved game: before the collections had each its own it was one number, all from the first. */
+export function cleanDust(g) {
+  const old = g.dust && typeof g.dust === 'object' ? g.dust : { [FIRST_SET]: g.dust };
+  g.dust = Object.fromEntries(Object.entries(old).filter(([set, n]) => +set > 0 && Number.isFinite(n) && n > 0).map(([set, n]) => [set, Math.min(MAX_DUST, Math.floor(n))]));
+}
+
 /** Drop from g.alt (a backup's) what is not a count of a card in another version: with the catalogue, also the
  *  versions no card has. */
 export function cleanAlt(g, catalog = null) {
@@ -167,17 +185,17 @@ export function addToCollection(g, cards) {
     const had = copies(g, card.id);
     (card.ver ? g.alt ??= {} : g.coll)[card.id] = had + 1;
     const dust = had ? dustOf(card) : 0;
-    g.dust = Math.min(MAX_DUST, g.dust + dust);
+    if (dust) addDust(g, dust, setOf(card));
     return { card, isNew: !had, dust };
   });
 }
 
-/** Buy a missing card with dust. Returns false if not possible (never another version: those come only from packs). */
+/** Buy a missing card with the dust of its collection. Returns false if not possible (never another version: those come only from packs). */
 export function craft(g, card) {
   if (card.ver) return false;
   const cost = craftCost(card.rarity);
-  if (g.coll[card.id] || g.dust < cost) return false;
-  g.dust -= cost;
+  if (g.coll[card.id] || dustIn(g, setOf(card)) < cost) return false;
+  addDust(g, -cost, setOf(card));
   g.coll[card.id] = 1;
   return true;
 }

@@ -32,7 +32,7 @@ Regole pratiche:
 ## Ordine consigliato
 
 1. **Bug** (sezione 1): sono indipendenti tra loro.
-2. **Il pacchetto dell'azzeramento**, tutto nella stessa versione, perché l'azzeramento si fa una volta sola: R1, R2, R3, R4, R5, R6, N1 e N2.
+2. **Il pacchetto dell'azzeramento**, tutto nella stessa versione, perché l'azzeramento si fa una volta sola: R1, R2, R4, R5, R6, R11, N1 e N2.
 3. Giornata fino alle 4 (R9), premi della domenica (R7, R8) e bustine (I1).
 4. Grafica e animazioni (sezioni 2, 3 e 4), una alla volta con approvazione.
 5. Studi (sezione 7). I catalizzatori (N3) arrivano **dopo** aver provato il mazzo a 20 punti.
@@ -179,7 +179,7 @@ Evidenziare oggi con lo stesso effetto vetro usato in battaglia sulle statistich
 - 👁 Se non si distingue bene dal rosso sotto, provare un bordo o qualcosa di simile e farlo vedere.
 - Dove: `#ring` in `index.html` e `js/ui/tracker.js`.
 
-### ✅ I7. (fatto e confermato il 30/12) [S] Polvere in una pill viola in alto a destra (28/12 08:16)
+### ✅ I7. (fatto il 30/12, **annullato il 31/12**: la polvere è tornata nel riquadro) [S] Polvere in una pill viola in alto a destra (28/12 08:16)
 Nella **Collezione** spostare il numero della polvere in alto a destra, dove nel Tracker c'è il pulsante delle impostazioni, dentro una pill viola (`--dust`). Va tolto dal riquadro dei progressi (`#alDust`). Il numero al limite deve restare riconoscibile.
 
 ### ✅ I8. (fatto il 30/12) [S] Popup della domenica
@@ -223,31 +223,43 @@ Misurare l'apertura del dettaglio (`buildTrack()` in `js/ui/album.js`) e allegge
 
 ## 5. Regole ed economia
 
-### R3. [H] Limite di polvere a 8.000
-`MAX_DUST` da 99.999 a 8.000. Oltre il limite la polvere si perde, come oggi.
+### ❌ R3. (annullato il 31/12) Limite di polvere a 8.000
+Resta 99.999, per ogni collezione. Vedi R10.
 
-### R1. [S] Nuove probabilità della 5ª carta (26/12 12:16)
-- 39% Non comune, 50% Rara, 10% Epica, 1% Leggendaria (corretto il 31/12: prima Non comune e Rara erano al contrario). Oggi la quinta è sempre almeno Rara.
-- Le prime quattro posizioni non cambiano. Alla 4ª e alla 5ª si aggiungono le alternative (N1) e la segreta (N2); quello che si aggiunge si toglie alla Non comune.
-- **Tabella completa:**
+### R10. Polvere divisa per collezione (deciso il 31/12)
+- ✅ **Fatto il 31/12:** ogni collezione (espansione) ha la sua polvere. I doppioni danno polvere della loro collezione, che vale solo lì. La polvere di prima è passata alla prima collezione.
+- ✅ **Fatto il 31/12:** il numero è tornato nel riquadro della Collezione, al posto della pill in alto (I7), così si capisce che vale solo per quella.
+- **Con i catalizzatori (N3):** ogni espansione ha i suoi, che si comprano solo con la sua polvere.
+- **Con la seconda collezione:**
+  - un riquadro per collezione, con il suo conto e la sua polvere; premendolo la collezione si chiude o si riapre. Il tocco sulla polvere deve continuare ad aprire la spiegazione;
+  - le sue carte devono avere il campo `set` (oggi non c'è: senza, una carta è della prima collezione);
+  - il riepilogo delle bustine oggi somma tutta la polvere: se una bustina può avere carte di collezioni diverse, va divisa.
 
-| | Carte 1-3 | Carta 4 | Carta 5 |
-|---|---|---|---|
-| Comune | 100% | | |
-| Non comune | | 93,57% | 36,7% |
-| Rara | | 5% | 50% |
-| Epica | | 1% | 10% |
-| Epica alternativa | | 0,2% | 2% |
-| Leggendaria | | 0,2% | 1% |
-| Leggendaria alternativa | | 0,02% | 0,2% |
-| Segreta | | 0,01% | 0,1% |
+### R1. [S] Nuove probabilità della 4ª e della 5ª carta (26/12 12:16, riviste il 31/12)
+Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionabili online. Lì una bustina su 4 ha una bella carta, e anche la 4ª può sorprendere.
+- **Tabella completa** (sostituisce quella con Rara al 50%):
 
-- Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`), ma va adattata alle nuove voci.
+| | Carte 1-3 | Carta 4 | Carta 5 | In media, 1 ogni |
+|---|---|---|---|---|
+| Comune | 100% | | | |
+| Non comune | | 85,585% | 42,34% | meno di 1 bustina |
+| Rara | | 10% | 40% | 2 bustine |
+| Epica | | 2,5% | 10% | 8 |
+| Epica neon | | 1,25% | 5% | 16 |
+| Leggendaria | | 0,375% | 1,5% | 53 |
+| Leggendaria neon | | 0,25% | 1% | 80 |
+| Segreta | | 0,04% | 0,16% | 500 |
+
+- **La 4ª carta ha un quarto delle probabilità della 5ª**, per ogni rarità dalla Rara in su. Il resto è Non comune, in tutte e due le posizioni (oggi il resto della 5ª è Rara).
+- Un'Epica o di meglio, in qualsiasi versione, esce nel 21% delle bustine (oggi 14%); una Leggendaria di qualsiasi tipo ogni 30 (oggi ogni 65, senza contare le garanzie).
+- Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`): controllare che mostri bene i decimali. Aggiornare i test e `docs/decisioni.md`, "Carte e rarità".
 
 ### R2. [S] Prezzi in polvere (26/12 12:16)
-- Epica: da 10 a **16 doppioni**, cioè 1.000. Leggendaria: da 5 a **8 doppioni**, cioè 2.000. (era 1024 e 2048 ma ho deciso di arrotondare 30/12)
+- Epica: da 640 a **1.000**. Leggendaria: da 1.280 a **2.000**. (Erano 1.024 e 2.048, cioè 16 e 8 doppioni: arrotondati il 30/12.)
 - Comune, Non comune e Rara restano a 10 doppioni (10 / 40 / 160).
-- Dove: `CRAFT_DUPES` e `LEGEND_CRAFT_DUPES`; serve una costante a parte per le Epiche. Aggiornare `docs/decisioni.md`, "Polvere".
+- **Confermati il 31/12** con le nuove probabilità di R1. Scartati 1.500 e 3.000, più vicini a quel gioco: la polvere servirà anche per altro, come i catalizzatori (N3).
+- **Niente polvere fissa a ogni bustina:** continua ad arrivare solo dai doppioni.
+- Dove: `CRAFT_DUPES` e `LEGEND_CRAFT_DUPES`, da cui oggi `craftCost()` calcola i prezzi: 1.000 e 2.000 non sono multipli esatti dei doppioni, quindi conviene scrivere i prezzi direttamente, uno per rarità. Aggiornare `docs/decisioni.md`, "Polvere".
 
 ### R7. [S] Premi della domenica più bassi (26/12 14:02)
 
@@ -311,9 +323,26 @@ Le sigarette fumate tra mezzanotte e le 4 contano per il giorno prima.
 - Al passaggio, le sigarette già registrate tra mezzanotte e le 4 cambiano giorno: non deve partire nessun addebito o rimborso sul timer.
 - Controllare i testi che dicono "mezzanotte".
 
+### R11. [O] Statistiche e rarità più vicine alla scienza (31/12)
+**Proposta completa in [proposta-statistiche.md](proposta-statistiche.md)**: regola, carte che cambiano, fonti.
+- **Deciso:** 8 Leggendarie, le più forti nel set: Cadmio, Arsenico, Nicotina, Acrilonitrile, Formaldeide, Monossido di carbonio, Cromo, Acroleina. Benzene e 1,3-Butadiene diventano Epiche. Le probabilità di R1 restano uguali.
+- **Deciso:** le statistiche seguono le fonti; quando un valore è messo a mano, la scheda "i" mostra comunque la classificazione ufficiale, il motivo e la fonte.
+- **Da confermare:** le quote delle altre rarità (32 / 31 / 25 / 15 / 8) e le fonti mancanti.
+- **Ordine:** ricontrollare i valori sulle fonti, poi foglio e rarità, poi i mazzi degli avversari (R6), poi l'azzeramento (R5). Tutto nella stessa versione.
+- Dove: `data/sostanze.tsv`, `tools/build-cards.mjs`, `js/ui/cardinfo.js`, README e `docs/decisioni.md`.
+
 ### Effetto sui tempi dell'album
-**Da rifare:** calcolata prima di portare le Rare della 5ª carta al 50% (31/12).
-Simulazione con R1, R2, R3, R4 e N1, spendendo la polvere solo in carte: per 111 carte servono circa **320 bustine** (oggi circa 240), per un set da 60 circa 165. A 3 al giorno sono circa 3 mesi e mezzo e 2 mesi. La prima Leggendaria arriva in media alla 9ª bustina.
+Simulazione rifatta il 31/12 con R1, R2 e R4. Bustine per finire l'album (valori mediani, tenendo da parte la polvere finché basta per tutte le carte mancanti):
+
+| | Polvere solo in carte | Comprando anche tutti i catalizzatori (2.500) |
+|---|---|---|
+| 111 carte | **circa 270** (3 mesi a 3 al giorno) | **circa 300** (3 mesi e mezzo) |
+| 60 carte | circa 140 (un mese e mezzo) | circa 180 (2 mesi) |
+
+- Oggi sono circa 240 per 111 carte. Per il set da 60 le quote di rarità sono ipotizzate: 16 / 16 / 15 / 10 / 3.
+- Con le rarità di R11 (8 Leggendarie) diventano circa 305 e 345 per 111 carte.
+- La prima Leggendaria arriva in media alla 9ª bustina.
+- A fine album (111 carte) si hanno in media 14 carte neon diverse su 25, e il 41% dei giocatori ha la segreta.
 
 ---
 
@@ -327,7 +356,7 @@ Nel menu dei filtri mostrare, accanto a ogni voce, quante carte la rispettano. D
 
 ### ✅ N1. (fatto il 31/12 con lo stile Neon e le probabilità di oggi alla 5ª carta, stile confermato) [O] Carte alternative (26/12 12:16)
 Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, aspetto diverso.
-- **Probabilità:** quella delle carte normali non cambia, le alternative si aggiungono. Alla 5ª carta: Epica alternativa 2%, Leggendaria alternativa 0,2% (1/5 delle normali). Alla 4ª: un decimo della 5ª, cioè 0,2% e 0,02%. Tabella completa in R1.
+- **Probabilità (da cambiare, deciso il 31/12):** Epica neon 5% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª (1,25% e 0,25%). Nell'app ci sono ancora 2% e 0,2%, e un decimo alla 4ª. Non vale più la regola "un quinto delle normali". Tabella completa in R1.
 - **Possono uscire anche nelle prime 5 bustine** di un nuovo giocatore.
 - **Non si comprano** con la polvere: escono solo dalle bustine. (L'appunto diceva "costa il doppio": superato.)
 - **Doppioni** contati a parte; danno il **doppio** della polvere (Epica 128, Leggendaria 512).
@@ -345,7 +374,7 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - Stesse statistiche della normale, stesse regole delle alternative per mazzo e contatori.
 - Nessun indizio nell'album finché non si trova.
 - **Simbolo della rarità (deciso il 31/12):** **tre simboli delle Leggendarie** vicini, nella tabella delle probabilità (con la percentuale) e ovunque appaia la rarità.
-- **Probabilità:** 0,1% alla 5ª carta e 0,01% alla 4ª. In tutto circa 1 bustina su 900: la trova circa il 36% dei giocatori entro 400 bustine.
+- **Probabilità (da cambiare, deciso il 31/12):** 0,16% alla 5ª carta e 0,04% alla 4ª, cioè 1 bustina su 500, come la carta più rara di un noto gioco di carte collezionabili online. La trova circa il 55% dei giocatori entro 400 bustine. Nell'app ci sono ancora 0,1% e 0,01% (1 su 900). Tabella completa in R1.
 - **Set 1 (confermata):** (R)-nicotina, la forma speculare della nicotina, rara anche in natura. Sigla 80R, disegno della nicotina girato.
 - **Disegno della 80R (deciso il 31/12):** si vede solo la molecola R, al centro, con legami normali: niente immagine riflessa e niente legame a cuneo.
 - **Testi:** nome, descrizione e curiosità della 80R nelle tre lingue. Nel tabacco la nicotina è quasi tutta nella forma S.
@@ -354,9 +383,9 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - **Proposta per i set futuri:** ogni segreta nasconde una curiosità scientifica vera.
 
 ### N3. (🔎 studio fatto il 31/12, non ancora nell'app: aspetta R6) [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
-**Proposta pronta in [catalizzatori.md](catalizzatori.md)**: 12 effetti con testi, prezzi e percentuali rifatte con i 20 punti, e le 5 decisioni prese. Le percentuali qui sotto sono quelle vecchie.
+**Proposta pronta in [catalizzatori.md](catalizzatori.md)**: 16 catalizzatori, cioè 10 effetti e 6 regole che valgono per tutti e due, con testi, prezzi e prove. **Deciso il 31/12: niente effetti basati sulla rarità**, solo sulla statistica chiave o su tutte le carte, e più regole simmetriche. Almeno 15 per questo set, nessun limite di regole per mazzo, Assuefazione conta tutta la partita. Le percentuali qui sotto sono quelle vecchie.
 
-**Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. Schermate proposte: `anteprime/N3-catalizzatori.png`. **Si iniziano dopo aver provato il mazzo a 20 punti (R6).**
+**Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. **Ogni espansione ha i suoi, che si comprano solo con la sua polvere** (deciso il 31/12). Schermate proposte: `anteprime/N3-catalizzatori.png`. **Si iniziano dopo aver provato il mazzo a 20 punti (R6).**
 
 **Deciso**
 - I 3 slot sono aperti da subito: il limite è non avere ancora comprato gli effetti.
@@ -459,4 +488,4 @@ Tutto il resto è deciso. Queste si scelgono guardando le prove:
 2. ✅ Effetto particolare della carta segreta (N2): Specchio, con la sola molecola R.
 3. Punti esatti dei boss, partendo da 24, con le simulazioni (R6).
 4. Se tenere il mazzo a 20 punti, dopo averlo provato tutti (R6).
-5. ✅ Quali catalizzatori fare (N3): i 12 di [catalizzatori.md](catalizzatori.md), scelti per ogni mazzo. I valori si ricontrollano dopo R6.
+5. Quali catalizzatori fare (N3): i 16 di [catalizzatori.md](catalizzatori.md), scelti per ogni mazzo. I valori si ricontrollano dopo R6.

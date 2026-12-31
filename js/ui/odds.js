@@ -39,7 +39,7 @@ export function init() {
     $('ratesDlg').scrollTop = 0; // on a low screen the button's focus takes it to the end
   });
   $('ratesOk').addEventListener('click', () => $('ratesDlg').close());
-  // The dust's pill in the banner (collection): a tap says what it is for.
+  // The dust, in the collection's box: a tap says what it is for.
   $('alDust').addEventListener('click', () => {
     $('dustBody').innerHTML = dustHTML();
     $('dustDlg').showModal();

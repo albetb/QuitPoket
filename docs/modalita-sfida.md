@@ -32,11 +32,11 @@ Codice: `js/hand.js` (regole, puro), `js/battle.js` (i pezzi comuni, puri: `rng`
 
 ## Obiettivo
 
-Una partita in stile "Top Trumps" (in Italia "Top Quartetto") contro il computer o tra due amici vicini, ciascuno con il proprio telefono e il proprio mazzo.
+Una partita a confronto di statistiche contro il computer o tra due amici vicini, ciascuno con il proprio telefono e il proprio mazzo.
 
 ### Le regole in breve
 
-Partono da Top Quartetto (si confronta una statistica, il valore più alto prende le carte), con una mano di 3 carte
+Si confronta una statistica e il valore più alto prende le carte, con una mano di 3 carte
 (dettagli in [variante-mano.md](variante-mano.md#regole)):
 
 - A inizio partita i mazzi si mescolano e ognuno pesca 3 carte; dopo ogni turno ognuno ripesca fino a 3.
@@ -264,7 +264,7 @@ Ogni telefono è in uno di due ruoli: **attacco** o **difesa**. Le forme si vedo
 ### Attacco
 
 - Si sceglie dalla **pila**, come contro il computer: un tocco su una statistica sceglie carta e statistica. Le statistiche a 0 sono spente; le due carte tutte a zero (Cumarina, Glicole dietilenico) mostrano **solo Cancro**, con valore 0.
-- La carta vola nello slot e sotto compare la barra della statistica, stile "Persona 5" con la grafica dell'app (parallelogramma inclinato, icona, nome e valore). Il messaggio dice cosa dire ad alta voce: «forma, statistica» (per esempio "triangolo, cancerogeno").
+- La carta vola nello slot e sotto compare la barra della statistica con la grafica dell'app (parallelogramma inclinato, icona, nome e valore). Il messaggio dice cosa dire ad alta voce: «forma, statistica» (per esempio "triangolo, cancerogeno").
 - Sotto, le 3 carte coperte dell'altro, con le loro forme: quando l'altro dice la forma della carta con cui difende, la si tocca, e il turno si risolve subito. Fino a quel momento si può toccare la propria carta nello slot per riprenderla: torna la pila e si sceglie un'altra carta o statistica. Se si tocca la forma sbagliata, si usa "Rifai il turno".
 
 ### Difesa

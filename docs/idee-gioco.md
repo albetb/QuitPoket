@@ -73,9 +73,9 @@ I numeri delle simulazioni sono indicativi: giocava il computer, con le regole d
 
 Il limite di 20 punti è in `da-fare.md` (R6). Qui le idee collegate:
 
-- **[Proposta]** Sfide speciali con un limite diverso, per esempio un boss da battere con soli 12 punti: lì le Comuni diventano protagoniste. L'idea viene dal formato Genesys di Yu-Gi-Oh!, dove chi organizza sceglie il tetto.
-- Se il costo per rarità non bastasse, il passo successivo è un costo per singola carta, come in Gwent: più preciso, ma è un numero in più da imparare e da mantenere.
-- **[Aperto]** Sentire su Reddit (r/gamedesign, r/gwent) se le carte economiche sono una scelta interessante o solo un riempitivo.
+- **[Proposta]** Sfide speciali con un limite diverso, per esempio un boss da battere con soli 12 punti: lì le Comuni diventano protagoniste. L'idea viene da un noto gioco di carte, dove chi organizza sceglie il tetto.
+- Se il costo per rarità non bastasse, il passo successivo è un costo per singola carta, come fanno altri giochi di carte: più preciso, ma è un numero in più da imparare e da mantenere.
+- **[Aperto]** Sentire su Reddit (r/gamedesign) se le carte economiche sono una scelta interessante o solo un riempitivo.
 
 ## 4. Supporter
 

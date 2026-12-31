@@ -97,7 +97,7 @@ dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:s
 .popin p b{color:var(--ink)}
 .popin>.btn{margin-top:8px}
 .popin .row{margin-top:8px}
-/* as tall as a round button, so what is in it (also the dust alone) has the same centre in every tab */
+/* as tall as a round button, also when there is none (Collezione, Sfida) */
 .topbtns{display:flex;gap:8px;align-items:center;min-height:46px}
 /* The info button of the packs tab fades out while a pack is opened (js/ui/packs.js) and back in afterwards. */
 #openRates{transition:opacity .35s ease,transform .35s cubic-bezier(.3,.7,.3,1),visibility 0s}

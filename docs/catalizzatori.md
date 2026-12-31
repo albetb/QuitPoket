@@ -1,17 +1,22 @@
 # Catalizzatori: studio e proposta (N3)
 
+**Rivisto il 31/12/2026: 16 catalizzatori.** Niente effetti basati sulla rarità, e più **regole che valgono per tutti e due**. Dove è scritto, i numeri sono ancora del primo set.
+
 Studio del 31/12/2026. **Nell'app non c'è ancora niente**: si inizia dopo aver provato il mazzo a 20 punti (R6 in [da-fare.md](da-fare.md)).
 Schermate proposte: `anteprime/N3-catalizzatori.png`.
 
-**In breve:** 12 effetti, ognuno porta le vittorie dal 50% al 55-58%. Tra giocatori che ragionano nessuna terna supera il 73%. Tre effetti qualsiasi, però, vincono circa il 69% contro chi non ne ha: per questo servono le decisioni 4 e 5.
+**In breve:** 16 catalizzatori: 10 **effetti** (solo per te, da soli portano le vittorie dal 50% al 54-60%) e 6 **regole** (valgono per tutti e due: non danno vittorie da sole, premiano chi ci costruisce il mazzo).
 
 ## Deciso il 31/12
 
 1. **Uno 0 resta 0.** Un effetto non alza mai una statistica a 0. Senza questa regola molti effetti arrivano al 63-80%, perché quasi tutti hanno 0 in Cuore, Riproduzione e Dipendenza. In più tra due telefoni non cambia quali statistiche si possono giocare.
-2. **I 12 effetti e i prezzi qui sotto.** Due riserve già provate: Miscela e Raddoppio.
+2. **Niente effetti basati sulla rarità** (né "le tue Comuni", né "le Leggendarie avversarie"): solo sulla statistica chiave della carta (la più alta) o su tutte le carte. Chi ha già 5 non sale oltre.
 3. **Ogni mazzo ha i suoi catalizzatori**, salvati con il mazzo: ogni mazzo può avere una strategia diversa.
 4. **Contro il computer** anche gli avversari hanno effetti dalla metà in poi: 1, poi 2, i boss 3. Altrimenti chi ne usa tre trova le battaglie troppo facili.
-5. **Tra due telefoni, se uno dei due non ha effetti si gioca senza per tutti e due.** Altrimenti chi non ne ha perde circa 7 volte su 10. Se li hanno tutti e due, ognuno vede quelli dell'altro prima di iniziare.
+5. **Almeno 15 catalizzatori** in questo set.
+6. **Nessun limite di regole per mazzo:** tutti e tre i posti possono essere regole. Una regola scelta da tutti e due vale una volta sola.
+7. **Assuefazione conta tutta la partita**, non i turni di fila: ognuno conta i propri attacchi.
+8. **Tra due telefoni, se uno dei due non ha effetti si gioca senza per tutti e due.** Altrimenti chi non ne ha perde circa 7 volte su 10. Se li hanno tutti e due, ognuno vede quelli dell'altro prima di iniziare.
 
 ## Le schermate
 
@@ -19,47 +24,107 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 - **Nell'editor del mazzo**, sotto il nome, ci sono i tre posti con simbolo e nome. Toccandone uno si apre la lista.
 - **La lista** parla di quel mazzo ("Nel mazzo Polmoni: 2 di 3"): "Togli" se è nel mazzo, "Usa" se è già comprato, il prezzo se manca.
 - **Un catalizzatore si compra una volta** e si può usare in più mazzi insieme.
+- **Ogni espansione ha i suoi catalizzatori**, che si comprano solo con la polvere di quell'espansione (`dustIn`, `addDust` in `js/cards.js`). In questa lista il numero in alto è la polvere della prima collezione.
 - "Annulla" nell'editor annulla anche il cambio dei catalizzatori, ma non gli acquisti.
 - Con tre già scelti, "Usa" resta spento finché non se ne toglie uno.
 
-## I 12 effetti
+## Le 6 regole (valgono per tutti e due)
+
+| Nome (it / en / es) | Testo nell'app | Prezzo | Da capire |
+|---|---|---|---|
+| **Emivita** / Half-life / Semivida | Per tutti: la partita dura 12 turni. | 100 | facile |
+| **Equilibrio** / Equilibrium / Equilibrio | Per tutti: le parità le vince chi difende. | 150 | facile |
+| **Respiro** / Breath / Respiro | Per tutti: si attacca un turno a testa. | 150 | facile |
+| **Saturazione** / Saturation / Saturación | Per tutti: il Cancro vale al massimo 4. | 150 | facile |
+| **Assuefazione** / Tolerance / Tolerancia | Per tutti: non si attacca con la stessa statistica più di 2 volte. | 200 | media |
+| **Ormesi** / Hormesis / Hormesis | Per tutti: un 1 batte un 5. | 200 | media |
+
+**Servono, se valgono anche per l'altro?** Sì, ma in modo diverso dagli effetti. Tra due mazzi uguali si resta al 50%. Il vantaggio nasce dal mazzo: tu la conosci e ci costruisci sopra, l'altro la subisce.
+
+Quanto vincono 16 mazzi normali contro mazzi che insistono su una cosa sola (giocatori che ragionano, errore ±3):
+
+| Contro un mazzo | Senza regole | Equilibrio | Respiro | Assuefazione | Ormesi |
+|---|---|---|---|---|---|
+| tutto Dipendenza | 60% | 61% | 61% | 60% | 52% |
+| tutto Cancro | 65% | 69% | **76%** | 70% | 70% |
+| tutto Polmoni | 52% | 45% | 57% | 51% | 39% |
+| tutto Cuore e Riproduzione | 81% | 78% | **55%** | **61%** | **54%** |
+| pieno di 5 | 44% | 44% | **51%** | 47% | 50% |
+| con i totali più alti | 41% | 43% | 43% | 43% | 36% |
+
+- **Aprono mazzi nuovi** (l'effetto più forte): un mazzo tutto Cuore e Riproduzione oggi vince il 19%; con Respiro, Assuefazione o Ormesi arriva al 39-46%.
+- **Sono un rimedio, ma piccolo:** contro il mazzo pieno di 5, il più forte tra quelli "antipatici" insieme ai totali alti, Respiro porta dal 44% al 51%. Contro il mazzo tutto Cancro si guadagna fino a 11 punti.
+- **Il mazzo tutto Dipendenza non è un problema** tra chi ragiona. Lo è per chi gioca di fretta: contro il giocatore veloce i mazzi normali vincono solo il 42%, e con Assuefazione il 65%.
+- **Assuefazione è quella che premia di più chi si prepara** (giocatore veloce): il miglior mazzo di sempre scende dal 65% al 53%, uno fatto apposta arriva al 69%.
+- **Equilibrio** toglie i pareggi e quindi i piatti: serve soprattutto contro chi usa Residuo o Apnea. Se li hai tu, non metterla.
+- **Saturazione** quasi annulla Ormesi sul Cancro (i 5 diventano 4). Tra chi ragiona da sola sposta poco: conta nelle combinazioni, per esempio con Dose soglia.
+- **Emivita** toglie del tutto Bioaccumulo (che parte dal turno 16) e rende più importante Combustione.
+- **Insieme:** provate tutte le coppie, tutte le terne di regole e anche tutte e sei: la partita resta normale (durata, pareggi, statistiche giocate).
+
+**Regole provate e lasciate fuori** (spostano poco, o aiutano i mazzi già forti): 4 carte in mano; 2 carte in mano; partita da 30 turni; niente Cancro nei primi 6 turni; Polmoni +1 per tutti; ogni 4 turni vince il più basso (difficile da seguire).
+
+## I 10 effetti (solo per te)
 
 Vittorie: un solo effetto contro nessun effetto, con due giocatori che ragionano (errore ±0,8). Senza effetti: 50,0%.
 
 | Nome (it / en / es) | Testo nell'app | Vittorie | Prezzo | Da capire |
 |---|---|---|---|---|
-| **Inalazione** / Inhalation / Inhalación | Le tue carte hanno +1 in Polmoni. | 56,4% | 50 | facile |
+| **Inalazione** / Inhalation / Inhalación | Le tue carte Polmoni difendono con +1. | 54,1% | 50 | facile |
 | **Combustione** / Combustion / Combustión | Le tue carte hanno +1 nei primi 8 turni. | 56,9% | 100 | facile |
-| **Bioaccumulo** / Bioaccumulation / Bioacumulación | Le tue carte hanno +1 dal turno 17. | 55,0% | 100 | facile |
-| **Antidoto** / Antidote / Antídoto | Le Leggendarie avversarie hanno -1. | 56,5% | 150 | facile |
-| **Filtro** / Filter / Filtro | In difesa, il Cancro di chi ti attacca vale 1 in meno. | 58,2% | 200 | facile |
-| **Dose soglia** / Threshold dose / Dosis umbral | Il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 56,1% | 200 | facile |
-| **Equilibrio** / Equilibrium / Equilibrio | In difesa vinci le parità di Cancro. | 56,0% | 200 | facile |
-| **Inerzia** / Inertia / Inercia | Dopo il primo pareggio attacchi tu. | 54,5% | 200 | media |
-| **Reazione a catena** / Chain reaction / Reacción en cadena | Dopo un turno vinto, la tua prossima carta ha +1. | 58,0% | 250 | media |
-| **Apnea** / Apnea / Apnea | Con Cancro e Polmoni, un punto in meno è un pareggio. | 57,3% | 300 | media |
+| **Bioaccumulo** / Bioaccumulation / Bioacumulación | Le tue carte hanno +1 dal turno 16. | 56,1% | 100 | facile |
+| **Filtro** / Filter / Filtro | In difesa, il Cancro di chi ti attacca vale 1 in meno. | 58,2% | 150 | facile |
+| **Dose soglia** / Threshold dose / Dosis umbral | Il tuo Cancro e i tuoi Polmoni a 1 o 2 valgono 3. | 56,1% | 150 | facile |
+| **Reazione a catena** / Chain reaction / Reacción en cadena | Dopo un turno vinto, la tua prossima carta ha +1. | 58,0% | 200 | media |
+| **Apnea** / Apnea / Apnea | Con Polmoni, un punto in meno è un pareggio. | 53,5% | 150 | media |
+| **Latenza** / Latency / Latencia | Con Cancro, un punto in meno è un pareggio. | 54,1% | 150 | media |
+| **Miscela** / Blend / Mezcla | Se attacchi con una statistica diversa dall'ultima volta, +1. | 59,7% | 200 | media |
 | **Residuo** / Residue / Residuo | Il primo piatto che perdi ti ridà la tua carta. | 57,7% | 300 | media |
-| **Reagente** / Reagent / Reactivo | Se perdi una Comune o Non comune, la tua prossima carta ha +2. | 56,7% | 450 | difficile |
 
-Totale: **2.500** polvere. Il primo quasi regalato, i più complicati costano di più. Il prezzo segue la difficoltà, non la forza: sono tutti forti uguali.
+Totale con le 6 regole: **2.500** polvere (1.550 gli effetti, 950 le regole). Il primo quasi regalato, i più complicati costano di più. Il prezzo segue la difficoltà, non la forza.
 
 **Valori esatti**
 - "+1" vale per tutte le statistiche sopra 0, in attacco e in difesa. Mai oltre 5, mai sotto 0.
 - Ordine: prima Dose soglia, poi i più, poi i meno dell'avversario, infine il limite 0-5.
-- Bioaccumulo vale anche nello spareggio.
-- Antidoto toglie 1 a tutte le statistiche delle Leggendarie giocate dall'altro.
+- Bioaccumulo vale negli ultimi 5 turni (dal 16 al 20) e nello spareggio. Nella tabella delle terne partiva ancora dal 17; rifatte con il 16 le 120 di soli effetti, la più forte (Inalazione + Bioaccumulo + Residuo) vince il 75,8%.
+- Carta Polmoni: quella che ha in Polmoni il suo valore più alto (anche a pari merito). Il +1 vale su ogni statistica sopra 0.
+- Assuefazione: ognuno conta i propri attacchi. Se nessuna carta in mano ha una statistica permessa, per quel turno la regola non vale.
+- Ormesi: solo 1 contro 5, con i valori già cambiati dagli effetti.
+- Respiro: dopo ogni turno attacca l'altro, anche se hai vinto.
 - Residuo: torna in fondo al mazzo la tua carta del primo pareggio di quel piatto. Una volta per partita.
-- Reazione a catena e Reagente valgono solo per il turno dopo.
-- Equilibrio fa vincere anche i pareggi creati da Apnea.
-- Inerzia: se l'hanno tutti e due, si annulla.
+- Reazione a catena vale solo per il turno dopo.
+- Equilibrio fa vincere a chi difende anche i pareggi creati da Apnea e Latenza.
+- Saturazione si applica per ultima, dopo tutti i +1.
+- Emivita: dopo 12 turni vince chi ha più carte; a pari carte decide il turno vinto dopo, come oggi.
+- Miscela: conta la tua ultima statistica in attacco; al primo attacco non dà niente.
 
-**Il set non è simmetrico:** Inalazione solo Polmoni, Filtro ed Equilibrio solo Cancro, Apnea e Dose soglia entrambi. Nessuno usa famiglie o forma della carta. Il tipo della carta alla fine non è servito.
+**Il set non è bilanciato tra le statistiche:** Inalazione solo Polmoni, Filtro solo Cancro, Apnea solo Polmoni, Latenza solo Cancro, Dose soglia entrambi. Nessuno usa rarità, famiglie o forma della carta.
 
-**In riserva:** Miscela / Blend / Mezcla, "Se attacchi con una statistica diversa dall'ultima volta, +1" (59,7%): bella ma bisogna ricordarsi l'ultima. Raddoppio / Doubling / Duplicación, "Il tuo Cancro a 1 o 2 vale il doppio" (55,1%): è l'effetto mai provato della lista, funziona ma somiglia troppo a Dose soglia.
+**Divisi:** la vecchia Apnea è diventata Apnea (Polmoni) e Latenza (Cancro). Dose soglia resta unita: i soli Polmoni non danno niente (50,8%).
+
+**Tolti:** Antidoto (Leggendarie) e Reagente (Comuni e Non comuni), perché basati sulla rarità; il vecchio Equilibrio, che lascia il nome alla regola; Inerzia, che con Respiro non ha senso.
+
+**In riserva:** Inerzia, "Dopo il primo pareggio attacchi tu" (54,5%). Vecchio Equilibrio, "In difesa vinci le parità di Cancro" (56,0%). "Dopo un turno perso, la tua prossima carta ha +1" (54,9%): non insieme a Reazione a catena, o il +1 ci sarebbe quasi sempre. "Le carte non Cancro difendono con +1" (55,4%). Raddoppio / Doubling / Duplicación, "Il tuo Cancro a 1 o 2 vale il doppio" (55,1%): è l'effetto mai provato della lista, funziona ma somiglia troppo a Dose soglia.
 
 ## Combinazioni
 
-Provate tutte le 220 terne con giocatori che ragionano. In media vincono il **69%** contro nessun effetto, le più deboli poco più del 60%. È quello che ci si aspetta sommando tre effetti da 56-57%. Le più forti e le più tipiche, rifatte con più partite (errore ±1):
+**Tabelle del primo set**, prima di togliere Antidoto, Reagente, Inerzia e il vecchio Equilibrio: servono come ordine di grandezza.
+
+**Set nuovo**: tutte le 560 terne, regole comprese, contro nessun effetto (giocatore veloce, errore ±2). In media 60%; 38 oltre il 70%, 2 appena oltre il 75%, nessuna oltre l'80%. **Non ancora rifatte con giocatori che ragionano.**
+
+| Terna | Vittorie | Sommando i tre |
+|---|---|---|
+| Apnea + Filtro + Residuo | 75,3% | 77,0% |
+| Miscela + Residuo + Respiro | 74,4% | 69,9% |
+| Dose soglia + Reazione a catena + Miscela | 73,4% | 65,2% |
+| Combustione + Miscela + Respiro | 67,1% | 62,0% |
+| Dose soglia + Miscela + Saturazione | 65,9% | 60,4% |
+| Miscela + Respiro + Assuefazione | 61,9% | 56,7% |
+
+- **Le regole creano combinazioni vere:** quelle in cui la terna vale più dei tre pezzi sommati. Miscela con Assuefazione è la più naturale: cambiare statistica conviene a te e diventa un obbligo per tutti.
+- **Terne che si pestano i piedi** (sotto il 50%): Filtro + Assuefazione + Ormesi, Latenza + Equilibrio + Respiro.
+- **Residuo è in quasi tutte le prime venti:** resta il primo da correggere (sotto, "Correttivi").
+- Nella tabella qui sotto i nomi Apnea, Inalazione ed Equilibrio sono quelli di prima.
+
 
 | Terna | Contro nessun effetto | Contro altre terne |
 |---|---|---|
@@ -90,8 +155,9 @@ Provate tutte le 220 terne con giocatori che ragionano. In media vincono il **69
 I giocatori continuano a dire solo forma e statistica: **i conti li fanno i telefoni**, uguali, dalle stesse mosse. A voce non c'è niente da calcolare. Lo schermo deve però mostrare il valore già cambiato (per esempio 3+1).
 
 Cosa va cambiato rispetto a oggi:
+- **Regole:** quelle dei due mazzi vanno mostrate prima di iniziare e restare visibili durante la partita, perché cambiano cosa può fare anche l'altro.
 - **QR:** porta anche i 3 effetti (3 byte, circa 5 caratteri in più). `PROTO` va alzato, anche ogni volta che si cambia il valore di un effetto, se no i due telefoni farebbero conti diversi.
-- **Codice di controllo** (`stateHash`): deve comprendere gli effetti e la loro memoria (bonus in attesa, Residuo e Inerzia già usati).
+- **Codice di controllo** (`stateHash`): deve comprendere gli effetti e la loro memoria (bonus in attesa, Residuo già usato, statistiche già usate in attacco).
 - **`playHand`:** confronta i numeri stampati sulle carte; deve usare i valori con gli effetti. Anche le scelte del computer.
 - **"Rifai il turno" e "Annulla":** nessun problema, la partita si ricalcola dalle mosse, purché la memoria degli effetti stia nella partita e non nello schermo.
 - **Carta coperta in difesa:** nessun effetto svela carte in mano.

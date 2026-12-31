@@ -128,8 +128,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   backup non torna. Se non è arrivato niente non appare. Ordine: festa, avviso, scelta della domenica, eventi. I
   salvataggi di prima non hanno il campo: nessun avviso per domeniche già passate e pagate.
 - I premi vanno nelle **bustine extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e
-  battaglie: oltre si perdono). La polvere arriva al massimo a 99999 (`MAX_DUST`). Nessun avviso: al massimo il
-  numero rosso (riquadro degli extra nella tab Bustine) o tutta rossa la pill della polvere (Collezione). Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
+  battaglie: oltre si perdono). La polvere di ogni collezione arriva al massimo a 99999 (`MAX_DUST`). Nessun avviso: al massimo il
+  numero rosso (riquadro degli extra nella tab Bustine) o quello della polvere (Collezione). Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
   tab Bustine, senza messaggi: le bustine appena ricevute sono subito lì da aprire. Lo stesso per
   il "Grazie!" delle feste (`gotPacks` in `main.js`). Alzare la media non dà bustine e non sposta.
 - I soldi risparmiati si calcolano sulla **media dichiarata all'inizio**, non su quella attuale.
@@ -260,11 +260,14 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 
 ## Polvere
 
-- Il numero si vede solo nella Collezione, in una **pill viola** (`--dust`) in alto a destra, al posto che nel Tracker ha
-  l'ingranaggio (stesso centro, stesso bordo destro; dal 30/12/2026, prima stava nel riquadro dei progressi, che ora è
-  su una riga: conto e barra). Al limite la pill diventa rossa. Toccandola si apre la spiegazione.
-
-- Ogni doppione diventa polvere, polvere unica: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
+- **Ogni collezione (espansione) ha la sua polvere** (31/12/2026): i doppioni danno polvere della loro collezione, che vale solo lì,
+  per le carte mancanti e in futuro per i suoi catalizzatori. Nel gioco salvato `game.dust` è `{collezione: polvere}`
+  (`dustIn`, `addDust` in `cards.js`); una carta dice di quale è nel campo `set` (senza: la prima). La polvere di prima è della prima.
+- Il numero si vede solo nella Collezione, nel **riquadro dei progressi** a destra del conto, così si capisce che vale per quella
+  collezione: simbolo e numero viola, rosso al limite (dal 30 al 31/12/2026 era una pill in alto a destra: tolta). Sotto, la barra e
+  accanto le carte neon e la segreta che hai. Toccandolo si apre la spiegazione.
+- In futuro, con più collezioni, ogni riquadro si potrà premere per chiudere e aprire la sua collezione.
+- Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
   la polvere di 5 doppioni (1280), la metà. Le carte neon non si creano; un loro doppione vale il doppio (128, 512). Neanche la segreta (512).
 
@@ -321,9 +324,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova.
   Dettagli in [modalita-sfida.md](modalita-sfida.md#fine-partita).
 - **Le carte in battaglia** (`js/ui/flight.js`): la tua entra da sinistra e quella dell'altro da destra, inclinate in 3D,
-  vanno un po' oltre il loro posto e si assestano; sul campo galleggiano sopra un'ombra staccata (stile Balatro). Dopo
+  vanno un po' oltre il loro posto e si assestano; sul campo galleggiano sopra un'ombra staccata. Dopo
   il risultato volano nel mazzo di chi vince (o nel piatto) lungo un arco, con la testa della carta nella direzione
-  del volo, rimpicciolendo, come nel volo delle carte di lootislife-rpg; le carte del piatto ci volano dopo, piccole e
+  del volo, rimpicciolendo; le carte del piatto ci volano dopo, piccole e
   coperte. Ogni carta che arriva fa pulsare il riquadro e aggiunge 1 al numero. Il numero sul riquadro sono le carte
   nel mazzo (con la Mano di 3: mazzo più mano; la carta nello slot conta finché il turno non è finito).
   Le carte nuove entrano quando quelle in volo sono arrivate. Con "riduci animazioni" niente voli né galleggiamento.
@@ -372,7 +375,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   **La bustina esplode, non si strappa**: al tocco si gonfia, trema e si rompe **a partire dal punto toccato**: le crepe
   corrono da lì verso i bordi, con la luce nelle fessure (mai linee disegnate sopra; circa 0,6 s), poi vola in
   schegge lontano da quel punto. Dentro ci sono le carte, **impilate**: si guarda quella in cima, sopra la pila di quelle che
-  restano, che cala a ogni carta. Da tastiera o con un lettore di schermo si rompe vicino al centro.
+  restano in quella bustina, che cala a ogni carta (aprendone 10 la pila è solo della bustina corrente, e la prossima
+  sale dal basso con la sua). Da tastiera o con un lettore di schermo si rompe vicino al centro.
   **Per andare avanti si tocca un punto qualsiasi dello schermo**, non solo la carta (anche tenendo premuto). Nel
   riepilogo contano solo i pulsanti, che per i primi 0,45 s non rispondono: arrivano dove il dito stava toccando.
   Con la tastiera il focus segue le carte e arriva al pulsante principale del riepilogo; un tasto tenuto giù vale una volta sola.
@@ -517,7 +521,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   **Creazione**: premendo Crea la carta coperta della conferma resta e diventa la carta da girare, scendendo al suo
   nuovo posto con un piccolo salto (`deal(..., { from: 'here' })`, `settle()` in `flight.js`); prima usciva a destra
   ed entrava un'altra carta coperta identica.
-  **Una carta posseduta si trascina** (`rail.js`, come le carte in mano di lootislife-rpg): il carosello segue il
+  **Una carta posseduta si trascina** (`rail.js`): il carosello segue il
   dito **senza ritardo** (per scorrere velocemente le carte), la carta ruota e si inclina in 3D come tenuta dal punto
   dove la si è presa e si solleva dalla sua ombra, con un piccolo ritardo (l'ombra la segue sotto); trascinata **può uscire dal pannello**, sopra il suo bordo e lo
   sfondo (non se il pannello scorre, perché salterebbe in cima); lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX, VERSION, ALT, otherVersions, withVersions, cardIndex, codeOf, copies, dustOf, cleanAlt, ownedCount, versionCount, SECRET, hasVersion, inAlbum, dustRows } from '../js/cards.js';
+import { dustIn, addDust, cleanDust, expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX, VERSION, ALT, otherVersions, withVersions, cardIndex, codeOf, copies, dustOf, cleanAlt, ownedCount, versionCount, SECRET, hasVersion, inAlbum, dustRows } from '../js/cards.js';
 import { SLOTS, PITY, MAX_DUST } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
@@ -108,12 +108,12 @@ test('secret card: drawn, it is the last shown, kept by a guarantee and resets t
 });
 
 test('secret card: counted apart, 512 of dust, not for sale; a backup keeps it, and drops one of another card', () => {
-  const by = cardIndex(CAT), g = { coll: {}, dust: 0 };
+  const by = cardIndex(CAT), g = { coll: {}, dust: {} };
   assert.equal(hasVersion(g, SECRET), false); assert.equal(hasVersion(null, SECRET), false);
   assert.deepEqual(addToCollection(g, [by(2080), by(2080)]).map(x => [x.isNew, x.dust]), [[true, 0], [false, 512]]);
-  assert.deepEqual([g.coll, g.alt, g.dust], [{}, { 2080: 2 }, 512]);
+  assert.deepEqual([g.coll, g.alt, g.dust], [{}, { 2080: 2 }, { 1: 512 }]);
   assert.deepEqual([ownedCount(g, CAT), versionCount(g, CAT, ALT), versionCount(g, CAT, SECRET), hasVersion(g, SECRET), hasVersion(g, ALT)], [0, 0, 1, true, false]);
-  g.dust = 99999;
+  g.dust = { 1: 99999 };
   assert.equal(craft(g, by(2080)), false);
   g.alt[2021] = 1;                                   // benzene has none
   cleanAlt(g, CAT);
@@ -152,21 +152,21 @@ test('guarantee: what is drawn stays, otherwise the last card is a normal one of
 });
 
 test('alternative cards: counted apart, twice the dust, not for sale, not in the album', () => {
-  const by = cardIndex(CAT), g = { coll: {}, dust: 0 };            // a game from before: no g.alt
+  const by = cardIndex(CAT), g = { coll: {}, dust: {} };            // a game from before: no g.alt
   const r = addToCollection(g, [by(1080), by(1080), by(80), by(1025), by(1025), by(25), by(25)]);
   assert.deepEqual(r.map(x => [x.isNew, x.dust]), [[true, 0], [false, 512], [true, 0], [true, 0], [false, 128], [true, 0], [false, 64]]);
   assert.deepEqual(g.coll, { 80: 1, 25: 2 });
   assert.deepEqual(g.alt, { 1080: 2, 1025: 2 });
-  assert.equal(g.dust, 512 + 128 + 64);
+  assert.equal(dustIn(g), 512 + 128 + 64);
   assert.equal(dustOf(by(1080)), 512);
   assert.equal(copies(g, 1080), 2); assert.equal(copies(g, 1021), 0); assert.equal(copies({ coll: {} }, 1021), 0);
   assert.equal(ownedCount(g, CAT), 2);
   assert.equal(versionCount(g, CAT), 2);
   assert.equal(versionCount({ coll: { 80: 1 } }, CAT), 0);
-  g.dust = 99999;
+  g.dust = { 1: 99999 };
   assert.equal(craft(g, by(1021)), false);
   // Having only the alternative one does not unlock the normal one, which can still be made.
-  const h = { coll: {}, alt: { 1021: 1 }, dust: craftCost(4) };
+  const h = { coll: {}, alt: { 1021: 1 }, dust: { 1: craftCost(4) } };
   assert.equal(ownedCount(h, CAT), 0);
   assert.equal(craft(h, by(21)), true);
   assert.deepEqual(h.coll, { 21: 1 });
@@ -205,22 +205,22 @@ test('ensure: a pack without the rarity gets it in the last slot', () => {
 
 test('cards: duplicates become dust, crafting', () => {
   const cat = [{ id: 1, rarity: 0 }, { id: 2, rarity: 1 }, { id: 3, rarity: 4 }];
-  const g = { coll: {}, dust: 0 };
+  const g = { coll: {}, dust: {} };
   const pack = rollPack(cat, () => 0.99);          // slots 1-3 common, 4 -> R2, 5 -> R3 (empty) falls to R2
   assert.equal(pack.length, 5);
   const res = addToCollection(g, pack);
   assert.equal(res.filter(r => r.isNew).length, 2);
-  assert.equal(g.dust, 2 * 1 + 1 * 4);
+  assert.equal(dustIn(g), 2 * 1 + 1 * 4);
   assert.equal(craft(g, cat[2]), false);           // costs 2560
-  g.dust = craftCost(4);
+  g.dust = { 1: craftCost(4) };
   assert.equal(craft(g, cat[2]), true);
-  assert.equal(g.dust, 0);
+  assert.equal(dustIn(g), 0);
 });
 
 test('cards: dust stops at MAX_DUST', () => {
-  const g = { coll: { 1: 1 }, dust: MAX_DUST - 1 };
+  const g = { coll: { 1: 1 }, dust: { 1: MAX_DUST - 1 } };
   addToCollection(g, [{ id: 1, rarity: 0 }, { id: 1, rarity: 0 }]);
-  assert.equal(g.dust, MAX_DUST);
+  assert.equal(dustIn(g), MAX_DUST);
 });
 
 test('pullGroups: the pull rates of every slot, from the config, each adding up to 1', () => {
@@ -246,4 +246,24 @@ test('expireNew: cards obtained before the last 6 am lose the new marker', () =>
   assert.equal(expireNew(g, at(11, 8)), true);   // 8 am: the cut is 6 am of the 11th
   assert.deepEqual(Object.keys(g.seen), ['2']);
   assert.equal(expireNew(g, at(11, 9)), false);
+});
+
+test('dust: each collection has its own, and it pays only for the cards of that collection', () => {
+  const g = { coll: {}, dust: {} }, one = CAT.find(c => c.rarity === 4), two = { ...one, id: 501, set: 2 };
+  addToCollection(g, [one, one, two, two, two]);
+  assert.deepEqual(g.dust, { 1: 256, 2: 512 });
+  const other = { ...two, id: 502 };
+  g.dust = { 1: MAX_DUST, 2: craftCost(4) - 1 };
+  assert.equal(craft(g, other), false);                 // the first one's dust is of no use
+  addDust(g, 1, 2);
+  assert.equal(craft(g, other), true);
+  assert.deepEqual(g.dust, { 1: MAX_DUST, 2: 0 });
+});
+
+test('dust: the one number of an older game becomes the first collection\'s; junk is dropped', () => {
+  const clean = dust => { const g = { dust }; cleanDust(g); return g.dust; };
+  assert.deepEqual(clean(9000), { 1: 9000 });
+  assert.deepEqual(clean({ 1: 5, 2: 7 }), { 1: 5, 2: 7 });
+  assert.deepEqual([clean(undefined), clean(null), clean(0), clean(-3), clean({ x: 4, 2: 'a' })], [{}, {}, {}, {}, {}]);
+  assert.deepEqual(clean(1e9), { 1: MAX_DUST });
 });

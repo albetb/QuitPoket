@@ -1,7 +1,7 @@
 // Album: numbered grid of the collection, filters, card detail with flip, crafting with dust.
 import { state } from '../store.js';
 import { $, esc } from '../util.js';
-import { craftCost, ownedCount, versionCount, copies, codeOf, inAlbum, ALT, SECRET } from '../cards.js';
+import { craftCost, ownedCount, versionCount, copies, codeOf, inAlbum, dustIn, setOf, ALT, SECRET } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
 import { MAX_DUST } from '../appsettings.js';
 import { t } from '../i18n.js';
@@ -45,9 +45,10 @@ export function render() {
   }
   $('alOwned').classList.toggle('full', own >= catalog.length);
   $('alBar').style.width = own / catalog.length * 100 + '%';
-  $('alDust').lastChild.textContent = ' ' + g.dust;
-  $('alDust').classList.toggle('max', g.dust >= MAX_DUST);
-  $('alDust').setAttribute('aria-label', `${t('album.dust')}: ${g.dust}`);
+  const dust = dustIn(g); // of the collection of this box
+  $('alDust').lastChild.textContent = dust;
+  $('alDust').classList.toggle('max', dust >= MAX_DUST);
+  $('alDust').setAttribute('aria-label', `${t('album.dust')}: ${dust}`);
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;
@@ -206,8 +207,8 @@ function renderCard() {
   if (!n) {
     // The dust as everywhere else: its symbol and the number, in its colour (no word, so no singular and plural);
     // in words only for who does not see it.
-    const key = g.dust < cost ? 'craft.need' : 'craft.button', html = t(key, { cost: dustChip(cost) });
-    b.disabled = g.dust < cost;
+    const poor = dustIn(g, setOf(c)) < cost, key = poor ? 'craft.need' : 'craft.button', html = t(key, { cost: dustChip(cost) });
+    b.disabled = poor;
     if (b.innerHTML !== html) b.innerHTML = html;
     b.setAttribute('aria-label', t(key + 'Label', { cost }));
   }
@@ -224,13 +225,13 @@ let forging = null, dealt = null;
 const forgeGlow = c => glowIn($('forgeDlg'))(c);
 
 function forgeAsk(c) {
-  const g = state.game, cost = craftCost(c.rarity);
-  if (g.dust < cost) return;
+  const have = dustIn(state.game, setOf(c)), cost = craftCost(c.rarity);
+  if (have < cost) return;
   forging = c;
   const d = ICONS.dust;
   $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: pad3(c.id) })}</div>
 ${liftHTML(cardHTML(c, { mode: 'deal' }))}
-<div class="cost"><div><span>${t('craft.have')}</span><b>${d}${g.dust}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${d}${g.dust - cost}</b></div></div>
+<div class="cost"><div><span>${t('craft.have')}</span><b>${d}${have}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${d}${have - cost}</b></div></div>
 <div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn forge" data-act="craft">${t('craft.do')}</button></div>`;
   forgeGlow();
   $('forgeDlg').showModal();
@@ -257,7 +258,7 @@ function forgeTap() {
 
 export function init(cat) {
   catalog = cat;
-  $('alDust').innerHTML = ICONS.dust + '<span> 0</span>';
+  $('alDust').innerHTML = ICONS.dust + '<span>0</span>';
   bar = filterBar($('fBar'), { tick: t('album.owned'), cards: () => list, ticked: c => copies(state.game, c.id) > 0, change: () => { filterGrid(); cardsIn.now(); } });
   cardsIn = filler($('agrid'), { make: b => insideHTML(state.game, list.find(c => c.id === +b.dataset.id)), done: () => watchShine($('agrid')), step: n => n < CLOSE ? 3 : 12 });
   addEventListener('scroll', () => { if (cardsIn.due() && scrollY > 0) cardsIn.now(); }, { passive: true });

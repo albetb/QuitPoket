@@ -2,7 +2,7 @@
 // before. The row always follows the finger one to one, from the first px, with no lag (you must be able to run
 // through your cards fast). Your card in the middle is also CARRIED, taken at the first px in any direction, as a
 // card to fidget with: it turns and leans as held from where it was taken and rises off its shadow, with drag.js's
-// lag (after lootislife-rpg's hand), and goes up and down with the finger, a little behind; sideways it is the row's.
+// lag, and goes up and down with the finger, a little behind; sideways it is the row's.
 // Let go, it goes on to the next card if moved far or fast enough sideways, or back; the carried card springs back
 // into its slide with a small bounce. A tap (under 8 px) flips it, as before.
 //

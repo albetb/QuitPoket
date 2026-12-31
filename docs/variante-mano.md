@@ -146,17 +146,16 @@ Parte da quella di adesso (`js/ui/fight.js`, `css/duel.css`): in alto la X e i t
 
 ### Muovere le carte
 
-La fisica è quella di `js/ui/drag.js` (già presa dalla mano di LootisLife): la carta segue il dito con un po' di
-ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si solleva dalla sua ombra. In più, da
-`lootislife-rpg/scenes/combat/hand/` (`HandLayoutController.gd`, `HandInsertController.gd`, `HandDragController.gd`):
+La fisica è quella di `js/ui/drag.js`: la carta segue il dito con un po' di
+ritardo, si inclina secondo dove la si è presa (il braccio di leva) e si solleva dalla sua ombra. In più:
 
 - **Ogni carta ha una posizione obiettivo** e ci va con un **lerp** a ogni fotogramma
   (`pos += (obiettivo - pos) * min(1, velocità * dt)`), così tutti gli spostamenti sono morbidi e si possono
-  interrompere a metà. In LootisLife la velocità della mano è 12 e quella di una carta trascinata è 18; qui la
-  carta trascinata va a 26 (`TUNE.follow` in `drag.js`, la stessa della bustina) dal 24/12/2026: con 18 restava più
+  interrompere a metà. La velocità della mano è 12, quella di una
+  carta trascinata 26 (`TUNE.follow` in `drag.js`, la stessa della bustina) dal 24/12/2026: con 18 restava più
   indietro rispetto al dito (a 1000 px/s circa 55 px invece di 38).
 - **Riordinare la mano**: si trascina una carta lungo la mano. Il posto in cui sta per entrare si calcola dalla x del
-  dito (`compute_insert_index`: il posto di cui il dito è nella metà sinistra). Le altre si spostano e lasciano un varco
+  dito (il posto di cui il dito è nella metà sinistra). Le altre si spostano e lasciano un varco
   in quel posto. Lasciata, la carta va nel varco.
 - **Portata via dalla mano** (il suo centro lontano dalla fila delle carte più di circa un terzo della sua altezza): le
   altre si **richiudono al centro**, perché si veda che è uscita dalla mano; riavvicinata, il varco si riapre dove

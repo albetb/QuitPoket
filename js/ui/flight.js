@@ -2,7 +2,7 @@
 // the deck's box pulsing as each one lands. The geometry is pure (tests/flight.test.js); the functions at the bottom
 // run it with the Web Animations API, on transform and opacity only (filter only on the box that pulses and the Legendary molecule's shadow).
 //
-// The flight comes from lootislife-rpg (FlightRules, CardFlights): a cubic Bézier whose two ends say which way the
+// The flight is a cubic Bézier whose two ends say which way the
 // card leaves and which way it arrives. Its head (the top edge) points along the curve all the way, so a curve that
 // turns smoothly turns the card smoothly; the more it has to turn, the longer the handles, so the arc widens to give
 // it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
@@ -296,7 +296,8 @@ export function leave(box, dir = 1, then = () => {}) {
 
 /**
  * The card taken out of a pack: it comes up from below, lying back (its top far away, as if pulled out of the pack)
- * and a little turned, rises past its place toward you and settles, the shadow coming in under it.
+ * and a little turned, rises past its place toward you and settles, the shadow coming in under it. Its pile, if it has one
+ * (the next of many packs), comes up with it.
  */
 export function rise(box, delay = 0) {
   const p = parts(box, true);
@@ -313,6 +314,7 @@ export function rise(box, delay = 0) {
     { translate: along(p.at, 1.8), opacity: .7, offset: .55 },
     { translate: p.at, opacity: 1, offset: 1 },
   ], { duration: 620, delay, fill: 'backwards' });
+  pileOf(box)?.animate([{ transform: 'translateY(150px) scale(.78)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'backwards' });
 }
 
 /* ---- the pile of a pack's cards (reveal.js) ---- */
