@@ -16,8 +16,8 @@
 // The functions of the catalysts take the switch as their last parameter, for the tests: the app leaves the default.
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, RARITY_COST, DECK_POINTS, CATALYSTS_ON, CATALYST_SLOTS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
-import { baseId, copies, dustIn, addDust } from './cards.js';
-import { catalystOf } from './catalysts.js';
+import { baseId, copies, dustIn, addDust, FIRST_SET } from './cards.js';
+import { CATALYSTS, catalystOf } from './catalysts.js';
 import { nextKey } from './util.js';
 
 export function duelOf(g) {
@@ -73,6 +73,14 @@ export const ownedCatalysts = g => {
   const l = duelOf(g).cats;
   return Array.isArray(l) ? [...new Set(l)].filter(id => catalystOf(id)) : [];
 };
+
+/** Of the catalysts of a collection: { n: how many are bought, of: how many there are, spent: the share of the dust they all
+ *  cost already spent on them, 0-1 }. */
+export function catalystShare(g, set = FIRST_SET) {
+  const all = CATALYSTS.filter(c => c.set === set), own = ownedCatalysts(g), mine = all.filter(c => own.includes(c.id));
+  const cost = l => l.reduce((s, c) => s + c.price, 0);
+  return { n: mine.length, of: all.length, spent: all.length ? cost(mine) / cost(all) : 0 };
+}
 
 /** Buy a catalyst, once, with the dust of its collection. Returns false if it cannot be. */
 export function buyCatalyst(g, id, on = CATALYSTS_ON) {

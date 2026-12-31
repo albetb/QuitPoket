@@ -165,6 +165,9 @@ dialog::-webkit-scrollbar{display:none}
 dialog.full::backdrop{backdrop-filter:none}
 html.covered :is(.banner,.views,.tabs){visibility:hidden}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+/* clip, not hidden: body would become a scroller of its own, and the collection's filters, stuck at the top (album.css #fBar),
+   would jump back to their place under the sheet */
+html:has(dialog[open]) body:not(.lock){overflow:clip}
 .sheet{padding:10px 18px 22px}
 .sheet h3:focus{outline:none}
 /* nor the title or dialog that take the focus on opening (sheet.js) */

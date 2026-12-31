@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, deckCost, fitsPoints, roomFor, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts } from '../js/duel.js';
+import { deckPower, deckCost, fitsPoints, roomFor, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts, catalystShare } from '../js/duel.js';
+import { CATALYSTS } from '../js/catalysts.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE, DECK_POINTS } from '../js/appsettings.js';
 
@@ -255,4 +256,14 @@ test('duel: with the switch off a deck is saved as before; a backup with nonsens
   assert.deepEqual([ownedCatalysts(g), deckCatalysts(g, 0)], [['filtro'], ['filtro']]);
   Object.assign(g.duel, { cats: 'x', deckCats: { 0: 'filtro' } });
   assert.deepEqual([ownedCatalysts(g), deckCatalysts(g, 0)], [[], []]);
+});
+
+test('catalysts: how much of the dust they all cost is spent, by collection', () => {
+  const g = { ...game(), dust: { 1: 5000 } }, all = CATALYSTS.reduce((s, c) => s + c.price, 0);
+  assert.deepEqual(catalystShare(g), { n: 0, of: CATALYSTS.length, spent: 0 });
+  buyCatalyst(g, 'filtro', true);
+  assert.deepEqual(catalystShare(g), { n: 1, of: CATALYSTS.length, spent: 150 / all });
+  for (const c of CATALYSTS) buyCatalyst(g, c.id, true);
+  assert.deepEqual(catalystShare(g), { n: CATALYSTS.length, of: CATALYSTS.length, spent: 1 });
+  assert.deepEqual(catalystShare(g, 2), { n: 0, of: 0, spent: 0 });
 });

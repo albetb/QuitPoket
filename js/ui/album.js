@@ -265,6 +265,8 @@ export function init(cat) {
   cardsIn = filler($('agrid'), { make: b => insideHTML(state.game, list.find(c => c.id === +b.dataset.id)), done: () => watchShine($('agrid')), step: n => n < CLOSE ? 3 : 12 });
   addEventListener('scroll', () => { if (cardsIn.due() && scrollY > 0) cardsIn.now(); }, { passive: true });
   $('alCats').addEventListener('click', () => openList());
+  // The filters stay at the top while the cards go under them (album.css .stuck): from when the point above them is out.
+  new IntersectionObserver(l => { const e = l.at(-1); $('fBar').classList.toggle('stuck', !e.isIntersecting && e.boundingClientRect.top < 0); }).observe($('fTop'));
   const dlg = $('cardDlg');
   $('agrid').addEventListener('click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;

@@ -6,7 +6,7 @@ import { $, esc, buzz } from '../util.js';
 import { CATALYST_SLOTS, CATALYST_NUM } from '../appsettings.js';
 import { FIRST_SET, dustIn } from '../cards.js';
 import { CATALYSTS, catalystOf, catalystName, catalystText } from '../catalysts.js';
-import { ownedCatalysts } from '../duel.js';
+import { ownedCatalysts, catalystShare } from '../duel.js';
 import { buyCatalyst, duel, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { ICONS, costHTML } from './card.js';
@@ -41,8 +41,13 @@ export const symbol = (id, w) => svg(SYMBOLS[id] || '', w);
 const tile = id => `<span class="ct-i">${symbol(id)}</span>`;
 const names = ids => esc(ids.map(catalystName).join(', '));
 
-/** Inside the button of the collection that opens the list: how many you have bought, of all. */
-export const countHTML = () => `<span class="ct-i">${FLASK}</span><b>${t('cats.title')}</b><span class="al-cn">${ownedCatalysts(state.game).length}<small> / ${CATALYSTS.length}</small></span>`;
+/** Inside the button of the collection that opens the list: how many you have bought, of all. Twice, one over the other: in
+ *  the accent, cut where the dust spent on them gets to (album.css .ac-fill), and plain under it, so that the words read on both. */
+export function countHTML() {
+  const { n, of, spent } = catalystShare(state.game);
+  const row = `${FLASK}<b>${t('cats.title')}</b><span class="al-cn">${n}<small> / ${of}</small></span>`;
+  return `<span class="ac-in">${row}</span><span class="ac-fill" style="--p:${+spent.toFixed(4)}" aria-hidden="true"><span class="ac-in">${row}</span></span>`;
+}
 
 /** The three places of a deck, small, on its card. */
 export const placesHTML = ids => `<span class="ct-m" role="img" aria-label="${esc(t('cats.title'))}: ${names(ids) || '0'}">${Array.from({ length: CATALYST_SLOTS }, (_, i) => ids[i] ? `<span>${symbol(ids[i])}</span>` : '<span class="no"></span>').join('')}</span>`;
