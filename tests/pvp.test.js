@@ -200,7 +200,7 @@ test('pvp: a card turned but not answered yet changes nothing of the game', () =
 });
 
 test('pvp: an alternative card stays one on the other phone, and the check code still matches', () => {
-  const all = cardIndex(catalog), A = [1001, 7, 21, 29, 1031, 55, 56, 33], B = [2, 1007, 22, 30, 40, 50, 60, 33];
+  const all = cardIndex(catalog), A = [1080, 7, 21, 29, 1031, 55, 56, 33], B = [2, 1007, 22, 30, 40, 50, 60, 33];
   const a = makeOffer(A.map(all), 'Neon', 10), b = makeOffer(B.map(all), '', 20);
   assert.deepEqual(decode(encode(a)).offer, a);
   assert.deepEqual(decode(encode(b)).offer.cards.map(c => c.id), B);

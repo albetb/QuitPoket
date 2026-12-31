@@ -148,12 +148,9 @@ function hexRules() {
   return css;
 }
 
-function statsRow(c) {
-  return STATS.map(st => {
-    const v = c.stats[st.id] || 0, est = c.est?.includes(st.id);
-    return `<b class="st st-${st.id} v${v}${v ? '' : ' off'}${est ? ' est' : ''}"></b>`;
-  }).join('');
-}
+/** The square of statistic `id` at value v. more: what else goes in it. */
+export const statSquare = (id, v, est = false, more = '', cls = '') => `<b class="st st-${id} v${v}${v ? '' : ' off'}${est ? ' est' : ''}${cls}">${more}</b>`;
+const statsRow = c => STATS.map(({ id }) => statSquare(id, c.stats[id] || 0, c.est?.includes(id))).join('');
 
 /** Dust about to be spent: what you have, what it costs, what is left (a card to craft, a catalyst to buy). */
 export const costHTML = (have, cost) => `<div><span>${t('craft.have')}</span><b>${ICONS.dust}${have}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${ICONS.dust}${have - cost}</b></div>`;

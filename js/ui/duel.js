@@ -383,6 +383,7 @@ export function init(cat, { goPacks }) {
   $('redoGo').addEventListener('click', () => { $('redoDlg').close(); openPre(0); });
   $('redoLater').addEventListener('click', () => $('redoDlg').close());
   $('redoDlg').addEventListener('close', () => duelSeen('redo'));
+  $('deckIntroPts').textContent = t('deck.introPoints', { n: DECK_POINTS });
   $('deckIntroOk').addEventListener('click', () => $('deckIntroDlg').close());
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
   // deck editor

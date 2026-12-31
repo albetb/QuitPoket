@@ -123,6 +123,7 @@
 <link rel="modulepreload" href="js/cards.js">
 <link rel="modulepreload" href="js/secret.js">
 <link rel="modulepreload" href="js/weekly.js">
+<link rel="modulepreload" href="js/reset.js">
 <link rel="modulepreload" href="js/holidays.js">
 <link rel="modulepreload" href="js/events.js">
 <link rel="modulepreload" href="js/actions.js">
@@ -144,6 +145,7 @@
 <link rel="modulepreload" href="js/ui/reveal.js">
 <link rel="modulepreload" href="js/ui/settings.js">
 <link rel="modulepreload" href="js/ui/weekly.js">
+<link rel="modulepreload" href="js/ui/reset.js">
 <link rel="modulepreload" href="js/ui/holiday.js">
 <link rel="modulepreload" href="js/ui/event.js">
 <link rel="modulepreload" href="js/ui/duel.js">
@@ -234,9 +236,9 @@
 <div id="view-album" hidden>
  <main class="wrap">
   <section class="album-head soft">
-   <div class="num" id="alOwned">0</div>
+   <div class="al-row"><div class="num" id="alOwned">0</div><div class="al-alt" id="alAlt" role="img" hidden></div></div>
    <button type="button" class="dust" id="alDust" data-i18n-attr="title:album.dust"></button>
-   <div class="al-row"><div class="pk-bar"><i id="alBar"></i></div><div class="al-alt" id="alAlt" role="img" hidden></div></div>
+   <div class="pk-bar"><i id="alBar"></i></div>
   </section>
   <div class="fbar" id="fBar"></div>
   <div class="agrid" id="agrid"></div>
@@ -430,6 +432,20 @@
  </div>
 </dialog>
 
+<dialog id="resetDlg" class="pop" aria-labelledby="resetT">
+ <div class="popin">
+  <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#art-t-pack"/><g filter="url(#art-gsh)"><g fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M47.6 27.6A16.4 16.4 0 0 0 17.4 24.6"/><path d="M16.4 36.4A16.4 16.4 0 0 0 46.6 39.4"/><path d="M16.2 15.6V25.2H25.8M47.8 48.4V38.8H38.2"/></g><rect x="27" y="24.6" width="10" height="14.8" rx="2.4" fill="#fff"/></g></svg></div>
+  <h3 id="resetT" tabindex="-1" autofocus data-i18n="reset.title"></h3>
+  <p data-i18n="reset.text"></p>
+  <p id="resetPacks"></p>
+  <p id="resetNews"></p>
+  <label class="switch keep"><input type="checkbox" role="switch" id="resetBackup" checked aria-describedby="resetNote"><span></span><span data-i18n="reset.backup"></span></label>
+  <small class="wk-note" id="resetNote" data-i18n="reset.note"></small>
+  <p class="rs-err" id="resetErr" role="alert" hidden data-i18n="reset.error"></p>
+  <button class="btn pri" id="resetOk" data-i18n="reset.ok"></button>
+ </div>
+</dialog>
+
 <dialog id="holDlg" class="pop" aria-labelledby="holT">
  <div class="popin">
   <div class="popicon" id="holIcon"></div>
@@ -475,9 +491,9 @@
 <dialog id="catDlg" aria-labelledby="catT">
  <div class="ct-sheet">
   <div class="grab"></div>
-  <div class="ct-head"><h3 id="catT" data-i18n="cats.title"></h3><span class="ct-dust" id="catDust" role="img"></span></div>
+  <div class="ct-head"><h3 id="catT" data-i18n="cats.title"></h3><span class="ct-dust" id="catDust" role="img"></span><button class="icon" id="catX" data-i18n-attr="aria-label:common.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="cg" id="catGrid"></div>
-  <div class="cg-d"><span class="ct-t" aria-live="polite"><b id="catName"></b><small id="catText"></small></span><span class="cg-b"><button class="btn" id="catGo"></button><small id="catWhy"></small></span></div>
+  <div class="cg-d"><span id="catIcon"></span><span class="ct-t" aria-live="polite"><b id="catName"></b><small id="catText"></small></span><span class="cg-b"><button class="btn" id="catGo"></button><small id="catWhy"></small></span></div>
  </div>
 </dialog>
 
@@ -564,6 +580,7 @@
   <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#art-t-accent"/><g fill="#fff" filter="url(#art-gsh)"><rect x="24.5" y="11.5" width="24" height="32" rx="4" opacity=".4"/><rect x="20" y="16" width="24" height="32" rx="4" opacity=".7"/><rect x="15.5" y="20.5" width="24" height="32" rx="4"/></g><g fill="none" stroke="var(--accent2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(27.5 36.5) scale(0.63) translate(-12 -12)"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8v6.6M20 16.6l-5.7-3.3M4 16.6l5.7-3.3"/></g></svg></div>
   <h3 id="deckIntroT" data-i18n="deck.introTitle"></h3>
   <p data-i18n="deck.introP1"></p>
+  <p id="deckIntroPts"></p>
   <p data-i18n="deck.introP2"></p>
   <button class="btn pri" id="deckIntroOk" autofocus data-i18n="deck.introOk"></button>
  </div>

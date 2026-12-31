@@ -143,6 +143,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   `game.autoPacks` e sparisce quando si preme il pulsante, che porta alla tab Bustine: ricaricando o importando un
   backup non torna. Se non è arrivato niente non appare. Ordine: festa, avviso, scelta della domenica, eventi. I
   salvataggi di prima non hanno il campo: nessun avviso per domeniche già passate e pagate.
+- **I popup con un pulsante obbligatorio** (azzeramento, feste, avviso, domenica, eventi, primo avvio) si chiudono solo con quello: Esc,
+  "indietro" del telefono e un tocco fuori non fanno niente (`data-locked`, gestito in `sheet.js`). Le spiegazioni si chiudono come prima.
 - I premi vanno nelle **bustine extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e
   battaglie: oltre si perdono). La polvere di ogni collezione arriva al massimo a 99999 (`MAX_DUST`). Nessun avviso: al massimo il
   numero rosso (riquadro degli extra nella tab Bustine) o quello della polvere (Collezione). Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
@@ -214,24 +216,40 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 2. Il primo salvataggio crea il gioco con **5 bustine di benvenuto**, come bustine extra (il timer parte
    subito), e porta alla tab Bustine.
 3. Alla prima visita della tab Bustine un pop-up spiega carte e bustine.
-4. L'**ultima carta della quinta bustina** aperta è sempre Leggendaria: se il tiro normale non ne ha già data una (anche
-   neon), la quinta carta diventa una Leggendaria normale. È nascosto all'utente.
-5. Se all'apertura della **quarta bustina** l'utente non ha ancora nessuna Epica (neanche neon) e la bustina non contiene
-   un'Epica o di meglio, la sua **quinta carta è un'Epica** normale. Anche questo è nascosto all'utente.
+4. Se all'apertura della **quinta bustina** l'utente non ha ancora nessuna Epica (neanche neon) e la bustina non contiene
+   un'Epica o di meglio, la sua **quinta carta è un'Epica** normale. È nascosto all'utente.
+5. La serie senza Leggendarie **parte da 90** (`WELCOME_DRY`), quindi la prima Leggendaria arriva al massimo alla **decima
+   bustina**. Non lo si dice: resta una sorpresa. (Fino al 31/12/2026: Leggendaria sicura alla quinta, Epica alla quarta.)
+
+## Azzeramento della collezione (31/12/2026)
+
+Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzatori sono cambiati insieme (`js/reset.js`, `js/ui/reset.js`).
+
+- **Un popup lo spiega e aspetta il suo pulsante**: finché non lo si preme non cambia niente. Viene prima di ogni altro popup.
+- **"Scarica prima un backup"**, un interruttore già acceso: premendo "Ricomincia" il file si scarica **prima** di azzerare. Se il
+  download non parte, non si azzera e lo si dice.
+- **Ripartono da zero** carte (anche neon e segreta), polvere, catalizzatori, conti delle bustine aperte, mazzi e battaglie.
+  **Restano** sigarette, impostazioni, media, timer con le sue bustine in attesa, premi della domenica, feste ed eventi già presi.
+- **Tornano tutte le bustine già aperte, meno una per ogni battaglia diversa vinta** (rivincendola si riprende), come bustine extra, al massimo 999.
+- Da lì valgono le garanzie dei nuovi giocatori. Le spiegazioni già lette non tornano, tranne quella del mazzo, che ora parla dei punti.
+- `game.reset` dice l'azzeramento già fatto; `GAME_VERSION` non cambia. **Un backup di prima, importato dopo, riparte allo stesso modo.**
+  Chi non ha ancora aperto bustine non vede il popup. La partita tra due telefoni lasciata a metà si perde.
 
 ## Carte e rarità
 
 - 111 carte = le 111 sostanze della lista FDA HPHC (93 del 2012 + 18 di aprile 2026).
 - 5 carte per bustina. Pull rate per posizione:
   - carte 1–3: sempre Comune;
-  - carta 4: Leggendaria 0,2% · Epica 1% · Rara 5% · Leggendaria neon 0,02% · Epica neon 0,2% · segreta 0,01% · resto Non comune;
-  - carta 5: Leggendaria 1% · Epica 10% · Leggendaria neon 0,2% · Epica neon 2% · segreta 0,1% · resto Rara.
+  - carta 4: Rara 10% · Epica 2,5% · Epica neon 1,25% · Leggendaria 0,375% · Leggendaria neon 0,25% · segreta 0,04% · resto Non comune (85,585%);
+  - carta 5: Rara 40% · Epica 10% · Epica neon 5% · Leggendaria 1,5% · Leggendaria neon 1% · segreta 0,16% · resto Non comune (42,34%).
+  La 4ª ha un quarto delle probabilità della 5ª (dal 31/12/2026; prima il resto della 5ª era Rara). Un'Epica o di meglio esce nel 21%
+  delle bustine, una Leggendaria di qualsiasi tipo circa ogni 30, senza contare le garanzie.
   Le carte si rivelano dalla meno rara alla più rara.
 - **Garanzie: prima si tira normalmente.** Se nella bustina è già uscita una carta della rarità garantita o migliore, in
   qualunque versione, resta quella; solo se non c'è, la 5ª carta diventa una carta di quella rarità, sempre normale.
 - **Leggendaria garantita dopo 100 bustine**: la 100ª bustina di fila senza Leggendaria ne ha una come 5ª carta.
-  Il conteggio riparte da ogni Leggendaria trovata in una bustina (anche neon, anche quella del benvenuto), non da quelle
-  create con la polvere. Non si mostra all'utente. Le partite già in corso iniziano a contare dal 21/12/2026.
+  Il conteggio riparte da ogni Leggendaria trovata in una bustina (anche neon o segreta), non da quelle create con la polvere.
+  La regola è scritta sotto la tabella delle probabilità; che per un nuovo giocatore si parta da 90 no.
 - Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **32 / 31 / 25 / 15 / 8** (dal 31/12/2026,
   prima 29 / 29 / 28 / 20 / 5), assegnate per classifica di **punteggio**: la forza di una statistica è il suo valore
   per la quota di carte del set che quel valore batte, e il punteggio è la radice della somma dei quadrati delle
@@ -246,8 +264,8 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   (`rarMark`/`rarGem` in `card.js`). Una sola e non quattro: sulla carta piccola quattro stelline si impastavano.
 - **Carte alternative** (31/12/2026): ogni Epica e ogni Leggendaria esiste anche in un'altra versione, **neon**: stessa
   carta e stesse statistiche, un altro aspetto. "Epica neon", "Leggendaria neon" (in inglese "Neon Epic", in spagnolo "Épica neón").
-  - **Probabilità**: un quinto di quella della carta normale, che non cambia: si toglie alla rarità di base della
-    posizione. Nella tabella delle probabilità hanno una riga a parte. Possono uscire dalla prima bustina.
+  - **Probabilità**: Epica neon 5% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª. Nella tabella delle probabilità hanno
+    una riga a parte. Possono uscire dalla prima bustina.
   - **Simbolo**: due simboli della rarità vicini (due stelle a 4 punte, due stelle), ovunque appaia la rarità; tra i rombi
     dei mazzi due stelline nel posto di una.
   - **Escono solo dalle bustine**: non si creano con la polvere. I doppioni si contano a parte e valgono il doppio (128 e 512).
@@ -259,37 +277,33 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **In un mazzo una sola delle due versioni**: nell'editor toccare l'altra le scambia, anche a mazzo pieno. Per
     sbloccare la Sfida servono 8 carte diverse: le due versioni di una carta valgono una.
   - Gli avversari del computer non le usano; nella sfida tra due telefoni l'altro vede la versione che usi.
-  - I salvataggi di prima restano validi: chi non ha l'elenco non ne ha nessuna. Le sei carte che con le statistiche
-    nuove sono scese a Rare (Acetaldeide, Cobalto, Nitrobenzene, Fenolo, Ossido di propilene, Toluene) **tengono** la
-    loro neon finché non arriva l'azzeramento: le copie già trovate restano in collezione, nei mazzi e in battaglia,
-    ma dalle bustine non escono più. Essendo temporanee tengono il simbolo doppio della loro rarità (sei rombi) e non
-    hanno una riga nella tabella della polvere, anche se un doppione ne vale 32.
+  - I salvataggi di prima restano validi: chi non ha l'elenco non ne ha nessuna.
 - **Carta segreta** (31/12/2026): una sola per set, un'altra versione della carta più importante. È la più rara e nasconde una
   curiosità scientifica vera. Nel set 1 è la **(R)-nicotina**, sigla **80R**: la nicotina allo specchio. "Leggendaria segreta"
   (in inglese "Secret Legendary", in spagnolo "Legendaria secreta").
-  - **Probabilità**: 0,1% alla 5ª carta e 0,01% alla 4ª, tolte alla rarità di base della posizione: circa 1 bustina su 900.
+  - **Probabilità**: 0,16% alla 5ª carta e 0,04% alla 4ª: 1 bustina su 500.
   - **Nessun indizio prima di trovarla**: né posto vuoto, né contatore, né voce, né testo. L'unica eccezione è la sua riga
     nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo.
   - **Simbolo**: tre stelle vicine ovunque appaia la rarità; tra i rombi dei mazzi una sopra due, nel posto di una.
   - Per il resto vale quello delle neon: stesse statistiche della normale, fuori dai conti dell'album, non si crea, non
     sblocca la normale, in un mazzo una sola delle tre versioni, l'altro giocatore la vede. Un doppione vale 512, come una
     Leggendaria neon (scelta nostra, `SECRET_DUST`).
-  - **Contatore**: nel riquadro in alto, accanto alle neon e fatto allo stesso modo: una carta piccolissima e il numero.
+  - **Contatore**: nel riquadro in alto, a destra delle neon e fatto allo stesso modo: una carta piccolissima e il numero.
   - È una Leggendaria: se esce quando scatta una garanzia resta lei, e fa ripartire il conto delle 100 bustine. In una bustina si
     mostra per ultima.
   - **Testi**: il retro dice che cos'è una forma speculare, quanta ce n'è nel tabacco (meno dell'1% della nicotina) e nel fumo (fino al 3%,
     di più per il calore e le reazioni della combustione); le note che si lega ai recettori circa dieci volte meno, **ma non che è innocua**. Fonti in
     `js/secret.js`.
-- Simulazione: l'album si completa in circa 400 bustine con la polvere (≈4,5 mesi a 3 al giorno), circa 970 senza.
+- Simulazione (31/12/2026): l'album si completa in circa 275 bustine con la polvere. Per chi resta a 10 al giorno sono circa 105 giorni, 74 vincendo ogni giorno il boss.
 
 ## Polvere
 
 - **Ogni collezione (espansione) ha la sua polvere** (31/12/2026): i doppioni danno polvere della loro collezione, che vale solo lì,
-  per le carte mancanti e in futuro per i suoi catalizzatori. Nel gioco salvato `game.dust` è `{collezione: polvere}`
+  per le carte mancanti e per i suoi catalizzatori. Nel gioco salvato `game.dust` è `{collezione: polvere}`
   (`dustIn`, `addDust` in `cards.js`); una carta dice di quale è nel campo `set` (senza: la prima). La polvere di prima è della prima.
 - Il numero si vede solo nella Collezione, nel **riquadro dei progressi** a destra del conto, così si capisce che vale per quella
-  collezione: simbolo e numero viola, rosso al limite (dal 30 al 31/12/2026 era una pill in alto a destra: tolta). Sotto, la barra e
-  accanto le carte neon e la segreta che hai. Toccandolo si apre la spiegazione.
+  collezione: simbolo e numero viola, rosso al limite (dal 30 al 31/12/2026 era una pill in alto a destra: tolta). Accanto al conto, a destra, le carte neon e la segreta che hai;
+  sotto, la barra a tutta larghezza. Toccandolo si apre la spiegazione.
 - In futuro, con più collezioni, ogni riquadro si potrà premere per chiudere e aprire la sua collezione.
 - Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
@@ -336,13 +350,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Epica 4, Leggendaria 5; una versione alternativa o la segreta costano come la carta normale) e un mazzo di 8 carte
   non può superare **24 punti** (20 il primo giorno: troppo pochi per un mazzo abbastanza raro) (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
   le Comuni servono di nuovo: sono loro che permettono di portare le carte forti. Non si possono tenere più di tre
-  Leggendarie (15 punti più 5 Comuni fanno esattamente 20).
+  Leggendarie (15 punti più 5 Comuni fanno 20 dei 24).
   - **Una carta che non ci sta non si può mettere**: nell'editor è spenta e scolorita, e toccandola lampeggia la
     pillola (come succede con il mazzo pieno). Niente stato "mazzo che sfora": nell'app non c'è nessun
     messaggio sui mazzi oltre il limite.
   - **Una pillola sola** in alto nell'editor, con i due numeri (deciso il 31/12/2026): le carte, con il simbolo delle
     due carte della tab Collezione, e i punti, con **un rombo della Comune preso da `rarGem()`**, lo stesso simbolo
-    che portano le carte, così un punto si legge come una rarità. Il limite ("/8", "/20") è scritto più piccolo
+    che portano le carte, così un punto si legge come una rarità. Il limite ("/8", "/24") è scritto più piccolo
     accanto al numero, che resta largo come il limite perché nulla si muova mentre scegli; a posti pieni il primo
     numero diventa verde, a punti finiti il secondo prende il colore d'accento. Anteprima:
     `anteprime/R6-pill-mazzo.png`. Scartate: due pillole separate (più larghe e con due limiti ripetuti per esteso),
@@ -361,7 +375,12 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   mazzi. Sono 15: 9 effetti solo per te e 6 regole che valgono per tutti e due. Nell'app non si dice quali sono regole e quali
   effetti: basta la descrizione di cosa fanno. Il prezzo va da 50 (Combustione, la più utile a chi inizia) a 200. Uno 0 resta 0 e niente supera 5. Anche gli
   avversari dalla 5ª battaglia ne hanno. Tra due telefoni, se uno dei due non ne ha si gioca senza. La lista è in
-  file da 3, l'acquisto chiede conferma e non si annulla. **Motore e schermate sono nel codice ma spenti** (`CATALYSTS_ON` in `appsettings.js`) fino all'azzeramento (R5). Tutto in [catalizzatori.md](catalizzatori.md).
+  file da 3, l'acquisto chiede conferma e non si annulla. **Accesi dal 31/12/2026** con l'azzeramento (`CATALYSTS_ON` in `appsettings.js`). In battaglia il popup che li spiega non ha titolo: i tuoi hanno il colore d'accento e il simbolo a sinistra, i suoi il rosso e il simbolo a destra. Tutto in [catalizzatori.md](catalizzatori.md).
+- **Statistiche cambiate dai catalizzatori, nella pila dell'attacco** (31/12/2026): il quadrato mostra il valore che conta. Tutta
+  la barra ha l'altezza e il colore del nuovo valore (provate anche le sole stanghette in più di un altro colore: brutte da vedere). Nell'angolo un "+" verde o un "-" rosso per ogni punto. Sul campo lo stesso, su tutte e due le carte, ma solo
+  per la statistica giocata; sotto c'è il valore e **una freccia per ogni punto** in più o in meno, coperta per metà
+  da quella dopo (lo stesso sui valori in difesa e nella barra della statistica scelta, dove stanno a sinistra della
+  barretta, così barretta e numero non si spostano). (Prima: il numero nell'angolo.)
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
   colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
   da 46. Con 24 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di

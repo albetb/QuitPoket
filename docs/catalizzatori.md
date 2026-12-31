@@ -2,7 +2,7 @@
 
 **Rivisto il 31/12/2026: 15 catalizzatori.** Apnea è passata in riserva: entra se un altro effetto non convince; dove compare qui sotto, i numeri sono di quando c'era. **Valori rifatti lo stesso giorno** con le statistiche di R11 e i mazzi nuovi: Inalazione, Combustione, Bioaccumulo, Dose soglia, Reazione a catena e Miscela erano saliti al 61-69% e sono stati indeboliti. Niente effetti basati sulla rarità, e più **regole che valgono per tutti e due**. Dove è scritto, i numeri sono ancora del primo set.
 
-Studio del 31/12/2026. **Il motore è nell'app, spento** (parte 1 di N3, sotto "Nel codice"): nessuno lo vede e non cambia niente finché `CATALYSTS_ON` è `false`. Mancano le schermate (parte 2).
+Studio del 31/12/2026. **Nell'app dal 31/12/2026, accesi con l'azzeramento della collezione** (R5).
 Schermate proposte: `anteprime/N3-catalizzatori.png`.
 
 **In breve:** 15 catalizzatori: 9 **effetti** (solo per te, da soli portano le vittorie dal 50% al 54-60%) e 6 **regole** (valgono per tutti e due: non danno vittorie da sole, premiano chi ci costruisce il mazzo).
@@ -20,7 +20,7 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 
 ## Nel codice (parte 1, 31/12/2026)
 
-- **L'interruttore** è `CATALYSTS_ON` in `js/appsettings.js`, con i prezzi, i 3 posti e i numeri da tarare (`CATALYST_NUM`). Si accende insieme all'azzeramento (R5). Le funzioni che lo guardano lo ricevono come ultimo parametro, così i test provano tutti e due i casi.
+- **L'interruttore** è `CATALYSTS_ON` in `js/appsettings.js`, con i prezzi, i 3 posti e i numeri da tarare (`CATALYST_NUM`). Acceso dal 31/12/2026 con l'azzeramento (R5). Le funzioni che lo guardano lo ricevono come ultimo parametro, così i test provano tutti e due i casi.
 - **`js/catalysts.js`** (puro): i 15, ognuno con un nome fisso (quello dei salvataggi), un numero fisso (quello del QR) e quello che fa. Nomi e testi nei locales (`catalyst.<id>`, `catalyst.<id>.text`).
 - **`js/hand.js`**: `newHand` riceve i catalizzatori dei due lati. Quello che ricordano (`h.mem`: turni vinti di fila, attacchi per statistica, Residuo usato) sta nella partita. Senza catalizzatori la partita è identica a prima.
 - **Dati** (`js/duel.js`): `duel.cats` sono quelli comprati, `duel.deckCats` quelli di ogni mazzo. Nascono al primo uso, `GAME_VERSION` non cambia. "Annulla" nell'editor non deve fare niente: il mazzo cambia solo con `saveDeck`, l'acquisto subito.
@@ -32,8 +32,8 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 ## Le schermate
 
 - **Nella Sfida** non c'è una sezione a parte: ogni mazzo mostra i suoi tre posti, con i simboli dei catalizzatori scelti.
-- **Nell'editor del mazzo**, sotto il nome, ci sono i tre posti con simbolo e nome. Toccandone uno si apre la lista.
-- **La lista** ha i 15 in file da 3, dal meno caro al più caro (simbolo, nome e "Nel mazzo", "Tuo" o il prezzo). Non si dice quali sono effetti e quali regole. Toccandone uno, un riquadro fisso in basso dice cosa fa e ha un pulsante solo: prezzo, "Usa" o "Togli". Sui telefoni piccoli scorre solo la griglia.
+- **Nell'editor del mazzo**, sotto il nome, ci sono i tre posti, con il simbolo a sinistra e il nome a destra. Toccandone uno si apre la lista.
+- **La lista** ha i 15 in file da 3, dal meno caro al più caro (simbolo, nome e "Nel mazzo", "Tuo" o il prezzo). Non si dice quali sono effetti e quali regole. Toccandone uno, un riquadro fisso in basso dice cosa fa (su due righe: se non ci sta, la scritta si stringe) e ha un pulsante solo: prezzo, "Usa" o "Togli". Sui telefoni piccoli scorre solo la griglia. Si chiude con la X in alto, a destra della polvere, o trascinandola giù.
 - **L'acquisto chiede conferma** (cosa fa, Hai, Costa, Ti resta), come quando si crea una carta.
 - **Un catalizzatore si compra una volta** e si può usare in più mazzi insieme.
 - **Ogni espansione ha i suoi catalizzatori**, che si comprano solo con la polvere di quell'espansione (`dustIn`, `addDust` in `js/cards.js`). In questa lista il numero in alto è la polvere della prima collezione.
@@ -173,7 +173,7 @@ seguono sono dei valori vecchi.
 
 ## Catalizzatori degli avversari (scelti il 31/12 con R6)
 
-Stanno in `js/enemies.js` (`cats`), spenti fino a N3, e uguali in `BATTLE_FX` in `tools/sim-catalysts.mjs` (un test
+Stanno in `js/enemies.js` (`cats`), e uguali in `BATTLE_FX` in `tools/sim-catalysts.mjs` (un test
 controlla). Quanti: battaglie 1-4 nessuno, 5-6
 uno, 7-8 due, 9 e boss tre. Ognuno è scelto perché **aiuti la strategia di quel bot** e il suo mazzo (i mazzi nuovi
 sono in [modalita-sfida.md](modalita-sfida.md#i-10-nemici)), e perché si capisca dal nome del nemico.
@@ -271,6 +271,6 @@ Prove di N3 rifatte con il limite di 20 punti (errore ±0,4, giocatore veloce). 
   valori con gli effetti; il giocatore attacca per primo, come nell'app. Controllo: con `--panel=naive` e senza effetti
   ridà gli stessi numeri di `tools/sim-hand.mjs` (81,0 contro 80,5 alla 4ª, 66,3 contro 66,2 alla 5ª).
 
-**Cosa resta incerto:** il limite (24 punti) è nell'app da R6, ma i catalizzatori sono ancora spenti: i mazzi veri che la gente farà
+**Cosa resta incerto:** il limite (24 punti) è nell'app da R6, ma questi numeri sono di prima che i catalizzatori si accendessero: i mazzi veri che la gente farà
 con i punti saranno diversi da questi 16. Se cambiano limite, costi o statistiche, rilanciare `decks`, poi `set` e
 `triples`, prima di costruire.

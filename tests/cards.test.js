@@ -11,7 +11,6 @@ import { SLOTS, PITY, MAX_DUST } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
 // The six cards that were Epic before R11 and keep their alternative version until the reset (cards.js).
-const ALT_BEFORE = [1, 38, 81, 94, 100, 105];
 
 test('catalog: 111 cards, quotas 32/31/25/15/8, levels 0-5', () => {
   assert.equal(CAT.length, 111);
@@ -92,21 +91,13 @@ test('catalog: the build stops if a value set by hand has no reason or source', 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('alternative cards: the six that are not Epic any more keep theirs, but no pack gives them', () => {
-  const by = cardIndex(CAT);
-  for (const id of ALT_BEFORE) {
-    const c = by(id + VERSION);
-    assert.ok(c && c.ver === ALT, id);
-    assert.ok(c.rarity < 3, id);                                   // Rare now
-    assert.equal(dustOf(c), 16 * 2, id);                           // a duplicate is worth twice a Rare one
-    assert.ok(inAlbum({ alt: { [id + VERSION]: 1 } }, CAT).some(x => x.id === id + VERSION), id);
-  }
-  const g = { alt: Object.fromEntries(ALT_BEFORE.map(id => [id + VERSION, 1])) };
-  cleanAlt(g, CAT);                                                // a save from before keeps its copies
-  assert.equal(Object.keys(g.alt).length, ALT_BEFORE.length);
-  // No slot draws an alternative Rare: a pack can only give the Epic and Legendary ones.
+test('alternative cards: only of the Epic and Legendary cards, in the packs too', () => {
+  for (const c of otherVersions(CAT)) assert.ok(c.rarity >= 3, c.name);
   for (const slot of SLOTS) for (const [r, , v = 0] of slot.odds) assert.ok(!v || r >= 3, `${r}:${v}`);
-  for (let i = 0; i < 300; i++) for (const c of rollPack(CAT, Math.random)) assert.ok(!c.ver || c.rarity >= 3, c.name);
+  // A backup from when six cards, Rare now, still had one: loaded, it loses them.
+  const g = { alt: { 1001: 1, 1038: 2, 1080: 1 } };
+  cleanAlt(g, CAT);
+  assert.deepEqual(g.alt, { 1080: 1 });
 });
 
 test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
@@ -119,10 +110,10 @@ test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
   }
   const all = cnt[0].map((v, i) => (v + cnt[1][i]) / n);
   const near = (a, b, tol) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
-  near(all[4], 0.0142, 0.002);  // R5: 0.2% + 1%, alternative 0.02% + 0.2%
-  near(all[3], 0.132, 0.005);   // R4: 1% + 10%, alternative 0.2% + 2%
-  near(all[2], 0.05 + 0.868, 0.01);
-  near(all[1], 0.9358, 0.01);
+  near(all[4], 0.03325, 0.003);  // the normal, the alternative and the secret one, in both slots
+  near(all[3], 0.1875, 0.005);
+  near(all[2], 0.5, 0.01);
+  near(all[1], 0.85585 + 0.4234, 0.01);
   assert.equal(SLOTS.length, 5);
 });
 
@@ -135,29 +126,30 @@ const pull = (slot, r, v = 0) => {
   return 0.9999;
 };
 
-test('alternative cards: a fifth of the normal ones, taken from the base rarity of the slot', () => {
+test('pull rates: the fourth card has a quarter of the chances of the fifth, the rest is Uncommon', () => {
   const at = (s, r, v = 0) => SLOTS[s].odds.find(o => o[0] === r && (o[2] || 0) === v)[1];
-  assert.deepEqual([at(4, 3), at(4, 4), at(4, 3, ALT), at(4, 4, ALT)], [0.10, 0.01, 0.02, 0.002]);
-  assert.deepEqual([at(3, 3), at(3, 4), at(3, 3, ALT), at(3, 4, ALT)], [0.01, 0.002, 0.002, 0.0002]);
+  assert.deepEqual([at(4, 3), at(4, 4), at(4, 3, ALT), at(4, 4, ALT)], [0.10, 0.015, 0.05, 0.01]);
+  assert.deepEqual([SLOTS[3].def, SLOTS[4].def, SLOTS[3].odds.length], [1, 1, SLOTS[4].odds.length]);
+  for (const [r, p, v = 0] of SLOTS[4].odds) assert.ok(Math.abs(at(3, r, v) - p / 4) < 1e-12, `${r}:${v}`);
   // The whole range of the random number, in equal steps: the exact share of each.
   const n = 10000, cnt = {};
   for (let i = 0; i < n; i++) {
     const c = rollPack(CAT, list(.5, .5, .5, .5, (i + .5) / n))[4], k = `${c.rarity}:${c.ver || 0}`;
     cnt[k] = (cnt[k] || 0) + 1;
   }
-  assert.deepEqual(cnt, { '4:0': 100, '3:0': 1000, '4:1': 20, '3:1': 200, '4:2': 10, '2:0': 8670 });
+  assert.deepEqual(cnt, { '4:0': 150, '3:0': 1000, '2:0': 4000, '4:1': 100, '3:1': 500, '4:2': 16, '1:0': 4234 });
 });
 
 test('alternative cards: every Epic and Legendary has one, the same but for its id', () => {
   const alt = otherVersions(CAT).filter(c => c.ver === ALT);
-  assert.equal(alt.length, CAT.filter(c => c.rarity >= 3).length + ALT_BEFORE.length);
+  assert.equal(alt.length, CAT.filter(c => c.rarity >= 3).length);
   for (const c of alt) {
     const n = CAT.find(x => x.id === c.id - VERSION);
-    assert.ok(n.rarity >= 3 || ALT_BEFORE.includes(n.id), n.name);
+    assert.ok(n.rarity >= 3, n.name);
     assert.deepEqual({ ...c, id: n.id, ver: undefined }, { ...n, ver: undefined });
   }
   assert.equal(codeOf(cardIndex(CAT)(1080)), '80B');
-  assert.equal(cardIndex(CAT)(1001).ver, ALT);
+  assert.equal(cardIndex(CAT)(1001), undefined);    // Rare since the new statistics
   assert.equal(cardIndex(CAT)(1002), undefined);    // a Common card
   // Beside the normal one, the catalogue's order kept.
   const all = withVersions(CAT);
@@ -166,13 +158,13 @@ test('alternative cards: every Epic and Legendary has one, the same but for its 
   for (const c of alt) assert.equal(all[all.indexOf(c) - 1].id, c.id - VERSION);
 });
 
-test('secret card: one, (R)-nicotine, 0.1% in the last slot and 0.01% in the fourth', () => {
+test('secret card: one, (R)-nicotine, 0.16% in the last slot and 0.04% in the fourth', () => {
   const at = (s, r, v = 0) => SLOTS[s].odds.find(o => o[0] === r && (o[2] || 0) === v)?.[1];
-  assert.deepEqual([at(3, 4, SECRET), at(4, 4, SECRET)], [0.0001, 0.001]);
+  assert.deepEqual([at(3, 4, SECRET), at(4, 4, SECRET)], [0.0004, 0.0016]);
   // Taken from the base rarity of the slot, nothing else changes; its row comes last.
   const [, four, five] = pullGroups();
-  assert.ok(Math.abs(four.odds[0][1] - 0.9357) < 1e-9 && Math.abs(five.odds[0][1] - 0.867) < 1e-9);
-  assert.deepEqual([four.odds.at(-1), five.odds.at(-1)], [[4, 0.0001, 2], [4, 0.001, 2]]);
+  assert.ok(Math.abs(four.odds[0][1] - 0.85585) < 1e-9 && Math.abs(five.odds[0][1] - 0.4234) < 1e-9);
+  assert.deepEqual([four.odds.at(-1), five.odds.at(-1)], [[4, 0.0004, 2], [4, 0.0016, 2]]);
   const secret = otherVersions(CAT).filter(c => c.ver === SECRET), n = CAT.find(c => c.id === 80);
   assert.deepEqual(secret.map(c => [c.id, codeOf(c)]), [[2080, '80R']]);
   const c = cardIndex(CAT)(2080);
@@ -226,7 +218,7 @@ test('guarantee: what is drawn stays, otherwise the last card is a normal one of
   const NONE = 0.9999, U = [1, 0];
   assert.deepEqual(pack(NONE, NONE, 4), [U, [4, 0]]);
   assert.deepEqual(pack(NONE, pull(4, 4, ALT), 4), [U, [4, 1]]);             // an alternative Legendary stays
-  assert.deepEqual(pack(pull(3, 4), NONE, 4), [[2, 0], [4, 0]]);             // one drawn in slot 4 is enough
+  assert.deepEqual(pack(pull(3, 4), NONE, 4), [U, [4, 0]]);                   // one drawn in slot 4 is enough
   assert.deepEqual(pack(NONE, pull(4, 3, ALT), 4), [U, [4, 0]]);             // an Epic is not
   assert.deepEqual(pack(NONE, NONE, 3), [U, [3, 0]]);
   assert.deepEqual(pack(NONE, pull(4, 3, ALT), 3), [U, [3, 1]]);
@@ -319,7 +311,7 @@ test('pullGroups: the pull rates of every slot, from the config, each adding up 
 });
 
 test('pullGroups: another version of a card has its own line, after its rarity', () => {
-  assert.deepEqual(pullGroups().at(-1).odds.map(([r, , v]) => [r, v]), [[2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [4, 2]]);
+  assert.deepEqual(pullGroups().at(-1).odds.map(([r, , v]) => [r, v]), [[1, 0], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [4, 2]]);
 });
 
 test('expireNew: cards obtained before today (from 4 at night) lose the new marker', () => {

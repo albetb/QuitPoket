@@ -304,6 +304,7 @@ export default {
   'deck.delText': '{name} se eliminará. Las cartas siguen en tu colección.',
   'deck.introTitle': 'Tu mazo',
   'deck.introP1': 'Elige las cartas para llevar a la batalla. En cada turno se compara una estadística: gana el valor más alto.',
+  'deck.introPoints': 'Cada carta cuesta puntos, más cuanto más rara es: en un mazo caben {n}.',
   'deck.introP2': 'Las cartas que ganas solo valen durante la partida, y las tuyas siempre siguen siendo tuyas. Puedes guardar hasta 4 mazos.',
   'deck.introOk': 'Entendido',
 
@@ -528,6 +529,17 @@ export default {
   'wipe.title': '¿Eliminar todos los datos?',
   'wipe.text': 'Se borrarán los cigarrillos registrados, los ajustes, las cartas, el polvo y los sobres. No se puede deshacer: si quieres conservarlos, exporta antes una copia de seguridad.',
   'wipe.sure': 'Quiero eliminarlo todo definitivamente',
+
+  // ---- L'azzeramento della collezione (js/reset.js) ----
+  'reset.title': 'La colección vuelve a empezar',
+  'reset.text': 'Las cartas tienen valores y rarezas nuevos. Por eso cartas, polvo, mazos y batallas empiezan de cero. Cigarrillos, estadísticas, ajustes y temporizador se quedan como están.',
+  'reset.packs': { one: '<b>Recuperas {n} sobre</b>: los que habías abierto, menos uno por cada batalla ganada. Esos los recuperas ganando otra vez.', other: '<b>Recuperas {n} sobres</b>: los que habías abierto, menos uno por cada batalla ganada. Esos los recuperas ganando otra vez.' },
+  'reset.news': 'También cambian los mazos: cada carta cuesta puntos, más cuanto más rara es, y en un mazo caben {n}. Además llegan los catalizadores.',
+  'reset.backup': 'Descargar antes una copia',
+  'reset.note': 'Es una copia de los datos de ahora. Si la importas, la colección vuelve a empezar.',
+  'reset.error': 'La copia no se ha descargado y no ha cambiado nada. Inténtalo otra vez o apaga el interruptor.',
+  'reset.ok': 'Volver a empezar',
+
   'rates.open': 'Probabilidades de los sobres',
   'rates.title': 'Probabilidades',
   'rates.text': 'Cada sobre tiene {n} cartas.<br>Cada carta recibe una rareza, sacada con estas probabilidades.',

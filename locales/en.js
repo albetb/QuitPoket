@@ -304,6 +304,7 @@ export default {
   'deck.delText': '{name} will be deleted. The cards stay in your collection.',
   'deck.introTitle': 'Your deck',
   'deck.introP1': 'Pick the cards to take into battle. Each turn one statistic is compared: the higher value wins.',
+  'deck.introPoints': 'Each card costs points, the rarer the more: a deck holds {n}.',
   'deck.introP2': 'Cards you win only count during the game, and yours always stay yours. You can save up to 4 decks.',
   'deck.introOk': 'Got it',
 
@@ -528,6 +529,17 @@ export default {
   'wipe.title': 'Delete all data?',
   'wipe.text': 'This erases your logged cigarettes, settings, cards, dust and boosters. It can’t be undone: if you want to keep them, export a backup first.',
   'wipe.sure': 'I want to delete everything permanently',
+
+  // ---- L'azzeramento della collezione (js/reset.js) ----
+  'reset.title': 'Your collection starts over',
+  'reset.text': 'The cards have new values and rarities. So cards, dust, decks and battles start from zero. Cigarettes, statistics, settings and timer stay as they are.',
+  'reset.packs': { one: '<b>You get {n} booster back</b>: the ones you had opened, minus one for each battle won. Win those again to get them back.', other: '<b>You get {n} boosters back</b>: the ones you had opened, minus one for each battle won. Win those again to get them back.' },
+  'reset.news': 'Decks change too: each card costs points, the rarer the more, and a deck holds {n}. And catalysts are here.',
+  'reset.backup': 'Download a backup first',
+  'reset.note': 'It’s a copy of your data as it is now. If you import it, the collection starts over again.',
+  'reset.error': 'The backup could not be downloaded, and nothing has changed. Try again, or turn the switch off.',
+  'reset.ok': 'Start over',
+
   'rates.open': 'Booster odds',
   'rates.title': 'Odds',
   'rates.text': 'Each booster holds {n} cards.<br>Each card gets a rarity, drawn with these odds.',

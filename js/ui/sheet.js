@@ -8,6 +8,10 @@
 // showModal() on it keeps it); it is really closed, and its "close" event fires, at the end. Esc and the phone's
 // back gesture (the "cancel" event, when nobody else stops it) go the same way.
 //
+// A pop-up that waits for its button (data-locked, not full screen: the full-screen ones answer Esc by themselves) is
+// closed only by it: Esc and "back" do nothing. `closedby="none"` says so to the browser; where it is not known, the
+// browser closes a dialog at the second Esc or "back" whatever the page says, and it is put back at once.
+//
 // A full-screen dialog (a battle, the deck editor, crafting) covers the page: once it is up, the page under it is
 // neither drawn nor animated (html.covered, base.css) until it starts going away. Under a battle the page went on
 // being drawn, blurred by the veil, and its packs went on rocking, at every frame of the battle.
@@ -50,8 +54,10 @@ function stopGoing(d) {
   delete d.dataset.closing;
   going.delete(d);
 }
+const must = d => !!d.dataset.locked && !d.classList.contains('full'); // waits for its button
+const told = new WeakSet();                    // dialogs closed by the app, whose "close" event is on its way
 /** Closed at once, without the way out (the sheet dragged away has already gone). */
-export function closeNow(d, v) { stopGoing(d); rise(d, false); nativeClose.call(d, v); }
+export function closeNow(d, v) { stopGoing(d); if (openProp.get.call(d)) told.add(d); rise(d, false); nativeClose.call(d, v); }
 
 /** A dialog on its way out takes no taps nor keys. Not with `inert`: it is inherited, so setting it restyled every
  *  element of the dialog (the 111 cards of the deck editor) before the way out could start. Releases go through:
@@ -71,7 +77,7 @@ function away(d) {
 function close(v) {
   if (!openProp.get.call(this) || going.has(this)) return;
   rise(this, false);
-  if (document.hidden || !this.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return nativeClose.call(this, v);
+  if (document.hidden || !this.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return closeNow(this, v);
   const opt = { duration: OUT, easing: EASE, fill: 'forwards' };
   const anims = [this.animate(away(this), opt)];
   try { anims.push(this.animate([{ opacity: 1 }, { opacity: 0 }], { ...opt, pseudoElement: '::backdrop' })); } catch { /* no veil animation here */ }
@@ -83,6 +89,7 @@ function close(v) {
 }
 function showModal() {
   if (going.has(this)) { stopGoing(this); return rise(this); } // opened again on its way out: it stays
+  if (must(this)) this.setAttribute('closedby', 'none'); else this.removeAttribute('closedby');
   nativeShow.call(this);
   // showModal() gives the focus to the first button, which then shows its ring (B2): the title takes it, if it comes
   // before every control, else the dialog itself, so that Tab still starts from the first control. No ring on either
@@ -143,7 +150,14 @@ export function init() {
   document.addEventListener('cancel', e => {
     const d = e.target;
     if (!(d instanceof HTMLDialogElement)) return;
+    if (must(d)) return e.preventDefault();
     d.addEventListener('cancel', ev => { if (!ev.defaultPrevented) { ev.preventDefault(); d.close(); } }, { once: true });
+  }, true);
+  document.addEventListener('close', e => {
+    const d = e.target;
+    if (!(d instanceof HTMLDialogElement) || told.delete(d) || !must(d)) return;
+    e.stopImmediatePropagation();
+    d.showModal();
   }, true);
   for (const k of ['pointerdown', 'mousedown', 'click', 'keydown']) window.addEventListener(k, deaf, true);
   document.addEventListener('pointerdown', down);

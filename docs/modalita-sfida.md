@@ -182,7 +182,7 @@ R6; le prove precedenti sono in [variante-mano.md](variante-mano.md#il-computer)
 regalate (servono a imparare e a ricevere le prime bustine), poi la percentuale scende fino ai boss, difficili anche
 con le carte migliori, come voluto. Con le sole Comuni e Non comuni la salita è ripida (0% dalla 5ª in poi): da tenere
 d'occhio provando. I catalizzatori degli avversari (N3), già scelti e simulati, sono in
-[catalizzatori.md](catalizzatori.md): nel codice ci sono, spenti (`CATALYSTS_ON`).
+[catalizzatori.md](catalizzatori.md): accesi dal 31/12/2026 (`CATALYSTS_ON`).
 
 ### Il turno contro il computer
 

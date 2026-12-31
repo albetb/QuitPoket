@@ -2,7 +2,7 @@
 // On first run it opens in "setup" mode: empty required fields, no way out but saving.
 import { state, exportJSON, importJSON, wipe } from '../store.js';
 import { $, dateKey, dayOf } from '../util.js';
-import { saveCfg, update } from '../actions.js';
+import { saveCfg, update, resetToDo } from '../actions.js';
 import { cleanAlt } from '../cards.js';
 import { t, lang, LANGS, saveLang } from '../i18n.js';
 import { MAX_BASE, MAX_PER_PACK } from '../appsettings.js';
@@ -30,7 +30,8 @@ function applyAccent(a) {
   try { localStorage.setItem('qp-accent', a); } catch (e) { /* ignore */ }
 }
 
-function download() {
+/** Download a backup of everything, as a file. */
+export function download() {
   const blob = new Blob([exportJSON()], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -91,7 +92,6 @@ export function init({ onFirstSave, catalog }) {
     });
   };
   limit('price', 2); limit('perPack', 0, MAX_PER_PACK); limit('base', 0, MAX_BASE);
-  dlg.addEventListener('cancel', e => { if (dlg.dataset.locked) e.preventDefault(); }); // Esc during setup
   $('setForm').addEventListener('submit', e => {
     e.preventDefault();
     const first = saveCfg({
@@ -175,7 +175,8 @@ export function init({ onFirstSave, catalog }) {
       // The backup's language: the texts are loaded at start, so the app reloads in it (the data is already saved).
       if (LANGS[prefs.lang] && prefs.lang !== lang) { saveLang(prefs.lang); location.reload(); return; }
       $('bkMsg').textContent = t('settings.imported');
-      if (dlg.dataset.locked && state.setup.done) { dlg.dataset.locked = ''; dlg.close(); }
+      // A backup from before the reset: out of the way of its pop-up, which comes as this closes (main.js).
+      if ((dlg.dataset.locked && state.setup.done) || resetToDo()) { dlg.dataset.locked = ''; dlg.close(); }
     } catch (err) {
       $('bkMsg').textContent = t('settings.importBad');
     }

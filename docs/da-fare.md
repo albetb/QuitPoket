@@ -42,7 +42,7 @@ L'azzeramento si fa **una volta sola e per ultimo**, quando tutti i cambi di gio
 
 1. **Uscita 1, cose indipendenti, senza azzeramento:** S3, poi R7 con R8, poi R9 (da solo, perché tocca timer e date).
 2. **Uscita 2, nuove battaglie, senza azzeramento:** R11, poi R6 con i mazzi di nemici e boss rifatti, poi S5 (solo la misura; se serve una regola di recupero va scelta prima dei catalizzatori). Poi si prova tutti per qualche giorno.
-3. **Uscita 3, con l'azzeramento:** N3 (✅ fatto, spento), R1, R4 e infine R5, che accende i catalizzatori. R2 è annullato. I catalizzatori non si pubblicano prima dell'azzeramento: chi li compra perderebbe la polvere.
+3. **Uscita 3, con l'azzeramento:** ✅ tutta fatta il 31/12 (N3, R1, R4, R5 con i catalizzatori accesi), da pubblicare insieme. R2 è annullato. I catalizzatori non si pubblicano prima dell'azzeramento: chi li compra perderebbe la polvere.
 4. **Dopo:** S1, S2, S4 (il pvp cambia con i catalizzatori), S6, S7, S8.
 
 </details>
@@ -258,7 +258,7 @@ Resta 99.999, per ogni collezione. Vedi R10.
   - le sue carte devono avere il campo `set` (oggi non c'è: senza, una carta è della prima collezione);
   - il riepilogo delle bustine oggi somma tutta la polvere: se una bustina può avere carte di collezioni diverse, va divisa.
 
-### R1. [S] Nuove probabilità della 4ª e della 5ª carta (26/12 12:16, riviste il 31/12)
+### ✅ R1. (fatto il 31/12) [S] Nuove probabilità della 4ª e della 5ª carta (26/12 12:16, riviste il 31/12)
 Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionabili online. Lì una bustina su 4 ha una bella carta, e anche la 4ª può sorprendere.
 - **Tabella completa** (sostituisce quella con Rara al 50%):
 
@@ -306,7 +306,7 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 - Resta la regola che il premio grande si prende solo per una media mai raggiunta prima; altrimenti vale il premio semplice, anche questo sulla media attuale.
 - Dove: `offer()` in `js/weekly.js`, i test e gli esempi in `docs/decisioni.md`.
 
-### R4. [O] Garanzie dei nuovi giocatori (27/12 11:18, corretto il 29/12 09:40)
+### ✅ R4. (fatto il 31/12) [O] Garanzie dei nuovi giocatori (27/12 11:18, corretto il 29/12 09:40)
 - **Tolta** la Leggendaria garantita alla 5ª bustina (`WELCOME_TOP_AT`, `game.topGiven`).
 - **Epica garantita alla 5ª bustina**, non più alla 4ª, solo se non ne è ancora uscita una, normale o alternativa (`WELCOME_EPIC_AT`). È sempre in versione normale.
 - **Prima si tira normalmente:** se esce una carta più rara dell'Epica resta quella, e la garanzia non serve. Oggi `rollPack` sovrascriverebbe l'ultima carta.
@@ -315,7 +315,7 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 - La serie riparte da zero con qualsiasi Leggendaria trovata, anche alternativa o segreta.
 - **Non dire ai giocatori** che la serie parte da 90: resta una sorpresa a loro favore. Se un giorno si vendono bustine, ricontrollare le regole degli store sulle probabilità.
 
-### R5. [O] Azzeramento una volta sola (26/12 12:22)
+### ✅ R5. (fatto il 31/12, da provare con un backup vero e su due telefoni) [O] Azzeramento una volta sola (26/12 12:22)
 Si fa al primo avvio della nuova versione, **senza alzare `GAME_VERSION`**, con un segno nel salvataggio per non ripeterlo.
 - **Si azzerano:** carte, anche alternative e segreta (`game.alt`), segni "nuova", polvere, conteggi delle bustine aperte, mazzi e battaglie vinte.
 - **Non si toccano:** sigarette, impostazioni, media, timer e ritardi, premi della domenica, feste ed eventi già presi.
@@ -326,12 +326,15 @@ Si fa al primo avvio della nuova versione, **senza alzare `GAME_VERSION`**, con 
 - **Messaggio** che spiega cosa è successo e quante bustine sono state ridate.
 - Un backup vecchio importato dopo deve essere azzerato allo stesso modo.
 - Scrivere un test con un salvataggio di prima.
+- **Com'è fatto:** l'azzeramento parte quando si preme "Ricomincia" nel popup, non da solo all'avvio. Un interruttore già acceso scarica prima un backup. Chi non ha ancora aperto bustine non vede niente. Immagine: `anteprime/R5-azzeramento.png`.
+- **I popup con un pulsante obbligatorio** ora non si chiudono con Esc né con "indietro" (tutti: feste, domenica, eventi, primo avvio).
+- **Colori della potenza ricontrollati con 24 punti:** l'arancione (46) si raggiunge, il massimo è 56. Scegliendo le carte più forti ci arriva un giocatore su tre dopo 10 bustine e quasi tutti dopo 30. Soglie invariate.
 
 ### ✅ R6. (fatto il 31/12) [O] Mazzo con un massimo di 24 punti (29/12 09:38)
 - **Da 20 a 24 punti** (chiesto il 31/12: con 20 non si fanno mazzi abbastanza rari). I boss passano da 26 a 30. Rifatti i mazzi dalla Fabbrica ai boss; `PROTO` 11. Dove qui sotto si legge 20, ora è 24.
 - ✅ **Fatto il 31/12:** costi per rarità e limite in `appsettings.js`, una pillola sola con carte e punti nell'editor (`anteprime/R6-pill-mazzo.png`), carte troppo care spente, `PROTO` 10, mazzi di nemici e boss rifatti e simulati, catalizzatori degli avversari scelti (solo studio, in `catalizzatori.md`).
 - **Deciso il 31/12:** niente stato "mazzo che sfora"; i mazzi salvati di prima perdono le carte più care finché rientrano, una volta sola (`fitDecks`).
-- **Resta da fare:** dire agli utenti che il modo di fare i mazzi è cambiato (testo da scrivere), e rifare le simulazioni dei catalizzatori (`set`, `triples`, `rules`, `problems`) prima di N3.
+- ✅ Il nuovo modo di fare i mazzi è spiegato nel popup dell'azzeramento e nella spiegazione "Il tuo mazzo".
 Le Comuni oggi sono inutili quasi subito: con il limite diventano ciò che permette di giocare le carte forti.
 - Costo per rarità: Comune 1, Non comune 2, Rara 3, Epica 4, Leggendaria 5. Il mazzo resta di 8 carte e non può superare **20 punti**. Le alternative costano come le normali.
 - **Attivo subito per tutti**, poi si valuta. Tenere costi e limite in `js/appsettings.js`, così si cambiano o si tolgono facilmente.
@@ -400,7 +403,7 @@ Nel menu dei filtri mostrare, accanto a ogni voce, quante carte la rispettano. D
 
 ### ✅ N1. (fatto il 31/12 con lo stile Neon e le probabilità di oggi alla 5ª carta, stile confermato) [O] Carte alternative (26/12 12:16)
 Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, aspetto diverso.
-- **Probabilità (da cambiare, deciso il 31/12):** Epica neon 5% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª (1,25% e 0,25%). Nell'app ci sono ancora 2% e 0,2%, e un decimo alla 4ª. Non vale più la regola "un quinto delle normali". Tabella completa in R1.
+- **Probabilità (da cambiare, deciso il 31/12):** Epica neon 5% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª (1,25% e 0,25%). ✅ Nell'app con R1. Non vale più la regola "un quinto delle normali". Tabella completa in R1.
 - **Possono uscire anche nelle prime 5 bustine** di un nuovo giocatore.
 - **Non si comprano** con la polvere: escono solo dalle bustine. (L'appunto diceva "costa il doppio": superato.)
 - **Doppioni** contati a parte; danno il **doppio** della polvere (Epica 128, Leggendaria 512).
@@ -418,7 +421,7 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - Stesse statistiche della normale, stesse regole delle alternative per mazzo e contatori.
 - Nessun indizio nell'album finché non si trova.
 - **Simbolo della rarità (deciso il 31/12):** **tre simboli delle Leggendarie** vicini, nella tabella delle probabilità (con la percentuale) e ovunque appaia la rarità.
-- **Probabilità (da cambiare, deciso il 31/12):** 0,16% alla 5ª carta e 0,04% alla 4ª, cioè 1 bustina su 500, come la carta più rara di un noto gioco di carte collezionabili online. La trova circa il 55% dei giocatori entro 400 bustine. Nell'app ci sono ancora 0,1% e 0,01% (1 su 900). Tabella completa in R1.
+- **Probabilità (da cambiare, deciso il 31/12):** 0,16% alla 5ª carta e 0,04% alla 4ª, cioè 1 bustina su 500, come la carta più rara di un noto gioco di carte collezionabili online. La trova circa il 55% dei giocatori entro 400 bustine. ✅ Nell'app con R1. Tabella completa in R1.
 - **Set 1 (confermata):** (R)-nicotina, la forma speculare della nicotina, rara anche in natura. Sigla 80R, disegno della nicotina girato.
 - **Disegno della 80R (deciso il 31/12):** si vede solo la molecola R, al centro, con legami normali: niente immagine riflessa e niente legame a cuneo.
 - **Testi:** nome, descrizione e curiosità della 80R nelle tre lingue. Nel tabacco la nicotina è quasi tutta nella forma S.
@@ -426,7 +429,7 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 - Se esce quando scatta una garanzia (R4), resta lei.
 - **Proposta per i set futuri:** ogni segreta nasconde una curiosità scientifica vera.
 
-### ✅ N3. (fatto il 31/12, spento fino all'azzeramento: da confermare con le immagini) [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
+### ✅ N3. (fatto il 31/12, acceso con l'azzeramento) [O] Catalizzatori: 3 effetti passivi per il mazzo (24/12 22:15)
 **Proposta pronta in [catalizzatori.md](catalizzatori.md)**: 15 catalizzatori, cioè 9 effetti e 6 regole che valgono per tutti e due, con testi, prezzi e prove. **Deciso il 31/12: niente effetti basati sulla rarità**, solo sulla statistica chiave o su tutte le carte, e più regole simmetriche. Almeno 15 per questo set, nessun limite di regole per mazzo, Assuefazione conta tutta la partita.
 
 **Ogni mazzo ha i suoi catalizzatori** (deciso il 31/12), così ogni mazzo ha la sua strategia: fino a 3 effetti passivi, comprati una volta con la polvere e usabili in tutti i mazzi. **Ogni espansione ha i suoi, che si comprano solo con la sua polvere** (deciso il 31/12). Schermate proposte: `anteprime/N3-catalizzatori.png`. **Escono insieme all'azzeramento (R5).**
@@ -484,7 +487,7 @@ Per tutti: uno 0 resta 0 e niente supera 5. In tutto 2.250 polvere.
 4. Metterli nell'app, spenti con un interruttore fino all'azzeramento (R5):
    - ✅ parte 1 (31/12): motore (`js/catalysts.js`, `hand.js`), dati salvati e acquisto, avversari, sfida tra due telefoni, test. L'interruttore è `CATALYSTS_ON` in `js/appsettings.js`;
    - ✅ parte 2 (31/12): lista in file da 3, editor del mazzo, battaglia, sfida tra due telefoni. Immagini: `anteprime/N3-schermate.png` e `anteprime/N3-battaglia.png`;
-   - da fare con R5: accendere `CATALYSTS_ON` e provare su due telefoni veri.
+   - ✅ acceso con R5. Resta da provare su due telefoni veri.
 
 **Deciso**
 - I 3 slot sono aperti da subito: il limite è non avere ancora comprato gli effetti.

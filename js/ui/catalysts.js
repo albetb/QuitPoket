@@ -15,23 +15,24 @@ const svg = (d, w = 2.1) => `<svg viewBox="0 0 24 24" fill="none" stroke="curren
 
 /** One symbol for each, told apart at 14 px: the breath, the flame, what piles up, the funnel, the level in a drop, the
  *  hourglass, the links of a chain, two things mixed, what comes back; the curve that halves, the scales, one each in
- *  turn, the bars under a ceiling, the same again, the curve that dips. */
+ *  turn, the bars that stop under a ceiling, the same again, the curve that dips. All centred in the 24, 1.4 from the edge at least, and
+ *  with the gaps wide enough to stay open at 13 px. */
 export const SYMBOLS = {
-  inalazione: '<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/>',
-  combustione: '<path d="M12.5 3c.6 3.6 5.3 5.6 5.3 11a5.8 5.8 0 0 1-11.6 0c0-2.2 1-3.8 2.3-5 .3 1.5.9 2.3 1.8 2.7-.3-3.2.6-6.2 2.2-8.7z"/>',
+  inalazione: '<path d="M3 9.5h11a3 3 0 1 0-3-3"/><path d="M3 14.5h15a3 3 0 1 1-3 3"/>',
+  combustione: '<path d="M11.4 3c.5 4 7.4 5.8 7.4 11.3a6.8 6.8 0 0 1-13.6 0c0-1.5.4-2.8 1.2-3.9a2.5 2.5 0 0 0 4.3-1.5c.1-1.9-.8-3.5.7-5.9z"/>',
   bioaccumulo: '<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
-  filtro: '<path d="M4 5h16l-6.2 7.6V18l-3.6 2v-7.4z"/>',
-  soglia: '<path d="M12 3.5s6 6.4 6 10.7a6 6 0 0 1-12 0c0-4.3 6-10.7 6-10.7z"/><path d="M6.3 14h11.4"/>',
-  latenza: '<path d="M7 3.5h10M7 20.5h10M8 3.5V7c0 2.5 4 3.5 4 5s-4 2.5-4 5v3.5M16 3.5V7c0 2.5-4 3.5-4 5s4 2.5 4 5v3.5"/>',
+  filtro: '<path d="M4 4.5h16l-5.8 7.3v5.5l-4.4 2.2v-7.7z"/>',
+  soglia: '<path d="M12 3.7s6 6.4 6 10.7a6 6 0 0 1-12 0c0-4.3 6-10.7 6-10.7z"/><path d="M6.3 14.2h11.4"/>',
+  latenza: '<path d="M6 3.5h12M6 20.5h12M8 3.5V7c0 2.5 4 3.5 4 5s-4 2.5-4 5v3.5M16 3.5V7c0 2.5-4 3.5-4 5s4 2.5 4 5v3.5"/>',
   reazione: '<circle cx="5.5" cy="17" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M6.9 14.9l3.7-5.8M13.4 9.1l3.7 5.8"/>',
-  miscela: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
-  residuo: '<path d="M8.5 5L4.5 9l4 4"/><path d="M4.5 9H14a5 5 0 0 1 0 10h-3"/>',
-  emivita: '<path d="M4 4v16h16"/><path d="M4 6c3 0 4 11 16 11.5"/>',
-  equilibrio: '<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.5 6.5h5zM19 7l-2.5 6.5h5z"/>',
+  miscela: '<circle cx="8.9" cy="12" r="6.2"/><circle cx="15.1" cy="12" r="6.2"/>',
+  residuo: '<path d="M8.7 5l-4 4 4 4"/><path d="M4.7 9h9.5a5 5 0 0 1 0 10h-3"/>',
+  emivita: '<path d="M4 4v16h16"/><path d="M8.5 4c.3 7 4 11 11.5 11.5"/>',
+  equilibrio: '<path d="M12 4v16M8 20h8M5.3 6.5h13.4"/><path d="M5.3 6.5l-2.9 6.7a2.9 2.9 0 0 0 5.8 0zM18.7 6.5l-2.9 6.7a2.9 2.9 0 0 0 5.8 0z"/>',
   respiro: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>',
-  saturazione: '<path d="M4 5.5h16"/><path d="M7 20v-5M12 20V9.5M17 20v-7.5"/>',
-  assuefazione: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.5v4h-4"/>',
-  ormesi: '<path d="M4 7c3 13 13 13 16 0"/><circle cx="12" cy="6.5" r="1.6"/>',
+  saturazione: '<path d="M4 4h16"/><path d="M6 20v-5M12 20V8.5M18 20V8.5"/>',
+  assuefazione: '<path d="M19.34 14.12a7.6 7.6 0 1 1-1.97-7.34l2.23 2.23"/><path d="M19.6 4.2v4.81h-4.81"/>',
+  ormesi: '<path d="M4 7c1.6 10.5 4 13 6.5 13S17 16 20 4"/><circle cx="10.5" cy="10.3" r="2.3" fill="currentColor" stroke="none"/>',
 };
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>', 2.4);
 
@@ -42,10 +43,18 @@ const names = ids => esc(ids.map(catalystName).join(', '));
 /** The three places of a deck, small, on its card. */
 export const placesHTML = ids => `<span class="ct-m" role="img" aria-label="${esc(t('cats.title'))}: ${names(ids) || '0'}">${Array.from({ length: CATALYST_SLOTS }, (_, i) => ids[i] ? `<span>${symbol(ids[i])}</span>` : '<span class="no"></span>').join('')}</span>`;
 
+// Its longest word sets the size of the letters (duel.css .ct-slot): --l is how wide it is at 1px. Measured on a canvas, in
+// the font the page has now, so nothing is laid out for it.
+let pen = null;
+function slotName(s) {
+  pen ??= document.createElement('canvas').getContext('2d');
+  pen.font = '800 100px Nunito, sans-serif';
+  return `<b style="--l:${(Math.max(...s.split(/\s+/).map(x => pen.measureText(x).width)) / 100).toFixed(2)}">${esc(s)}</b>`;
+}
 /** The three places in the deck editor: symbol and name, or "Aggiungi". */
 export const slotsHTML = ids => Array.from({ length: CATALYST_SLOTS }, (_, i) => ids[i]
-  ? `<button class="ct-slot" data-slot="${i}">${tile(ids[i])}<b>${esc(catalystName(ids[i]))}</b></button>`
-  : `<button class="ct-slot no" data-slot="${i}">${PLUS}<b>${t('cats.add')}</b></button>`).join('');
+  ? `<button class="ct-slot" data-slot="${i}">${tile(ids[i])}${slotName(catalystName(ids[i]))}</button>`
+  : `<button class="ct-slot no" data-slot="${i}">${PLUS}${slotName(t('cats.add'))}</button>`).join('');
 
 /** What catalyst id does, told of the opponent ("Le sue carte..."): a rule says the same of both. */
 const foeText = id => catalystOf(id).rule ? catalystText(id) : t('cats.foe.' + id, { n: CATALYST_NUM[id] });
@@ -54,10 +63,22 @@ const foeText = id => catalystOf(id).rule ? catalystText(id) : t('cats.foe.' + i
  *  the opponent's. */
 export const listHTML = (ids, foe = false) => `<ul class="ct-list">${ids.map(id => `<li>${tile(id)}<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(foe ? foeText(id) : catalystText(id))}</small></span></li>`).join('')}</ul>`;
 
-/** Beside a value the catalysts changed: an arrow, up or down from the card's own (nothing if it is the same). The value
- *  is the one that counts already: "+1" after it would read as still to be added. */
-const ARROW = { up: svg('<path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/>', 3.6), down: svg('<path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/>', 3.6) };
-export const changeHTML = (v, was) => v === was ? '' : `<i class="chg ${v > was ? 'up' : 'down'}" role="img" aria-label="${esc(t('cats.onCard', { n: was }))}">${ARROW[v > was ? 'up' : 'down']}</i>`;
+/** Beside a value the catalysts changed: an arrow for each point, up or down from the card's own (nothing if it is the
+ *  same), each over half of the one before: one drawing, as wide as they are. The value is the one that counts already:
+ *  "+1" after it would read as still to be added. */
+const ARROW = { up: 'M12 20V5M5.5 11.5L12 5l6.5 6.5', down: 'M12 4v15M5.5 12.5L12 19l6.5-6.5' };
+const WIDE = 16.6; // an arrow, its stroke included, of the 24 units of its height
+export function changeHTML(v, was) {
+  if (v === was) return '';
+  const k = v > was ? 'up' : 'down', n = Math.abs(v - was), w = +(WIDE * (n + 1) / 2).toFixed(1);
+  const arrows = Array.from({ length: n }, (_, i) => `<path d="${ARROW[k]}"${i ? ` transform="translate(${+(i * WIDE / 2).toFixed(1)} 0)"` : ''}/>`).join('');
+  return `<i class="chg ${k}" role="img" aria-label="${esc(t('cats.onCard', { n: was }))}"><svg viewBox="${12 - WIDE / 2} 0 ${w} 24" style="aspect-ratio:${w}/24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${arrows}</svg></i>`;
+}
+
+/** On a statistic of a card in the battle (field: a smaller one, in its slot): a "+" for each point the catalysts add to it now, or a "-" for each they take. */
+const point = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="${d}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+const POINT = { up: point('M12 6.4v11.2M6.4 12h11.2'), down: point('M6.4 12h11.2') };
+export const pointsHTML = (d, field = false) => { const k = d > 0 ? 'up' : 'down'; return `<span class="pl-w ${k}${Math.abs(d) > 2 ? ' many' : ''}${field ? ' field' : ''}">${POINT[k].repeat(Math.abs(d))}</span>`; };
 
 /* ---- the list ---- */
 /**
@@ -80,6 +101,15 @@ export const firstPick = (at, mine, owned) =>
 let mine = [], changed = () => {}, sel = '';
 const now = () => ({ mine, owned: ownedCatalysts(state.game), dust: dustIn(state.game, FIRST_SET) });
 
+/** What it does stays on two lines, in smaller letters if it must: the panel is low, and as high for all of them. Under
+ *  10.5px it would not be read: a third line then, which still fits. */
+function twoLines(e) {
+  for (let px = 13; ; px -= .5) {
+    e.style.fontSize = `${px}px`;
+    if (px <= 10.5 || e.offsetHeight <= px * 1.25 * 2 + 1) return;
+  }
+}
+
 function draw() {
   const s = now();
   $('catDust').innerHTML = `${ICONS.dust}<span>${s.dust}</span>`;
@@ -94,8 +124,10 @@ function draw() {
     st.innerHTML = own ? t(on ? 'cats.inDeck' : 'cats.owned') : ICONS.dust + c.price;
   }
   const c = catalystOf(sel), act = actionFor(c, s), pay = act === 'buy' || act === 'poor', go = $('catGo');
+  $('catIcon').innerHTML = tile(sel);
   $('catName').textContent = catalystName(sel);
   $('catText').textContent = catalystText(sel);
+  twoLines($('catText'));
   go.className = 'btn' + (pay ? ' forge' : act === 'remove' ? '' : ' pri');
   go.disabled = act === 'poor' || act === 'full';
   go.dataset.do = act;
@@ -114,6 +146,7 @@ export function openList(ids, at, change) {
   $('catGrid').innerHTML = CATALYSTS.map(c => `<button class="cg-t" data-cat="${c.id}">${tile(c.id)}<span class="nm">${esc(catalystName(c.id))}</span><span class="cg-p"></span></button>`).join('');
   draw();
   $('catDlg').showModal();
+  twoLines($('catText')); // only now it has a width
   // A name longer than its tile: a smaller letter, or two lines if it would be too small.
   const nms = [...$('catGrid').querySelectorAll('.nm')], fit = nms.map(e => e.clientWidth / e.scrollWidth);
   nms.forEach((e, i) => {
@@ -159,6 +192,9 @@ export function init() {
     else if (act === 'use') set([...mine, sel]);
     else if (act === 'buy') ask();
   });
+  $('catX').addEventListener('click', () => $('catDlg').close());
+  // The browser gives the focus back to the place tapped, which kept its ring as if it were selected.
+  $('catDlg').addEventListener('close', () => document.activeElement?.closest('.ct-slot')?.blur());
   $('catBuyNo').addEventListener('click', () => $('catBuyDlg').close());
   $('catBuyYes').addEventListener('click', () => {
     if (!$('catBuyDlg').open) return;

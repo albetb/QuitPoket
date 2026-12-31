@@ -46,13 +46,16 @@ in `NEEDS`), i presi in `game.events`; i tipi di premio sono in `GIVE` (un tipo 
 `null` e le viste devono gestirlo. Se cambi la struttura di `game` in modo incompatibile, alza `GAME_VERSION`:
 un gioco di versione diversa viene ricreato da zero.
 
+**Azzeramento della collezione (`reset.js`, puro)**: una volta sola, quando si preme il pulsante del popup (`ui/reset.js`); `game.reset`
+dice quello già fatto (`RESET` in `packs.js`), così anche un backup di prima riparte. Regole in `docs/decisioni.md`.
+
 **Catalogo delle carte**: `data/sostanze.tsv` → `npm run cards` → `data/sostanze.json`, caricato a runtime
 (dettagli in `.claude/rules/catalogo.md`).
 
 **Carte e bustine (`cards.js`)**: pull rate per posizione (`SLOTS`), polvere (`g.dust = {collezione: n}`: ogni
-collezione ha la sua, leggerla con `dustIn` e cambiarla con `addDust`), creazione. La carta Leggendaria
-garantita del benvenuto è decisa in `actions.openPacks`, insieme a quella dopo 100 bustine senza
-Leggendarie (`game.dry`, `pityDue`/`countDry`).
+collezione ha la sua, leggerla con `dustIn` e cambiarla con `addDust`), creazione. Le garanzie (l'Epica
+della 5ª bustina, la Leggendaria dopo 100 senza: `game.dry`, `pityDue`/`countDry`, che per un nuovo gioco parte da
+`WELCOME_DRY`) sono decise in `actions.openPacks`.
 **Versioni di una carta** (le alternative "neon" di Epiche e Leggendarie; la **carta segreta** 80R, id 2080): `VERSIONS` in `cards.js`. Una versione è una carta
 a parte, con id = numero + versione × 1000 (75B = 1075) e campo `ver`: non è nel catalogo (l'album), si prende con
 `cardIndex()`/`withVersions()`, le copie stanno in `game.alt` e si leggono con `copies(g, id)`, mai da `g.coll[id]`.
@@ -74,7 +77,7 @@ giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato a
 `ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
 volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
 opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).
-**Catalizzatori (`catalysts.js`, puro)**: i modificatori di un mazzo, giocati da `hand.js` (`h.fx`, `h.mem`); **spenti** con `CATALYSTS_ON` in `appsettings.js` fino a R5. Simboli, lista e pezzi delle schermate in `ui/catalysts.js`.
+**Catalizzatori (`catalysts.js`, puro)**: i modificatori di un mazzo, giocati da `hand.js` (`h.fx`, `h.mem`) (`CATALYSTS_ON` in `appsettings.js` li spegne). Simboli, lista e pezzi delle schermate in `ui/catalysts.js`.
 Un valore in battaglia si legge con `valueOf()` e le statistiche giocabili con `playable()`, non dalla carta. Stesse regole in `tools/sim-catalysts.mjs` (un test le confronta): si cambiano insieme, alzando `PROTO`. Dettagli in [docs/catalizzatori.md](docs/catalizzatori.md).
 **Pressione dei pulsanti (`ui/press.js`)**: un effetto solo per tutti (più piccolo, ombra più corta, rimbalzo), dato da sé a ogni
 `button`: niente `:active` con `scale` nei CSS; chi non deve averlo va in `LEFT`.
@@ -102,6 +105,7 @@ Anche la sfida tra due telefoni usa la mano: ogni carta in mano ha una forma (ce
 - **`dialog.close()` non chiude subito**: `sheet.js` lo avvolge per l'animazione di uscita (0,26 s). Durante
   l'uscita il dialog ha ancora l'attributo `open` ma `.open` è falso e ha `data-closing`: nei selettori usa
   `dialog[open]:not([data-closing])`; l'evento `close` arriva alla fine. Per chiudere senza animazione: `closeNow`.
+  Un popup con `data-locked` si chiude solo con il suo pulsante: a Esc e "indietro" pensa `sheet.js`, non serve un listener.
 - **Animazioni CSS a classe** (es. `.pk-pen.go`): togli la classe a fine animazione, altrimenti riparte quando la
   tab torna visibile.
 - **La tab Bustine non deve mai scorrere**: `body.lock` (impostato in `route()`), altezze in `dvh`, lo stage si

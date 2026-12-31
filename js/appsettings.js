@@ -13,20 +13,21 @@ export const MAX_TIMER_H = 12;    // one pack never takes longer than this, pena
 
 // ---- Welcome (packs.js, actions.js) ----
 export const WELCOME_PACKS = 5;   // extra packs given at the first save
-export const WELCOME_EPIC_AT = 4; // this pack opened holds an Epic card if none has come yet
-export const WELCOME_TOP_AT = 5;  // this pack opened holds a Legendary card in its last slot
+export const WELCOME_EPIC_AT = 5; // this pack opened holds an Epic card if none has come yet
+export const WELCOME_DRY = 90;    // the wait for a Legendary card (PITY) starts from here: the first comes by the 10th pack. Never told to the player
 export const OPEN_MANY = 10;        // with at least this many packs to open, one button opens this many in a row
 
 // ---- Cards and dust (cards.js) ----
 // Pull rates per card slot, one slot per card in a pack: [rarity index, probability, version], the rest goes to `def`.
 // Rarity index: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary. Version: none = the normal card, 1 = the alternative
-// one, 2 = the secret one (cards.js VERSIONS), each with a chance of its own.
+// one, 2 = the secret one (cards.js VERSIONS), each with a chance of its own. The 4th card has a quarter of the chances of
+// the 5th for every rarity from the Rare up; the rest is Uncommon in both.
 export const SLOTS = [
   { def: 0, odds: [] },
   { def: 0, odds: [] },
   { def: 0, odds: [] },
-  { def: 1, odds: [[4, 0.002], [3, 0.01], [2, 0.05], [4, 0.0002, 1], [3, 0.002, 1], [4, 0.0001, 2]] },
-  { def: 2, odds: [[4, 0.01], [3, 0.10], [4, 0.002, 1], [3, 0.02, 1], [4, 0.001, 2]] },
+  { def: 1, odds: [[4, 0.00375], [3, 0.025], [2, 0.10], [4, 0.0025, 1], [3, 0.0125, 1], [4, 0.0004, 2]] },
+  { def: 1, odds: [[4, 0.015], [3, 0.10], [2, 0.40], [4, 0.01, 1], [3, 0.05, 1], [4, 0.0016, 2]] },
 ];
 export const PITY = 100;            // the PITY-th pack in a row without a Legendary card has one
 export const DUST = [1, 4, 16, 64, 256]; // dust from one duplicate, per rarity
@@ -85,10 +86,9 @@ export const HAND_TURNS = 20;       // after this many turns the side with more 
 export const HAND_SIZE = 3;         // cards in hand
 
 // ---- Catalysts (catalysts.js; docs/catalizzatori.md) ----
-// The switch of N3. While it is false nothing of the catalysts can be seen, bought or played: battles, saves and the QR
-// between two phones are as if they did not exist. It is turned on together with the reset of R5 (docs/da-fare.md), not
-// before: the reset clears the dust and the decks, and whoever had bought one would lose it.
-export const CATALYSTS_ON = false;
+// The switch: on since the reset of the collection (reset.js). While it is false nothing of the catalysts can be seen,
+// bought or played: battles, saves and the QR between two phones are as if they did not exist.
+export const CATALYSTS_ON = true;
 export const CATALYST_SLOTS = 3;    // catalysts in a deck
 // What each costs, in the dust of its collection: by how hard it is to understand, not by how strong it is.
 export const CATALYST_PRICES = {

@@ -17,7 +17,7 @@ const named = (r, ver) => `<span role="img" aria-label="${rarityName(r, ver)}">$
 // One row per group of slots: its rarities and chances are stacked lines inside the cells, so every group is a
 // single rounded block, and the marks sit in a fixed-width box so they line up across the groups.
 function ratesHTML() {
-  const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 2 });
+  const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 3 });
   const lines = (g, f) => g.odds.map(o => `<div class="rl">${f(o)}</div>`).join('');
   const rows = pullGroups().map(g =>
     `<tr><td class="grp">${g.from === g.to ? g.from + 1 : `${g.from + 1}-${g.to + 1}`}</td><td><div class="rbox">${lines(g, ([r, , ver]) => named(r, ver))}</div></td><td>${lines(g, ([, p]) => pct.format(p))}</td></tr>`).join('');

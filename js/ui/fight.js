@@ -20,7 +20,7 @@ import { catalystName } from '../catalysts.js';
 import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
-import { cardHTML, cover, packHTML, ICONS, statName, leanStyle } from './card.js';
+import { cardHTML, cover, packHTML, ICONS, statName, leanStyle, statSquare } from './card.js';
 import { glowIn } from './reveal.js';
 import { still } from './drag.js';
 import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
@@ -28,7 +28,7 @@ import { aim, restRect, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
 import { foeTile } from './foes.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
-import { symbol, listHTML, changeHTML } from './catalysts.js';
+import { symbol, listHTML, changeHTML, pointsHTML } from './catalysts.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (hand.js), the cards by their id in the game, the random numbers,
@@ -93,15 +93,21 @@ const against = (k, av) => key => { const r = read('p', keyId(key), k); return {
 /** A side's catalysts, under its name: one button, that opens what each does. Nothing without them. */
 const catsHTML = side => cats[side].length ? `<button class="ft-cats" data-act="cats" data-side="${side}" aria-expanded="false" aria-label="${esc(t('cats.title'))}: ${esc(cats[side].map(catalystName).join(', '))}">${cats[side].map(id => `<i data-cat="${id}">${symbol(id, 2.5)}</i>`).join('')}</button>` : '';
 
-/** What the catalysts of `side` do, in a bubble under the score; tapped anywhere (or null) it goes. The game goes on under
+/** What the catalysts of `side` do, in a bubble under the score (whose they are, its colour says); tapped anywhere (or null) it goes. The game goes on under
  *  it: it is only read. */
 function readCats(side) {
   const pop = $('ftPop'), open = pop && !pop.hidden;
   if (!pop || (!open && !side)) return;
   const on = !open && !!side;
   pop.hidden = !on;
-  pop.innerHTML = on ? `<button class="ct-veil" data-act="cats" aria-label="${t('cats.close')}"></button><div class="ct-pop ${side}" role="status"><b class="ct-who">${side === 'p' ? t('fight.you') : foeName()}</b>${listHTML(cats[side], side === 'e')}</div>` : '';
+  pop.innerHTML = on ? `<button class="ct-veil" data-act="cats" aria-label="${t('cats.close')}"></button><div class="ct-pop ${side}" role="status" aria-label="${side === 'p' ? t('fight.you') : foeName()}">${listHTML(cats[side], side === 'e')}</div>` : '';
   for (const el of $('fight').querySelectorAll('.ft-cats')) el.setAttribute('aria-expanded', on && el.dataset.side === side);
+}
+
+/** On the field a card shows what the catalysts make of the statistic played, as it did in the pile: `val` = read(). */
+function changeStat(slot, id, k, { v, was }) {
+  const el = v !== was && slot.querySelector(`.front .st-${k}:not(.now)`);
+  if (el) el.outerHTML = statSquare(k, v, look(id).est?.includes(k), pointsHTML(v - was, true), ' now');
 }
 
 /** Those that changed something in the turn light up under the names (a rule on both sides, where it is); null: none. */
@@ -399,6 +405,7 @@ function turnFoe() {
   // Only now the card is in the page, still face down in the same place; then it turns.
   const slot = $('ftFoe');
   slot.querySelector('.ft-float').innerHTML = marked(cardHTML(look(move.a), { mode: 'deal' }), move.a);
+  changeStat(slot, move.a, move.stat, read('e', move.a, move.stat));
   aim(slot.firstElementChild, restRect(slot));
   const card = slot.querySelector('.tcard');
   void card.offsetWidth;
@@ -442,12 +449,13 @@ const pileCard = k => `<span class="pl-sh"></span>${marked(cardHTML(look(keyId(k
 /** The statistics of a card of the pile (by key) as buttons: the same square as on the card, each in its button;
  *  those that cannot be played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro
  *  to a card all at 0). With the catalysts, one that a rule forbids is crossed out, and one worth another value than
- *  the card's own has it on its corner: the card itself stays as it is, as in the slot and in the flights. */
+ *  the card's own is drawn at that value, with a "+" or a "-" for each point: in the slot the card shows it only on
+ *  the statistic played, so the others have the printed square too, for the flight (duel.css .was, .now). */
 function statButtons(key) {
   const c = look(keyId(key)), can = playable(b, 'p', c, look), all = options(c);
   return STATS.map(s => {
-    const v = c.stats[s.id] || 0, ok = can.includes(s.id), w = ok ? valueOf(b, 'p', c, s.id) : v;
-    return `<button class="pl-s${!ok && all.includes(s.id) ? ' no' : ''}" data-card="${key}" data-stat="${s.id}"${ok ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${w}"><b class="st st-${s.id} v${v}${v ? '' : ' off'}${c.est?.includes(s.id) ? ' est' : ''}"></b>${w === v ? '' : `<i class="pl-w ${w > v ? 'up' : 'down'}">${w}</i>`}</button>`;
+    const v = c.stats[s.id] || 0, est = c.est?.includes(s.id), ok = can.includes(s.id), w = ok ? valueOf(b, 'p', c, s.id) : v;
+    return `<button class="pl-s${!ok && all.includes(s.id) ? ' no' : ''}" data-card="${key}" data-stat="${s.id}"${ok ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${w}">${w === v ? statSquare(s.id, v, est) : statSquare(s.id, v, est, '', ' was') + statSquare(s.id, w, est, pointsHTML(w - v), ' now')}</button>`;
   }).join('');
 }
 
@@ -526,6 +534,7 @@ function pickPile(key, k) {
     const land = () => {
       el.remove();
       put($('ftMe'), faceUp(id), 'landed');
+      changeStat($('ftMe'), id, k, val);
       hit(k); // the glass on the attacked statistic, on both cards (the other's shows it once face up)
       $('ftHoleMe').classList.add('full');
       // Between two phones: say it aloud, then tap the mark the other says.
@@ -635,6 +644,7 @@ function cpuHand() {
     move = cpuAttack(b.hand.e, cfg.enemy.ai, rnd, odds, look, b);
     const { v, was } = read('e', move.a, move.stat);
     foeCard(move.a, true);
+    changeStat($('ftFoe'), move.a, move.stat, { v, was });
     $('ftMsg').classList.remove('wait');
     $('ftMsg').textContent = t('fight.chose', { name });
     $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(move.stat, v, 0, 'foe pick', was)}</div>`;
@@ -678,6 +688,7 @@ function onArrive(key) {
   handKeys = handKeys.filter(k => k !== key);
   const id = keyId(key);
   put($('ftMe'), faceMarked(id), 'landed');
+  changeStat($('ftMe'), id, move.stat, read('p', id, move.stat));
   $('ftHoleMe').classList.add('full');
   move.d = id;
   phase = 'reveal';
@@ -692,8 +703,8 @@ function onArrive(key) {
 
 /* ---- the statistic bars ---- */
 // One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar. was: the
-// value on the card, if the catalysts changed it.
-const barHTML = (k, v, i, cls = '', was = v) => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>${changeHTML(v, was)}`}</span></button>`;
+// value on the card, if the catalysts changed it: its arrows are before the bar, so that the bar and the value stay in place.
+const barHTML = (k, v, i, cls = '', was = v) => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `${changeHTML(v, was)}<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
 
 /* ---- the comparison ---- */
 const valHTML = (v, k, was) => `<span class="ft-val">${ICONS[k]}<b>${v}</b>${changeHTML(v, was)}</span>`;
@@ -719,6 +730,7 @@ function reveal(k) {
   for (const to of res.plan.pot) inc[to]++;
   potOut = res.plan.pot.length;
   counts();
+  changeStat($('ftFoe'), res.e.id, k, { v: res.ev, was: res.ep }); // that of who defends, still face down
   // The other's card turns face up (only the one that defended: the attacker's is already).
   if (!$('ftFoe').classList.contains('up')) {
     $('ftFoe').querySelector('.tcard').classList.add('flipped');

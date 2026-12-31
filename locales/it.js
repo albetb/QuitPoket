@@ -304,6 +304,7 @@ export default {
   'deck.delText': '{name} verrà eliminato. Le carte restano nella tua collezione.',
   'deck.introTitle': 'Il tuo mazzo',
   'deck.introP1': 'Scegli le carte da portare in battaglia. A ogni turno si confronta una statistica: vince il valore più alto.',
+  'deck.introPoints': 'Ogni carta costa dei punti, più è rara più costa: in un mazzo ce ne stanno {n}.',
   'deck.introP2': 'Le carte che vinci valgono solo durante la partita, e le tue restano sempre tue. Puoi salvare fino a 4 mazzi.',
   'deck.introOk': 'Ho capito',
 
@@ -528,6 +529,17 @@ export default {
   'wipe.title': 'Eliminare tutti i dati?',
   'wipe.text': 'Verranno cancellati le sigarette registrate, le impostazioni, le carte, la polvere e le bustine. Non si può annullare: se vuoi conservarli, esporta prima un backup.',
   'wipe.sure': 'Voglio eliminare tutto definitivamente',
+
+  // ---- L'azzeramento della collezione (js/reset.js) ----
+  'reset.title': 'La collezione ricomincia',
+  'reset.text': 'Le carte hanno valori e rarità nuovi. Per questo carte, polvere, mazzi e battaglie ripartono da zero. Sigarette, statistiche, impostazioni e timer restano come sono.',
+  'reset.packs': { one: '<b>Riavrai {n} bustina</b>: quelle che avevi aperto, meno una per ogni battaglia vinta. Queste le riprendi vincendo di nuovo.', other: '<b>Riavrai {n} bustine</b>: quelle che avevi aperto, meno una per ogni battaglia vinta. Queste le riprendi vincendo di nuovo.' },
+  'reset.news': 'Cambiano anche i mazzi: ogni carta costa dei punti, più è rara più costa, e in un mazzo ce ne stanno {n}. In più arrivano i catalizzatori.',
+  'reset.backup': 'Scarica prima un backup',
+  'reset.note': 'È una copia dei dati di adesso. Se la importi, la collezione ricomincia di nuovo.',
+  'reset.error': 'Il backup non si è scaricato e non è cambiato niente. Riprova, oppure spegni l’interruttore.',
+  'reset.ok': 'Ricomincia',
+
   'rates.open': 'Probabilità delle bustine',
   'rates.title': 'Probabilità',
   'rates.text': 'Ogni bustina contiene {n} carte.<br>Ogni carta ha una rarità, estratta con queste probabilità.',

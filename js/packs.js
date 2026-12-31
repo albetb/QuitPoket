@@ -33,7 +33,8 @@
 //   coll,                // {cardId: copies owned}
 //   alt,                 // {id: copies owned} of the cards' other versions (cards.js VERSIONS: alternative, secret); missing in older games
 //   seen,                // {cardId: ms obtained} cards obtained and not yet looked at, until the day ends
-//   topGiven,            // the welcome top-rarity card has been given
+//   dry,                 // packs opened since the last Legendary card (cards.js); a new game starts from WELCOME_DRY
+//   reset,               // the last reset of the collection it had (RESET); missing = from before, see reset.js
 //   lastSeenEarned,      // `earned` the last time the packs tab was shown
 //   week, minBase,       // Sunday bonus: last Sunday handled, lowest average reached (see weekly.js)
 //   maxBase,             // highest average ever had (set in actions.sync from the declared one, see weekly.js)
@@ -43,11 +44,12 @@
 
 import { HOUR, dayOf, nextKey, prevKey, nextDayStart } from './util.js';
 import { sundayOf } from './weekly.js';
-import { DAY_START_HOUR, BASE_H, MAX_PENDING, DAY_PENALTY_H, MAX_CIG_H, MAX_TIMER_H, WELCOME_PACKS } from './appsettings.js';
+import { DAY_START_HOUR, BASE_H, MAX_PENDING, DAY_PENALTY_H, MAX_CIG_H, MAX_TIMER_H, WELCOME_PACKS, WELCOME_DRY } from './appsettings.js';
 
 const MAX_EXTRA_H = MAX_TIMER_H - BASE_H;       // penalty on one pack
 const MAX_QUEUED_H = MAX_PENDING * MAX_EXTRA_H; // penalty spread over at most MAX_PENDING packs
 export const GAME_VERSION = 2;
+export const RESET = 1; // resets of the collection so far (reset.js): a new game has nothing to reset
 
 /** Timer packs waiting (at most MAX_PENDING, except in games saved before the extra packs). */
 export const pending = g => g.earned - g.opened;
@@ -76,7 +78,7 @@ export function newGame(now, ctx) {
     v: GAME_VERSION, dayHour: DAY_START_HOUR, start: now, last: now, prog: 0, pen: 0, debt: 0,
     earned: 0, opened: 0, extra: WELCOME_PACKS, xOpened: 0,
     charged: {}, dust: {}, coll: {}, alt: {}, seen: {},
-    topGiven: false, lastSeenEarned: 0,
+    dry: WELCOME_DRY, reset: RESET, lastSeenEarned: 0,
     // The first Sunday bonus comes on the first Sunday after the start day.
     week: sundayOf(dayOf(now)), minBase: ctx.media,
   };

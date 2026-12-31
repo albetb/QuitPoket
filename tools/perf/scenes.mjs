@@ -17,7 +17,7 @@ export const ALWAYS = ['index.html', 'css/base.css', 'css/card.css', 'js/main.js
   'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/sheet.js', 'js/ui/press.js', 'js/ui/sun.js', 'data/sostanze.json'];
 
 // Parts of the interface no scene plays: small pop-ups and forms (the day sheet's swipe too), and the game between two phones.
-export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js'];
+export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/reset.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js'];
 
 const ALBUM = ['css/album.css', 'js/ui/album.js', 'js/ui/filters.js'];
 const RAIL = [...ALBUM, 'js/ui/rail.js', 'js/ui/drag.js', 'js/ui/flight.js'];

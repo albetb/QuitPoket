@@ -37,7 +37,6 @@ export function maybeShow(canShow) {
 export function init({ onPacks }) {
   const dlg = $('evDlg');
   dlg.dataset.locked = '1';                                   // no closing without taking the gift
-  dlg.addEventListener('cancel', e => e.preventDefault());    // Esc
   $('evOk').addEventListener('click', () => {
     const got = claimEventGift();
     dlg.close();

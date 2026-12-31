@@ -144,7 +144,7 @@ body.opening .banner{cursor:pointer} /* it lies over it */
 /* ...the packs opening together (ui/volley.js): a point of the stage, and the pictures around it */
 .vl,.vl-p{position:absolute;pointer-events:none}
 /* ...and the summary: one row of five per pack, scrolling between the totals and the buttons */
-.sum-many{flex:1;min-height:0;width:calc(100% + 32px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:12px 22px;margin:-8px -16px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.sum-many{flex:1;min-height:0;width:calc(100% + 32px);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:12px 22px;margin:-8px -16px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .sum-many::-webkit-scrollbar{display:none}
 /* its row comes in from the edge of the screen (ui/packs.js dealRows): the list goes from side to side; until then it keeps its place */
 .sum-pack{will-change:transform}
@@ -162,6 +162,7 @@ dialog.full[open]{animation:fadein .25s ease-out}@keyframes fadein{from{opacity:
 dialog.full .stage{position:relative;z-index:1;height:calc(100% + 12px)}
 #forgeStage .tcard{--w:min(64vw,280px,calc((100dvh - 330px) * 5 / 7))}
 .cost{width:100%;max-width:320px;background:var(--card);border-radius:20px;box-shadow:0 4px 12px var(--sh);padding:10px 18px;font-weight:800}
+.popin .cost{max-width:none}   /* in a pop-up, as wide as its buttons */
 .cost div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
 .cost div+div{border-top:1px solid var(--line)}
 .cost span{color:var(--mute)}

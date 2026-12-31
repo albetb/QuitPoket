@@ -1,8 +1,9 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
-import { state, commit, newId } from './store.js';
+import { state, commit, newId, savePvp } from './store.js';
 import { recount, dayCharge, countIn, startKey, priceHistory, baseHistory } from './stats.js';
 import { tick, newGame, moveDays, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
-import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
+import { BASE_H, WELCOME_EPIC_AT } from './appsettings.js';
+import { resetDue, packsBack, nothingToReset, skipReset, resetGame } from './reset.js';
 import { settleWeeks, choose, autoKeep } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { eventToday, claimEvent } from './events.js';
@@ -34,12 +35,28 @@ function sync(now = Date.now()) {
   state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
   state.game.maxBase ??= Math.max(state.cfg.base0, state.cfg.base);
   tick(state.game, now, ctx);
+  if (resetDue(state.game) && nothingToReset(state.game)) skipReset(state.game);
   // The choice was still on screen when its Sunday ended: it is taken as "keep".
   if (asked && asked.day < dayOf(now)) { autoKeep(state.game, asked); asked = null; }
   offer = asked ?? settleWeeks(state.game, now, { base: state.cfg.base, startK: startKey(), countIn });
   gift = holidayGift(state.game, dayOf(now));
   // Special events only after the packs tab has been explained (the end of the first run).
   event = state.setup.packsIntro ? eventToday(state.game, dayOf(now), undefined, undefined, now) : null;
+}
+
+/** The collection still has to start over (reset.js): its pop-up comes before anything else. */
+export const resetToDo = () => !!state.game && resetDue(state.game);
+/** The packs that starting over gives back. */
+export const resetPacks = () => packsBack(state.game);
+
+/** Start the collection over, once. Returns the packs given back. */
+export function resetCollection() {
+  sync();
+  if (!resetToDo()) return 0;
+  const packs = resetGame(state.game);
+  savePvp(null);   // a game between two phones, left halfway with the old cards
+  update();
+  return packs;
 }
 
 /** Today's holiday gift ({id, day}, see holidays.js), or null. */
@@ -179,13 +196,11 @@ export function openPacks(catalog, count) {
 function openOne(catalog) {
   const g = state.game;
   if (!takePack(g)) return null;
-  // The WELCOME_TOP_AT-th pack opened (the last welcome pack) holds a Legendary card, its last one.
-  const welcomeTop = !g.topGiven && packsOpened(g) >= WELCOME_TOP_AT;
-  if (welcomeTop) g.topGiven = true;
-  // The WELCOME_EPIC_AT-th pack holds an Epic card if none has come yet, in any version.
+  // The WELCOME_EPIC_AT-th pack opened (the last welcome pack) holds an Epic card if none has come yet, in any version.
   const welcomeEpic = packsOpened(g) === WELCOME_EPIC_AT && !withVersions(catalog).some(c => c.rarity === EPIC && copies(g, c.id));
-  // So does the 100th pack in a row without a Legendary card, with a Legendary (see cards.js). What is drawn comes first.
-  const ensure = welcomeTop || pityDue(g) ? LEGEND : welcomeEpic ? EPIC : null;
+  // So does the PITY-th pack in a row without a Legendary card, with a Legendary (cards.js): a new player waits less
+  // (WELCOME_DRY). What is drawn comes first.
+  const ensure = pityDue(g) ? LEGEND : welcomeEpic ? EPIC : null;
   const cards = rollPack(catalog, Math.random, { ensure });
   countDry(g, cards);
   const res = addToCollection(g, cards);

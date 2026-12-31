@@ -64,7 +64,6 @@ export function init({ onPacks }) {
   packsGiven = onPacks;
   const dlg = $('weekDlg');
   dlg.dataset.locked = '1';                                   // no closing without a choice
-  dlg.addEventListener('cancel', e => e.preventDefault());    // Esc
   const pick = c => {
     const packs = chooseWeek(c);
     dlg.close();
@@ -80,7 +79,6 @@ export function init({ onPacks }) {
   // The notice of the automatic bonus: told once it is dismissed, then to the packs.
   const auto = $('weekAutoDlg');
   auto.dataset.locked = '1';
-  auto.addEventListener('cancel', e => e.preventDefault());
   $('weekAutoOk').addEventListener('click', () => {
     const n = weekNews();
     weekNewsSeen();

@@ -267,5 +267,5 @@ test('catalysts: the enemies have those of the study, none while the switch is o
   assert.deepEqual(ENEMIES.map(en => catalystsOf(en, true).length), [0, 0, 0, 0, 1, 1, 2, 2, 3]);
   for (const en of BOSSES) assert.equal(catalystsOf(en, true).length, 3);
   for (const en of all) assert.ok(catalystsOf(en, true).every(catalystOf) && !catalystsOf(en, false).length, en.id);
-  assert.equal(CATALYSTS_ON, false); // until the reset of R5
+  assert.equal(CATALYSTS_ON, true); // since the reset of the collection
 });

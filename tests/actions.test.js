@@ -109,23 +109,27 @@ test('packs: an alternative Epic counts for the welcome one, an alternative Lege
   };
   // The next pack: its slots drawn as said, then the first card of each pool.
   const open = (r4 = .9999, r5 = .9999) => { const q = [.5, .5, .5, r4, r5]; Math.random = () => q.shift() ?? 0; return openPack(cat).map(r => [r.card.rarity, r.card.ver || 0]); };
-  const ALT_EPIC = .125, ALT_LEG = .111, SECRET = .1325; // slot 5: Legendary 1%, Epic 10%, then the alternatives .2% and 2%, the secret .1%
+  const ALT_EPIC = .55, ALT_LEG = .52, SECRET = .5755; // slot 5: Legendary 1.5%, Epic 10%, Rare 40%, then the alternatives 1% and 5%, the secret .16%
   try {
     base();
-    open(); open(); open();
-    assert.deepEqual(open().at(-1), [3, 0]);           // the fourth pack: the normal Epic
-    assert.deepEqual(open().at(-1), [4, 0]);           // the fifth: the normal Legendary
+    for (let i = 0; i < 4; i++) assert.deepEqual(open().at(-1), [1, 0]);
+    assert.deepEqual(open().at(-1), [3, 0]);           // the fifth pack: a normal Epic
+    for (let i = 0; i < 4; i++) assert.deepEqual(open().at(-1), [1, 0]);
+    assert.equal(state.game.dry, 99);                  // the wait started from 90
+    assert.deepEqual(open().at(-1), [4, 0]);           // the tenth: a normal Legendary
     assert.equal(state.game.dry, 0);
     base();
     const epic = 1000 + cat.find(c => c.rarity === 3).id;   // with these draws, the first alternative Epic of the catalogue
     assert.deepEqual(open(.9999, ALT_EPIC).at(-1), [3, 1]);
     assert.deepEqual(state.game.alt, { [epic]: 1 });
     assert.ok(epic in state.game.seen);
-    open(); open();
-    assert.deepEqual(open().at(-1), [2, 0]);           // an Epic has come already
+    open(); open(); open();
+    assert.deepEqual(open().at(-1), [1, 0]);           // the fifth: an Epic has come already
     assert.deepEqual(open(.9999, ALT_LEG).at(-1), [4, 1]);
     assert.equal(state.game.dry, 0);
-    assert.ok(state.game.topGiven);
+    base();
+    open(); open(); open(); open();
+    assert.deepEqual(open(.9999, .001).at(-1), [4, 0]); // better than the Epic of the fifth: it stays
     // The secret card stays in the pack that had to hold a Legendary, and starts the wait over.
     base();
     state.game.dry = 99;

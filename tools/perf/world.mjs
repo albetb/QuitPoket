@@ -31,7 +31,7 @@ export function world(gameVersion) {
     cfg: { price: 6, perPack: 20, base: 10, base0: 10, start: key(start), prices: [] },
     game: {
       v: gameVersion, start, last: now, prog: 2, pen: 1, debt: 0, earned: 40, opened: 38, lastSeenEarned: 40,
-      extra: 30, xOpened: 20, charged, dust: 9000, coll, seen: {}, topGiven: true, dry: 0,
+      extra: 30, xOpened: 20, charged, dust: 9000, coll, seen: {}, topGiven: true, dry: 0, reset: 1,
       week: '2026-03-08', minBase: 10, maxBase: 10,
       duel: {
         v: 2, sel: 0, won: 9, daily: '', names: ['Prova', '', ''],

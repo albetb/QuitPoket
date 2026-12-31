@@ -1,7 +1,7 @@
 // Boot: load data and catalog, wire the views, keep the timer ticking.
 import { load, onChange, state } from './store.js';
 import { $ } from './util.js';
-import { update, packsSeen, newPackArrived, packsIntroSeen, holidayToday, weekOffer, weekNews, fitDecks } from './actions.js';
+import { update, packsSeen, newPackArrived, packsIntroSeen, holidayToday, weekOffer, weekNews, fitDecks, resetToDo } from './actions.js';
 import { loadCatalog, cardIndex } from './cards.js';
 import { setupI18n, t, lang } from './i18n.js';
 import * as tracker from './ui/tracker.js';
@@ -11,6 +11,7 @@ import * as settings from './ui/settings.js';
 import * as weekly from './ui/weekly.js';
 import * as holiday from './ui/holiday.js';
 import * as event from './ui/event.js';
+import * as reset from './ui/reset.js';
 import * as duel from './ui/duel.js';
 import * as odds from './ui/odds.js';
 import * as sheet from './ui/sheet.js';
@@ -75,7 +76,7 @@ function route() {
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
   if (v === 'album') album.render(); // its grid is not kept up to date while hidden
-  if (v === 'sfida') { duel.render(); if (state.setup.done) duel.enter(); }
+  if (v === 'sfida') { duel.render(); if (state.setup.done && !resetToDo()) duel.enter(); }
   for (const a of document.querySelectorAll('.tabs a')) {
     if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -98,12 +99,13 @@ function route() {
 }
 
 /**
- * The holiday gift, then the Sunday (the notice of the bonus given without a choice, or the choice), then the special event, when there are: one at a time, never over another
+ * The reset of the collection, once; the holiday gift, then the Sunday (the notice of the bonus given without a choice, or the choice), then the special event, when there are: one at a time, never over another
  * pop-up, a pack being opened or the start screen. The event waits for the other two (and, in actions.js, for the end of the first run).
  */
 function showWeek() {
   const canShow = () => !document.querySelector('dialog[open]:not([data-closing])') && !(current === 'pacchetti' && packs.opening());
   splash.then(() => {
+    reset.maybeShow(canShow);
     holiday.maybeShow(canShow);
     weekly.maybeShow(canShow);
     event.maybeShow(() => canShow() && !holidayToday() && !weekOffer() && !weekNews());
@@ -111,7 +113,7 @@ function showWeek() {
 }
 
 /** Extra packs given by a pop-up: go open them, then show the next pop-up, if any. */
-function gotPacks(n) {
+function gotPacks() {
   location.hash = '#pacchetti';
   showWeek();
 }
@@ -164,10 +166,13 @@ async function boot() {
   if (catalog.length) fitDecks(cardIndex(catalog));
   duel.init(catalog, { goPacks: () => { location.hash = '#pacchetti'; } });
   weekly.init({ onPacks: gotPacks });
+  reset.init({ onDone: gotPacks });
   holiday.init({ onPacks: gotPacks });
   event.init({ onPacks: gotPacks });
   // A pop-up closed without packs (raising the average, a gift of dust only): the next one now, not in 30 s.
   for (const id of ['holDlg', 'weekDlg', 'weekAutoDlg', 'evDlg']) $(id).addEventListener('close', () => setTimeout(showWeek));
+  // A backup from before the reset has just been loaded.
+  $('setDlg').addEventListener('close', () => { if (resetToDo()) setTimeout(showWeek); });
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });
   $('welcomeOk').addEventListener('click', () => $('welcomeDlg').close());
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
