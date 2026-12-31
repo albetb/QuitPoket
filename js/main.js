@@ -17,6 +17,7 @@ import * as odds from './ui/odds.js';
 import * as sheet from './ui/sheet.js';
 import { aimAll, watchSun } from './ui/sun.js';
 import { initPress } from './ui/press.js';
+import { initTabs } from './ui/tabs.js';
 
 const VIEWS = { tracker: 'tab.tracker', pacchetti: 'tab.packs', album: 'tab.album', sfida: 'tab.duel' }; // view -> title text
 const HASH = { '#pacchetti': 'pacchetti', '#collezione': 'album', '#sfida': 'sfida' };
@@ -54,16 +55,6 @@ function tabMotion(from, to, tagWas) {
   slideIn($('view-' + to), dir * SLIDE.page);
   stretchTag(tagWas);
   slideIn($('title'), -SLIDE.title);
-}
-
-/** A tab pressed: its icon dips and springs back. On the press and not on the click, so a quick tap shows it too. */
-function pressTabs() {
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const a of document.querySelectorAll('.tabs a')) a.addEventListener('pointerdown', () => {
-    if (still.matches || a.getAttribute('aria-disabled') === 'true') return;
-    a.querySelector('svg').animate([{ transform: 'none' }, { transform: 'scale(.8)', offset: .35 }, { transform: 'scale(1.1)', offset: .7 }, { transform: 'none' }],
-      { duration: 320, easing: 'ease-out' });
-  });
 }
 
 function route() {
@@ -178,7 +169,7 @@ async function boot() {
   $('packsIntroOk').addEventListener('click', () => $('packsIntroDlg').close());
   $('packsIntroDlg').addEventListener('close', () => { packsIntroSeen(); showWeek(); });
   for (const l of Object.values(LOCKS)) $(l.tab).addEventListener('click', e => { if (l.locked()) e.preventDefault(); });
-  pressTabs();
+  initTabs();
   initPress();
   window.addEventListener('hashchange', route);
   splash.leave(); // before the drawing below, which measures the page

@@ -226,10 +226,17 @@ html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:10
 .tabs a{display:flex;align-items:center;justify-content:center;color:var(--mute);text-decoration:none;position:relative}
 /* Icons only: the name stays for screen readers, out of sight. */
 .tabs a>span[data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* The tab in use: in the accent, the inside of its icon (.tf, index.html) filled with the same colour at 65%. A press
-   makes the icon dip and spring back (main.js). */
+/* The tab in use: in the accent, the inside of its icon (.tf, index.html) filled with the same colour at 65%. Pressed,
+   each icon moves in its own way (js/ui/tabs.js), a little out of its box too. */
 .tabs a[aria-current=page]{color:var(--accent2)}
-.tabs a svg{width:30px;height:30px}
+/* .ti: an icon in layers, one svg for each part that moves (data-p), so that the graphics card moves them while the page
+   that opens keeps the main thread busy. At rest what is behind is cut away (.tcut) where something stands in front;
+   while they move (.go, tabs.js) the cut, which cannot follow, gives way to a back in the bar's colour (.tb). */
+.tabs .ti{display:grid}
+.tabs .ti>svg{grid-area:1/1}
+.tabs a svg{display:block;width:30px;height:30px;overflow:visible}
+.tabs .go .tcut{mask:none}
+.tabs .go .tb{fill:var(--card)}
 .tabs a[aria-current=page] .tf{fill:currentColor;fill-opacity:.65}
 .tabs a[aria-disabled=true]{opacity:.4}
 /* Slides down out of the screen while a pack is being opened (js/ui/packs.js), and back up afterwards. */

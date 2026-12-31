@@ -18,7 +18,7 @@ export const PRESS = {
 };
 
 /** What is pressed like a button: the buttons, the next pack's card (a link) and the switch's row. The tabs have
- *  their own (main.js pressTabs). */
+ *  their own (tabs.js). */
 const PRESSED = 'button,a.pkrow,label.switch';
 /** Not these: the cards and the pack (their own motion), the see-through layers over the battle, what is locked, off
  *  or already chosen. */

@@ -130,7 +130,7 @@ async function lastCard(app, sel = '#bigPack', n = 5) {
 export const SCENES = [
   /* ---- the collection ---- */
   {
-    id: 'collezione-apri', what: 'Aprire la tab Collezione', files: ALBUM,
+    id: 'collezione-apri', what: 'Aprire la tab Collezione', files: [...ALBUM, 'js/ui/tabs.js'],
     ready: app => app.at('#albumTab'),
     play: async (app, p) => { await app.tap(p); await app.wait(1200); },
     after: () => document.querySelectorAll('#agrid .tcard').length > 100,
@@ -361,7 +361,7 @@ export const SCENES = [
     after: () => document.getElementById('todayN').textContent === '6',
   },
   {
-    id: 'tracker-sfida', what: 'Passare dal tracker alla tab Sfida', files: DUEL,
+    id: 'tracker-sfida', what: 'Passare dal tracker alla tab Sfida', files: [...DUEL, 'js/ui/tabs.js'],
     ready: app => app.at('#duelTab'),
     play: async (app, p) => { await app.tap(p); await app.wait(800); },
     after: () => document.querySelectorAll('#duelMain .bt').length === 10,

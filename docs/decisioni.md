@@ -440,7 +440,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Quattro tab**: Tracker, Bustine (badge teal con le bustine da aprire: non rosso, tenere bustine da parte non è un allarme), Collezione (punto per le carte nuove), Sfida.
 - **Pulsanti in basso solo con l'icona** (dal 30/12/2026; il nome resta per i lettori di schermo): quello selezionato
   è nel colore d'accento (`--accent2`) con l'interno dell'icona pieno dello stesso colore al 65% (le parti da riempire
-  hanno la classe `tf` in `index.html`). Alla pressione l'icona si stringe e rimbalza. La barra è alta 58px (`--navh`).
+  hanno la classe `tf` in `index.html`). Alla pressione ogni icona fa un movimento suo (scelti il 1/1/2027):
+  nel Tracker si stringe solo l'anello esterno, nella Collezione le due carte si chiudono a mazzetto e si aprono a
+  ventaglio, nella Sfida le spade si aprono e si colpiscono; la bustina si stringe tutta e rimbalza. La barra è alta 58px (`--navh`).
 - **Tab disattivate finché sono vuote** (grigie; toccandole non succede niente, senza avvisi, e un link diretto riporta al Tracker):
   la **Collezione** fino alla prima carta, la **Sfida** fino a 8 carte diverse (vedi sopra).
 - L'app salta da sola sulla tab Bustine all'apertura **solo se è arrivata una bustina nuova** dall'ultima volta

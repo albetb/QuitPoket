@@ -556,12 +556,12 @@ Provare se è piacevole muoverle con il dito, come nella collezione. Da valutare
 ### ✅ S3. (fatto e confermato il 31/12) [S] 👁 Effetto dei pulsanti quando si premono (26/12 16:48)
 **Deciso il 31/12:** un effetto solo, semplice e naturale, uguale per tutti i pulsanti. Quando si preme il pulsante diventa appena più piccolo e l'ombra si accorcia; quando si lascia torna su con un rimbalzo leggero. I pulsanti senza ombra si rimpiccioliscono e basta.
 
-### S8. [O] 👁 Icone in basso che si muovono davvero (31/12)
-Per ora restano come sono (l'icona si stringe e rimbalza). In futuro ogni icona deve fare qualcosa di suo quando la si preme, non solo cambiare dimensione. Esempi, da provare e migliorare:
-- **Tracker:** il pulsante stringe solo la parte esterna.
-- **Bustine:** gira la rotellina dentro la bustina.
-- **Collezione:** le carte si separano e si riuniscono.
-- **Sfida:** le spade si colpiscono tra loro.
+### ✅ S8. (fatto il 1/1, da provare sul telefono) [O] 👁 Icone in basso che si muovono davvero (31/12)
+Scelte dopo averle provate (`anteprime/S8-icone.html`):
+- **Tracker (A):** si stringe solo l'anello esterno, il centro resta fermo.
+- **Bustine:** resta com'era (tutta l'icona si stringe e rimbalza).
+- **Collezione (B):** le carte si chiudono a mazzetto, poi si aprono a ventaglio.
+- **Sfida (A):** le spade si aprono e si colpiscono.
 
 ### S4. [S] Rivedere il pvp schermata per schermata (25/12 11:01)
 Dopo B8 e B9, passare tutte le schermate della sfida tra due telefoni e fare un elenco di cosa non va, con le immagini. Provarla su due telefoni veri, anche in lingue diverse.
