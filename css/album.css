@@ -45,10 +45,10 @@
    z-index 3: over the badges of the cards under it (.new-dot, .dk-check, z-index 2), and over them its open menu. */
 .fbar{position:relative;z-index:3;display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px;--rm:11px}
 /* In the collection the bar stays at the top of the screen, and the cards fade under it as under the rows of the deck
-   editor: 4px, then 12 of fade, 16 in all as its margin. .stuck (ui/album.js): it is there; only then the page's colour
+   editor, in the 12px of its margin (the same as between the boxes under it). .stuck (ui/album.js): it is there; only then the page's colour
    is behind it. #fTop, just above, goes out of the screen at that moment. */
-#fBar{--top:calc(8px + env(safe-area-inset-top));position:sticky;top:var(--top);margin-bottom:16px}
-#fBar::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--top)) -16px -16px;background:linear-gradient(var(--bg) calc(100% - 12px),transparent);opacity:0;pointer-events:none;transition:opacity .15s}
+#fBar{--top:calc(8px + env(safe-area-inset-top));position:sticky;top:var(--top)}
+#fBar::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--top)) -16px -12px;background:linear-gradient(var(--bg) calc(100% - 12px),transparent);opacity:0;pointer-events:none;transition:opacity .15s}
 #fBar.stuck::before{opacity:1;pointer-events:auto}
 .fb-top{position:relative;top:calc(-9px - env(safe-area-inset-top));height:1px;margin-bottom:-1px;pointer-events:none}
 .fb{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap;transition:background-color .2s,box-shadow .2s}
@@ -82,8 +82,8 @@
 .fmi.none>*{opacity:.4}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;align-content:start}
 /* never so short that the page cannot scroll until the filters are at the top: with few cards left by a filter they would
-   jump down from under the finger (230px: the bar, the box of the count, the catalysts, their margins and the 22px under the grid) */
-#agrid{min-height:calc(100dvh - var(--navh) - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+   jump down from under the finger (226px: the bar, the box of the count, the catalysts, their margins and the 22px under the grid) */
+#agrid{min-height:calc(100dvh - var(--navh) - 226px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .agrid .empty{grid-column:1/-1;text-align:center;color:var(--mute);font-weight:700;padding:30px 0}
 .miss{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);display:grid;place-items:center;color:var(--mute);container-type:inline-size}
 .miss b{font:900 16cqw/1 Nunito,sans-serif;opacity:.55}
