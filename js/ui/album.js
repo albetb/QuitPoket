@@ -33,25 +33,30 @@ export const newCount = () => Object.keys(state.game?.seen || {}).length;
 /** The cards the filters let through, in the grid's order (the grid and the detail carousel). */
 const visible = () => list.filter(c => bar.match(c));
 
+/** The HTML of an element of the page, written only when it changes: the render comes every 30 s and at every save, and the
+ *  same HTML written again is laid out and painted again. */
+const drawn = {};
+const write = (id, html) => { if (drawn[id] !== html) $(id).innerHTML = drawn[id] = html; };
+
 export function render() {
   const g = state.game; if (!g || !catalog.length) return;
   const own = ownedCount(g, catalog);
-  $('alOwned').innerHTML = `${own}<small> / ${catalog.length}</small>`;
+  write('alOwned', `${own}<small> / ${catalog.length}</small>`);
   // The alternative cards, and the secret one: only how many you have, and only once there is one.
   const more = [[ALT, 'album.alt'], [SECRET, 'album.secret']].map(([ver, key]) => ({ ver, key, n: versionCount(g, catalog, ver) })).filter(m => m.n);
   $('alAlt').hidden = !more.length;
   if (more.length) {
-    $('alAlt').innerHTML = more.map(({ ver, n }) => `<span>${miniHTML(ver)}<b>${n}</b></span>`).join('');
+    write('alAlt', more.map(({ ver, n }) => `<span>${miniHTML(ver)}<b>${n}</b></span>`).join(''));
     $('alAlt').setAttribute('aria-label', more.map(({ key, n }) => t(key, { n })).join(', '));
   }
   $('alOwned').classList.toggle('full', own >= catalog.length);
   $('alBar').style.width = own / catalog.length * 100 + '%';
   const dust = dustIn(g); // of the collection of this box
-  $('alDust').lastChild.textContent = dust;
+  write('alDust', `${ICONS.dust}<span>${dust}</span>`);
   $('alDust').classList.toggle('max', dust >= MAX_DUST);
   $('alDust').setAttribute('aria-label', `${t('album.dust')}: ${dust}`);
   $('alCats').hidden = !CATALYSTS_ON;
-  if (CATALYSTS_ON) $('alCats').innerHTML = countHTML();
+  if (CATALYSTS_ON) write('alCats', countHTML());
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;
@@ -260,7 +265,6 @@ function forgeTap() {
 
 export function init(cat) {
   catalog = cat;
-  $('alDust').innerHTML = ICONS.dust + '<span>0</span>';
   bar = filterBar($('fBar'), { tick: t('album.owned'), cards: () => list, ticked: c => copies(state.game, c.id) > 0, change: () => { filterGrid(); cardsIn.now(); } });
   cardsIn = filler($('agrid'), { make: b => insideHTML(state.game, list.find(c => c.id === +b.dataset.id)), done: () => watchShine($('agrid')), step: n => n < CLOSE ? 3 : 12 });
   addEventListener('scroll', () => { if (cardsIn.due() && scrollY > 0) cardsIn.now(); }, { passive: true });

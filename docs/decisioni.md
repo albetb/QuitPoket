@@ -595,7 +595,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   si combinano (Ottenute e Rare e con Cancro). Un pulsante attivo ha l'anello d'accento sulla sua tinta (come il mazzo
   scelto) e al posto del nome mostra i simboli scelti (rarità nel loro colore, icone delle statistiche), uno a fianco
   all'altro a 2 px; se non ci stanno si avvicinano, quello di destra sopra quello di sinistra, senza pillole. Gli
-  stessi filtri sono nell'editor del mazzo. Nella Collezione restano fissi in alto mentre si scorre, e le carte sfumano sotto.
+  stessi filtri sono nell'editor del mazzo. Nella Collezione sono la prima riga, sopra il riquadro con il conto delle carte, e restano fissi in alto mentre si scorre, e le carte sfumano sotto.
   Accanto a ogni voce, a destra, c'è **quante carte** si vedrebbero scegliendola: conta gli altri filtri (la spunta e
   l'altro menu) e non le voci del proprio menu, così con più voci scelte i numeri dicono quanto porta ognuna. Il
   numero è piccolo e spento, senza pillole; una voce con 0 è attenuata ma si può scegliere. Nella collezione contano

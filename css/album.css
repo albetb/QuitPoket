@@ -82,8 +82,8 @@
 .fmi.none>*{opacity:.4}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;align-content:start}
 /* never so short that the page cannot scroll until the filters are at the top: with few cards left by a filter they would
-   jump down from under the finger (142px: the bar, the catalysts, their margins and the 22px under the grid) */
-#agrid{min-height:calc(100dvh - var(--navh) - 142px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+   jump down from under the finger (230px: the bar, the box of the count, the catalysts, their margins and the 22px under the grid) */
+#agrid{min-height:calc(100dvh - var(--navh) - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .agrid .empty{grid-column:1/-1;text-align:center;color:var(--mute);font-weight:700;padding:30px 0}
 .miss{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);display:grid;place-items:center;color:var(--mute);container-type:inline-size}
 .miss b{font:900 16cqw/1 Nunito,sans-serif;opacity:.55}
