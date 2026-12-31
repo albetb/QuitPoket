@@ -44,16 +44,20 @@ const STEP = [1.17, 1.13], PILE = 1.45;
 const Z = 70, EDGE = 14;
 
 /**
- * Where everything goes, measured: `n` packs around the middle of the place of the pack in `box`, `c` in the stage and `on` on the
- * screen, as large (w × h) as they can be and still be all in the stage. `grow`: how much taller the stage is about to be, upward.
+ * Where everything goes, measured: `n` packs around the middle of the screen, `c` in the stage and `on` on the screen, as large
+ * (w × h) as they can be and still be all in the stage. `from`: how far from there the pack in `box` stands (over its hint and
+ * button, so higher). `grow`: how much taller the stage is about to be, upward.
  */
 function plan(box, n, grow = 0) {
   const pack = box.querySelector('.pack'), stage = box.closest('.stage'), pw = pack.offsetWidth, ph = pack.offsetHeight;
-  const c = { x: box.offsetLeft + pw / 2, y: box.offsetTop + ph / 2 + grow / 2 }, S = stage.getBoundingClientRect(), W = stage.clientWidth, H = stage.clientHeight + grow;
+  const S = stage.getBoundingClientRect(), W = stage.clientWidth, H = stage.clientHeight + grow, up = S.top - grow - stage.scrollTop;
+  // The middle of the box, not of the pack from the box's edge: the button has a padding of its own.
+  // On a very low screen its middle is too near the top of the stage to leave the packs any room: a little lower.
+  const c = { x: W / 2, y: Math.max(screen().h / 2 - up, H * .4) }, from = { x: box.offsetLeft + box.offsetWidth / 2 - c.x, y: box.offsetTop + box.offsetHeight / 2 + grow / 2 - c.y };
   const spots = formation(n), end = schedule(spots), most = k => Math.max(...spots.map(p => p[k])) * 2;
   const w = Math.min(pw * .62, (W - 20) / (most('x') * STEP[0] + 1), 2 * Math.min(c.y, H - c.y) / (most('y') * STEP[1] + 1) * pw / ph), h = w * ph / pw, cw = Math.min(w * PILE, pw);
   for (const p of spots) { p.px = p.x * STEP[0] * w; p.py = p.y * STEP[1] * h; p.rot = rnd(-3.5, 3.5); }
-  return { spots, end, pw, w, h, cw, ch: cw * 1.4, c, on: { x: S.left + c.x, y: S.top - grow + c.y - stage.scrollTop }, shadow: getComputedStyle(box.querySelector('.pk-shade')).backgroundColor };
+  return { spots, end, pw, w, h, cw, ch: cw * 1.4, c, from, on: { x: S.left + c.x, y: up + c.y }, shadow: getComputedStyle(box.querySelector('.pk-shade')).backgroundColor };
 }
 
 /** All the pictures of a volley, as planned: { packs, broken: { pieces, light, cards } of each, light, ring, blaze }. A generator (paint.js). */
@@ -110,19 +114,20 @@ const put = (layer, e, w, h) => { e.className = 'vl-p'; e.style.left = -w / 2 + 
  */
 export function volley(box, n, label, then, { dy = 0 } = {}) {
   const t0 = performance.now(), past = () => performance.now() - t0;
-  const p0 = plan(box, n), { spots, end, pw, w, h, cw, ch, c, on } = p0, stage = box.closest('.stage'), job = kitFor(p0, label, 0);
+  const p0 = plan(box, n), { spots, end, pw, w, h, cw, ch, c, from: b, on } = p0, stage = box.closest('.stage'), job = kitFor(p0, label, 0);
   next = null;
-  /** A pack out to its place `p`, from `from` times its size there; it trembles, then it is gone. `k`: how much smaller than laid out it is there. */
-  const send = (e, p, from, k = 1) => {
-    const f = (ms, x, y, r, s, easing = 'linear') => ({ offset: ms / p.at, easing, transform: pose(x, y, r, s * k) }), q = p.last ? 1.5 : 1;
+  /** A pack out to its place `p` from that of the one touched (`b`), from `from` times its size there; it trembles, then it is gone.
+   *  `k`: how much smaller than laid out it is there; `o`: where it is laid out, from the middle. */
+  const send = (e, p, from, k = 1, o = { x: 0, y: 0 }) => {
+    const f = (ms, x, y, r, s, easing = 'linear') => ({ offset: ms / p.at, easing, transform: pose(x - o.x, y - o.y, r, s * k) }), q = p.last ? 1.5 : 1;
     e.animate([
-      f(0, 0, dy, 0, from, 'ease-out'), f(60, 0, dy * .6, 0, from * .94, 'cubic-bezier(.2,.75,.3,1)'),
+      f(0, b.x, b.y + dy, 0, from, 'ease-out'), f(60, b.x, b.y + dy * .6, 0, from * .94, 'cubic-bezier(.2,.75,.3,1)'),
       f(SPREAD * .74, p.px * 1.08, p.py * 1.08, p.rot * 1.6, 1.07, 'ease-in-out'), f(SPREAD, p.px, p.py, p.rot, 1), f(p.at - 90 * q, p.px, p.py, p.rot, 1),
       ...[[66, 5, 1.05], [42, -6, 1.1], [18, 6, 1.16], [0, 0, 1.2]].map(([ms, r, s]) => f(p.at - ms * q, p.px, p.py, p.rot + r, s)),
       { offset: 1, transform: 'scale(0)' }, // not by its opacity, that would have it all drawn apart at every frame
     ], { duration: p.at, delay: -past(), fill: 'both' });
   };
-  send(box, spots.at(-1), pw / w, w / pw);
+  send(box, spots.at(-1), pw / w, w / pw, b);
   uncut(stage, end + 700);
   const times = [0, ...new Set(spots.map(p => p.at))];
   buzz(times.flatMap((t, i) => i < times.length - 1 ? [16, Math.round(times[i + 1] - t) - 16] : [90]));

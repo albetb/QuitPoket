@@ -140,13 +140,15 @@
 /* a symbol on its tile of the accent; grey, one not bought yet */
 .ct-i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
 .ct-i svg{width:21px;height:21px}
-/* on a deck's card: "in use" on the left, the three places on the right; at the bottom, so that two cards side by side
-   have them on the same line also where they do not fit beside "in use" */
-.dk-use.has-ct{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;min-height:22px;margin-top:auto}
+/* on a deck's card: "in use" on the left, the three places on the right; at the bottom, on the same line
+   on two cards side by side. Always one line: where there is no room "in use" gets smaller (--l: its width at 1px,
+   catalysts.js; 66px: the places and the gap) */
+.dk-use.has-ct{container-type:inline-size;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px;margin-top:auto}
 .dk:has(.has-ct) .dk-pick{height:100%}
 .dk:not(.dk-noedit,.dk-show) .has-ct{margin-right:-30px}
 /* as wide as the rarities above them (.dk-gems: 58px and the tips of its diamonds) */
-.ct-m{display:flex;gap:4px;margin-left:auto}
+.has-ct>[style]{white-space:nowrap;font-size:min(12px,calc((100cqw - 66px) / var(--l)));letter-spacing:.033em}
+.ct-m{flex:none;display:flex;gap:4px;margin-left:auto}
 .ct-m>span{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
 .ct-m>.no{background:none;border:1.5px dashed color-mix(in srgb,var(--mute) 45%,transparent)}
 .ct-m svg{width:13px;height:13px}

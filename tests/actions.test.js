@@ -109,7 +109,7 @@ test('packs: an alternative Epic counts for the welcome one, an alternative Lege
   };
   // The next pack: its slots drawn as said, then the first card of each pool.
   const open = (r4 = .9999, r5 = .9999) => { const q = [.5, .5, .5, r4, r5]; Math.random = () => q.shift() ?? 0; return openPack(cat).map(r => [r.card.rarity, r.card.ver || 0]); };
-  const ALT_EPIC = .55, ALT_LEG = .52, SECRET = .5755; // slot 5: Legendary 1.5%, Epic 10%, Rare 40%, then the alternatives 1% and 5%, the secret .16%
+  const ALT_EPIC = .55, ALT_LEG = .52, SECRET = .5655; // slot 5: Legendary 1.5%, Epic 10%, Rare 40%, then the alternatives 1% and 4%, the secret .16%
   try {
     base();
     for (let i = 0; i < 4; i++) assert.deepEqual(open().at(-1), [1, 0]);

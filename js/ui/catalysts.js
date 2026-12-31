@@ -46,11 +46,15 @@ export const placesHTML = ids => `<span class="ct-m" role="img" aria-label="${es
 // Its longest word sets the size of the letters (duel.css .ct-slot): --l is how wide it is at 1px. Measured on a canvas, in
 // the font the page has now, so nothing is laid out for it.
 let pen = null;
-function slotName(s) {
+const wide = (s, weight) => {
   pen ??= document.createElement('canvas').getContext('2d');
-  pen.font = '800 100px Nunito, sans-serif';
-  return `<b style="--l:${(Math.max(...s.split(/\s+/).map(x => pen.measureText(x).width)) / 100).toFixed(2)}">${esc(s)}</b>`;
-}
+  pen.font = `${weight} 100px Nunito, sans-serif`;
+  return pen.measureText(s).width / 100;
+};
+const slotName = s => `<b style="--l:${Math.max(...s.split(/\s+/).map(x => wide(x, 800))).toFixed(2)}">${esc(s)}</b>`;
+/** "In use" beside the places on a deck's card: it gets smaller where they would not fit on one line (duel.css .has-ct; its
+ *  capitals and the .033em between them are there). */
+export const useHTML = s => `<span${s ? ` style="--l:${(wide(s.toUpperCase(), 900) + s.length * .033 + .02).toFixed(2)}"` : ''}>${esc(s)}</span>`;
 /** The three places in the deck editor: symbol and name, or "Aggiungi". */
 export const slotsHTML = ids => Array.from({ length: CATALYST_SLOTS }, (_, i) => ids[i]
   ? `<button class="ct-slot" data-slot="${i}">${tile(ids[i])}${slotName(catalystName(ids[i]))}</button>`

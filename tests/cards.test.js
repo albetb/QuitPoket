@@ -111,9 +111,9 @@ test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
   const all = cnt[0].map((v, i) => (v + cnt[1][i]) / n);
   const near = (a, b, tol) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
   near(all[4], 0.03325, 0.003);  // the normal, the alternative and the secret one, in both slots
-  near(all[3], 0.1875, 0.005);
+  near(all[3], 0.175, 0.005);
   near(all[2], 0.5, 0.01);
-  near(all[1], 0.85585 + 0.4234, 0.01);
+  near(all[1], 0.85835 + 0.4334, 0.01);
   assert.equal(SLOTS.length, 5);
 });
 
@@ -128,7 +128,7 @@ const pull = (slot, r, v = 0) => {
 
 test('pull rates: the fourth card has a quarter of the chances of the fifth, the rest is Uncommon', () => {
   const at = (s, r, v = 0) => SLOTS[s].odds.find(o => o[0] === r && (o[2] || 0) === v)[1];
-  assert.deepEqual([at(4, 3), at(4, 4), at(4, 3, ALT), at(4, 4, ALT)], [0.10, 0.015, 0.05, 0.01]);
+  assert.deepEqual([at(4, 3), at(4, 4), at(4, 3, ALT), at(4, 4, ALT)], [0.10, 0.015, 0.04, 0.01]);
   assert.deepEqual([SLOTS[3].def, SLOTS[4].def, SLOTS[3].odds.length], [1, 1, SLOTS[4].odds.length]);
   for (const [r, p, v = 0] of SLOTS[4].odds) assert.ok(Math.abs(at(3, r, v) - p / 4) < 1e-12, `${r}:${v}`);
   // The whole range of the random number, in equal steps: the exact share of each.
@@ -137,7 +137,7 @@ test('pull rates: the fourth card has a quarter of the chances of the fifth, the
     const c = rollPack(CAT, list(.5, .5, .5, .5, (i + .5) / n))[4], k = `${c.rarity}:${c.ver || 0}`;
     cnt[k] = (cnt[k] || 0) + 1;
   }
-  assert.deepEqual(cnt, { '4:0': 150, '3:0': 1000, '2:0': 4000, '4:1': 100, '3:1': 500, '4:2': 16, '1:0': 4234 });
+  assert.deepEqual(cnt, { '4:0': 150, '3:0': 1000, '2:0': 4000, '4:1': 100, '3:1': 400, '4:2': 16, '1:0': 4334 });
 });
 
 test('alternative cards: every Epic and Legendary has one, the same but for its id', () => {
@@ -163,7 +163,7 @@ test('secret card: one, (R)-nicotine, 0.16% in the last slot and 0.04% in the fo
   assert.deepEqual([at(3, 4, SECRET), at(4, 4, SECRET)], [0.0004, 0.0016]);
   // Taken from the base rarity of the slot, nothing else changes; its row comes last.
   const [, four, five] = pullGroups();
-  assert.ok(Math.abs(four.odds[0][1] - 0.85585) < 1e-9 && Math.abs(five.odds[0][1] - 0.4234) < 1e-9);
+  assert.ok(Math.abs(four.odds[0][1] - 0.85835) < 1e-9 && Math.abs(five.odds[0][1] - 0.4334) < 1e-9);
   assert.deepEqual([four.odds.at(-1), five.odds.at(-1)], [[4, 0.0004, 2], [4, 0.0016, 2]]);
   const secret = otherVersions(CAT).filter(c => c.ver === SECRET), n = CAT.find(c => c.id === 80);
   assert.deepEqual(secret.map(c => [c.id, codeOf(c)]), [[2080, '80R']]);

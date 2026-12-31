@@ -240,9 +240,10 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 - 111 carte = le 111 sostanze della lista FDA HPHC (93 del 2012 + 18 di aprile 2026).
 - 5 carte per bustina. Pull rate per posizione:
   - carte 1–3: sempre Comune;
-  - carta 4: Rara 10% · Epica 2,5% · Epica neon 1,25% · Leggendaria 0,375% · Leggendaria neon 0,25% · segreta 0,04% · resto Non comune (85,585%);
-  - carta 5: Rara 40% · Epica 10% · Epica neon 5% · Leggendaria 1,5% · Leggendaria neon 1% · segreta 0,16% · resto Non comune (42,34%).
-  La 4ª ha un quarto delle probabilità della 5ª (dal 31/12/2026; prima il resto della 5ª era Rara). Un'Epica o di meglio esce nel 21%
+  - carta 4: Rara 10% · Epica 2,5% · Epica neon 1% · Leggendaria 0,375% · Leggendaria neon 0,25% · segreta 0,04% · resto Non comune (85,835%);
+  - carta 5: Rara 40% · Epica 10% · Epica neon 4% · Leggendaria 1,5% · Leggendaria neon 1% · segreta 0,16% · resto Non comune (43,34%).
+  La 4ª ha un quarto delle probabilità della 5ª (dal 31/12/2026; prima il resto della 5ª era Rara). L'Epica neon è scesa da 5% a 4% (e da 1,25% a 1%)
+  lo stesso giorno: la differenza è andata alla Non comune. Un'Epica o di meglio esce nel 20%
   delle bustine, una Leggendaria di qualsiasi tipo circa ogni 30, senza contare le garanzie.
   Le carte si rivelano dalla meno rara alla più rara.
 - **Garanzie: prima si tira normalmente.** Se nella bustina è già uscita una carta della rarità garantita o migliore, in
@@ -264,7 +265,7 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
   (`rarMark`/`rarGem` in `card.js`). Una sola e non quattro: sulla carta piccola quattro stelline si impastavano.
 - **Carte alternative** (31/12/2026): ogni Epica e ogni Leggendaria esiste anche in un'altra versione, **neon**: stessa
   carta e stesse statistiche, un altro aspetto. "Epica neon", "Leggendaria neon" (in inglese "Neon Epic", in spagnolo "Épica neón").
-  - **Probabilità**: Epica neon 5% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª. Nella tabella delle probabilità hanno
+  - **Probabilità**: Epica neon 4% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª. Nella tabella delle probabilità hanno
     una riga a parte. Possono uscire dalla prima bustina.
   - **Simbolo**: due simboli della rarità vicini (due stelle a 4 punte, due stelle), ovunque appaia la rarità; tra i rombi
     dei mazzi due stelline nel posto di una.

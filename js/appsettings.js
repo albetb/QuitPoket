@@ -26,8 +26,8 @@ export const SLOTS = [
   { def: 0, odds: [] },
   { def: 0, odds: [] },
   { def: 0, odds: [] },
-  { def: 1, odds: [[4, 0.00375], [3, 0.025], [2, 0.10], [4, 0.0025, 1], [3, 0.0125, 1], [4, 0.0004, 2]] },
-  { def: 1, odds: [[4, 0.015], [3, 0.10], [2, 0.40], [4, 0.01, 1], [3, 0.05, 1], [4, 0.0016, 2]] },
+  { def: 1, odds: [[4, 0.00375], [3, 0.025], [2, 0.10], [4, 0.0025, 1], [3, 0.01, 1], [4, 0.0004, 2]] },
+  { def: 1, odds: [[4, 0.015], [3, 0.10], [2, 0.40], [4, 0.01, 1], [3, 0.04, 1], [4, 0.0016, 2]] },
 ];
 export const PITY = 100;            // the PITY-th pack in a row without a Legendary card has one
 export const DUST = [1, 4, 16, 64, 256]; // dust from one duplicate, per rarity

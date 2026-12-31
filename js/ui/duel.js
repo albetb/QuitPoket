@@ -52,7 +52,7 @@ const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `
  *  button); in the sheet before a battle it is only shown; on the QR screen it selects, without the edit button. */
 function deckCard(d, i, { pick = true, edit = true } = {}) {
   const name = esc(deckName(d, i)), on = i === d.sel;
-  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span>${CATALYSTS_ON ? `<span class="dk-use has-ct"><span>${on ? t('duel.inUse') : ''}</span>${cats.placesHTML(deckCatalysts(state.game, i))}</span>` : `<span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`}`;
+  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span>${CATALYSTS_ON ? `<span class="dk-use has-ct">${cats.useHTML(on ? t('duel.inUse') : '')}${cats.placesHTML(deckCatalysts(state.game, i))}</span>` : `<span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`}`;
   return pick
     ? `<div class="dk${on ? ' on' : ''}${edit ? '' : ' dk-noedit'}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button>${edit ? `<button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button>` : ''}</div>`
     : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;

@@ -265,16 +265,16 @@ Scopo: dare una sensazione simile a quella di un noto gioco di carte collezionab
 | | Carte 1-3 | Carta 4 | Carta 5 | In media, 1 ogni |
 |---|---|---|---|---|
 | Comune | 100% | | | |
-| Non comune | | 85,585% | 42,34% | meno di 1 bustina |
+| Non comune | | 85,835% | 43,34% | meno di 1 bustina |
 | Rara | | 10% | 40% | 2 bustine |
 | Epica | | 2,5% | 10% | 8 |
-| Epica neon | | 1,25% | 5% | 16 |
+| Epica neon | | 1% | 4% | 20 |
 | Leggendaria | | 0,375% | 1,5% | 53 |
 | Leggendaria neon | | 0,25% | 1% | 80 |
 | Segreta | | 0,04% | 0,16% | 500 |
 
 - **La 4ª carta ha un quarto delle probabilità della 5ª**, per ogni rarità dalla Rara in su. Il resto è Non comune, in tutte e due le posizioni (oggi il resto della 5ª è Rara).
-- Un'Epica o di meglio, in qualsiasi versione, esce nel 21% delle bustine (oggi 14%); una Leggendaria di qualsiasi tipo ogni 30 (oggi ogni 65, senza contare le garanzie).
+- Un'Epica o di meglio, in qualsiasi versione, esce nel 20% delle bustine (prima 14%); una Leggendaria di qualsiasi tipo ogni 30 (oggi ogni 65, senza contare le garanzie).
 - Dove: `SLOTS` in `js/appsettings.js`. La tabella nell'app legge da lì (`pullGroups()`): controllare che mostri bene i decimali. Aggiornare i test e `docs/decisioni.md`, "Carte e rarità".
 
 ### ❌ R2. (annullato il 31/12) [S] Prezzi in polvere (26/12 12:16, rivisti il 31/12)
@@ -403,7 +403,7 @@ Nel menu dei filtri mostrare, accanto a ogni voce, quante carte la rispettano. D
 
 ### ✅ N1. (fatto il 31/12 con lo stile Neon e le probabilità di oggi alla 5ª carta, stile confermato) [O] Carte alternative (26/12 12:16)
 Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, aspetto diverso.
-- **Probabilità (da cambiare, deciso il 31/12):** Epica neon 5% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª (1,25% e 0,25%). ✅ Nell'app con R1. Non vale più la regola "un quinto delle normali". Tabella completa in R1.
+- **Probabilità (da cambiare, deciso il 31/12):** Epica neon 4% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª (1% e 0,25%; l'Epica neon era 5% e 1,25%). ✅ Nell'app con R1. Non vale più la regola "un quinto delle normali". Tabella completa in R1.
 - **Possono uscire anche nelle prime 5 bustine** di un nuovo giocatore.
 - **Non si comprano** con la polvere: escono solo dalle bustine. (L'appunto diceva "costa il doppio": superato.)
 - **Doppioni** contati a parte; danno il **doppio** della polvere (Epica 128, Leggendaria 512).
