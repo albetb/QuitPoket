@@ -18,7 +18,7 @@ Alcune sono già tra le 111, le altre sarebbero nuove (elenco da verificare sull
 
 - Pro: stesse regole e stesse fonti delle 111; messaggio attuale ("svapare non è aria pulita").
 - Contro: molte sostanze avrebbero statistiche basse. Serve una scala di rarità propria del set, non le quote
-  29 / 29 / 28 / 20 / 5 calcolate sulle 111.
+  32 / 31 / 25 / 15 / 8 calcolate sulle 111.
 - Si lega alla modalità svapo: vedi [idee-svapo.md](idee-svapo.md).
 
 ### Fumo passivo e di terza mano

@@ -2,14 +2,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { dustIn, addDust, cleanDust, expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX, VERSION, ALT, otherVersions, withVersions, cardIndex, codeOf, copies, dustOf, cleanAlt, ownedCount, versionCount, SECRET, hasVersion, inAlbum, dustRows } from '../js/cards.js';
 import { SLOTS, PITY, MAX_DUST } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
+// The six cards that were Epic before R11 and keep their alternative version until the reset (cards.js).
+const ALT_BEFORE = [1, 38, 81, 94, 100, 105];
 
-test('catalog: 111 cards, quotas 29/29/28/20/5, levels 0-5', () => {
+test('catalog: 111 cards, quotas 32/31/25/15/8, levels 0-5', () => {
   assert.equal(CAT.length, 111);
-  assert.deepEqual([0, 1, 2, 3, 4].map(r => CAT.filter(c => c.rarity === r).length), [29, 29, 28, 20, 5]);
+  assert.deepEqual([0, 1, 2, 3, 4].map(r => CAT.filter(c => c.rarity === r).length), [32, 31, 25, 15, 8]);
   for (const c of CAT) for (const v of Object.values(c.stats)) assert.ok(v >= 0 && v <= STAT_MAX, c.name);
   const avg = r => { const l = CAT.filter(c => c.rarity === r); return l.reduce((s, c) => s + c.score, 0) / l.length; };
   for (let r = 1; r < 5; r++) assert.ok(avg(r) > avg(r - 1), 'higher rarity, higher average stats');
@@ -23,6 +29,84 @@ test('catalog: every card has a chemical family named in every language, and no 
     assert.ok(CAT.some(c => c.family === f), `family.${f} has no card`);
     for (const l of langs) assert.ok(l['family.' + f], `family.${f} missing in a language`);
   }
+});
+
+test('catalog: the statistics follow the official sources, one card per rule', () => {
+  const by = id => CAT.find(c => c.id === id);
+  const st = (id, k) => by(id).stats[k];
+  // cancer: IARC (2B 1, 2A 2, 1 3) + CLP Carc 1A/1B + 1 if the potency is at least 1
+  assert.deepEqual([st(31, 'cancer'), by(31).pot >= 1, by(31).iarc, by(31).why.cancer.includes('CLP 1B')], [5, true, '1', true]);
+  assert.deepEqual([st(7, 'cancer'), by(7).pot], [2, undefined]);                  // Acroleina: IARC 2A and nothing else
+  assert.deepEqual([st(1, 'cancer'), by(1).pot < 1], [2, true]);                   // Acetaldeide: a potency under 1 gives nothing
+  assert.equal(st(102, 'cancer'), 0);                                             // Selenio: the FDA does not list it for cancer
+  // lungs: FDA RT 2 + inal + 1 if OEHHA marks the respiratory tract
+  assert.deepEqual([st(31, 'lungs'), by(31).why.lungs], [5, ['FDA', 'CLP inalazione', 'OEHHA resp']]);
+  assert.deepEqual([st(105, 'lungs'), by(105).why.lungs], [2, ['FDA']]);           // Toluene: only the FDA category
+  // heart: FDA CT 2 + 1 if OEHHA marks the heart and blood vessels
+  assert.deepEqual([st(94, 'heart'), by(94).why.heart], [3, ['FDA', 'OEHHA cardio']]);
+  assert.deepEqual([st(7, 'heart'), by(7).why.heart], [2, ['FDA']]);
+  // repro: FDA RDT 2 + CLP Repr (1A +2, 1B +1) + 1 if OEHHA marks reproduction or development
+  assert.deepEqual([st(72, 'repro'), by(72).why.repro], [4, ['FDA', 'CLP Repr 1B', 'OEHHA repro']]);
+  assert.equal(st(79, 'repro'), 0);          // Nichel: OEHHA marks reproduction, but the FDA does not classify it
+  // addict: FDA AD 2, with no bonus of the abbreviated list any more
+  assert.equal(st(1, 'addict'), 2);
+  assert.equal(st(14, 'addict'), 0);         // Ammoniaca
+  for (const c of CAT) for (const r of Object.values(c.why).flat()) assert.doesNotMatch(r, /ridotta/, c.name);
+});
+
+test('catalog: a value set by hand keeps the official reasons and says what the rule gave, why and where', () => {
+  const by = id => CAT.find(c => c.id === id);
+  const nic = by(80);
+  assert.deepEqual([nic.stats.addict, nic.man.addict.rule, nic.why.addict], [5, 2, ['FDA', 'valore fissato']]);
+  assert.deepEqual([nic.stats.heart, nic.man.heart.rule, nic.est], [3, 0, ['heart']]);
+  assert.match(nic.man.heart.url, /^https:\/\//);
+  assert.ok(nic.man.heart.why.length > 20);
+  assert.deepEqual([by(28).stats.lungs, by(28).man.lungs.rule], [3, 0]);   // Berillio: the FDA does not list it for the lungs
+  assert.deepEqual([by(43).stats.lungs, by(43).man.lungs.rule], [4, 2]);   // Diacetile
+  assert.deepEqual([by(33).stats.heart, by(33).man.heart.rule], [4, 0]);   // Monossido di carbonio
+  assert.equal(by(14).man, undefined);                                    // Ammoniaca: no value by hand any more
+  // Aflatossina B1: a potency estimated by us, with its reason, and the 4 in cancer that follows from it
+  assert.deepEqual([by(10).pot, by(10).potSrc, by(10).stats.cancer], [12, 'jecfa', 4]);
+  assert.match(by(10).man.potenza.url, /^https:\/\//);
+  // Every value by hand has a reason and a link, and every potency says where it comes from.
+  for (const c of CAT) {
+    for (const [k, m] of Object.entries(c.man || {})) {
+      assert.ok(m.why && m.url, `${c.name} ${k}`);
+      assert.ok(k === 'potenza' || (c.why[k].includes('stima') || c.why[k].includes('valore fissato')), `${c.name} ${k}`);
+    }
+    for (const k of c.est || []) assert.ok(c.man?.[k], `${c.name} ${k}`);
+    if (c.pot !== undefined) assert.ok(['oehha', 'prop65', 'jecfa'].includes(c.potSrc), c.name);
+  }
+});
+
+test('catalog: the build stops if a value set by hand has no reason or source', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quitpoket-'));
+  const data = new URL('../data/', import.meta.url);
+  fs.mkdirSync(path.join(dir, 'data'));
+  const sheet = fs.readFileSync(new URL('sostanze.tsv', data), 'utf8');
+  fs.writeFileSync(path.join(dir, 'data', 'sostanze.tsv'), sheet.replace(/\taddict=È la sostanza del tabacco[^\t]*\t/, '\t\t'));
+  const build = fileURLToPath(new URL('../tools/build-cards.mjs', import.meta.url));
+  const res = spawnSync(process.execPath, [build], { cwd: dir, encoding: 'utf8' });
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr, /Nicotina: il valore a mano "addict" non ha motivo o fonte/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('alternative cards: the six that are not Epic any more keep theirs, but no pack gives them', () => {
+  const by = cardIndex(CAT);
+  for (const id of ALT_BEFORE) {
+    const c = by(id + VERSION);
+    assert.ok(c && c.ver === ALT, id);
+    assert.ok(c.rarity < 3, id);                                   // Rare now
+    assert.equal(dustOf(c), 16 * 2, id);                           // a duplicate is worth twice a Rare one
+    assert.ok(inAlbum({ alt: { [id + VERSION]: 1 } }, CAT).some(x => x.id === id + VERSION), id);
+  }
+  const g = { alt: Object.fromEntries(ALT_BEFORE.map(id => [id + VERSION, 1])) };
+  cleanAlt(g, CAT);                                                // a save from before keeps its copies
+  assert.equal(Object.keys(g.alt).length, ALT_BEFORE.length);
+  // No slot draws an alternative Rare: a pack can only give the Epic and Legendary ones.
+  for (const slot of SLOTS) for (const [r, , v = 0] of slot.odds) assert.ok(!v || r >= 3, `${r}:${v}`);
+  for (let i = 0; i < 300; i++) for (const c of rollPack(CAT, Math.random)) assert.ok(!c.ver || c.rarity >= 3, c.name);
 });
 
 test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
@@ -66,10 +150,10 @@ test('alternative cards: a fifth of the normal ones, taken from the base rarity 
 
 test('alternative cards: every Epic and Legendary has one, the same but for its id', () => {
   const alt = otherVersions(CAT).filter(c => c.ver === ALT);
-  assert.equal(alt.length, 25);
+  assert.equal(alt.length, CAT.filter(c => c.rarity >= 3).length + ALT_BEFORE.length);
   for (const c of alt) {
     const n = CAT.find(x => x.id === c.id - VERSION);
-    assert.ok(n.rarity >= 3);
+    assert.ok(n.rarity >= 3 || ALT_BEFORE.includes(n.id), n.name);
     assert.deepEqual({ ...c, id: n.id, ver: undefined }, { ...n, ver: undefined });
   }
   assert.equal(codeOf(cardIndex(CAT)(1080)), '80B');
@@ -77,7 +161,7 @@ test('alternative cards: every Epic and Legendary has one, the same but for its 
   assert.equal(cardIndex(CAT)(1002), undefined);    // a Common card
   // Beside the normal one, the catalogue's order kept.
   const all = withVersions(CAT);
-  assert.equal(all.length, 137);
+  assert.equal(all.length, CAT.length + alt.length + 1);   // the cards, their alternatives and the secret one
   assert.deepEqual(all.filter(c => !c.ver), CAT);
   for (const c of alt) assert.equal(all[all.indexOf(c) - 1].id, c.id - VERSION);
 });

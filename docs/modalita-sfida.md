@@ -115,33 +115,36 @@ La strategia cresce con la posizione della battaglia, non con il nemico (dettagl
 
 ### I 10 nemici
 
-In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (9, 27, 16, 40, 19, 50, 38, 44, 54; i boss 62–65): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
+In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (14, 31, 16, 36, 24, 51, 48, 48, 52; i boss 60–67): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
 
 Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa classe chimica o stessa origine): giocando si impara anche da dove vengono. I nomi sono nei testi (`locales/it.js`, `en.js`, `es.js`), i mazzi in `js/enemies.js`.
 
 | # | Nemico | Famiglia | Carte | Rarità C/NC/R/E/L |
 |---|---|---|---|---|
 | 1 | **La Griglia** | ammine che si formano anche cuocendo la carne alla brace | IQ, Glu-P-2, Trp-P-1, Trp-P-2, A-α-C, MeA-α-C, Acetammide, Acido caffeico | 7/1/0/0/0 |
-| 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Dibenzo[a,i]pirene, Naftalene | 0/3/5/0/0 |
+| 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Dibenzo[a,i]pirene, Naftalene | 0/5/3/0/0 |
 | 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 0/8/0/0/0 |
-| 4 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Furfurale, Diacetile, Furano, Ammoniaca | 0/1/5/2/0 |
-| 5 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 5/1/2/0/0 |
-| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, Benzo[a]pirene, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/5/2/1 |
-| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene | 0/0/4/4/0 |
+| 4 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Butirraldeide, Furfurale, Diacetile, Furano, Ammoniaca | 1/1/5/0/1 |
+| 5 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 2/3/3/0/0 |
+| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | 4-Amminobifenile, 2-Naftilammina, Benzo[a]pirene, Diossine, Uretano, Glicidolo, Acrilonitrile, Benzene | 0/0/2/5/1 |
+| 7 | **La Fabbrica** | solventi e materie plastiche | Ossido di etilene, Fenolo, Glicole etilenico, Ossido di propilene, Acetato di vinile, Cloruro di vinile, Acrilammide, Nitrobenzene | 0/0/7/1/0 |
 | 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco | Piombo, Nichel, Cobalto, Mercurio, Selenio, Berillio, Polonio-210, Uranio-238 | 0/1/2/5/0 |
-| 9 | **La Nube** | i gas e i vapori del fumo | Monossido di carbonio, Acido cianidrico, Ossido di etilene, 1,3-Butadiene, Isoprene, Idrazina, Uranio-235, 2-Nitropropano | 0/1/1/5/1 |
+| 9 | **La Nube** | i gas e i vapori del fumo | Monossido di carbonio, Acido cianidrico, Ossido di etilene, 1,3-Butadiene, Isoprene, Idrazina, Uranio-235, 2-Nitropropano | 2/0/0/5/1 |
 | 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | 0/0/2/3/3 |
 
-**Il boss del giorno**: quattro boss diversi, ognuno con il suo nome e il suo mazzo (3 Leggendarie, 3 Epiche, 2 Rare). Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono quattro versioni dello stesso scontro finale.
+**Il boss del giorno**: quattro boss diversi, ognuno con il suo nome e il suo mazzo (3 Leggendarie e 5 tra Epiche e Rare). Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono quattro versioni dello stesso scontro finale.
 
 | Boss | Perché il nome | EN / ES | Leggendarie | Epiche | Rare |
 |---|---|---|---|---|---|
-| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Acroleina, Benzene, Cadmio | Monossido di carbonio, Cobalto, Idrazina | 4-Amminobifenile, Ammoniaca |
-| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina | Baroness Nicotine / Baronesa Nicotina | 1,3-Butadiene, Nicotina, Acroleina | Acrilonitrile, Nichel, Acido cianidrico | 2-Naftilammina, Ammoniaca |
-| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Benzene, 1,3-Butadiene, Cadmio | Formaldeide, Piombo, Nitrobenzene | o-Toluidina, Glicole etilenico |
-| **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio), le monete del tesoro (Nichel), la muffa della cella (Aflatossina B1) | Count of Monte Cigristo / Conde de Montecolilla | Acroleina, Benzene, 1,3-Butadiene | Arsenico, Piombo, Nichel | Mercurio, Aflatossina B1 |
+| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Acroleina, Cadmio, Monossido di carbonio | Benzene, Idrazina, 4-Amminobifenile | Cobalto, Ammoniaca |
+| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina | Baroness Nicotine / Baronesa Nicotina | Nicotina, Acroleina, Acrilonitrile | 1,3-Butadiene, Nichel, Acido cianidrico, 2-Naftilammina | Ammoniaca |
+| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Cadmio, Formaldeide, Cromo | Benzene, 1,3-Butadiene, Piombo | Nitrobenzene, o-Toluidina |
+| **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio), le monete del tesoro (Nichel), la muffa della cella (Aflatossina B1) | Count of Monte Cigristo / Conde de Montecolilla | Acroleina, Cadmio, Arsenico | Benzene, Piombo, Nichel, Mercurio | Aflatossina B1 |
 
-Il mazzo del Conte segue le regole di oggi e va **rivisto con il limite di punti** (R6 in [da-fare.md](da-fare.md)). Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
+Con le statistiche e le rarità di R11 (31/12/2026) tre carte sono cambiate, il minimo per tenere le battaglie in
+ordine di difficoltà e i boss con le loro tre Leggendarie: la Fabbrica ha l'Ossido di etilene al posto del Toluene,
+il Posacenere il Cromo al posto del Glicole etilenico e il Conte il Cadmio al posto del 1,3-Butadiene. Tutti i mazzi
+vanno comunque **rivisti con il limite di punti** (R6 in [da-fare.md](da-fare.md)). Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
 
 **Il disegno**: il Conte è una cicca con cilindro, maschera e mantello (`js/ui/foes.js`). È l'unico avversario ad averne uno: nella lista sta al posto del 10, in battaglia e nel tabellone di fine partita accanto al nome o alle carte. In battaglia, sotto i 375px di larghezza, non c'è: il posto serve al nome. Gli altri tengono il numero.
 

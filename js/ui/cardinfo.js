@@ -7,7 +7,8 @@ import { ICONS, statName } from './card.js';
 
 const line = (label, text) => `<b>${label}</b>: ${text}`;
 
-// r is a reason code written by build-cards (card.why): 'FDA', 'IARC 2B', 'CLP 1A', 'CLP Repr 2', ...
+// r is a reason code written by build-cards (card.why): 'FDA', 'IARC 2B', 'CLP 1A', 'CLP Repr 2', 'potenza 15',
+// 'OEHHA resp', ... (a value set by hand keeps the official ones and adds 'stima' or 'valore fissato')
 function reason(stat, r) {
   let m;
   if (r === 'FDA') return line('FDA', t('why.fda.' + stat));
@@ -15,7 +16,8 @@ function reason(stat, r) {
   if ((m = r.match(/^CLP Repr (\S+)$/))) return line(t('why.reprLabel', { c: m[1] }), t('why.repr.' + m[1]));
   if ((m = r.match(/^CLP (1A|1B)$/))) return line(t('why.carcLabel', { c: m[1] }), t('why.carc.' + m[1]));
   if (r === 'CLP inalazione') return line('CLP', t('why.inhal'));
-  if (r === 'lista ridotta FDA') return line(t('why.shortLabel'), t('why.short'));
+  if ((m = r.match(/^potenza (\S+)$/))) return line(t('why.potencyLabel', { v: m[1] }), t('why.potency'));
+  if ((m = r.match(/^OEHHA (\w+)$/))) return line(t('why.oehhaLabel'), t('why.oehha.' + m[1]));
   if (r === 'stima') return line(t('why.estLabel'), t('why.est'));
   if (r === 'valore fissato') return `<b>${t('why.fixedLabel')}</b> ${t('why.fixed')}`;
   return esc(r);

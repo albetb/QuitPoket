@@ -232,12 +232,15 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - **Leggendaria garantita dopo 100 bustine**: la 100ª bustina di fila senza Leggendaria ne ha una come 5ª carta.
   Il conteggio riparte da ogni Leggendaria trovata in una bustina (anche neon, anche quella del benvenuto), non da quelle
   create con la polvere. Non si mostra all'utente. Le partite già in corso iniziano a contare dal 21/12/2026.
-- Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **29 / 29 / 28 / 20 / 5**,
-  assegnate per classifica di pericolosità (somma delle 5 statistiche). A pari punteggio vince chi ha più punti
-  fuori dal cancro: il cancro è la statistica più diffusa, quindi la più debole (dal 23/12/2026; 16 carte hanno
-  cambiato rarità). Chi ha già una carta la tiene con la rarità nuova; la polvere già ricevuta non cambia. Correzioni a mano possibili dalla colonna
-  `rarita` del foglio; per ora solo l'Ammoniaca, fissata a Rara: con le statistiche 0–5 sarebbe diventata
-  Epica al posto dell'Ossido di propilene (24/12/2026: la scala nuova non cambia la rarità di nessuna carta).
+- Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **32 / 31 / 25 / 15 / 8** (dal 31/12/2026,
+  prima 29 / 29 / 28 / 20 / 5), assegnate per classifica di **punteggio**: la forza di una statistica è il suo valore
+  per la quota di carte del set che quel valore batte, e il punteggio è la radice della somma dei quadrati delle
+  cinque forze. Così una statistica rara nel set vale di più e la carta vale soprattutto per la sua statistica
+  migliore, che è quella con cui vince in battaglia. A pari punteggio decide il numero della carta, così due carte
+  identiche restano vicine; i confini non spezzano mai carte pari. Le 8 Leggendarie sono una scelta di gioco:
+  tra l'8ª (Acroleina) e la 9ª (Berillio) il punteggio è quasi uguale. 36 carte hanno cambiato rarità.
+  Chi ha già una carta la tiene con la rarità nuova; la polvere già ricevuta non cambia. Correzioni a mano possibili
+  dalla colonna `rarita` del foglio: oggi nessuna (l'Ammoniaca era fissata a Rara e con le regole nuove lo è da sé).
 - **Simbolo della rarità**: Comune, Non comune e Rara hanno 1, 2 e 3 rombi; l'**Epica** una sola **stella a 4 punte**
   (dal 30/12/2026; prima 4 rombi) e la Leggendaria una stella a 5 punte, ognuna nel colore della sua rarità
   (`rarMark`/`rarGem` in `card.js`). Una sola e non quattro: sulla carta piccola quattro stelline si impastavano.
@@ -256,7 +259,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **In un mazzo una sola delle due versioni**: nell'editor toccare l'altra le scambia, anche a mazzo pieno. Per
     sbloccare la Sfida servono 8 carte diverse: le due versioni di una carta valgono una.
   - Gli avversari del computer non le usano; nella sfida tra due telefoni l'altro vede la versione che usi.
-  - I salvataggi di prima restano validi: chi non ha l'elenco non ne ha nessuna.
+  - I salvataggi di prima restano validi: chi non ha l'elenco non ne ha nessuna. Le sei carte che con le statistiche
+    nuove sono scese a Rare (Acetaldeide, Cobalto, Nitrobenzene, Fenolo, Ossido di propilene, Toluene) **tengono** la
+    loro neon finché non arriva l'azzeramento: le copie già trovate restano in collezione, nei mazzi e in battaglia,
+    ma dalle bustine non escono più. Essendo temporanee tengono il simbolo doppio della loro rarità (sei rombi) e non
+    hanno una riga nella tabella della polvere, anche se un doppione ne vale 32.
 - **Carta segreta** (31/12/2026): una sola per set, un'altra versione della carta più importante. È la più rara e nasconde una
   curiosità scientifica vera. Nel set 1 è la **(R)-nicotina**, sigla **80R**: la nicotina allo specchio. "Leggendaria segreta"
   (in inglese "Secret Legendary", in spagnolo "Legendaria secreta").
@@ -291,13 +298,22 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 ## Statistiche
 
 - 5 statistiche (cancro, polmoni, cuore, riproduzione, dipendenza), ognuna **0–5**, calcolate da classificazioni
-  ufficiali (FDA, IARC, CLP) con le regole del README; mai punteggi inventati.
+  ufficiali (FDA, IARC, CLP, OEHHA della California) con le regole del README; mai punteggi inventati.
+- **Dalla lista ridotta alla gravità** (31/12/2026): il +1 della "lista ridotta" FDA è sparito, perché dice cosa i
+  produttori devono misurare, non quanto una sostanza è dannosa. Al suo posto: nel cancro +1 se la **potenza**
+  (quanto cresce il rischio di tumore per dose) è almeno 1; in polmoni, cuore e riproduzione +1 se per l'**OEHHA**
+  quella sostanza colpisce quell'organo. 46 carte hanno cambiato statistiche.
 - **Da 0–6 a 0–5** (24/12/2026): ogni valore è sceso di 1, e l'1 è rimasto 1. Un numero più tondo e più leggibile; il
   gioco cambia pochissimo, perché si fondono solo l'1 e il 2, che sono rari (pareggi dal 16% al 17%). Scartati: il 6 che
   diventa 5 (i valori massimi passavano da 11 a 30) e la scala in proporzione (pareggi al 21%, 16 carte di altra rarità).
 - 0 = nessuna classificazione: è un dato, non una stima.
 - Dove mancano dati ufficiali il valore è **stimato** e la parte piena è a strisce diagonali. Stime attuali:
-  CO e nicotina sul cuore, diacetile e berillio sui polmoni, ammoniaca sulla dipendenza.
+  CO e nicotina sul cuore, diacetile e berillio sui polmoni. L'**Ammoniaca** non ha più la stima sulla dipendenza
+  (da 1 a 0, 31/12/2026): per la Commissione europea gli esperimenti non mostrano più nicotina nel sangue con il
+  tabacco trattato con ammoniaca.
+- **Un valore a mano fa vedere lo stesso la scienza** (31/12/2026): la scheda "i" deve mostrare comunque le
+  classificazioni ufficiali (anche "la FDA non lo classifica"), il valore che darebbe la regola e il motivo del
+  nostro, con una fonte che si può aprire. Nel foglio sono le colonne `motivo` e `fonte`; senza, il build si ferma.
 - La tossicità acuta per inalazione (CLP) alza i polmoni solo per le sostanze che FDA classifica già come
   tossiche per le vie respiratorie (altrimenti la nicotina avrebbe un danno ai polmoni che nessuna fonte le dà).
 - IARC verificato sull'elenco ufficiale (`fonti/iarc-classificazioni.csv`), CLP sull'Allegato VI ATP23

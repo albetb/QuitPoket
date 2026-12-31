@@ -108,8 +108,11 @@ formula di PubChem coincida con quella del foglio.
 | `iarc` | Gruppo IARC: 1, 2A, 2B, 3 oppure `-` |
 | `carc`, `repr` | Classificazione CLP (UE) armonizzata come cancerogeno / tossico per la riproduzione: 1A, 1B, 2 oppure `-` |
 | `inal` | Tossicità per inalazione CLP: 2 = mortale se inalato (H330), 1 = tossico se inalato (H331) o sensibilizzante respiratorio |
-| `ridotta` | `si` se la sostanza è nella lista ridotta FDA (le 18 che i produttori devono misurare per prime nel fumo) |
+| `potenza` | Quanto aumenta il rischio di tumore per dose, in (mg per kg al giorno)⁻¹, a 3 cifre significative; vuoto = nessuna fonte la dà |
+| `pot_fonte` | Da dove viene la potenza: `oehha` (tabella dei valori di rischio), `prop65` (0,7 diviso i µg al giorno del limite), `jecfa` (stima nostra da OMS/FAO) |
+| `organi` | Organi bersaglio della tabella OEHHA cronica che contano per le statistiche: `resp`, `cardio`, `repro` |
 | `valori` | Valori scritti a mano: `heart=~3` è una stima (barra a strisce), `addict=5` un valore fissato |
+| `motivo`, `fonte` | Per ogni valore a mano, perché il nostro è diverso da quello della regola e il link che lo dice (`addict=…;heart=…`, le stesse chiavi di `valori`, più `potenza` per una potenza stimata da noi). Senza, `npm run cards` si ferma. Nel testo non può esserci un punto e virgola |
 | `rarita` | 1–5 per forzare la rarità di una carta; vuoto = decide la classifica |
 | `descrizione`, `dove` | Testi del retro della carta |
 | `note` | Perché un valore è stato scelto così (es. composti invece del metallo) |
@@ -118,19 +121,25 @@ formula di PubChem coincida con quella del foglio.
 
 | Statistica | Regola |
 | --- | --- |
-| Cancro | solo FDA 0 · IARC 2B 1 · IARC 2A 2 · IARC 1 3; +1 CLP Carc 1A/1B; +1 lista ridotta; almeno 1 |
-| Polmoni | FDA RT 2 + `inal` + 1 lista ridotta; senza FDA RT vale 0 (`inal` misura la tossicità acuta, non il danno ai polmoni) |
-| Cuore | FDA CT 2 + 1 lista ridotta |
-| Riproduzione | FDA RDT 2 + CLP Repr (1A +2, 1B +1) + 1 lista ridotta; senza FDA RDT: qualsiasi Repr = 1 |
-| Dipendenza | FDA AD 2 + 1 lista ridotta (nicotina fissata a 5) |
+| Cancro | solo FDA 0 · IARC 2B 1 · IARC 2A 2 · IARC 1 3; +1 CLP Carc 1A/1B; +1 se la `potenza` è almeno 1; almeno 1 |
+| Polmoni | FDA RT 2 + `inal` + 1 se per l'OEHHA colpisce le vie respiratorie; senza FDA RT vale 0 (`inal` misura la tossicità acuta, non il danno ai polmoni) |
+| Cuore | FDA CT 2 + 1 se per l'OEHHA colpisce cuore e vasi |
+| Riproduzione | FDA RDT 2 + CLP Repr (1A +2, 1B +1) + 1 se per l'OEHHA colpisce riproduzione o sviluppo; senza FDA RDT: qualsiasi Repr = 1 |
+| Dipendenza | FDA AD 2 (nicotina fissata a 5) |
 
-0 significa "nessuna classificazione": non è una stima.
+0 significa "nessuna classificazione": non è una stima. Il punto dell'OEHHA, come le categorie FDA, si somma solo a
+una statistica che la FDA classifica: dove la FDA non dice niente la statistica resta 0, anche se l'OEHHA indica
+quell'organo. Un valore scritto a mano tiene comunque le sue classificazioni ufficiali, e nel JSON porta con sé il
+valore che darebbe la regola, il motivo e il link (campo `man`, per la scheda "i" della carta).
 
 ### Rarità
 
-Le carte sono ordinate per punteggio totale (somma delle cinque statistiche): le prime 5 sono Leggendarie, le 20
-successive Epiche, poi 28 Rare, 29 Non comuni e 29 Comuni. A pari punteggio vince chi ha più punti fuori dal
-cancro (la statistica più diffusa, quindi la più debole), poi il valore più alto, poi la lista ridotta.
+La **forza di una statistica** è il suo valore per la quota di carte del set che quel valore batte: una statistica
+rara nel set vale di più. Il **punteggio** della carta è la radice della somma dei quadrati delle cinque forze, così
+le statistiche più alte pesano di più, perché in battaglia una carta vince soprattutto con la migliore.
+
+Le carte sono ordinate per punteggio: le prime 8 sono Leggendarie, le 15 successive Epiche, poi 25 Rare, 31 Non
+comuni e 32 Comuni. A pari punteggio decide il numero della carta, così due carte identiche restano vicine.
 Con un numero diverso di carte le quote si adattano in proporzione.
 
 ### Fonti
@@ -138,5 +147,13 @@ Con un numero diverso di carte le quote si adattano in proporzione.
 - [FDA, Harmful and Potentially Harmful Constituents](https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs): la lista delle 111 sostanze e le categorie di danno.
 - [IARC, Agents classified by the IARC Monographs](https://monographs.iarc.who.int/agents-classified-by-the-iarc/): copia in `fonti/iarc-classificazioni.csv` (1061 agenti, estratta il 20/12/2026).
 - [ECHA, Allegato VI al regolamento CLP](https://echa.europa.eu/information-on-chemicals/annex-vi-to-clp): copia in `fonti/clp-annex-vi-atp23.xlsx` (23° adeguamento).
+- [OEHHA/ARB, valori di rischio](https://ww2.arb.ca.gov/sites/default/files/classic/toxics/healthval/contable09252025.pdf) (potenze, 25/9/2025) e [livelli di esposizione e organi bersaglio](https://ww2.arb.ca.gov/sites/default/files/classic/toxics/healthval/totables07182025.pdf) (18/7/2025): copie in `fonti/oehha-potenze-20250925.pdf` e `fonti/oehha-organi-20250718.pdf`.
+- [California, 27 CCR 25705](https://www.law.cornell.edu/regulations/california/27-CCR-25705): i limiti Prop 65, usati dove la potenza manca.
+- [OMS/FAO, JECFA, rapporto 1002](https://inchem.org/documents/jecfa/jecmono/v1002je01.pdf): la potenza dell'aflatossina B1.
+
+`fonti/oehha.tsv` è quello che è stato letto dai due PDF per ognuna delle 111 sostanze, incrociando per numero CAS:
+potenza, da dove viene e con che pagina, e gli organi bersaglio delle tabelle cronica e acuta. Le statistiche usano
+solo la tabella **cronica**, perché il danno delle carte è quello di una vita di fumo, non di una singola
+esposizione; gli organi della tabella acuta sono lì solo per poter ricontrollare.
 
 Le descrizioni delle sostanze sono da far rileggere.

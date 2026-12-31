@@ -22,10 +22,15 @@ export const RARITIES = ['r1', 'r2', 'r3', 'r4', 'r5']
 // code: what follows the number; marks: how many times the rarity's symbol is drawn; dust: a duplicate is worth this
 // many times the normal one; of(card): which cards have it, as the fields that change (none: only the look), or null.
 export const VERSION = 1000, ALT = 1, SECRET = 2; // ALT: the alternative version; SECRET: the secret one, of one card only (secret.js)
+// The alternative version is of the Epic and Legendary cards. These six had one with the old statistics (R11) and
+// are Rare now: they keep it, so that the copies already found do not vanish from the collection, the saved decks or
+// a battle. They cannot come out of a pack any more (the pull rates draw an alternative only among the Epic and
+// Legendary ones). To be dropped with the reset (R5 in docs/da-fare.md), which clears g.alt.
+const ALT_BEFORE = new Set([1, 38, 81, 94, 100, 105]);
 const secretOf = c => SECRETS[c.id] && { ...SECRETS[c.id], ...Object.fromEntries(SECRET_TEXTS.map(k => [k, t('secret.' + c.id + '.' + k)])) };
 export const VERSIONS = [
   { code: '', marks: 1, dust: 1, of: () => null },
-  { code: 'B', marks: 2, dust: ALT_DUST, of: c => c.rarity >= EPIC ? {} : null },
+  { code: 'B', marks: 2, dust: ALT_DUST, of: c => c.rarity >= EPIC || ALT_BEFORE.has(c.id) ? {} : null },
   { code: 'R', marks: 3, dust: SECRET_DUST, of: secretOf },
 ];
 /** The card's number in the catalogue, whatever its version; the version of an id. */

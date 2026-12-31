@@ -26,8 +26,9 @@ import { newHand, playHand } from './hand.js';
 import { STATS, STAT_MAX, VERSION, VERSIONS, baseId, verOf } from './cards.js';
 import { DECK_SIZE, DECK_NAME_MAX } from './appsettings.js';
 
-export const PROTO = 8;          // the layout of the QR and the rules: a phone refuses a QR of another version
-                                 // (5: decks of 8 cards; 6: the Mano di 3; 7: statistics 0-5; 8: the version of each card)
+export const PROTO = 9;          // the layout of the QR and the rules: a phone refuses a QR of another version
+                                 // (5: decks of 8 cards; 6: the Mano di 3; 7: statistics 0-5; 8: the version of each
+                                 // card; 9: the statistics and the rarities of R11, so two phones count the same)
 export const FOE = 10000;        // added to the ids of the other's cards: over any version's (cards.js VERSION)
 const PREFIX = 'QP';             // first letters of the QR text: tells a QuitPoket code from any other
 const IDS = STATS.map(s => s.id);

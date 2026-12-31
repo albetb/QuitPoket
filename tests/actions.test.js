@@ -117,9 +117,10 @@ test('packs: an alternative Epic counts for the welcome one, an alternative Lege
     assert.deepEqual(open().at(-1), [4, 0]);           // the fifth: the normal Legendary
     assert.equal(state.game.dry, 0);
     base();
+    const epic = 1000 + cat.find(c => c.rarity === 3).id;   // with these draws, the first alternative Epic of the catalogue
     assert.deepEqual(open(.9999, ALT_EPIC).at(-1), [3, 1]);
-    assert.deepEqual(state.game.alt, { 1001: 1 });
-    assert.ok(1001 in state.game.seen);
+    assert.deepEqual(state.game.alt, { [epic]: 1 });
+    assert.ok(epic in state.game.seen);
     open(); open();
     assert.deepEqual(open().at(-1), [2, 0]);           // an Epic has come already
     assert.deepEqual(open(.9999, ALT_LEG).at(-1), [4, 1]);

@@ -1,0 +1,112 @@
+n	nome	cas	potenza	da_dove	pagina	organi_cronici	organi_acuti
+1	Acetaldeide	75-07-0	0.01	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	1	resp	eye,resp
+2	Acetammide	60-35-5	0.07	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	1		
+3	Acido acetico	64-19-7					
+4	Acetoina	513-86-0					
+5	Acetone	67-64-1					
+6	2,3-Pentandione	600-14-6					
+7	Acroleina	107-02-8				resp	eye,resp
+8	Acrilammide	79-06-1	4.5	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	1		
+9	Acrilonitrile	107-13-1	1	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	1	resp	
+10	Aflatossina B1	1162-65-8	12	OMS/FAO JECFA 2016, rapporto 1002: stima nostra su 70 anni			
+11	4-Amminobifenile	92-67-1	23.3333	27 CCR 25705: 4-Aminobiphenyl (4-aminodiphenyl) = 0.03 µg/die → 0,7 diviso i µg al giorno			
+12	1-Naftilammina	134-32-7					
+13	2-Naftilammina	91-59-8	1.75	27 CCR 25705: 2-Naphthylamine = 0.4 µg/die → 0,7 diviso i µg al giorno			
+14	Ammoniaca	7664-41-7				resp	eye,resp
+15	Anabasina	494-52-0					
+16	o-Anisidina	90-04-0	0.14	27 CCR 25705: o-Anisidine = 5 µg/die → 0,7 diviso i µg al giorno			
+17	Arsenico	7440-38-2	12	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	1	cardio,nervous,repro,resp,skin	cardio,nervous,repro
+18	A-α-C	26148-68-5	0.35	27 CCR 25705: (2-Amino-9H-pyridol[2,3-b]indole) = 2 µg/die → 0,7 diviso i µg al giorno			
+19	Benz[a]antracene	56-55-3	0.39	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	11		
+20	Benz[j]aceantrilene	202-33-5					
+21	Benzene	71-43-2	0.1	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	2	hema	hema,immune,repro
+22	Benzo[b]fluorantene	205-99-2	0.39	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	11		
+23	Benzo[k]fluorantene	207-08-9	0.39	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+24	Benzofurano	271-89-6	0.6364	27 CCR 25705: Benzofuran = 1.1 µg/die → 0,7 diviso i µg al giorno			
+25	Benzo[a]pirene	50-32-8	3.9	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	11		
+26	Benzo[c]fenantrene	195-19-7					
+27	Acetato di benzile	140-11-4					
+28	Berillio	7440-41-7	8.4	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	2	alimentary,immune,resp	
+29	1,3-Butadiene	106-99-0	0.6	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	2	repro	repro
+30	Butirraldeide	123-72-8					
+31	Cadmio	7440-43-9	15	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	2	kidney,resp	
+32	Acido caffeico	331-39-5					
+33	Monossido di carbonio	630-08-0					cardio
+34	Catecolo	120-80-9					
+35	Diossine	1746-01-6	130000	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	10	alimentary,endocrine,hema,repro,resp	
+36	Cromo	18540-29-9	510	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	3	hema,resp	
+37	Crisene	218-01-9	0.039	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+38	Cobalto	7440-48-4	27	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	3		
+39	Cumarina	91-64-5					
+40	Cresoli	1319-77-3				nervous	
+41	Crotonaldeide	4170-30-3					
+42	Ciclopenta[cd]pirene	27208-37-3					
+43	Diacetile	431-03-8					
+44	Dibenz[a,h]antracene	53-70-3	4.1	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+45	Dibenzo[a,e]pirene	192-65-4	3.9	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+46	Dibenzo[a,h]pirene	189-64-0	39	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+47	Dibenzo[a,i]pirene	189-55-9	39	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+48	Dibenzo[a,l]pirene	191-30-0	39	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+49	Glicole dietilenico	111-46-6					
+50	2,6-Dimetilanilina	87-62-7	0.0064	27 CCR 25705: 2,6-Xylidine = 110 µg/die → 0,7 diviso i µg al giorno			
+51	Acetato di etile	141-78-6					
+52	Uretano	51-79-6	1	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	14		
+53	Etilbenzene	100-41-4	0.0087	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	5	alimentary,endocrine,kidney,repro	
+54	Glicole etilenico	107-21-1				kidney,repro,resp	
+55	Ossido di etilene	75-21-8	0.31	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	6	nervous	
+56	Formaldeide	50-00-0	0.021	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	6	resp	eye
+57	Furano	110-00-9					
+58	Furfurale	98-01-1					
+59	Glu-P-1	67730-11-4	7	27 CCR 25705: Glu-P-1 (2-Amino-6-methyldipyrido [1,2-a:3',2'-d]imidazole) = 0.1 µg/die → 0,7 diviso i µg al giorno			
+60	Glu-P-2	67730-10-3	1.4	27 CCR 25705: Glu-P-2 (2-Aminodipyrido[1,2-a:3', 2'-d]imidazole) = 0.5 µg/die → 0,7 diviso i µg al giorno			
+61	Glicerolo	56-81-5					
+62	Glicidolo	556-52-5	1.2963	27 CCR 25705: Glycidol = 0.54 µg/die → 0,7 diviso i µg al giorno			
+63	Idrazina	302-01-2	17	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	7	alimentary,endocrine	
+64	Acido cianidrico	74-90-8				cardio,endocrine,nervous	nervous
+65	Indeno[1,2,3-cd]pirene	193-39-5	0.39	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+66	IQ	76180-96-6	1.4	27 CCR 25705: IQ (2-Amino-3-methylimidazo [4,5-f]quinoline) = 0.5 µg/die → 0,7 diviso i µg al giorno			
+67	Acetato di isoamile	123-92-2					
+68	Acetato di isobutile	110-19-0					
+69	Isoprene	78-79-5	0.019	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	7		
+70	Piombo	7439-92-1	0.042	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	7		
+71	MeA-α-C	68006-83-7	1.1667	27 CCR 25705: Me-A-alpha-C (2-Amino-3-methyl-9H-pyrido[2,3-b]indole) = 0.6 µg/die → 0,7 diviso i µg al giorno			
+72	Mercurio	7439-97-6				kidney,nervous,repro	nervous,repro
+73	Acetato di metile	79-20-9					
+74	Butanone	78-93-3					eye,resp
+75	5-Metilcrisene	3697-24-3	3.9	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12		
+76	NNK	64091-91-4	50	27 CCR 25705: 4-(N-Nitrosomethylamino)-1-(3-pyridyl)-1-butanone = 0.014 µg/die → 0,7 diviso i µg al giorno			
+77	Naftalene	91-20-3	0.12	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	12	resp	
+78	n-Butanolo	71-36-3					
+79	Nichel	7440-02-0	0.91	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	8	hema,repro,resp	immune
+80	Nicotina	54-11-5					
+81	Nitrobenzene	98-95-3					
+82	Nitrometano	75-52-5	0.0179	27 CCR 25705: Nitromethane = 39 µg/die → 0,7 diviso i µg al giorno			
+83	2-Nitropropano	79-46-9					
+84	NDELA	1116-54-7	2.3333	27 CCR 25705: N-Nitrosodiethanolamine = 0.3 µg/die → 0,7 diviso i µg al giorno			
+85	NDEA	55-18-5	36	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	8		
+86	NDMA	62-75-9	16	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	8		
+87	NMEA	10595-95-6	22	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	8		
+88	NMOR	59-89-2	6.7	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	8		
+89	NNN	16543-55-8	1.4	27 CCR 25705: N-Nitrosonornicotine = 0.5 µg/die → 0,7 diviso i µg al giorno			
+90	NPIP	100-75-4	9.4	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	8		
+91	NPYR	930-55-2	2.1	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	8		
+92	NSAR	13256-22-9					
+93	Nornicotina	494-97-3					
+94	Fenolo	108-95-2				alimentary,cardio,kidney,nervous	eye,resp
+95	PhIP	105650-23-5					
+96	Polonio-210	13981-52-7					
+97	Acido propionico	79-09-4					
+98	Propionaldeide	123-38-6					
+99	Glicole propilenico	57-55-6					
+100	Ossido di propilene	75-56-9	0.013	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	13	resp	eye,repro,resp
+101	Chinolina	91-22-5					
+102	Selenio	7782-49-2				alimentary,cardio,nervous	
+103	Stirene	100-42-5	0.0259	27 CCR 25705: Styrene = 27 µg/die → 0,7 diviso i µg al giorno		nervous	eye,repro,resp
+104	o-Toluidina	95-53-4	0.175	27 CCR 25705: o-Toluidine = 4 µg/die → 0,7 diviso i µg al giorno			
+105	Toluene	108-88-3				eye	eye,nervous,resp
+106	Trp-P-1	62450-06-0	23.3333	27 CCR 25705: Trp-P-1 (Tryptophan-P-1) = 0.03 µg/die → 0,7 diviso i µg al giorno			
+107	Trp-P-2	62450-07-1	3.5	27 CCR 25705: Trp-P-2 (Tryptophan-P-2) = 0.2 µg/die → 0,7 diviso i µg al giorno			
+108	Uranio-235	15117-96-1					
+109	Uranio-238	7440-61-1					
+110	Acetato di vinile	108-05-4				resp	
+111	Cloruro di vinile	75-01-4	0.27	tabella 1, potenza per inalazione (mg/kg al giorno)⁻¹	14		eye,nervous,resp
