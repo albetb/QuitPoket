@@ -423,8 +423,8 @@ const streak = (g, n) => { const l = g.ks.slice(-n); return l.length === n && l.
 rule('r_3row', 'Una statistica non si attacca 3 volte di fila (contano tutti e due)', { legal: (k, g) => streak(g, 2) !== k });
 rule('r_2row', 'Una statistica non si attacca 2 volte di fila (contano tutti e due)', { legal: (k, g) => streak(g, 1) !== k });
 rule('r_own2', 'Nessuno attacca con la sua ultima statistica', { legal: (k, g, s) => g.sd[s].last !== k });
-rule('r_max2', 'Ognuno attacca con la stessa statistica al massimo 2 volte', { legal: (k, g, s) => (g.sd[s].used?.[k] || 0) < 2, after: (g, x, win, m, p, k, s) => { if (x === s) { const u = [...(g.sd[x].used || [0, 0, 0, 0, 0])]; u[k]++; g.sd[x].used = u; } } });
-rule('r_max3', 'Ognuno attacca con la stessa statistica al massimo 3 volte', { legal: (k, g, s) => (g.sd[s].used?.[k] || 0) < 3, after: FX.r_max2.after });
+rule('r_max2', 'Ognuno attacca con la stessa statistica al massimo 2 volte di fila', { legal: (k, g, s) => (g.sd[s].used?.[k] || 0) < 2, after: (g, x, win, m, p, k, s) => { if (x === s) { const u = [0, 0, 0, 0, 0]; u[k] = (g.sd[x].used?.[k] || 0) + 1; g.sd[x].used = u; } } });
+rule('r_max3', 'Ognuno attacca con la stessa statistica al massimo 3 volte di fila', { legal: (k, g, s) => (g.sd[s].used?.[k] || 0) < 3, after: FX.r_max2.after });
 rule('r_cap4', 'Nessuna statistica vale piu di 4', { val: v => Math.min(v, 4) });
 rule('r_cap3', 'Nessuna statistica vale piu di 3', { val: v => Math.min(v, 3) });
 rule('r_capcan4', 'Il Cancro vale al massimo 4', { cap: (v, k) => k === CANCER ? Math.min(v, 4) : v });
@@ -706,7 +706,7 @@ export function checkFx(n, from = 0) {
       // The simulator remembers only what somebody's effects need.
       if (h.fx) for (const x of [0, 1]) {
         const m = h.mem[SIDES[x]], sd = g.sd[x], used = K.map(q => m.used[q]);
-        if (sd.used) same('attacchi contati', sd.used, used);
+        if (sd.used) same('attacchi di fila', sd.used, K.map(q => m.row.stat === q ? m.row.n : 0));
         if (sd.fx.some(f => f.id === 'miscela')) same('statistiche usate', sd.seen || 0, used.reduce((t, u, q) => t | (u ? 1 << q : 0), 0));
         if (sd.fx.some(f => f.id === 'reazione')) same('vinti di fila', sd.run, m.run);
         same('Residuo', !!sd.took, m.back);

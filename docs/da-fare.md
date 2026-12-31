@@ -458,7 +458,7 @@ Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, as
 | **Equilibrio** | Le parità le vince chi difende. | 150 |
 | **Respiro** | Si attacca un turno a testa. | 100 |
 | **Saturazione** | Il Cancro vale al massimo 4. | 150 |
-| **Assuefazione** | Non si attacca con la stessa statistica più di 2 volte in tutta la partita. | 200 |
+| **Assuefazione** | Non si attacca con la stessa statistica più di 2 volte di fila (un'altra statistica la sblocca). | 200 |
 | **Ormesi** | Un 1 batte un 5. | 150 |
 
 Per tutti: uno 0 resta 0 e niente supera 5. In tutto 2.000 polvere.

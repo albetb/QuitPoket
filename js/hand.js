@@ -152,7 +152,9 @@ export function playHand(h, { a, stat, d }, byId) {
   }
   if (h.fx) {
     for (const s of ['p', 'e']) h.mem[s].run = win === s ? h.mem[s].run + 1 : 0;
-    h.mem[att].used[stat]++;
+    const m = h.mem[att];
+    m.used[stat]++;
+    m.row = { stat, n: m.row.stat === stat ? m.row.n + 1 : 1 };
     for (const c of rules(h)) if (c.swap) { if (h.att !== def) act(c.id); h.att = def; }
   }
   draw(h, 'p');

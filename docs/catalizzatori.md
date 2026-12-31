@@ -15,7 +15,7 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 4. **Contro il computer** anche gli avversari hanno effetti: battaglie 1-4 nessuno, 5-6 uno, 7-8 due, 9 e boss tre (deciso il 31/12), scelti perché aiutino la strategia di quel bot. Altrimenti chi ne usa tre trova le battaglie troppo facili. **Scelti e simulati con R6** (sotto, "Catalizzatori degli avversari").
 5. **Almeno 15 catalizzatori** in questo set.
 6. **Nessun limite di regole per mazzo:** tutti e tre i posti possono essere regole. Una regola scelta da tutti e due vale una volta sola.
-7. **Assuefazione conta tutta la partita**, non i turni di fila: ognuno conta i propri attacchi.
+7. **Assuefazione conta gli attacchi di fila**, ognuno i propri: dopo 2 con la stessa statistica quella è bloccata, e si sblocca attaccando con un'altra. (Prima contava tutta la partita; le prove qui sotto sono state fatte con quella regola.)
 8. **Tra due telefoni, se uno dei due non ha effetti si gioca senza per tutti e due.** Altrimenti chi non ne ha perde circa 7 volte su 10. Se li hanno tutti e due, ognuno vede quelli dell'altro prima di iniziare.
 
 ## Nel codice (parte 1, 31/12/2026)
@@ -25,7 +25,7 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 - **`js/hand.js`**: `newHand` riceve i catalizzatori dei due lati. Quello che ricordano (`h.mem`: turni vinti di fila, attacchi per statistica, Residuo usato) sta nella partita. Senza catalizzatori la partita è identica a prima.
 - **Dati** (`js/duel.js`): `duel.cats` sono quelli comprati, `duel.deckCats` quelli di ogni mazzo. Nascono al primo uso, `GAME_VERSION` non cambia. "Annulla" nell'editor non deve fare niente: il mazzo cambia solo con `saveDeck`, l'acquisto subito.
 - **Avversari**: campo `cats` in `js/enemies.js`, da leggere con `catalystsOf()`.
-- **Due telefoni** (`js/pvp.js`): 3 byte nel QR e `PROTO` 12, solo con l'interruttore acceso; spento, il QR è quello di prima (11, con i 24 punti). **Se si cambia un effetto o un numero, `PROTO` va alzato ancora.**
+- **Due telefoni** (`js/pvp.js`): 3 byte nel QR e `PROTO` 13 (12 prima che Assuefazione contasse gli attacchi di fila), solo con l'interruttore acceso; spento, il QR è quello di prima (11, con i 24 punti). **Se si cambia un effetto o un numero, `PROTO` va alzato ancora.**
 - **Controllo**: i test giocano 3.000 partite con carte e catalizzatori a caso in `js/hand.js` e nel simulatore, e ogni turno deve essere uguale; `node tools/sim-catalysts.mjs check` ne gioca 20.000.
 - Uno 0 stampato resta 0, ma Filtro può portare a 0 un Cancro 1: la carta può attaccare lo stesso.
 
@@ -51,7 +51,7 @@ Schermate proposte: `anteprime/N3-catalizzatori.png`.
 | **Equilibrio** / Equilibrium / Equilibrio | Le parità le vince chi difende. | 150 | facile |
 | **Respiro** / Breath / Respiro | Si attacca un turno a testa. | 100 | facile |
 | **Saturazione** / Saturation / Saturación | Il Cancro vale al massimo 4. | 150 | facile |
-| **Assuefazione** / Tolerance / Tolerancia | Non si attacca con la stessa statistica più di 2 volte. | 200 | media |
+| **Assuefazione** / Tolerance / Tolerancia | Non si attacca con la stessa statistica più di 2 volte di fila. | 200 | media |
 | **Ormesi** / Hormesis / Hormesis | Un 1 batte un 5. | 150 | media |
 
 **Servono, se valgono anche per l'altro?** Sì, ma in modo diverso dagli effetti. Tra due mazzi uguali si resta al 50%. Il vantaggio nasce dal mazzo: tu la conosci e ci costruisci sopra, l'altro la subisce.
@@ -103,7 +103,7 @@ Totale con le 6 regole: **2.000** polvere (1.150 gli effetti, 850 le regole; pri
 - Bioaccumulo vale negli ultimi 5 turni (16-20; con Emivita 8-12) e nello spareggio.
 - Inalazione tocca solo la statistica Polmoni, su tutte le tue carte, quando difendi.
 - Dose soglia vale solo quando attacchi.
-- Assuefazione: ognuno conta i propri attacchi. Se nessuna carta in mano ha una statistica permessa, per quel turno la regola non vale.
+- Assuefazione: ognuno conta i propri attacchi di fila (quelli dell'altro in mezzo non contano); attaccare con un'altra statistica sblocca quella vietata. Se nessuna carta in mano ha una statistica permessa, per quel turno la regola non vale.
 - Ormesi: solo 1 contro 5, con i valori già cambiati dagli effetti.
 - Respiro: dopo ogni turno attacca l'altro, anche se hai vinto.
 - Residuo: torna in fondo al mazzo la tua carta del primo pareggio di quel piatto. Una volta per partita.

@@ -205,11 +205,11 @@ test('catalysts: Saturazione, cancer 4 at most, after every bonus', () => {
   assert.equal(val(5, 'cancer', ['saturazione'], { e: ['filtro'] }), 4); // 5-1, not 4-1
 });
 
-test('catalysts: Assuefazione, each side counts its attacks; suspended when it would leave nothing', () => {
+test('catalysts: Assuefazione, each side counts its attacks in a row; suspended when it would leave nothing', () => {
   const by = fake([card(1, 3, 2), card(2, 4), card(3), card(4, 5)]), h = fixed([1, 2], [4], ['assuefazione']);
-  h.mem.p.used.cancer = 1;
+  h.mem.p.row = { stat: 'cancer', n: 1 };
   assert.deepEqual(playable(h, 'p', by(1), by), ['cancer', 'lungs']);
-  h.mem.p.used.cancer = 2;
+  h.mem.p.row.n = 2;
   assert.deepEqual(playable(h, 'p', by(1), by), ['lungs']);
   assert.deepEqual(playable(h, 'p', by(2), by), []); // another card of the hand can
   assert.deepEqual(playable(h, 'e', by(4), by), ['cancer']);
@@ -217,11 +217,23 @@ test('catalysts: Assuefazione, each side counts its attacks; suspended when it w
   h.hand.p = [2, 3];
   assert.deepEqual(playable(h, 'p', by(2), by), ['cancer']);
   playHand(h, { a: 2, stat: 'cancer', d: 4 }, by);
-  assert.equal(h.mem.p.used.cancer, 3);
+  assert.deepEqual(h.mem.p.row, { stat: 'cancer', n: 3 });
   // The computer at random never picks the card that cannot be played.
   const k = fixed([1, 2], [4], ['assuefazione']);
-  k.mem.p.used.cancer = 2;
+  k.mem.p.row = { stat: 'cancer', n: 2 };
   for (let i = 0; i < 40; i++) assert.deepEqual(cpuAttack([1, 2], 'rand', rng(i), null, by, k), { a: 1, stat: 'lungs' });
+});
+
+test('catalysts: Assuefazione, another statistic frees the one that was blocked', () => {
+  const by = fake([1, 2, 3, 4].map(id => card(id, 5, 5)).concat([5, 6, 7, 8].map(id => card(id, 1, 1))));
+  const h = fixed([1, 2, 3, 4], [5, 6, 7, 8], ['assuefazione']);
+  const attack = stat => playHand(h, { a: h.hand.p[0], stat, d: h.hand.e[0] }, by), can = () => playable(h, 'p', by(h.hand.p[0]), by);
+  attack('cancer');
+  assert.deepEqual(can(), ['cancer', 'lungs']);
+  attack('cancer');
+  assert.deepEqual(can(), ['lungs']);
+  attack('lungs');
+  assert.deepEqual(can(), ['cancer', 'lungs']);
 });
 
 test('catalysts: Ormesi, a 1 beats a 5, on the values the effects have changed', () => {

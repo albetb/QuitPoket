@@ -581,7 +581,7 @@ export default {
   'catalyst.saturazione': 'Saturación',
   'catalyst.saturazione.text': 'El Cáncer vale como máximo {n}.',
   'catalyst.assuefazione': 'Tolerancia',
-  'catalyst.assuefazione.text': 'No se ataca con la misma estadística más de {n} veces.',
+  'catalyst.assuefazione.text': 'No se ataca con la misma estadística más de {n} veces seguidas.',
   'catalyst.ormesi': 'Hormesis',
   'catalyst.ormesi.text': 'Un 1 gana a un 5.',
 

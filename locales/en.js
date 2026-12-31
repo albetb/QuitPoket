@@ -581,7 +581,7 @@ export default {
   'catalyst.saturazione': 'Saturation',
   'catalyst.saturazione.text': 'Cancer is worth {n} at most.',
   'catalyst.assuefazione': 'Tolerance',
-  'catalyst.assuefazione.text': 'No attacking with the same statistic more than {n} times.',
+  'catalyst.assuefazione.text': 'No attacking with the same statistic more than {n} times in a row.',
   'catalyst.ormesi': 'Hormesis',
   'catalyst.ormesi.text': 'A 1 beats a 5.',
 

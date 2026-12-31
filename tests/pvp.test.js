@@ -239,7 +239,7 @@ const CA = ['residuo', 'miscela', 'respiro'], CB = ['filtro', 'assuefazione'];
 const offers = (a, b, on = true) => [makeOffer(deck(DA), 'Metalli', 10, a, on), makeOffer(deck(DB), '', 20, b, on)];
 
 test('pvp: with the switch off the QR is the one from before them, catalysts or not', () => {
-  assert.deepEqual([PROTO, protoOf(false), protoOf(true)], [protoOf(CATALYSTS_ON), 11, 12]);
+  assert.deepEqual([PROTO, protoOf(false), protoOf(true)], [protoOf(CATALYSTS_ON), 11, 13]);
   const [a] = offers(CA, [], false);
   assert.deepEqual(a, { nonce: 10, name: 'Metalli', cards: a.cards });
   // The same characters as before N3 (but the version, 11: 24 points).
@@ -267,7 +267,7 @@ test('pvp: with catalysts the two phones stay in step, memory included; undo goe
   for (let game = 0; game < 6; game++) {
     const [a, b] = offers(CA, CB);
     const ma = { ...newMatch(a, decode(encode(b, true), true).offer, true), game }, mb = { ...newMatch(b, decode(encode(a, true), true).offer, true), game };
-    assert.deepEqual([ma.proto, matchCatalysts(ma), matchCatalysts(mb)], [12, { p: CA, e: CB }, { p: CB, e: CA }]);
+    assert.deepEqual([ma.proto, matchCatalysts(ma), matchCatalysts(mb)], [13, { p: CA, e: CB }, { p: CB, e: CA }]);
     for (let turn = 0; ; turn++) {
       const ba = replay(ma), bb = replay(mb), look = id => matchCards(ma).get(id);
       assert.deepEqual(checkCode(ba, true), checkCode(bb, false), `turn ${turn}`);
@@ -289,14 +289,14 @@ test('pvp: with catalysts the two phones stay in step, memory included; undo goe
 test('pvp: the check code covers the catalysts and their memory', () => {
   const [a, b] = offers(CA, CB), h = replay(newMatch(a, b, true)), hash = f => { const c = structuredClone(h); f(c); return stateHash(c, true); };
   const was = hash(() => {});
-  for (const f of [c => { c.mem.p.back = true; }, c => { c.mem.e.run = 1; }, c => { c.mem.e.used.cancer = 1; }, c => { c.fx.p = []; }, c => { c.fx.rules = []; }]) assert.notEqual(hash(f), was);
+  for (const f of [c => { c.mem.p.back = true; }, c => { c.mem.e.run = 1; }, c => { c.mem.e.used.cancer = 1; }, c => { c.mem.e.row.n = 1; }, c => { c.fx.p = []; }, c => { c.fx.rules = []; }]) assert.notEqual(hash(f), was);
 });
 
 test('pvp: a statistic Assuefazione forbids is not a move', () => {
   const [a, b] = offers(CA, CB), m = newMatch(a, b, true), h = replay(m), look = id => matchCards(m).get(id);
   const id = h.hand.p.find(x => options(look(x)).length > 1), [no, yes] = options(look(id));
   assert.ok(canAttack(h, h.mark[id], no, look));
-  h.mem.p.used[no] = 2;
+  h.mem.p.row = { stat: no, n: 2 };
   assert.deepEqual([canAttack(h, h.mark[id], no, look), canAttack(h, h.mark[id], yes, look)], [false, true]);
 });
 

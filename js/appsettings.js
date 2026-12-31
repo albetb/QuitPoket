@@ -104,7 +104,7 @@ export const CATALYST_NUM = {
   reazione: 2,      // turns won in a row before the +1
   emivita: 12,      // turns of the game, instead of HAND_TURNS
   saturazione: 4,   // the most that cancer is worth
-  assuefazione: 2,  // attacks with the same statistic, in the whole game
+  assuefazione: 2,  // attacks in a row with the same statistic, each side its own
 };
 
 // ---- Average pill colour (ui/tracker.js) ----

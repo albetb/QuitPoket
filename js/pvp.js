@@ -30,12 +30,12 @@ import { catalystOf, catalystNo } from './catalysts.js';
 import { DECK_SIZE, DECK_NAME_MAX, CATALYSTS_ON, CATALYST_SLOTS } from './appsettings.js';
 
 /** The version of the QR and of the rules. on: with the catalysts (the tests pass it; the app leaves the default). */
-export const protoOf = (on = CATALYSTS_ON) => on ? 12 : 11;
+export const protoOf = (on = CATALYSTS_ON) => on ? 13 : 11;
 export const PROTO = protoOf();          // the layout of the QR and the rules: a phone refuses a QR of another version
                                  // (5: decks of 8 cards; 6: the Mano di 3; 7: statistics 0-5; 8: the version of each
                                  // card; 9: the statistics and the rarities of R11, so two phones count the same;
                                  // 10: a deck is worth at most DECK_POINTS points, R6; 11: 24 points instead of 20; 12: the
-                                 // catalysts, N3: to be
+                                 // catalysts, N3; 13: Assuefazione counts the attacks in a row; to be
                                  // raised again whenever one of them changes, CATALYST_NUM included)
 export const FOE = 10000;        // added to the ids of the other's cards: over any version's (cards.js VERSION)
 const PREFIX = 'QP';             // first letters of the QR text: tells a QuitPoket code from any other

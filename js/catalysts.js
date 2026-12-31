@@ -42,7 +42,7 @@ export const CATALYSTS = [
   { id: 'equilibrio', n: 11, rule: true, defTies: true },
   { id: 'respiro', n: 12, rule: true, swap: true },
   { id: 'saturazione', n: 13, rule: true, cap: x => x.stat === 'cancer' ? N.saturazione : STAT_MAX },
-  { id: 'assuefazione', n: 14, rule: true, legal: x => x.mem.used[x.stat] < N.assuefazione },
+  { id: 'assuefazione', n: 14, rule: true, legal: x => x.mem.row.stat !== x.stat || x.mem.row.n < N.assuefazione },
   { id: 'ormesi', n: 15, rule: true, beats: (v, w) => v === 1 && w === STAT_MAX ? 1 : v === STAT_MAX && w === 1 ? -1 : 0 },
 ].map(c => ({ rule: false, set: FIRST_SET, price: CATALYST_PRICES[c.id], ...c }))
   .sort((a, b) => a.price - b.price); // the order of the list: by price, the cheapest first (equal ones as above)
@@ -52,8 +52,9 @@ const byId = new Map(CATALYSTS.map(c => [c.id, c])), byNumber = new Map(CATALYST
 export const catalystOf = id => byId.get(id);
 export const catalystNo = n => byNumber.get(n);
 
-/** What a game remembers of a side: turns won in a row, attacks with each statistic, the card of Residuo given back. */
-export const newMem = () => ({ run: 0, used: Object.fromEntries(STATS.map(s => [s.id, 0])), back: false });
+/** What a game remembers of a side: turns won in a row, attacks with each statistic, its last attacks
+ *  with the same statistic (row: which one and how many, whatever the other side does in between), the card of Residuo given back. */
+export const newMem = () => ({ run: 0, used: Object.fromEntries(STATS.map(s => [s.id, 0])), row: { stat: null, n: 0 }, back: false });
 
 /** Its name and what it does, in the language of the app. */
 export const catalystName = id => t('catalyst.' + id);
