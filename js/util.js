@@ -1,5 +1,6 @@
 // Small helpers shared by every module.
 import { t, lang } from './i18n.js';
+import { DAY_START_HOUR } from './appsettings.js';
 
 export const $ = id => document.getElementById(id);
 export const pad = n => String(n).padStart(2, '0');
@@ -12,13 +13,45 @@ export function leftUnit(ms) {
   return { n: Math.max(1, Math.floor(ms / 60000)), u: 'm' };
 }
 
-/** Local calendar day of a Date or a timestamp, as 'YYYY-MM-DD'. */
-export const key = d => {
-  d = d instanceof Date ? d : new Date(d);
-  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+/* ---- Days. A day is a key 'YYYY-MM-DD' and goes from DAY_START_HOUR to DAY_START_HOUR of the next date: what happens
+   at 2 at night belongs to the day before. For a moment (ms) ask dayOf; dateKey only writes a calendar date as a key. ---- */
+
+/** The key of a calendar date (a Date taken as year, month and day: parse(), a cell of the calendar). Not for a moment: see dayOf. */
+export const dateKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+/** The day a moment (ms) belongs to. hour: when days start (another one only for saves made before a change of it). */
+export const dayOf = (ms, hour = DAY_START_HOUR) => {
+  const d = new Date(ms), k = dateKey(d);
+  // Past that hour there is nothing to compare (most moments: this runs on every cigarette). Else by instants, not by
+  // the clock, which may go back at night.
+  return d.getHours() <= hour && ms < dayStart(k, hour) ? prevKey(k) : k;
 };
 
-/** 'YYYY-MM-DD' -> local Date at midnight. */
+/** When day k starts (ms). */
+export const dayStart = (k, hour = DAY_START_HOUR) => parse(k).setHours(hour, 0, 0, 0);
+
+/** The start of the first day after the one ms is in: always after ms. Days are not all 24 hours long (summer time). */
+export const nextDayStart = ms => dayStart(nextKey(dayOf(ms)));
+
+/** The moment (ms) of day k at the clock time 'HH:MM': before DAY_START_HOUR it is in the night that ends the day. */
+export const momentOf = (k, hm) => {
+  const [h, m] = hm.split(':').map(Number);
+  const ms = parse(h < DAY_START_HOUR ? nextKey(k) : k).setHours(h, m, 0, 0);
+  // An hour that does not exist, skipped by summer time just before the day ends: the last moment of the day.
+  return Math.min(ms, dayStart(nextKey(k)) - 1);
+};
+
+/**
+ * The moment (ms) meant by 'HH:MM' typed in the sheet of day k, or null if it is still to come. By day, 02:00 typed in
+ * today's sheet is the night just gone, which is the day before's.
+ */
+export const typedMoment = (k, hm, now) => {
+  const at = momentOf(k, hm);
+  if (at <= now) return at;
+  return dateKey(new Date(now)) === k && dateKey(new Date(at)) !== k && now >= dayStart(k) ? momentOf(prevKey(k), hm) : null;
+};
+
+/** 'YYYY-MM-DD' -> local Date at midnight: the calendar date, not when the day starts (see dayStart). */
 export const parse = k => {
   const [y, m, d] = k.split('-').map(Number);
   return new Date(y, m - 1, d);
@@ -28,21 +61,14 @@ export const parse = k => {
 export const nextKey = k => {
   const d = parse(k);
   d.setDate(d.getDate() + 1);
-  return key(d);
+  return dateKey(d);
 };
 
 /** Day before a 'YYYY-MM-DD' key. */
 export const prevKey = k => {
   const d = parse(k);
   d.setDate(d.getDate() - 1);
-  return key(d);
-};
-
-/** Timestamp of the first midnight strictly after ms. */
-export const nextMidnight = ms => {
-  const d = new Date(ms);
-  d.setHours(24, 0, 0, 0);
-  return d.getTime();
+  return dateKey(d);
 };
 
 /** Money in the current language; the currency symbol and its place come from the 'fmt.money' text. */

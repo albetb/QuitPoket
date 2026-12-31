@@ -1,6 +1,6 @@
 // Tracker view: smoke button, savings, last 7 days, calendar and the day sheet.
 import { state } from '../store.js';
-import { $, pad, key, parse, prevKey, nextKey, eur, fmt1, nowHM, buzz } from '../util.js';
+import { $, pad, dateKey, dayOf, dayStart, typedMoment, parse, prevKey, nextKey, eur, fmt1, nowHM, buzz } from '../util.js';
 import { countOn, dayVal, color, rings, savings, weekAvg, perCig, startKey, isSim, simCigs } from '../stats.js';
 import { addSmoke, delSmoke, setSim } from '../actions.js';
 import { RARITIES } from '../cards.js';
@@ -10,7 +10,9 @@ import { t, fmtDate } from '../i18n.js';
 import { roll, shownOf } from './roll.js';
 import { dayCarousel } from './days.js';
 
-let view = new Date(); view.setDate(1);
+/** The first of today's month: at 2 at night of the 1st, still that of the month before. */
+const thisMonth = () => { const d = parse(dayOf(Date.now())); d.setDate(1); return d; };
+let view = thisMonth();
 let sel = null;
 let days; // the day sheet's carousel
 let tt;
@@ -83,7 +85,7 @@ const drawn = {};
 function draw(id, html) { if (drawn[id] !== html) $(id).innerHTML = drawn[id] = html; }
 
 export function render() {
-  const cfg = state.cfg, today = new Date(), tk = key(today);
+  const cfg = state.cfg, tk = dayOf(Date.now()), today = parse(tk);
   renderPill();
   const nT = countOn(tk);
   $('todayN').textContent = nT;
@@ -112,11 +114,12 @@ export function render() {
 
   const wk = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(today); d.setDate(d.getDate() - 6 + i);
-    return { d, v: dayVal(key(d)) };
+    const k = dateKey(d);
+    return { d, k, v: dayVal(k) };
   });
   const wmax = Math.max(cfg.base || 1, ...wk.map(w => w.v.n), 1);
   // The bar's height is a share (--h) of the room its column leaves it, under the number and over the day (B1).
-  draw('week', wk.map(({ d, v }) => `<button class="bar" data-k="${key(d)}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><span><em>${v.kind === 'off' ? '–' : v.n}</em><i style="--h:${v.kind === 'off' ? 0 : v.n / wmax};background:${v.kind === 'off' ? 'var(--line)' : color(v.n, key(d))}"></i></span>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join(''));
+  draw('week', wk.map(({ d, k, v }) => `<button class="bar" data-k="${k}" aria-label="${t('tracker.weekBar', { day: fmtDate(d, { weekday: 'long', day: 'numeric' }), n: v.n })}"><span><em>${v.kind === 'off' ? '–' : v.n}</em><i style="--h:${v.kind === 'off' ? 0 : v.n / wmax};background:${v.kind === 'off' ? 'var(--line)' : color(v.n, k)}"></i></span>${fmtDate(d, { weekday: 'short' }).slice(0, 3)}</button>`).join(''));
 
   const y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
   $('monthTitle').textContent = fmtDate(view, { month: 'long', year: 'numeric' });
@@ -125,7 +128,7 @@ export function render() {
   const cells = Math.ceil((lead + dim) / 7) * 7;
   let h = '';
   for (let i = 1 - lead; i <= cells - lead; i++) {
-    const date = new Date(y, m, i), d = date.getDate(), out = i < 1 || i > dim, k = key(date), v = dayVal(k);
+    const date = new Date(y, m, i), d = date.getDate(), out = i < 1 || i > dim, k = dateKey(date), v = dayVal(k);
     const cls = ['day', out ? 'out' : '', v.kind !== 'off' ? 'on' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : ''].join(' ');
     const st = v.kind !== 'off' ? `background-color:${color(v.n, k)}` : '';
     const label = v.kind === 'off' ? '' : v.n;
@@ -141,10 +144,12 @@ export function render() {
 function fillDay(el, k) {
   if (!el) return;
   const [title, meta, note, times] = el.children;
-  el.hidden = k > key(new Date());
+  const today = dayOf(Date.now());
+  el.hidden = k > today;
   if (el.hidden) return;
-  const list = state.smokes.filter(s => key(s.t) === k);
-  title.textContent = k === key(new Date()) ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
+  // In order of time: the hours after midnight, which end the day, are at the bottom.
+  const from = dayStart(k), to = dayStart(nextKey(k)), list = state.smokes.filter(s => s.t >= from && s.t < to);
+  title.textContent = k === today ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
   meta.textContent = t('day.count', { n: list.length, money: eur(list.length * perCig(k)) });
   note.hidden = !(dayVal(k).kind === 'off' && k < startKey());
   if (!note.hidden) note.textContent = t('day.noteBefore');
@@ -152,7 +157,7 @@ function fillDay(el, k) {
   if (times.dayHTML !== html) times.innerHTML = times.dayHTML = html;
 }
 
-const hasNext = () => sel !== null && sel < key(new Date());
+const hasNext = () => sel !== null && sel < dayOf(Date.now());
 
 function renderDay() {
   const [mid, prev, next] = $('dayTrack').children;
@@ -208,7 +213,7 @@ export function init() {
     // The class goes at the end, or the pulse would restart when the tab is shown again.
     const b = $('smoke'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
     b.onanimationend = e => { if (e.target === b) b.classList.remove('pulse'); };
-    view = new Date(); view.setDate(1);
+    view = thisMonth();
     addSmoke(Date.now());
     toast(t('tracker.recorded', { time: nowHM() }));
   });
@@ -243,9 +248,10 @@ export function init() {
   $('times').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) delSmoke(b.dataset.del); });
   $('addBtn').addEventListener('click', () => {
     const v = $('addTime').value; if (!v) { $('addTime').focus(); return; }
-    const [hh, mm] = v.split(':').map(Number), d = parse(sel); d.setHours(hh, mm);
-    if (d.getTime() > Date.now()) { $('detMeta').textContent = t('day.future'); return; }
-    addSmoke(d.getTime()); $('addTime').value = nowHM();
+    const at = typedMoment(sel, v, Date.now());   // 02:00 is the night that ends the day shown
+    if (at === null) { $('detMeta').textContent = t('day.future'); return; }
+    addSmoke(at); $('addTime').value = nowHM();
+    if (dayOf(at) < sel) days.go(-1);   // last night's, typed in today: show the day it went to
   });
   $('prev').addEventListener('click', () => { view.setMonth(view.getMonth() - 1); render(); });
   $('next').addEventListener('click', () => { view.setMonth(view.getMonth() + 1); render(); });

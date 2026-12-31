@@ -1,6 +1,6 @@
 // Derived numbers about smoking: counts per day, estimates, savings.
 import { state } from './store.js';
-import { key, nextKey } from './util.js';
+import { dayOf, nextKey, prevKey } from './util.js';
 import { SIM_CIGS } from './appsettings.js';
 
 let counts = {};
@@ -9,7 +9,7 @@ let counts = {};
 export function recount() {
   counts = {};
   for (const s of state.smokes) {
-    const k = key(s.t);
+    const k = dayOf(s.t);
     counts[k] = (counts[k] || 0) + 1;
   }
 }
@@ -42,8 +42,8 @@ export function priceHistory(cur, next, today) {
 
 export function startKey() {
   if (state.cfg.start) return state.cfg.start;
-  if (state.smokes.length) return key(state.smokes[0].t);
-  return key(state.game ? state.game.start : Date.now());
+  if (state.smokes.length) return dayOf(state.smokes[0].t);
+  return dayOf(state.game ? state.game.start : Date.now());
 }
 
 /**
@@ -52,7 +52,7 @@ export function startKey() {
  *  real – the cigarettes recorded; a day with nothing recorded counts as zero
  */
 export function dayVal(k, now = Date.now()) {
-  const tk = key(now), real = counts[k] || 0;
+  const tk = dayOf(now), real = counts[k] || 0;
   if (k > tk) return { n: 0, kind: 'off' };
   if (real > 0) return { n: real, kind: 'real' };
   if (k < startKey()) return { n: 0, kind: 'off' };
@@ -122,7 +122,7 @@ export function rings(n) {
  * smoker of cfg.sim a day (see simCigs).
  */
 export function savings(now = Date.now()) {
-  const tk = key(now), base = isSim() ? simCigs() : state.cfg.base0 ?? state.cfg.base;
+  const tk = dayOf(now), base = isSim() ? simCigs() : state.cfg.base0 ?? state.cfg.base;
   let days = 0, tot = 0, money = 0;
   for (let k = startKey(); k <= tk; k = nextKey(k)) {
     const v = dayVal(k, now);
@@ -140,9 +140,8 @@ export const simCigs = () => state.cfg.sim ?? SIM_CIGS;
 /** Average per counted day in the last 7 days, today included (the days of the tracker's week chart). */
 export function weekAvg(now = Date.now()) {
   let n = 0, d = 0;
-  for (let i = 0; i < 7; i++) {
-    const day = new Date(now); day.setDate(day.getDate() - i);
-    const v = dayVal(key(day), now);
+  for (let i = 0, k = dayOf(now); i < 7; i++, k = prevKey(k)) {
+    const v = dayVal(k, now);
     if (v.kind !== 'off') { n += v.n; d++; }
   }
   return d ? n / d : 0;

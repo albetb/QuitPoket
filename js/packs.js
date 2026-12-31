@@ -21,6 +21,7 @@
 //
 // game = {
 //   v, start, last,      // version, game start and last tick (ms)
+//   dayHour,             // the hour the days of `charged` start at (DAY_START_HOUR); missing = midnight, see moveDays
 //   prog,                // hours elapsed toward the next pack minus its penalty `pen` (can be negative)
 //   pen, debt,           // penalty hours on the current pack (<= MAX_EXTRA_H) / waiting for the next ones
 //   earned, opened,      // timer packs earned / opened since the start
@@ -31,7 +32,7 @@
 //   dust,                // {collection: balance}, see cards.js
 //   coll,                // {cardId: copies owned}
 //   alt,                 // {id: copies owned} of the cards' other versions (cards.js VERSIONS: alternative, secret); missing in older games
-//   seen,                // {cardId: ms obtained} cards obtained and not yet looked at, until the next 6 am
+//   seen,                // {cardId: ms obtained} cards obtained and not yet looked at, until the day ends
 //   topGiven,            // the welcome top-rarity card has been given
 //   lastSeenEarned,      // `earned` the last time the packs tab was shown
 //   week, minBase,       // Sunday bonus: last Sunday handled, lowest average reached (see weekly.js)
@@ -40,9 +41,9 @@
 // }
 // ctx = { charge(dayKey, nowMs) -> {n} | null (day not counted: left as it is), media }
 
-import { HOUR, key, nextKey, nextMidnight } from './util.js';
-import { sundayOf, prevKey } from './weekly.js';
-import { BASE_H, MAX_PENDING, DAY_PENALTY_H, MAX_CIG_H, MAX_TIMER_H, WELCOME_PACKS } from './appsettings.js';
+import { HOUR, dayOf, nextKey, prevKey, nextDayStart } from './util.js';
+import { sundayOf } from './weekly.js';
+import { DAY_START_HOUR, BASE_H, MAX_PENDING, DAY_PENALTY_H, MAX_CIG_H, MAX_TIMER_H, WELCOME_PACKS } from './appsettings.js';
 
 const MAX_EXTRA_H = MAX_TIMER_H - BASE_H;       // penalty on one pack
 const MAX_QUEUED_H = MAX_PENDING * MAX_EXTRA_H; // penalty spread over at most MAX_PENDING packs
@@ -72,16 +73,16 @@ export function dayPenalty(n, media) {
 
 export function newGame(now, ctx) {
   const g = {
-    v: GAME_VERSION, start: now, last: now, prog: 0, pen: 0, debt: 0,
+    v: GAME_VERSION, dayHour: DAY_START_HOUR, start: now, last: now, prog: 0, pen: 0, debt: 0,
     earned: 0, opened: 0, extra: WELCOME_PACKS, xOpened: 0,
     charged: {}, dust: {}, coll: {}, alt: {}, seen: {},
     topGiven: false, lastSeenEarned: 0,
     // The first Sunday bonus comes on the first Sunday after the start day.
-    week: sundayOf(key(now)), minBase: ctx.media,
+    week: sundayOf(dayOf(now)), minBase: ctx.media,
   };
   // Cigarettes already smoked today, before the game existed, are not charged.
-  const c = { n: 0, ...ctx.charge(key(now), now) };
-  g.charged[key(now)] = { n: c.n, cig: Array(c.n).fill(0) };
+  const c = { n: 0, ...ctx.charge(dayOf(now), now) };
+  g.charged[dayOf(now)] = { n: c.n, cig: Array(c.n).fill(0) };
   return g;
 }
 
@@ -99,11 +100,37 @@ function migrate(g, now, ctx) {
   if (g.extra === undefined) {
     g.extra = 0; g.xOpened = 0;
     for (const [k, c] of Object.entries(g.charged)) if (c.est) g.charged[k] = { n: 0, s: [] };
-    g.week = sundayOf(prevKey(key(now)));
+    g.week = sundayOf(prevKey(dayOf(now)));
     g.minBase = ctx.media;
   }
   // Before the per-cigarette history: split each day's charges among its cigarettes.
   for (const [k, c] of Object.entries(g.charged)) if (!c.cig) g.charged[k] = perCigarette(c, ctx.media);
+}
+
+/**
+ * Once per save: the days used to end at midnight, and the cigarettes smoked before DAY_START_HOUR pass to the day before.
+ * Each keeps what it had added to the timer, so nothing is charged or given back, and no other number of the game
+ * changes. What was taken on a day (Sundays, holidays, events, the boss: duel.rewardState) keeps its day.
+ * smokes: [{t}]; cfg: its `start` cannot be after today.
+ */
+export function moveDays(g, smokes, now, ctx, cfg) {
+  if (g.dayHour === DAY_START_HOUR) return;
+  migrate(g, now, ctx);
+  const was = g.dayHour ?? 0, today = dayOf(now), first = dayOf(g.start);
+  // Days that were not charged and now would be (the game, or the counting, began at night): what was not paid stays free.
+  const free = new Set();
+  if (first < dayOf(g.start, was)) free.add(first);
+  if (cfg.start > today) { cfg.start = today; free.add(today); }
+  const left = {}, days = {};
+  for (const [k, c] of Object.entries(g.charged)) { left[k] = c.cig.slice(); days[k] = []; }
+  for (const { t } of [...smokes].sort((a, b) => a.t - b.t)) {
+    const h = left[dayOf(t, was)]?.shift(), k = dayOf(t);
+    if (h !== undefined || free.has(k)) (days[k] ??= []).push(h ?? 0);
+  }
+  // Charged for cigarettes deleted since (days before the start date): they stay where they were.
+  for (const [k, cig] of Object.entries(left)) days[k].push(...cig);
+  g.charged = Object.fromEntries(Object.entries(days).map(([k, cig]) => [k, { n: cig.length, cig }]));
+  g.dayHour = DAY_START_HOUR;
 }
 
 /**
@@ -180,8 +207,8 @@ function advance(g, to) {
 
 /** Charge (or refund) every day whose state changed since it was last charged. */
 function reconcile(g, now, ctx) {
-  const today = key(now);
-  for (let k = key(g.start); k <= today; k = nextKey(k)) {
+  const today = dayOf(now);
+  for (let k = dayOf(g.start); k <= today; k = nextKey(k)) {
     const want = ctx.charge(k, now);
     if (!want) continue;                 // not counted (before the start date): no charge, no refund
     const had = g.charged[k] || { n: 0, cig: [] };
@@ -199,12 +226,12 @@ function reconcile(g, now, ctx) {
 
 /**
  * Bring the game up to `now`: run the clock day by day (each day is charged as it stood at its
- * midnight), then charge whatever changed. Call after every change and periodically.
+ * end), then charge whatever changed. Call after every change and periodically.
  */
 export function tick(g, now, ctx) {
   migrate(g, now, ctx);
   while (g.last < now) {
-    const m = nextMidnight(g.last);
+    const m = nextDayStart(g.last);
     if (m > now) { advance(g, now); break; }
     advance(g, m);
     reconcile(g, m, ctx);

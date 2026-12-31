@@ -1,7 +1,8 @@
 // Card catalog, rarity, pack opening and dust. Pure except loadCatalog(). The numbers are in appsettings.js.
-import { SLOTS, PITY, DUST, ALT_DUST, SECRET_DUST, CRAFT_DUPES, LEGEND_CRAFT_DUPES, NEW_RESET_HOUR, MAX_DUST } from './appsettings.js';
+import { SLOTS, PITY, DUST, ALT_DUST, SECRET_DUST, CRAFT_DUPES, LEGEND_CRAFT_DUPES, MAX_DUST } from './appsettings.js';
 import { SECRETS, SECRET_TEXTS } from './secret.js';
 import { t } from './i18n.js';
+import { dayOf, dayStart } from './util.js';
 
 export const CARDS_PER_PACK = SLOTS.length;
 export const EPIC = 3, LEGEND = 4;
@@ -114,15 +115,13 @@ export function pullGroups() {
 }
 
 /**
- * Drop the "new" marker from the cards obtained before the last NEW_RESET_HOUR o'clock (local time).
+ * Drop the "new" marker from the cards obtained before today (which starts at DAY_START_HOUR).
  * g.seen = {cardId: time obtained in ms}; 0, from older saves, counts as long ago. Returns true if it changed.
  */
 export function expireNew(g, now = Date.now()) {
-  const cut = new Date(now);
-  cut.setHours(NEW_RESET_HOUR, 0, 0, 0);
-  if (cut.getTime() > now) cut.setDate(cut.getDate() - 1);
+  const cut = dayStart(dayOf(now));
   let changed = false;
-  for (const id of Object.keys(g.seen || {})) if (g.seen[id] < cut.getTime()) { delete g.seen[id]; changed = true; }
+  for (const id of Object.keys(g.seen || {})) if (g.seen[id] < cut) { delete g.seen[id]; changed = true; }
   return changed;
 }
 

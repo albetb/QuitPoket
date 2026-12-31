@@ -37,7 +37,7 @@ test('timer jump: saving unchanged settings moves nothing, a cigarette added and
   }
 });
 
-test('sunday choice: on screen it does not change, and left there past midnight it is taken as "keep"', () => {
+test('sunday choice: on screen it does not change, and left there past its end it is taken as "keep"', () => {
   let now = new Date(2026, 11, 26, 8, 0).getTime();   // Saturday
   Date.now = () => now;
   try {
@@ -51,7 +51,9 @@ test('sunday choice: on screen it does not change, and left there past midnight 
     now += 3 * 3600000; update();
     assert.equal(weekOffer(), o);
     const extra = state.game.extra;
-    now = new Date(2026, 11, 28, 0, 0, 10).getTime();
+    now = new Date(2026, 11, 28, 3, 59, 50).getTime(); update();
+    assert.equal(weekOffer(), o);                      // still Sunday
+    now = new Date(2026, 11, 28, 4, 0, 10).getTime();
     assert.equal(chooseWeek('down'), null);            // pressed just too late
     assert.equal(weekOffer(), null);
     assert.equal(state.game.extra, extra + o.keep);

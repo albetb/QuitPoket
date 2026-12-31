@@ -1,7 +1,7 @@
 // Settings sheet: prices, average, start date, theme and accent colour, backup, delete data.
 // On first run it opens in "setup" mode: empty required fields, no way out but saving.
 import { state, exportJSON, importJSON, wipe } from '../store.js';
-import { $, key } from '../util.js';
+import { $, dateKey, dayOf } from '../util.js';
 import { saveCfg, update } from '../actions.js';
 import { cleanAlt } from '../cards.js';
 import { t, lang, LANGS, saveLang } from '../i18n.js';
@@ -34,7 +34,7 @@ function download() {
   const blob = new Blob([exportJSON()], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `quitpoket-backup-${key(new Date())}.json`;
+  a.download = `quitpoket-backup-${dateKey(new Date())}.json`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -52,7 +52,7 @@ export function open({ setup = false } = {}) {
   $('baseHelp').textContent = t('settings.baseSetup');
   $('price').placeholder = t('settings.pricePh');
   $('base').placeholder = t('settings.basePh');
-  $('start').value = c.start || key(new Date()); $('start').max = key(new Date());
+  $('start').max = dayOf(Date.now()); $('start').value = c.start || $('start').max;
   $('bkMsg').textContent = '';
   $('setTitle').textContent = t(setup ? 'settings.setupTitle' : 'settings.title');
   $('cancelSet').hidden = setup;

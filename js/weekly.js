@@ -13,7 +13,7 @@
 // row without a choice give only the biggest of their bonuses (g.skip). A week counts only if the game started before its Sunday.
 // The packs received without choosing add up in g.autoPacks until the user is told (ui/weekly.js).
 // g.maxBase = highest average ever had: going up from 0 is "starting" only if it was never above 0.
-import { HOUR, key, parse, nextKey } from './util.js';
+import { HOUR, dateKey, dayOf, dayStart, parse, nextKey } from './util.js';
 import { WEEK_BONUS, BIG, DOWN2_GAP, MAX_EXTRA, MAX_BASE } from './appsettings.js';
 
 /** Extra packs for a week at average m (see WEEK_BONUS). */
@@ -27,8 +27,7 @@ export const keepBonus = (base, avg) => Math.min(bonus(base), bonus(Math.floor(a
 export const bonusRows = () => WEEK_BONUS.map(([top, packs], i, a) =>
   ({ from: i ? a[i - 1][0] + 1 : 0, to: top, packs }));
 
-const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
-export const prevKey = k => addDays(k, -1);
+const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return dateKey(d); };
 /** The Sunday on or before day k. */
 export const sundayOf = k => addDays(k, -parse(k).getDay());
 
@@ -39,7 +38,7 @@ export const sundayOf = k => addDays(k, -parse(k).getDay());
 export function weekAvg(sunday, at, startK, countIn) {
   if (startK >= sunday) return null;
   const d = new Date(at); d.setDate(d.getDate() - 7);   // same time of day, also when the clocks change
-  const from = d.getTime(), start = parse(startK).getTime();
+  const from = d.getTime(), start = dayStart(startK);
   if (start <= from) return countIn(from, at) / 7;
   return countIn(start, at) / Math.max(1, (at - start) / (24 * HOUR));
 }
@@ -58,15 +57,15 @@ export function offer(sunday, base, minBase, avg, smoked = base > 0) {
 
 /**
  * Handle every Sunday since the last one handled, up to the moment `now` (ms). Past Sundays left without a choice
- * give the keep bonus, for the 7 days up to their midnight. Returns today's offer, for the 7 days up to now, if
+ * give the keep bonus, for the 7 days up to their end. Returns today's offer, for the 7 days up to now, if
  * today is a Sunday still to choose, else null.
  * w = { base, startK: first counted day, countIn(from, to) -> cigarettes recorded from `from` (ms) to before `to` }
  */
 export function settleWeeks(g, now, w) {
-  const today = key(now);
+  const today = dayOf(now);
   for (let s = addDays(g.week, 7); s <= today; s = addDays(s, 7)) {
-    const at = s === today ? now : parse(nextKey(s)).getTime();
-    const avg = key(g.start) < s ? weekAvg(s, at, w.startK, w.countIn) : null;
+    const at = s === today ? now : dayStart(nextKey(s));
+    const avg = dayOf(g.start) < s ? weekAvg(s, at, w.startK, w.countIn) : null;
     if (avg === null) { g.week = s; continue; }   // the game had not started that week
     if (s === today) return offer(s, w.base, g.minBase, avg, g.maxBase > 0);
     // Missed right after another missed Sunday: the run gives only its biggest bonus, so pay just what this one

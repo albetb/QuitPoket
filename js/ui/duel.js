@@ -1,7 +1,7 @@
 // Sfida tab: the decks, the list of battles with their packs, the deck editor and the sheet before a battle.
 // The battle itself is in fight.js. Rules in docs/modalita-sfida.md.
 import { state } from '../store.js';
-import { $, key, esc, nextMidnight, HOUR, leftUnit } from '../util.js';
+import { $, dayOf, esc, nextDayStart, HOUR, leftUnit } from '../util.js';
 import { RARITIES, baseId, cardIndex } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX } from '../appsettings.js';
 import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier } from '../duel.js';
@@ -25,7 +25,7 @@ const CARDS = svg('<rect x="3.6" y="5.5" width="10" height="14" rx="2.2" transfo
 const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
 
 const enemyName = en => t('enemy.' + en.id);
-const today = () => key(Date.now());
+const today = () => dayOf(Date.now());
 const canPlay = g => deckable(g) >= DECK_SIZE;
 
 /** The Sfida tab stays disabled until the collection has DECK_SIZE different cards. */
@@ -79,7 +79,7 @@ function markHTML(r) {
   if (r === 'first' || r === 'daily') return `<span class="bt-mark pk" title="${t('duel.reward', { n: BATTLE_PACKS })}">${packHTML()}</span>`;
   if (r === 'none') return `<span class="bt-mark ok" title="${t('duel.won')}">${ICONS.owned}</span>`;
   // 'done': the grey pack; the hours left (rounded up) are in the title.
-  const now = Date.now(), h = Math.ceil((nextMidnight(now) - now) / HOUR);
+  const now = Date.now(), h = Math.ceil((nextDayStart(now) - now) / HOUR);
   return `<span class="bt-mark wait" title="${t('duel.nextPack', { n: h })}">${packHTML()}</span>`;
 }
 
@@ -255,11 +255,11 @@ function askDelete() {
 }
 
 /* ---- the sheet before a battle ---- */
-// The battle and its opponent as the sheet shows them: with the sheet open over midnight, that is the boss you fight.
+// The battle and its opponent as the sheet shows them: with the sheet open while the day changes, that is the boss you fight.
 let chosen = -1, foe = null, tick = 0;
 
-/** Today's boss pack already taken: the time to midnight, only its largest unit ("5H", "59M"; at the end "1M"). */
-const leftText = () => { const { n, u } = leftUnit(nextMidnight(Date.now()) - Date.now()); return t('pre.left.' + u, { n }); };
+/** Today's boss pack already taken: the time to the end of the day, only its largest unit ("5H", "59M"; at the end "1M"). */
+const leftText = () => { const { n, u } = leftUnit(nextDayStart(Date.now()) - Date.now()); return t('pre.left.' + u, { n }); };
 
 /** The enemy's name on one line: the font shrinks until it fits (from the size in the CSS, down to 15px). */
 function fitTitle() {
@@ -284,7 +284,7 @@ function openPre(i) {
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
   fitTitle();
-  // The time left is updated every 30 s while the sheet is open (no need to be exact); after midnight the pack is there again: the sheet is redrawn.
+  // The time left is updated every 30 s while the sheet is open (no need to be exact); when the day changes the pack is there again: the sheet is redrawn.
   clearInterval(tick);
   if (r === 'done') tick = setInterval(() => {
     if (rewardState(duel(), i, today()) !== 'done') return openPre(i);

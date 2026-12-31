@@ -314,7 +314,7 @@ Le Comuni oggi sono inutili quasi subito: con il limite diventano ciò che perme
 - **Avversari:** i nemici normali rispettano i 20 punti, i boss ne hanno **un po' di più** (partire da 24 e ritarare). Oggi i boss ne valgono circa 30. Rifare i mazzi in `js/enemies.js` e simulare la difficoltà prima di pubblicare. Rivedere anche le soglie `POWER_TIERS`.
 - Nelle simulazioni i mazzi migliori avevano in media 3 Comuni, ma i costi premiano un po' gli estremi (5 Comuni e 3 Leggendarie: 68% di vittorie).
 
-### R9. [O] La giornata finisce alle 4 di notte (27/12 08:33)
+### ✅ R9. (fatto il 31/12) [O] La giornata finisce alle 4 di notte (27/12 08:33)
 Le sigarette fumate tra mezzanotte e le 4 contano per il giorno prima.
 - Alle 4 si spostano anche: il segno "nuova" sulle carte (oggi alle 6), il boss del giorno, la chiusura della scelta della domenica, feste ed eventi.
 - Una sola costante in `js/appsettings.js`, che sostituisce anche `NEW_RESET_HOUR`.

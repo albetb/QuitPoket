@@ -1,14 +1,14 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
 import { state, commit, newId } from './store.js';
 import { recount, dayCharge, countIn, startKey, priceHistory, baseHistory } from './stats.js';
-import { tick, newGame, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
+import { tick, newGame, moveDays, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
 import { BASE_H, WELCOME_EPIC_AT, WELCOME_TOP_AT } from './appsettings.js';
 import { settleWeeks, choose, autoKeep } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { eventToday, claimEvent } from './events.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew, copies, withVersions, EPIC, LEGEND } from './cards.js';
 import { duelOf, saveDeck as storeDeck, deleteDeck as dropDeck, winBattle as recordWin } from './duel.js';
-import { key } from './util.js';
+import { dayOf } from './util.js';
 
 export const ctx = { charge: dayCharge, get media() { return state.cfg.base; } };
 
@@ -30,15 +30,16 @@ function sync(now = Date.now()) {
   if (!state.setup.done) return;
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
+  moveDays(state.game, state.smokes, now, ctx, state.cfg);   // saves from when the day ended at midnight
   state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
   state.game.maxBase ??= Math.max(state.cfg.base0, state.cfg.base);
   tick(state.game, now, ctx);
   // The choice was still on screen when its Sunday ended: it is taken as "keep".
-  if (asked && asked.day < key(now)) { autoKeep(state.game, asked); asked = null; }
+  if (asked && asked.day < dayOf(now)) { autoKeep(state.game, asked); asked = null; }
   offer = asked ?? settleWeeks(state.game, now, { base: state.cfg.base, startK: startKey(), countIn });
-  gift = holidayGift(state.game, key(now));
+  gift = holidayGift(state.game, dayOf(now));
   // Special events only after the packs tab has been explained (the end of the first run).
-  event = state.setup.packsIntro ? eventToday(state.game, key(now), undefined, undefined, now) : null;
+  event = state.setup.packsIntro ? eventToday(state.game, dayOf(now), undefined, undefined, now) : null;
 }
 
 /** Today's holiday gift ({id, day}, see holidays.js), or null. */
@@ -63,7 +64,7 @@ export function claimEventGift() {
   if (!event) return null;
   const e = event;
   let got = null;
-  change(() => { got = claimEvent(state.game, e, key(Date.now())); });
+  change(() => { got = claimEvent(state.game, e, dayOf(Date.now())); });
   return got;
 }
 
@@ -141,7 +142,7 @@ export function saveCfg(cfg) {
   change(() => {
     // The old price keeps applying to the days before the change (see stats.perCig).
     state.cfg = first ? { ...cfg, base0: cfg.base, bases: [], prices: [], sim: state.cfg.sim }
-      : { ...cfg, base: state.cfg.base, base0: state.cfg.base0, bases: state.cfg.bases, sim: state.cfg.sim, prices: priceHistory(state.cfg, cfg, key(Date.now())) };
+      : { ...cfg, base: state.cfg.base, base0: state.cfg.base0, bases: state.cfg.bases, sim: state.cfg.sim, prices: priceHistory(state.cfg, cfg, dayOf(Date.now())) };
     state.setup.done = true;
   });
   return first;
@@ -239,7 +240,7 @@ export function duelSeen(k) {
 /** Battle i won today. Returns the extra packs given. */
 export function winBattle(i) {
   sync();
-  const n = recordWin(state.game, i, key(Date.now()));
+  const n = recordWin(state.game, i, dayOf(Date.now()));
   update();
   return n;
 }

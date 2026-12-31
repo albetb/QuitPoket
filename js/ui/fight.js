@@ -7,7 +7,7 @@
 // mark the other says; in defence you tap the other's mark and statistic (then its card turns face up), play a card and
 // say its mark. Then the check code, "Rifai il turno", "Annulla ultimo turno" and the rematch. The rules are pure; this
 // module only draws and times them.
-import { $, esc, buzz, key } from '../util.js';
+import { $, esc, buzz, dayOf } from '../util.js';
 import { HAND_TURNS, HAND_SIZE } from '../appsettings.js';
 import { STATS, STAT_MAX, cardIndex } from '../cards.js';
 import { rng, options, winOdds } from '../battle.js';
@@ -887,7 +887,7 @@ function end() {
     prize = `<p class="end-note">${t('pvp.noReward')}</p>`;
     buttons = `<button class="btn pri end-wide" data-act="again">${t('pvp.again')}</button><p class="end-note small">${t('pvp.againHint')}</p><button class="btn" data-act="back">${t('pvp.exit')}</button>`;
   } else {
-    const i = cfg.index, before = rewardState(duel(), i, key(Date.now())), had = duel().won;
+    const i = cfg.index, before = rewardState(duel(), i, dayOf(Date.now())), had = duel().won;
     const packs = won ? winBattle(i) : 0;
     if (cfg.tutorial) duelSeen('learn');
     // A new battle open (not the first battle won once more for its pack: duel.redo).

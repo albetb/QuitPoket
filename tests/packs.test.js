@@ -72,7 +72,7 @@ test('a cigarette pushes the timer back and can create debt', () => {
 });
 
 test('smoking exactly the average yields 2 packs a day, a smoke-free day yields 4', () => {
-  const d2 = new Date(2026, 11, 21).getTime(), d3 = d2 + 24 * HOUR;
+  const d2 = new Date(2026, 11, 21, 4).getTime(), d3 = d2 + 24 * HOUR;
   const w = world(6); const g = newGame(d2, w.ctx); g.opened = g.earned;
   for (let i = 0; i < 6; i++) { const t = d2 + (i * 4 + 1) * HOUR; tick(g, t, w.ctx); w.smokes.push(t); tick(g, t, w.ctx); g.opened = g.earned; }
   tick(g, d3, w.ctx);
@@ -192,7 +192,7 @@ test('clock stops at 4 pending, smoking still adds debt', () => {
   close(g.prog, 1 - cost(1));                      // the 2h paused were not counted
 });
 
-test('an unrecorded day counts as zero: nothing is charged at midnight', () => {
+test('an unrecorded day counts as zero: nothing is charged when it ends', () => {
   const w = world(6); const g = fresh(T0, w); g.opened = g.earned;
   tick(g, new Date(2026, 11, 21).getTime(), w.ctx);
   close(g.prog, 4); close(owed(g), 0);   // 16h -> 2 packs + 4h
@@ -229,7 +229,7 @@ test('days before the start date are neither charged nor refunded', () => {
   close(owed(g), cost(1));                       // added on Sunday: no penalty
   w.smokes.length = 0; tick(g, at(1), w.ctx);
   close(owed(g), cost(1));                             // and no refund either
-  tick(g, at(17), w.ctx); close(owed(g), 0);     // Sunday is not estimated at midnight
+  tick(g, at(17), w.ctx); close(owed(g), 0);     // Sunday is not estimated when it ends
 });
 
 test('packs already earned are never taken back', () => {

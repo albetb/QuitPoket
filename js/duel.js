@@ -14,6 +14,7 @@
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 import { baseId, copies } from './cards.js';
+import { nextKey } from './util.js';
 
 export function duelOf(g) {
   g.duel ??= { decks: [], names: [], sel: 0, won: 0, daily: '', seen: {}, v: 2 };
@@ -92,7 +93,8 @@ export function rewardState(d, i, dayKey) {
   if (!isOpen(d, i)) return 'locked';
   if (i === d.won || (i === 0 && d.redo)) return 'first';
   if (i !== BOSS) return 'none';
-  return d.daily === dayKey ? 'done' : 'daily';
+  // Or the day after: a pack taken between midnight and 4, when the day still ended at midnight, is that of the day to come.
+  return d.daily === dayKey || d.daily === nextKey(dayKey) ? 'done' : 'daily';
 }
 
 /** Record a win of battle i on dayKey. Returns the extra packs given (added to game.extra). */

@@ -1,12 +1,12 @@
 // Shared by the timer and Sunday tests: a tiny world of smokes and a fixed start.
 import assert from 'node:assert/strict';
 import { newGame, dayPenalty } from '../js/packs.js';
-import { key, HOUR } from '../js/util.js';
+import { dayOf, HOUR } from '../js/util.js';
 
 // A tiny world: smokes per day; a day with nothing recorded counts as zero.
 export function world(media = 6) {
   const w = { media, smokes: [] };
-  w.count = k => w.smokes.filter(t => key(t) === k).length;
+  w.count = k => w.smokes.filter(t => dayOf(t) === k).length;
   w.ctx = {
     media,
     charge: k => (w.start && k < w.start ? null : { n: w.count(k) }),
