@@ -590,7 +590,7 @@ export default {
   'cats.add': 'Add',
   'cats.use': 'Use',
   'cats.remove': 'Remove',
-  'cats.full': 'Already {n} in the deck',
+  'cats.owned': 'Bought',
   'cats.buy': 'Buy',
   'cats.buyLabel': 'Buy for {cost} dust',
   'cats.buyTitle': 'Buy {name}?',

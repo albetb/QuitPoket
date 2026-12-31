@@ -22,6 +22,9 @@
 //   turns         how many the game lasts
 //   swap          the attack changes side every turn
 //   back          the first pot its side loses gives back the card it had put there first
+// On the screen (hand.js lasting):
+//   lasts         true: its plus asks only for the moment of the game, not for the statistic nor for who attacks, so its
+//                 symbol stays lit for as long as it holds
 import { CATALYST_PRICES, CATALYST_NUM as N } from './appsettings.js';
 import { STATS, STAT_MAX, FIRST_SET } from './cards.js';
 import { t } from './i18n.js';
@@ -29,12 +32,12 @@ import { t } from './i18n.js';
 export const CATALYSTS = [
   // Effects, by how hard they are to understand.
   { id: 'inalazione', n: 1, plus: x => !x.att && x.stat === 'lungs' },
-  { id: 'combustione', n: 2, plus: x => x.turn < N.combustione },
-  { id: 'bioaccumulo', n: 3, plus: x => x.turn >= x.limit - N.bioaccumulo },
+  { id: 'combustione', n: 2, lasts: true, plus: x => x.turn < N.combustione },
+  { id: 'bioaccumulo', n: 3, lasts: true, plus: x => x.turn >= x.limit - N.bioaccumulo },
   { id: 'filtro', n: 4, less: x => x.att && x.stat === 'cancer' },
   { id: 'soglia', n: 5, floor: x => x.att && (x.stat === 'cancer' || x.stat === 'lungs') ? N.soglia : 0 },
   { id: 'latenza', n: 6, near: stat => stat === 'cancer' },
-  { id: 'reazione', n: 7, plus: x => x.mem.run >= N.reazione },
+  { id: 'reazione', n: 7, lasts: true, plus: x => x.mem.run >= N.reazione },
   { id: 'miscela', n: 8, plus: x => x.att && !x.mem.used[x.stat] },
   { id: 'residuo', n: 9, back: true },
   // Rules.

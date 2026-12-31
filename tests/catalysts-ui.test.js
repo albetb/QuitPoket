@@ -20,6 +20,10 @@ test('catalysts on screen: buy, use, remove, or why not', () => {
   assert.equal(act({ owned: [a], mine: [a] }), 'remove');
   assert.equal(CATALYST_SLOTS, 3);
   assert.equal(act({ owned: [a], mine: [b, c, d] }), 'full');
+  // With no deck (from the collection) one bought has nothing to do; the others are bought as always.
+  assert.equal(act({ owned: [a], mine: null }), 'owned');
+  assert.equal(act({ mine: null, dust: x.price }), 'buy');
+  assert.equal(act({ mine: null }), 'poor');
   // With the deck full one can still be bought, and one of the deck taken away.
   assert.equal(act({ mine: [b, c, d], dust: x.price }), 'buy');
   assert.equal(act({ owned: [a], mine: [a, b, c] }), 'remove');

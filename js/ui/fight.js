@@ -12,7 +12,7 @@ import { $, esc, buzz, dayOf } from '../util.js';
 import { HAND_SIZE } from '../appsettings.js';
 import { STATS, STAT_MAX, cardIndex } from '../cards.js';
 import { rng, options, winOdds } from '../battle.js';
-import { newHand, playHand, cpuAttack, cpuDefend, cardsOf, valueOf, compare, playable, turnsOf } from '../hand.js';
+import { newHand, playHand, cpuAttack, cpuDefend, cardsOf, valueOf, compare, playable, turnsOf, lasting } from '../hand.js';
 import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark, canAttack, matchCatalysts } from '../pvp.js';
 import { rewardState } from '../duel.js';
 import { ENEMIES, BOSS, catalystsOf } from '../enemies.js';
@@ -110,12 +110,17 @@ function changeStat(slot, id, k, { v, was }) {
   if (el) el.outerHTML = statSquare(k, v, look(id).est?.includes(k), pointsHTML(v - was, true), ' now');
 }
 
-/** Those that changed something in the turn light up under the names (a rule on both sides, where it is); null: none. */
+// The catalysts at work for the whole turn (hand.js lasting): they stay lit from its start until the next one.
+let lit = [];
+/** The symbols lit under the names (a rule on both sides, where it is): those at work for the whole turn, and with its
+ *  result those that changed something in it (acted; null: a turn starts). One pulses when it acts or comes on. */
 function lightCats(acted) {
+  if (!acted) lit = lasting(b, look);
   for (const el of $('fight').querySelectorAll('.ft-cats [data-cat]')) {
-    const side = el.parentElement.dataset.side, on = !!acted?.some(x => x.id === el.dataset.cat && (!x.side || x.side === side));
+    const side = el.parentElement.dataset.side, among = l => !!l?.some(x => x.id === el.dataset.cat && (!x.side || x.side === side));
+    const act = among(acted), on = act || among(lit), fresh = on && !el.classList.contains('on');
     el.classList.toggle('on', on);
-    if (on && !still()) el.animate([{ transform: 'none' }, { transform: 'scale(1.45)', offset: .35 }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' });
+    if ((act || fresh) && !still()) el.animate([{ transform: 'none' }, { transform: 'scale(1.45)', offset: .35 }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' });
   }
 }
 

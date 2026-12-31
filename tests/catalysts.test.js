@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALYSTS, catalystOf, catalystNo, catalystName, catalystText, newMem } from '../js/catalysts.js';
-import { newHand, playHand, worth, valueOf, compare, playable, rulesOf, turnsOf, cpuAttack, cpuDefend, cardsOf } from '../js/hand.js';
+import { newHand, playHand, worth, valueOf, compare, playable, rulesOf, turnsOf, cpuAttack, cpuDefend, cardsOf, lasting } from '../js/hand.js';
 import { rng, winOdds } from '../js/battle.js';
 import { STATS } from '../js/cards.js';
 import { CATALYSTS_ON, CATALYST_NUM as N, CATALYST_PRICES, HAND_TURNS } from '../js/appsettings.js';
@@ -280,4 +280,30 @@ test('catalysts: the enemies have those of the study, none while the switch is o
   for (const en of BOSSES) assert.equal(catalystsOf(en, true).length, 3);
   for (const en of all) assert.ok(catalystsOf(en, true).every(catalystOf) && !catalystsOf(en, false).length, en.id);
   assert.equal(CATALYSTS_ON, true); // since the reset of the collection
+});
+
+test('catalysts: those that stay lit, for as long as they hold and whoever attacks', () => {
+  const by = fake([card(1, 3, 2), card(2, 4), card(4, 5)]), on = h => lasting(h, by).map(x => `${x.id} ${x.side}`);
+  const at = (turn, att = 'p', more = {}) => on(fixed([1, 2], [4], ['combustione', 'bioaccumulo', 'filtro'], ['combustione'], { turn, att, ...more }));
+  for (const att of ['p', 'e']) {
+    for (const turn of [0, N.combustione - 1]) assert.deepEqual(at(turn, att), ['combustione p', 'combustione e']);
+    assert.deepEqual(at(N.combustione, att), []);
+    assert.deepEqual(at(HAND_TURNS - N.bioaccumulo - 1, att), []);
+    for (const turn of [HAND_TURNS - N.bioaccumulo, HAND_TURNS]) assert.deepEqual(at(turn, att), ['bioaccumulo p']);
+  }
+  assert.deepEqual(at(0, 'p', { over: 'p' }), []);
+  assert.deepEqual(on(fixed([1], [4])), []);
+  const r = fixed([1, 2], [4], ['reazione']);
+  r.mem.p.run = N.reazione - 1;
+  assert.deepEqual(on(r), []);
+  r.mem.p.run = N.reazione;
+  assert.deepEqual(on(r), ['reazione p']);
+  // Assuefazione: while it forbids the attacker a statistic, not when it is suspended.
+  const a = fixed([1, 2], [4], ['assuefazione']);
+  assert.deepEqual(on(a), []);
+  a.mem.p.row = { stat: 'cancer', n: N.assuefazione };
+  assert.deepEqual(on(a), ['assuefazione null']);
+  assert.deepEqual(on({ ...a, att: 'e' }), []);
+  a.hand.p = [2];
+  assert.deepEqual(on(a), []);
 });

@@ -11,20 +11,28 @@
 .album-head .pk-bar{grid-column:1/-1}
 /* how many alternative cards you have, once there is one: an Epic and a Legendary one, tiny, in their look, and the number;
    then the secret one, the same way */
-.al-alt{flex:none;display:flex;gap:11px;font:900 17px/1 Nunito,sans-serif}
+.al-alt{flex:none;display:flex;gap:12px;font:900 21px/1 Nunito,sans-serif}
 .al-alt>span{display:flex;align-items:center}
-.al-alt i{width:14px;height:19.6px;border:1.5px solid var(--hot,var(--rc));border-radius:3.5px;background:light-dark(color-mix(in srgb,var(--rc) 20%,#fff),color-mix(in srgb,var(--rc) 42%,var(--card)));box-shadow:0 0 5px color-mix(in srgb,var(--rc) 70%,transparent);rotate:-7deg}
-.al-alt i+i{margin-left:-6px;rotate:7deg;translate:0 1px}
+.al-alt i{width:17px;height:23.8px;border:1.5px solid var(--hot,var(--rc));border-radius:4px;background:light-dark(color-mix(in srgb,var(--rc) 20%,#fff),color-mix(in srgb,var(--rc) 42%,var(--card)));box-shadow:0 0 5px color-mix(in srgb,var(--rc) 70%,transparent);rotate:-7deg}
+.al-alt i+i{margin-left:-7px;rotate:7deg;translate:0 1px}
 .al-alt b{margin-left:7px;font-weight:900;text-box:trim-both cap alphabetic}
 .al-alt .v-mirror{border:0;padding:2px;rotate:0deg;background:linear-gradient(light-dark(#e2dcff,#4550c0),light-dark(#fff,#1a1f55)) content-box,var(--frame);box-shadow:0 0 5px color-mix(in srgb,var(--mirror) 80%,transparent)}
-/* the narrowest phones: everything in the row at its longest (111 / 111, 99999 of dust) still fits */
-@media(max-width:374px){.album-head{column-gap:10px}.album-head .num{font-size:24px}.album-head .num small{font-size:14px}.al-row{gap:9px}.al-alt{gap:8px;font-size:15px}.al-alt b{margin-left:5px}}
+/* narrower phones: everything in the row at its longest (111 / 111, 99999 of dust) still fits */
+@media(max-width:399px){.album-head{column-gap:10px}.album-head .num{font-size:26px}.album-head .num small{font-size:14px}.al-row{gap:10px}.al-alt{gap:9px;font-size:20px}.al-alt i{width:16px;height:22.4px}.al-alt b{margin-left:6px}}
+@media(max-width:374px){.album-head .num{font-size:23px}.album-head .num small{font-size:12.5px}.al-row{gap:8px}.al-alt{gap:7px;font-size:18px}.al-alt i{width:14px;height:19.6px}.al-alt b{margin-left:5px}.album-head .dust{font-size:18px;gap:4px}}
+@media(max-width:350px){.album-head{padding-inline:14px;column-gap:7px}.album-head .num{font-size:20px}.album-head .num small{font-size:11px}.al-row{gap:7px}.al-alt{gap:6px;font-size:16px}.al-alt i{width:12px;height:16.8px}.al-alt b{margin-left:4px}.album-head .dust{font-size:16px}.album-head .dust svg{width:18px;height:18px}}
+/* the catalysts: how many you have; it opens the list where they are bought (ui/catalysts.js) */
+.al-cats{width:100%;height:48px;margin-bottom:12px;padding:0 18px 0 10px;display:flex;align-items:center;gap:10px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink);font-size:16px}
+.al-cats .ct-i{width:30px;height:30px;border-radius:50%}
+.al-cats .ct-i svg{width:18px;height:18px}
+.al-cats b{flex:1;font-weight:800;text-align:left}
+.al-cn{font-weight:900;font-size:18px}
+.al-cn small{font-size:14px;font-weight:800;color:var(--mute)}
 /* The dust: its symbol and the number, in its colour (red at the limit); a button (odds.js), 44px tall to the finger */
 .dust{position:relative;padding:0;display:flex;align-items:center;gap:6px;font:900 20px Nunito,sans-serif;color:var(--dust)}
 .dust::after{content:"";position:absolute;inset:-8px -10px}
 .dust svg{width:22px;height:22px}
 .dust.max span{color:var(--bad)}
-@media(max-width:339px){.dust{font-size:17px;gap:4px}.dust svg{width:19px;height:19px}}
 /* Filters (ui/filters.js), in the collection and in the deck editor: one row, the tick ("Ottenute", "Nel mazzo"; round) and
    the Rarità and Effetti buttons, raised as .btn. Chosen: the accent's ring on its tint (as a chosen deck). A button
    with something chosen shows the symbols, side by side 2px apart; when they do not fit they come closer, the right

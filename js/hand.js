@@ -108,6 +108,26 @@ export function playable(h, side, card, byId) {
 }
 
 /**
+ * The catalysts at work for the whole of this turn, whatever is played: [{ id, side: 'p' | 'e' | null for a rule }], as in
+ * playHand's `acted`. Those whose bonus holds now for every card of their side (`lasts`), and a rule that forbids the
+ * attacker a statistic (not when it is suspended: playable).
+ */
+export function lasting(h, byId) {
+  if (!h.fx || h.over) return [];
+  const on = [], limit = turnsOf(h);
+  for (const side of ['p', 'e']) {
+    const x = { stat: null, att: h.att === side, turn: h.turn, limit, mem: h.mem[side] };
+    for (const c of effects(h, side)) if (c.lasts && c.plus(x)) on.push({ id: c.id, side });
+  }
+  for (const c of rules(h)) {
+    if (!c.legal) continue;
+    const can = stat => c.legal({ stat, mem: h.mem[h.att] });
+    if (!IDS.every(can) && h.hand[h.att].some(id => options(byId(id)).some(can))) on.push({ id: c.id, side: null });
+  }
+  return on;
+}
+
+/**
  * Play one turn: the attacker (h.att) plays card `a` on statistic `stat`, the defender card `d`, both from their hands.
  * byId(id) -> card. Changes h and returns what happened: { stat, att, p, e (the player's and the enemy's card), pv, ev
  * (their values, those compared), pp, ep (the printed ones: different only with catalysts), win: 'p' | 'e' | null (a

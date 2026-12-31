@@ -142,12 +142,12 @@
 .ct-i svg{width:21px;height:21px}
 /* on a deck's card: "in use" on the left, the three places on the right; at the bottom, on the same line
    on two cards side by side. Always one line: where there is no room "in use" gets smaller (--l: its width at 1px,
-   catalysts.js; 66px: the places and the gap) */
+   catalysts.js; 66px: the places and the gap). text-box: its capitals, not their line, are level with the places */
 .dk-use.has-ct{container-type:inline-size;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px;margin-top:auto}
 .dk:has(.has-ct) .dk-pick{height:100%}
 .dk:not(.dk-noedit,.dk-show) .has-ct{margin-right:-30px}
 /* as wide as the rarities above them (.dk-gems: 58px and the tips of its diamonds) */
-.has-ct>[style]{white-space:nowrap;font-size:min(12px,calc((100cqw - 66px) / var(--l)));letter-spacing:.033em}
+.has-ct>[style]{white-space:nowrap;font-size:min(12px,calc((100cqw - 66px) / var(--l)));letter-spacing:.033em;text-box:trim-both cap alphabetic}
 .ct-m{flex:none;display:flex;gap:4px;margin-left:auto}
 .ct-m>span{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
 .ct-m>.no{background:none;border:1.5px dashed color-mix(in srgb,var(--mute) 45%,transparent)}
@@ -190,11 +190,10 @@
 .cg-b .btn{width:100%;min-height:44px;padding:0 6px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .cg-b .btn.forge{color:var(--dust)}
 .cg-b .btn svg{width:17px;height:17px}
-.cg-b small{font-weight:800;font-size:10.5px;line-height:1.1;text-align:center;color:var(--mute)}
+/* opened from the collection, one bought: a tick and the word instead of the button */
+.cg-b small{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13px;color:var(--accent2)}
+.cg-b small svg{width:14px;height:14px}
 .cg-b small:empty{display:none}
-/* "Usa" is off, with why under it, on two lines if need be: lower, so that the panel stays as high */
-.cg-b:has(small:not(:empty)){gap:3px}
-.cg-b:has(small:not(:empty)) .btn{min-height:36px;padding-block:0}
 #catBuyI .ct-i{width:64px;height:64px;border-radius:19px;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
 #catBuyI svg{width:36px;height:36px}
 #catCost{margin-top:4px}
@@ -272,18 +271,18 @@
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
 /* the catalysts of each side under its name (ui/fight.js): only the symbols, one button to read them. Over the hint and
    the whole screen that goes on to the next turn, but only they take taps. */
-.ft.cats .ft-score{z-index:5;pointer-events:none}
+.ft.cats .ft-score{z-index:auto;pointer-events:none}
 .ft-side>.ft-nm{flex:1;overflow:visible;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .ft-side.foe>.ft-nm{align-items:flex-end}
 .ft-nm>span{display:block;max-width:100%;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ft-cats{position:relative;display:flex;gap:3px;padding:0;color:var(--accent2);pointer-events:auto}
+.ft-cats{position:relative;z-index:1;display:flex;gap:3px;padding:0;color:var(--accent2);pointer-events:auto}
 .ft-cats::before{content:"";position:absolute;inset:-22px -8px -10px}
 .ft-side.foe .ft-cats{color:var(--bad)}
 .ft-cats i{display:block;width:18px;height:18px;opacity:.7}
 .ft-cats i.on{opacity:1}
 .ft-cats svg{display:block;width:100%;height:100%}
 /* out of the score's grid: in it, open, it was one more row, and its gap pushed the cards down */
-.ft-pop{position:absolute;inset:0;pointer-events:auto}
+.ft-pop{position:absolute;z-index:6;inset:0;pointer-events:auto}
 .ct-veil{position:fixed;inset:0;cursor:default}
 .ct-pop{position:absolute;z-index:1;top:calc(100% + 8px);left:0;right:0;padding:15px;border-radius:20px;background:var(--card);box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);animation:popin .2s ease-out;pointer-events:none}
 .ct-pop.e{box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--bad) 45%,transparent)}

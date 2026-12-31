@@ -3,7 +3,7 @@ import { state } from '../store.js';
 import { $, esc } from '../util.js';
 import { craftCost, ownedCount, versionCount, copies, codeOf, inAlbum, dustIn, setOf, ALT, SECRET } from '../cards.js';
 import { craft, markSeen } from '../actions.js';
-import { MAX_DUST } from '../appsettings.js';
+import { MAX_DUST, CATALYSTS_ON } from '../appsettings.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, costHTML } from './card.js';
 import { filterBar, showTiles, filler } from './filters.js';
@@ -13,6 +13,7 @@ import { still } from './drag.js';
 import { rail } from './rail.js';
 import { turnShade, leave } from './flight.js';
 import { aimAll } from './sun.js';
+import { countHTML, openList } from './catalysts.js';
 
 // The catalogue is the album; the grid and the carousel show `list`: its cards and, beside each, its other versions that
 // you have (cards.js VERSIONS), which have no empty place and no part in the album's counters.
@@ -49,6 +50,8 @@ export function render() {
   $('alDust').lastChild.textContent = dust;
   $('alDust').classList.toggle('max', dust >= MAX_DUST);
   $('alDust').setAttribute('aria-label', `${t('album.dust')}: ${dust}`);
+  $('alCats').hidden = !CATALYSTS_ON;
+  if (CATALYSTS_ON) $('alCats').innerHTML = countHTML();
   // The grid is built only while the Collezione tab is shown (route() calls render() on opening it): building
   // 111 cards in the hidden tab made every pack you open slow.
   if ($('view-album').hidden) return;
@@ -261,6 +264,7 @@ export function init(cat) {
   bar = filterBar($('fBar'), { tick: t('album.owned'), cards: () => list, ticked: c => copies(state.game, c.id) > 0, change: () => { filterGrid(); cardsIn.now(); } });
   cardsIn = filler($('agrid'), { make: b => insideHTML(state.game, list.find(c => c.id === +b.dataset.id)), done: () => watchShine($('agrid')), step: n => n < CLOSE ? 3 : 12 });
   addEventListener('scroll', () => { if (cardsIn.due() && scrollY > 0) cardsIn.now(); }, { passive: true });
+  $('alCats').addEventListener('click', () => openList());
   const dlg = $('cardDlg');
   $('agrid').addEventListener('click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;

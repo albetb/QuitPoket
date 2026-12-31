@@ -590,7 +590,7 @@ export default {
   'cats.add': 'Aggiungi',
   'cats.use': 'Usa',
   'cats.remove': 'Togli',
-  'cats.full': 'Già {n} nel mazzo',
+  'cats.owned': 'Comprato',
   'cats.buy': 'Compra',
   'cats.buyLabel': 'Compra con {cost} di polvere',
   'cats.buyTitle': 'Comprare {name}?',

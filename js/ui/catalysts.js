@@ -34,11 +34,15 @@ export const SYMBOLS = {
   assuefazione: '<path d="M19.34 14.12a7.6 7.6 0 1 1-1.97-7.34l2.23 2.23"/><path d="M19.6 4.2v4.81h-4.81"/>',
   ormesi: '<path d="M4 7c1.6 10.5 4 13 6.5 13S17 16 20 4"/><circle cx="10.5" cy="10.3" r="2.3" fill="currentColor" stroke="none"/>',
 };
+const FLASK = svg('<path d="M9 3.5h6M10 3.5v6L4.9 17.8a1.8 1.8 0 0 0 1.5 2.7h11.2a1.8 1.8 0 0 0 1.5-2.7L14 9.5v-6"/><path d="M7.6 14.5h8.8"/>');
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>', 2.4);
 
 export const symbol = (id, w) => svg(SYMBOLS[id] || '', w);
 const tile = id => `<span class="ct-i">${symbol(id)}</span>`;
 const names = ids => esc(ids.map(catalystName).join(', '));
+
+/** Inside the button of the collection that opens the list: how many you have bought, of all. */
+export const countHTML = () => `<span class="ct-i">${FLASK}</span><b>${t('cats.title')}</b><span class="al-cn">${ownedCatalysts(state.game).length}<small> / ${CATALYSTS.length}</small></span>`;
 
 /** The three places of a deck, small, on its card. */
 export const placesHTML = ids => `<span class="ct-m" role="img" aria-label="${esc(t('cats.title'))}: ${names(ids) || '0'}">${Array.from({ length: CATALYST_SLOTS }, (_, i) => ids[i] ? `<span>${symbol(ids[i])}</span>` : '<span class="no"></span>').join('')}</span>`;
@@ -87,11 +91,13 @@ export const pointsHTML = (d, field = false) => { const k = d > 0 ? 'up' : 'down
 /* ---- the list ---- */
 /**
  * What the button of the list does for catalyst c: 'remove' (it is in the deck), 'use' (bought, a place is free), 'full'
- * (bought, no place: off), 'buy', or 'poor' (not enough dust: off). mine: those of the deck; owned: those bought.
+ * (bought, no place: off), 'buy', or 'poor' (not enough dust: off). mine: those of the deck, null with no deck (the list
+ * opened from the collection, only to buy): then one bought is 'owned', and has no button. owned: those bought.
  */
 export function actionFor(c, { mine, owned, dust }) {
-  if (mine.includes(c.id)) return 'remove';
-  if (owned.includes(c.id)) return mine.length < CATALYST_SLOTS ? 'use' : 'full';
+  if (!mine) { if (owned.includes(c.id)) return 'owned'; }
+  else if (mine.includes(c.id)) return 'remove';
+  else if (owned.includes(c.id)) return mine.length < CATALYST_SLOTS ? 'use' : 'full';
   return dust >= c.price ? 'buy' : 'poor';
 }
 
@@ -100,7 +106,7 @@ export function actionFor(c, { mine, owned, dust }) {
 export const firstPick = (at, mine, owned) =>
   at || (CATALYSTS.find(c => owned.includes(c.id) && !mine.includes(c.id)) || CATALYSTS.find(c => !owned.includes(c.id)) || CATALYSTS[0]).id;
 
-// The deck's catalysts while the list is open (the editor's: saved with the deck), who is told when they change, and the
+// The deck's catalysts while the list is open (the editor's: saved with the deck; null: no deck), who is told when they change, and the
 // one about to be bought. The rows are made when it opens and then only updated, so the scroll stays.
 let mine = [], changed = () => {}, asked = '';
 
@@ -128,17 +134,19 @@ function draw() {
     go.className = 'btn' + (pay ? ' forge' : act === 'remove' ? '' : ' pri');
     go.disabled = act === 'poor' || act === 'full';
     go.dataset.do = act;
+    go.hidden = act === 'owned';
     go.innerHTML = pay ? ICONS.dust + c.price : t(act === 'remove' ? 'cats.remove' : 'cats.use');
     // Which one, for who hears the buttons one after the other.
     go.setAttribute('aria-label', `${catalystName(c.id)}: ${pay ? t(act === 'buy' ? 'cats.buyLabel' : 'craft.needLabel', { cost: c.price }) : go.textContent}`);
-    // Why "Usa" is off, under it (the price of one too dear says it by itself).
-    go.nextElementSibling.textContent = act === 'full' ? t('cats.full', { n: CATALYST_SLOTS }) : '';
+    // With no deck, in the button's place: it is yours.
+    go.nextElementSibling.innerHTML = act === 'owned' ? ICONS.owned + t('cats.owned') : '';
   }
 }
 
-/** Open the list for a deck whose catalysts are `ids` (at: the one in the place tapped). change(ids): they changed. */
-export function openList(ids, at, change) {
-  mine = [...ids];
+/** Open the list for a deck whose catalysts are `ids` (at: the one in the place tapped; change(ids): they changed), or
+ *  with nothing only to buy, from the collection. */
+export function openList(ids = null, at = undefined, change = () => {}) {
+  mine = ids && [...ids];
   changed = change;
   const grid = $('catGrid'), owned = ownedCatalysts(state.game);
   // Put in order only now: one just bought stays under the finger, and goes up the next time.
@@ -147,7 +155,7 @@ export function openList(ids, at, change) {
   $('catDlg').showModal();
   twoLines([...grid.querySelectorAll('.ct-t small')]); // only now they have a width
   grid.scrollTop = 0;
-  grid.querySelector(`[data-cat="${firstPick(at, mine, owned)}"]`).scrollIntoView({ block: 'nearest' });
+  grid.querySelector(`[data-cat="${firstPick(at, mine || [], owned)}"]`).scrollIntoView({ block: 'nearest' });
   if (!duel().seen.cats) {
     $('catIntroP').textContent = t('cats.intro', { n: CATALYST_SLOTS });
     $('catIntroDlg').showModal();
@@ -182,8 +190,8 @@ export function init() {
     else if (act === 'buy') ask(id);
   });
   $('catX').addEventListener('click', () => $('catDlg').close());
-  // The browser gives the focus back to the place tapped, which kept its ring as if it were selected.
-  $('catDlg').addEventListener('close', () => document.activeElement?.closest('.ct-slot')?.blur());
+  // The browser gives the focus back to the place (or the button) tapped, which kept its ring as if it were selected.
+  $('catDlg').addEventListener('close', () => document.activeElement?.closest('.ct-slot,.al-cats')?.blur());
   $('catBuyNo').addEventListener('click', () => $('catBuyDlg').close());
   $('catBuyYes').addEventListener('click', () => {
     if (!$('catBuyDlg').open) return;
