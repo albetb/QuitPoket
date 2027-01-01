@@ -61,6 +61,7 @@ export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift 
 // A past event is taken out of the list (with its texts) and its id goes to PAST_EVENTS: never to be used again.
 export const EVENTS = [
   { id: 'friend-duel', from: '2026-12-24', to: '2026-12-31', packs: 1 },
+  { id: 'catalysts-out', from: '2027-01-01', to: '2027-01-03', dust: 200 },
 ];
 export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
 
