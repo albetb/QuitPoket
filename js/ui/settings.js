@@ -1,7 +1,7 @@
-// Settings sheet: prices, average, start date, theme and accent colour, backup, delete data.
+// Settings sheet: price and its currency, average, start date, theme and accent colour, backup, delete data.
 // On first run it opens in "setup" mode: empty required fields, no way out but saving.
 import { state, exportJSON, importJSON, wipe } from '../store.js';
-import { $, dateKey, dayOf } from '../util.js';
+import { $, dateKey, dayOf, CURRENCIES, guessCurrency } from '../util.js';
 import { saveCfg, update, resetToDo } from '../actions.js';
 import { cleanAlt } from '../cards.js';
 import { t, lang, LANGS, saveLang } from '../i18n.js';
@@ -30,6 +30,18 @@ function applyAccent(a) {
   try { localStorage.setItem('qp-accent', a); } catch (e) { /* ignore */ }
 }
 
+let currency = 'eur'; // the one shown in the sheet: saved with the rest
+
+/** Show a currency on the price's button and in its card; an unknown one is the euro. */
+function showCurrency(c) {
+  currency = Object.hasOwn(CURRENCIES, c) ? c : 'eur';
+  const b = $('curBtn');
+  b.textContent = CURRENCIES[currency];
+  b.classList.toggle('long', CURRENCIES[currency].length > 1);
+  b.setAttribute('aria-label', `${t('settings.currency')}: ${t('settings.cur.' + currency)}`);
+  for (const x of $('curPop').children) x.setAttribute('aria-pressed', x.dataset.cur === currency);
+}
+
 /** Download a backup of everything, as a file. */
 export function download() {
   const blob = new Blob([exportJSON()], { type: 'application/json' });
@@ -44,6 +56,7 @@ export function download() {
 export function open({ setup = false } = {}) {
   const dlg = $('setDlg'), c = state.cfg;
   $('price').value = setup ? '' : c.price;
+  showCurrency(setup ? guessCurrency() : c.currency);
   $('perPack').value = c.perPack;
   $('base').value = setup ? '' : c.base;
   for (const id of ['price', 'perPack', 'base']) $(id).required = setup;
@@ -76,6 +89,48 @@ async function appVersion() {
   } catch (e) { return ''; }
 }
 
+/**
+ * A small card (pop) that a button (btn) of the sheet opens: under it or, without room in the sheet, above it. The button
+ * again, a tap outside (it only closes the card, as the filters' menu) or Esc (not the settings) close it. Returns the
+ * function that closes it.
+ */
+function popCard(dlg, btn, pop) {
+  const show = () => {
+    pop.classList.remove('up');
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    // Under the button if it fits in the visible part of the sheet, else above if that fits better.
+    const box = dlg.getBoundingClientRect(), b = btn.getBoundingClientRect(), h = pop.offsetHeight + 10;
+    const below = box.bottom - b.bottom, above = b.top - box.top;
+    if (below < h && above > below) pop.classList.add('up');
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', onKey, true);
+  };
+  const hide = () => {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', onKey, true);
+  };
+  // A tap outside the card and its button: the click it makes does nothing else (a tap that scrolls makes none).
+  function outside(e) {
+    if (pop.contains(e.target) || btn.contains(e.target)) return;
+    hide();
+    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, true), 500);
+  }
+  function onKey(e) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault(); e.stopPropagation();
+    hide();
+  }
+  btn.addEventListener('click', () => { if (pop.hidden) show(); else hide(); });
+  dlg.addEventListener('close', hide);
+  return hide;
+}
+
 /** catalog(): the cards, once they are loaded (an empty list before). */
 export function init({ onFirstSave, catalog }) {
   const dlg = $('setDlg');
@@ -99,6 +154,7 @@ export function init({ onFirstSave, catalog }) {
       perPack: Math.min(MAX_PER_PACK, Math.max(1, Math.round(+$('perPack').value || 20))),
       base: Math.min(MAX_BASE, Math.max(0, Math.round(+$('base').value || 0))),
       start: $('start').value || '',
+      currency,
     });
     dlg.dataset.locked = '';
     dlg.close();
@@ -110,46 +166,25 @@ export function init({ onFirstSave, catalog }) {
   try { m = localStorage.getItem('sig-theme'); a = localStorage.getItem('qp-accent'); } catch (e) { /* ignore */ }
   applyTheme(m);
 
-  // Accent colour: the button beside the theme opens a small card of the colours, under it or, without room in the
-  // sheet, above it. A tap on a colour uses it at once and the card stays, to try several in a row; the button again,
-  // a tap outside (it only closes the card, as the filters' menu) or Esc (not the settings) close it.
-  const pop = $('accPop'), ab = $('accBtn');
+  // Accent colour: the button beside the theme opens the card of the colours. A tap on a colour uses it at once and the
+  // card stays, to try several in a row.
+  const pop = $('accPop');
   pop.innerHTML = ACCENTS.map(id => `<button type="button" data-acc="${id}" aria-label="${t('settings.acc.' + id)}">${TICK}</button>`).join('');
   applyAccent(a);
-  const showPop = () => {
-    pop.classList.remove('up');
-    pop.hidden = false;
-    ab.setAttribute('aria-expanded', 'true');
-    // Under the button if it fits in the visible part of the sheet, else above if that fits better.
-    const box = dlg.getBoundingClientRect(), b = ab.getBoundingClientRect(), h = pop.offsetHeight + 10;
-    const below = box.bottom - b.bottom, above = b.top - box.top;
-    if (below < h && above > below) pop.classList.add('up');
-    document.addEventListener('pointerdown', outside, true);
-    document.addEventListener('keydown', onKey, true);
-  };
-  const hidePop = () => {
-    if (pop.hidden) return;
-    pop.hidden = true;
-    ab.setAttribute('aria-expanded', 'false');
-    document.removeEventListener('pointerdown', outside, true);
-    document.removeEventListener('keydown', onKey, true);
-  };
-  // A tap outside the card and its button: the click it makes does nothing else (a tap that scrolls makes none).
-  function outside(e) {
-    if (pop.contains(e.target) || ab.contains(e.target)) return;
-    hidePop();
-    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
-    document.addEventListener('click', swallow, { capture: true, once: true });
-    setTimeout(() => document.removeEventListener('click', swallow, true), 500);
-  }
-  function onKey(e) {
-    if (e.key !== 'Escape') return;
-    e.preventDefault(); e.stopPropagation();
-    hidePop();
-  }
-  ab.addEventListener('click', () => { if (pop.hidden) showPop(); else hidePop(); });
+  popCard(dlg, $('accBtn'), pop);
   pop.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) applyAccent(b.dataset.acc); });
-  dlg.addEventListener('close', hidePop);
+
+  // Currency: the round button beside the price opens the card of the symbols; a choice closes it.
+  const cur = $('curPop');
+  cur.innerHTML = Object.entries(CURRENCIES).map(([id, s]) => `<button type="button" data-cur="${id}"${s.length > 1 ? ' class="long"' : ''} aria-label="${t('settings.cur.' + id)}">${s}</button>`).join('');
+  const hideCur = popCard(dlg, $('curBtn'), cur);
+  cur.addEventListener('click', e => {
+    const b = e.target.closest('[data-cur]');
+    if (!b) return;
+    showCurrency(b.dataset.cur);
+    hideCur();
+    $('curBtn').focus({ preventScroll: true }); // the button pressed is gone with the card
+  });
 
   // Language, under the theme: a choice reloads the app in that language.
   $('lang').innerHTML = Object.entries(LANGS).map(([code, name]) => `<button type="button" data-l="${code}" lang="${code}" aria-pressed="${code === lang}">${name}</button>`).join('');

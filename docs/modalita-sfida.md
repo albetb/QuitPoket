@@ -1,30 +1,24 @@
 # Modalità sfida
 
-Documento di progetto per Claude Code. Descrive la tab **Sfida**: battaglie a carte contro il computer e una sfida tra due giocatori nella stessa stanza, senza server.
-
-Le regole sono quelle della **"Mano di 3"** (dal 23/12/2026): mazzi di 8 carte, 3 in mano, si sceglie la carta anche in
-difesa, 20 turni. Le regole nel dettaglio, la schermata della battaglia (la pila dell'attacco, la mano della difesa) e
-le simulazioni dei nemici da 8 sono in [variante-mano.md](variante-mano.md); questo documento tiene la tab, i mazzi, i
-nemici, i premi, le spiegazioni e la sfida tra due telefoni. Le regole di prima (mazzi da 10, una carta alla volta, 40
-turni) non si giocano più e sono state tolte dal codice.
-
-Stato: **battaglie contro il computer costruite**; **sfida tra due giocatori costruita con la Mano di 3 e aperta a tutti** dal 24/12/2026 (vedi "Sblocco" più sotto).
+La tab **Sfida**: battaglie a carte contro il computer e una sfida tra due giocatori nella stessa stanza, senza server.
+Qui ci sono la tab, i mazzi, i nemici, i premi, le spiegazioni e la sfida tra due telefoni; le regole nel dettaglio e la
+schermata della battaglia (la pila dell'attacco, la mano della difesa) sono in [variante-mano.md](variante-mano.md).
 
 Codice: `js/hand.js` (regole, puro), `js/battle.js` (i pezzi comuni, puri: `rng`, `shuffle`, `options`, `winOdds`), `js/enemies.js` (nemici e boss del giorno), `js/duel.js` (mazzi, progressi, premi), `js/pvp.js` (sfida tra due giocatori: QR, ruoli, forme delle carte in mano, partita dalle mosse, codice di controllo; puro), `js/ui/duel.js` (tab, mazzi), `js/ui/fight.js` (battaglia, contro il computer e tra due giocatori), `js/ui/hand.js` e `js/ui/pile.js` (la mano e la pila), `js/ui/pvp.js` (schermata del QR e fotocamera), `js/vendor/` (librerie del QR); simulatore in `tools/sim-hand.mjs`; test in `tests/hand.test.js`, `tests/battle.test.js`, `tests/duel.test.js` e `tests/pvp.test.js`. Numeri da tarare in `js/appsettings.js`.
 
 ## Contesto
 
 - L'app è una collezione di **111 carte**: ogni carta è una sostanza della lista FDA dei componenti dannosi del tabacco e del suo fumo (HPHC).
-- Ogni carta ha **5 statistiche, ciascuna da 0 a 5**, calcolate solo da classificazioni ufficiali (FDA, IARC, CLP) con le regole del README. Non si inventano punteggi. Il **totale** (somma delle 5) decide la rarità.
+- Ogni carta ha **5 statistiche, ciascuna da 0 a 5**, calcolate solo da classificazioni ufficiali (FDA, IARC, CLP, OEHHA) con le regole del README. Non si inventano punteggi.
 
 | Statistica | Carte a 0 | Valori diversi da 0 |
 |---|---|---|
 | Cancro | 29 su 111 | 1–5, ben distribuiti |
 | Polmoni | 69 | 2–5 |
 | Cuore | 97 | 2–4 |
-| Riproduzione | 91 | 1–5 |
-| Dipendenza | 106 | 1–5 (nicotina 5) |
-| Totale | 2 | 1–11 |
+| Riproduzione | 91 | 1–4 |
+| Dipendenza | 107 | 2, e 5 la nicotina |
+| Totale | 2 | 1–12 |
 
 - Nessuna carta ha più di 3 statistiche sopra lo zero. Due carte hanno tutto a zero (Cumarina, Glicole dietilenico).
 - La collezione conta le copie, ma ogni copia oltre la prima diventa polvere: in pratica **di ogni carta se ne ha una sola**.
@@ -42,34 +36,31 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
 - A inizio partita i mazzi si mescolano e ognuno pesca 3 carte; dopo ogni turno ognuno ripesca fino a 3.
 - **Chi attacca** sceglie una delle sue 3 carte e una sua statistica sopra 0, e la gioca scoperta.
 - **Chi difende** la vede e sceglie una delle sue 3 carte: si confrontano i valori di quella statistica.
-- Vince il valore più alto: chi vince mette in fondo al suo mazzo la sua carta, poi quella dell'altro, poi il piatto, e attacca al turno dopo.
-- **Pareggio**: le due carte vanno nel piatto, chi vince il turno successivo prende anche quello, e **attacca l'altro giocatore**. Così una partita non è mai fatta solo delle scelte di uno. Se il pareggio mette nel piatto le ultime carte di tutti e due, ognuno si riprende le sue.
-- Chi ha il mazzo vuoto gioca con le carte che ha in mano.
+- Vince il valore più alto: chi vince prende le due carte e il piatto, e attacca al turno dopo.
+- **Pareggio**: le due carte vanno nel piatto e **attacca l'altro giocatore**. Così una partita non è mai fatta solo delle scelte di uno.
 
 ### Decisioni prese
 
 - **Mazzo di 8 carte** (`DECK_SIZE`), uguale per tutti e due. I mazzi si preparano **prima della partita**, con le carte della propria collezione, e se ne possono **salvare fino a 4**.
-  - **Punti del mazzo (R6, dal 31/12/2026)**: ogni carta costa i punti della sua rarità (`RARITY_COST`: Comune 1, Non
+  - **Punti del mazzo**: ogni carta costa i punti della sua rarità (`RARITY_COST`: Comune 1, Non
     comune 2, Rara 3, Epica 4, Leggendaria 5; le versioni costano come la carta normale) e il mazzo non può superare
-    `DECK_POINTS` = **24 punti** (20 il primo giorno: troppo pochi). Un mazzo di sole Comuni costa 8, uno di sole Rare
+    `DECK_POINTS` = **24 punti**. Un mazzo di sole Comuni costa 8, uno di sole Rare
     24; quattro Leggendarie più quattro Comuni fanno esattamente 24, cinque Leggendarie non ci stanno. Nell'editor i punti usati stanno in una
     pillola accanto al numero di carte (17/24) e le carte che non ci stanno più sono spente e scolorite: **non si
     possono mettere**, e toccandole lampeggia la pillola dei punti, come con il mazzo pieno. Nel conto resta sempre
     almeno un punto per ogni posto libero, così un mazzo iniziato non diventa mai impossibile da finire.
-  - **Mazzi salvati prima dei punti**: si sistemano una volta sola all'avvio (`fitDecks` in `duel.js`, chiamata da
-    `main.js` quando il catalogo è arrivato, segnata con `duel.v = 3`): si tolgono le carte più care (a parità
-    l'ultima della lista) finché il mazzo rientra. Resta un mazzo di meno di 8 carte: non entra in battaglia e si
-    ricompone nell'editor, esattamente come quando un mazzo non c'è (il foglio prima della battaglia dice "Crea
-    mazzo"). Nessun messaggio nuovo e nessuna carta persa; `GAME_VERSION` non si alza.
-  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Con i punti di R6 va fino a 46 (prima 83); i nemici da 14 a 37, i boss del giorno da 33 a 42. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`): grigio fino a 15, verde da 16, blu da 24, viola da 32, oro da 40, cioè di 8 in 8 a partire dalla potenza di un mazzo di 8 buone Comuni. Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
+  - **Mazzi salvati con regole vecchie**: si sistemano una volta sola. Quelli da 10 carte perdono le ultime 2 (`duelOf` in
+    `duel.js`, `duel.v = 2`); quelli oltre i punti perdono le carte più care, a parità l'ultima della lista (`fitDecks`,
+    chiamata da `main.js` quando il catalogo è arrivato, `duel.v = 3`). Un mazzo di meno di 8 carte non entra in battaglia e
+    si ricompone nell'editor, come quando un mazzo non c'è (il foglio prima della battaglia dice "Crea mazzo").
+  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Con 24 punti va fino a 56; i nemici da 14 a 45, i boss da 42 a 52. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro da 46, cioè di 10 in 10 a partire dalla potenza di un mazzo di 8 buone Comuni. Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
   - Nella lista dei mazzi, con **esattamente 2 mazzi** "Nuovo mazzo" è un pulsante basso largo quanto la riga; con 1 o 3 mazzi è un riquadro tratteggiato come gli altri; senza mazzi è lo stesso riquadro, alto come un mazzo e largo quanto la riga.
-  - **Dai mazzi da 10 a quelli da 8** (23/12/2026): ai mazzi già salvati si sono tolte le ultime 2 carte (`duelOf` in `duel.js`, una volta sola: `duel.v = 2`), senza doverli rifare. Le fasce erano 30/50/75/100, ridotte in proporzione.
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario (mazzo e mano);
   - altrimenti la partita dura al massimo **20 turni** (`HAND_TURNS`), e vince chi ha **più carte in tutto** (mazzo più mano), anche se il 20° turno finisce pari;
   - se dopo 20 turni le carte sono tante quante c'è lo **spareggio**: vince **chi vince il turno successivo** (i pareggi lo allungano).
-- **Nuova tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Bustine e Collezione (la barra in basso passa a 4 colonne).
+- **Tab "Sfida"** per preparare i mazzi e iniziare la partita: la quarta, dopo Tracker, Bustine e Collezione.
 - Per giocare servono **almeno 8 carte diverse**: prima la **tab Sfida è disattivata** (grigia nella barra in basso). Toccandola non succede niente (nessun avviso), e un link o un segnalibro a `#sfida` riporta al Tracker. Così nessuno ci entra prima di aver aperto le bustine di benvenuto.
 - Alla fine dei 20 turni le carte nel **piatto non contano** per nessuno.
 - **Lingue diverse**: due telefoni in lingue diverse possono sfidarsi. Il QR contiene solo numeri e ognuno vede le carte nella propria lingua.
@@ -90,14 +81,14 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
 - Le battaglie già vinte (dalla 1 alla 9) **restano giocabili**, ma senza premio.
 - **L'ultima battaglia si può rivincere ogni giorno**: dopo averla vinta la prima volta, vincerla di nuovo dà **1 bustina al giorno al massimo**. Il giorno si azzera alle 4 di notte (`DAY_START_HOUR`, ora locale, come il resto dell'app). Le vittorie successive nello stesso giorno non danno niente.
 - Le bustine premio sono **bustine extra** (`game.extra`, come quelle della domenica e delle feste): fuori dal limite di 4, non fermano il timer.
-- **Il cambio di regole** (23/12/2026): chi aveva già vinto la prima battaglia (`duel.won` > 0 nei giochi di prima) ha `duel.redo`: la Griglia torna a dare la sua bustina, una volta sola (`rewardState` la dà come `'first'`, `winBattle` toglie `redo` senza toccare `won`). La prima volta che apre la tab dopo il cambio, un messaggio (`redoDlg`, `seen.redo`, una volta sola) spiega che le regole sono cambiate e che rigiocando la prima battaglia riceve un'altra bustina: "Gioca" apre il foglio della Griglia (senza mazzo, quello chiede di crearne uno), "Più tardi" chiude e la bustina resta lì. Alla fine della battaglia rivinta non compare "sbloccato" (non si apre niente di nuovo).
+- **Chi aveva vinto la prima battaglia con le regole di prima** (una carta alla volta) ha `duel.redo`: la Griglia torna a dare la sua bustina, una volta sola (`rewardState` la dà come `'first'`, `winBattle` toglie `redo` senza toccare `won`). Un messaggio (`redoDlg`, `seen.redo`, una volta sola) lo propone: "Gioca" apre il foglio della Griglia, "Più tardi" chiude e la bustina resta lì. Alla fine della battaglia rivinta non compare "sbloccato" (non si apre niente di nuovo).
 
 ### Nella lista delle battaglie
 
 - **Ordine**: in alto le battaglie sbloccate, dalla più difficile alla più facile (così la più difficile, alla fine il boss, è sempre in cima senza scorrere); sotto una linea quelle ancora bloccate, dalla prossima da sbloccare all'ultima. La linea c'è solo se ci sono tutti e due i gruppi.
 - Accanto al pulsante di ogni battaglia che **deve ancora dare il premio** c'è il simbolo di una **bustina** (lo stesso disegno delle bustine dell'app, in piccolo).
-- Le battaglie già vinte non hanno il simbolo; quelle ancora bloccate hanno un lucchetto.
-- **Ultima battaglia, premio del giorno già preso**: al posto della bustina colorata c'è una **bustina grigia** con un **timer circolare** (tipo spinner, come quello delle bustine in arrivo) che si riempie fino alle 4 di notte, quando finisce la giornata, senza numeri sopra (le ore che mancano sono solo nel title). Alle 4 torna la bustina colorata.
+- Le battaglie già vinte hanno una spunta; quelle ancora bloccate un lucchetto.
+- **Ultima battaglia, premio del giorno già preso**: al posto della bustina colorata c'è una **bustina grigia**, senza timer né numeri (le ore che mancano sono solo nel title). Alle 4 di notte, quando finisce la giornata, torna la bustina colorata.
 - **Prima di combattere il boss, con il premio di oggi già preso**: nel riquadro del premio c'è il tempo che manca alla fine della giornata (le 4 di notte), solo nell'unità più grande e arrotondato per difetto: "5H" da un'ora in su, "59M" sotto l'ora, e "1M" anche nell'ultimo minuto, mai i secondi (`leftUnit` in `util.js`). Si aggiorna ogni 30 secondi finché il riquadro è aperto (non serve che sia preciso); dopo le 4 torna la bustina.
 - **Senza mazzi**, nello stesso riquadro a sinistra c'è comunque il riquadro del mazzo, grigio, con "Nessun mazzo"; il pulsante a destra è "Crea mazzo" (corto, per stare su una riga anche a 320px).
 - Il **nome del nemico** in quel riquadro sta sempre su una riga: se non ci sta, il carattere si rimpicciolisce (fino a 15px).
@@ -106,16 +97,15 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
 ### Mazzi dei nemici
 
 - **Mazzi fissi, scelti da noi** (in `js/enemies.js`, non generati), uno per battaglia, di difficoltà crescente. La prima ha solo carte deboli, così si vince con le carte delle bustine di benvenuto.
-- **Punti (R6, 31/12/2026)**: i 9 nemici stanno nei **24 punti** del giocatore, i boss arrivano a **30** (`BOSS_POINTS`). I mazzi sono stati rifatti tutti con il simulatore (`node tools/sim-hand.mjs pick`, che prova tutti i mazzi della famiglia entro i punti): prima costavano da 9 a 34 punti.
-- **Battaglia finale: quattro mazzi** di difficoltà più o meno uguale. Con i punti **non possono più avere 3 Leggendarie e 5 tra Epiche e Rare** (costerebbero 32 o più): ne hanno **1 o 2**, e accanto carte deboli che le fanno entrare. Deve restare difficile da battere.
-- Ogni giorno la battaglia finale usa **uno dei quattro boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, poi il Conte di Montecicco (dal 31/12/2026), e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
+- **Punti**: i 9 nemici stanno nei **24 punti** del giocatore, i boss arrivano a **30** (`BOSS_POINTS`). I mazzi si cercano con il simulatore (`node tools/sim-hand.mjs pick`, che prova tutti i mazzi della famiglia entro i punti).
+- **Battaglia finale: quattro mazzi** di difficoltà più o meno uguale, con **1 o 2 Leggendarie** e accanto carte deboli che le fanno entrare. Deve restare difficile da battere.
+- Ogni giorno la battaglia finale usa **uno dei quattro boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, poi il Conte di Montecicco, e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
   - Il boss dipende **solo dal giorno** (che finisce alle 4 di notte): tutti quelli che giocano nello stesso giorno trovano lo stesso boss, e ricaricare l'app o perdere e rigiocare non lo cambia.
   - Calcolo: numero di giorni tra una data fissa di partenza e la data di oggi (giorno locale, come il resto dell'app), modulo il numero dei boss. Si contano i giorni di calendario, non le ore, così l'ora legale non sposta il conto.
   - Il premio del giorno dipende **dalla data, non dal boss** (`duel.daily`): aggiungere un boss cambia chi si incontra oggi, ma la bustina non si prende due volte e non si perde.
   - **A cavallo delle 4 di notte**: si combatte il boss mostrato nel foglio aperto o già in battaglia; quello nuovo arriva riaprendo il foglio (anche con Riprova). La bustina conta per il giorno in cui si vince.
 - Le Leggendarie sono 8 in tutto: i quattro mazzi finali ne condividono qualcuna, ed è normale (il computer non le "possiede").
 - Un test controlla che ogni mazzo abbia 8 carte diverse ed esistenti, che stia nei punti (24 i nemici, 30 i boss) e che ogni boss abbia almeno una Leggendaria.
-- I mazzi da 8 vengono da quelli da 10 delle regole di prima, scelti con il simulatore: come, in [variante-mano.md](variante-mano.md#il-computer).
 
 ### Il computer
 
@@ -128,7 +118,7 @@ La strategia cresce con la posizione della battaglia, non con il nemico (dettagl
 
 ### I 10 nemici
 
-In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (14, 31, 16, 30, 24, 33, 31, 37, 32; i boss 33–42): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
+In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (14, 31, 16, 30, 24, 33, 34, 45, 34; i boss 42–52): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
 
 Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa classe chimica o stessa origine): giocando si impara anche da dove vengono. I nomi sono nei testi (`locales/it.js`, `en.js`, `es.js`), i mazzi in `js/enemies.js`.
 
@@ -150,13 +140,7 @@ meglio del gioco, tutti entro i 24 punti), 10.000 partite per battaglia, errore 
 `tools/sim-catalysts.mjs` (`battles`, giocatori che sanno giocare) le prime sei battaglie sono quasi regalate
 (95–100%) e la discesa comincia dalla 7ª: 77%, 68%, 60%, boss 47–52%. Con i giocatori che ragionano (±4): 82%, 73%,
 74%, boss 38–66%. Le tabelle complete sono in
-[catalizzatori.md](catalizzatori.md#catalizzatori-degli-avversari-scelti-il-3112-con-r6).
-
-**Cosa è cambiato con i punti (R6)**: le Aldeidi hanno perso Ammoniaca e Diacetile (ora il mazzo è solo carbonili
-degli zuccheri bruciati); il Gruppo 1 tiene cinque cancerogeni certi e tre carte da poco (stirene, catecolo,
-chinolina); i Metalli sono sei, e negli altri due posti ci sono le nitrosammine del concime nitrico, che vengono
-dallo stesso terreno; La Nube ha lasciato il Monossido di carbonio a Don Ciminiera; i boss hanno al massimo due
-Leggendarie. Dalla Fabbrica in poi i mazzi sono stati rifatti passando da 20 a 24 punti.
+[catalizzatori.md](catalizzatori.md#catalizzatori-degli-avversari).
 
 **Il boss del giorno**: quattro boss diversi, ognuno con il suo nome e il suo mazzo. Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono quattro versioni dello stesso scontro finale.
 
@@ -168,21 +152,18 @@ Leggendarie. Dalla Fabbrica in poi i mazzi sono stati rifatti passando da 20 a 2
 | **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio, Acido cianidrico), le monete del tesoro (Nichel, Cobalto), la muffa della cella (Aflatossina B1 e la Cumarina del fieno ammuffito) | Count of Monte Cigristo / Conde de Montecolilla | Arsenico (L), Piombo, Mercurio, Nichel, Acido cianidrico (E), Aflatossina B1, Cobalto (R), Cumarina — 1/0/2/4/1, 28 | 16% |
 
 I boss sono i più duri di tutti su tutti e due i panel di mazzi del giocatore, ma non sempre i mazzi di **potenza**
-più alta (i Metalli superano due boss): la potenza è una somma. Prima di R6 i quattro mazzi costavano 33-34 punti e il
-giocatore ne vinceva il 7-13%. Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
+più alta (i Metalli superano due boss): la potenza è una somma. Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
 
-**Il disegno**: il Conte è una cicca con cilindro, maschera e mantello (`js/ui/foes.js`). È l'unico avversario ad averne uno: nella lista sta al posto del 10, e nel tabellone di fine partita accanto al nome. In battaglia non c'è (tolto il 31/12/2026). Gli altri tengono il numero.
+**Il disegno**: il Conte è una cicca con cilindro, maschera e mantello (`js/ui/foes.js`). È l'unico avversario ad averne uno: nella lista sta al posto del 10, e nel tabellone di fine partita accanto al nome. In battaglia non c'è. Gli altri tengono il numero.
 
 Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app sul tabacco).
 
 ### Difficoltà
 
-Vittorie del giocatore per battaglia: nella tabella dei dieci nemici qui sopra (rifatta il 31/12/2026 con i punti di
-R6; le prove precedenti sono in [variante-mano.md](variante-mano.md#il-computer)). In breve: le prime tre sono quasi
-regalate (servono a imparare e a ricevere le prime bustine), poi la percentuale scende fino ai boss, difficili anche
-con le carte migliori, come voluto. Con le sole Comuni e Non comuni la salita è ripida (0% dalla 5ª in poi): da tenere
-d'occhio provando. I catalizzatori degli avversari (N3), già scelti e simulati, sono in
-[catalizzatori.md](catalizzatori.md): accesi dal 31/12/2026 (`CATALYSTS_ON`).
+Le prime tre battaglie sono quasi regalate (servono a imparare e a ricevere le prime bustine), poi la percentuale scende
+fino ai boss, difficili anche con le carte migliori, come voluto. Con le sole Comuni e Non comuni la salita è ripida (0%
+dalla 5ª in poi): da tenere d'occhio provando. Quanto spostano i catalizzatori degli avversari è in
+[catalizzatori.md](catalizzatori.md#catalizzatori-degli-avversari).
 
 ### Il turno contro il computer
 
@@ -244,7 +225,7 @@ Dove il resto del documento dice altro, vale questa sezione.
 | Spiegazione | Un pop-up la prima volta (vedi "Primo ingresso e spiegazioni", punto 4). |
 | Fotocamera assente o permesso negato | **Solo un messaggio** che spiega come dare il permesso: servono tutti e due i QR, quindi senza fotocamera non si gioca. |
 | Lettura del QR | Con il lettore integrato del browser (`BarcodeDetector`) dove c'è, altrimenti con una libreria copiata nel repository (su iPhone serve sempre). |
-| Sblocco | Il pulsante "Sfida un amico" è **disattivato finché non si vince la prima battaglia** contro il computer; dentro il pulsante, sotto il titolo, una riga piccola dice perché ("Vinci la prima battaglia per sbloccarla"). Vale per tutti dal 24/12/2026. |
+| Sblocco | Il pulsante "Sfida un amico" è **disattivato finché non si vince la prima battaglia** contro il computer; dentro il pulsante, sotto il titolo, una riga piccola dice perché ("Vinci la prima battaglia per sbloccarla"). |
 | Premi, regole | Come sopra: nessun premio, mazzo di 8, mano di 3 e 20 turni. La partita in corso si salva nel telefono e sopravvive a una ricarica. |
 
 ## Architettura scelta: QR iniziale + lockstep deterministico
@@ -266,7 +247,7 @@ Nota: ogni telefono conosce anche il mazzo e la mano dell'avversario, quindi le 
 |---|---|
 | Versione protocollo | per rifiutare partite tra versioni incompatibili dell'app |
 | Mazzo | 8 ID di carte (1 byte ciascuno, 1-111) |
-| Statistiche delle 8 carte | 5 valori da 0 a 6 per carta (3 bit ciascuno, 15 byte in tutto) |
+| Statistiche delle 8 carte | 5 valori da 0 a 5 per carta (3 bit ciascuno, 15 byte in tutto) |
 | Nome del mazzo | il nome scelto dal giocatore (vuoto = nome predefinito: l'altro vede "Avversario") |
 | Nonce | numero casuale del giocatore (32 bit): decide i ruoli A e B e, con quello dell'altro, il seme del mescolamento |
 
@@ -356,13 +337,3 @@ Tutti e due i telefoni devono eseguire **la stessa logica sugli stessi dati**. Q
 | **WebRTC peer-to-peer** | Serve uno scambio iniziale dei dati di connessione (fattibile con due QR) ed è più complesso. Utile solo se un giorno servirà il tempo reale. |
 | **Artefatto di Claude con "room"** | Multiplayer in tempo reale senza server proprio, ma l'amico deve aprirlo da Claude con un account e i permessi giusti. |
 | **Server / Firebase** | Escluso dal vincolo "nessun server". |
-
-## Come è stata costruita
-
-1. Logica di gioco pura, con test sul determinismo: due simulazioni con gli stessi input devono dare lo stesso stato.
-2. Tab Sfida e mazzi: preparazione, salvataggio (fino a 4), con le carte della collezione; spiegazioni del primo ingresso; pulsante della sfida tra due giocatori disattivato ("Prossimamente").
-3. Battaglie contro il computer: mazzi dei nemici (anche i tre finali) e strategie dei 10 livelli (puri, testati), lista delle battaglie con bustine e timer, schermata di partita, tutorial, vittoria e premi.
-4. Logica pura della sfida tra due giocatori, con test: ruoli A e B, seme comune, codifica e lettura dei dati del QR (con la versione del protocollo), codice di controllo, annullamento, rivincita.
-5. Schermata della partita tra due telefoni, generazione e lettura del QR con la fotocamera, messaggi di errore, pop-up della prima volta, testi in it/en/es.
-6. La "Mano di 3" (23/12/2026), prima contro il computer e poi tra due telefoni, al posto delle regole di una carta alla volta: [variante-mano.md](variante-mano.md).
-7. Sfida tra due telefoni aperta a tutti (24/12/2026). **Da fare**: provarla su due telefoni veri, anche in lingue diverse ([variante-mano.md](variante-mano.md), "Da fare").

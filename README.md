@@ -15,7 +15,7 @@ davanti si riconosce, dietro si impara cos'è e cosa fa al corpo.
   polvere, con cui si creano le carte mancanti.
 
 Le regole del gioco e tutte le scelte fatte finora sono in [docs/decisioni.md](docs/decisioni.md).
-Il progetto iniziale è in [Tracker collezione di carte.md](docs/Tracker%20collezione%20di%20carte.md).
+Quello che resta da fare è in [docs/da-fare.md](docs/da-fare.md).
 
 ## Usarla sul telefono
 

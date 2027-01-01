@@ -71,8 +71,22 @@ export const prevKey = k => {
   return dateKey(d);
 };
 
-/** Money in the current language; the currency symbol and its place come from the 'fmt.money' text. */
-export const eur = (v, dec = 2) => t('fmt.money', { v: v.toLocaleString(lang, { minimumFractionDigits: dec, maximumFractionDigits: dec }) });
+/** The currencies of the settings (cfg.currency): id -> symbol, in the order of their card. Only the symbol changes, nothing
+ *  is converted; 'dollar' is every currency written with $, the pesos too. Their names: settings.cur.<id>. */
+export const CURRENCIES = { eur: '€', dollar: '$', gbp: '£', chf: 'CHF' };
+const REGIONS = { GB: 'gbp', CH: 'chf', LI: 'chf' };
+for (const r of 'US CA AU NZ MX AR CO CL UY DO CU EC SV PR'.split(' ')) REGIONS[r] = 'dollar';
+
+/** The currency to propose at the first run, from the phone's language ('en-GB'); the euro when its region says nothing. */
+export const guessCurrency = (l = globalThis.navigator?.language) => REGIONS[/-([A-Z]{2})\b/.exec(l || '')?.[1]] || 'eur';
+
+/** Money in the current language. The euro's place comes from the 'fmt.money' text; the other symbols go before. */
+export function fmtMoney(v, currency, dec = 2) {
+  const n = v.toLocaleString(lang, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const s = Object.hasOwn(CURRENCIES, currency) ? CURRENCIES[currency] : CURRENCIES.eur;
+  if (s === CURRENCIES.eur) return t('fmt.money', { v: n });
+  return s + (s.length > 1 ? '\u00a0' : '') + n;
+}
 export const fmt1 = v => v.toLocaleString(lang, { maximumFractionDigits: 1 });
 
 /** Hours -> '3 h 05 min', '45 min', '2 h' (words from the texts 'fmt.*'). */

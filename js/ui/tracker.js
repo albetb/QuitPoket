@@ -1,6 +1,6 @@
 // Tracker view: smoke button, savings, last 7 days, calendar and the day sheet.
 import { state } from '../store.js';
-import { $, pad, dateKey, dayOf, dayStart, typedMoment, parse, prevKey, nextKey, eur, fmt1, nowHM, buzz } from '../util.js';
+import { $, pad, dateKey, dayOf, dayStart, typedMoment, parse, prevKey, nextKey, fmtMoney, fmt1, nowHM, buzz } from '../util.js';
 import { countOn, dayVal, color, rings, savings, weekAvg, perCig, startKey, isSim, simCigs } from '../stats.js';
 import { addSmoke, delSmoke, setSim } from '../actions.js';
 import { RARITIES } from '../cards.js';
@@ -71,7 +71,7 @@ function openBonus() {
 }
 
 // From 100 € on no cents (€123, not €123,45), from two digits on no decimals (12, not 12,4): the numbers must fit.
-const moneyText = v => eur(v, Math.round(v * 100) / 100 >= 100 ? 0 : 2);
+const moneyText = v => fmtMoney(v, state.cfg.currency, Math.round(v * 100) / 100 >= 100 ? 0 : 2);
 const avgText = v => fmt1(Math.round(v * 10) / 10 >= 10 ? Math.round(v) : v);
 
 /** The savings simulation: what it is, and how many a day it counts. */
@@ -150,7 +150,7 @@ function fillDay(el, k) {
   // In order of time: the hours after midnight, which end the day, are at the bottom.
   const from = dayStart(k), to = dayStart(nextKey(k)), list = state.smokes.filter(s => s.t >= from && s.t < to);
   title.textContent = k === today ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
-  meta.textContent = t('day.count', { n: list.length, money: eur(list.length * perCig(k)) });
+  meta.textContent = t('day.count', { n: list.length, money: fmtMoney(list.length * perCig(k), state.cfg.currency) });
   note.hidden = !(dayVal(k).kind === 'off' && k < startKey());
   if (!note.hidden) note.textContent = t('day.noteBefore');
   const html = list.map(s => { const d = new Date(s.t); return `<li>${pad(d.getHours())}:${pad(d.getMinutes())}<button data-del="${s.id}" aria-label="${t('common.delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>`; }).join('');

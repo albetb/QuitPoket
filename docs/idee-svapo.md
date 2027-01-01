@@ -11,7 +11,7 @@ svapate di fila oppure due o tre tiri isolati, e in nessuno dei due casi è chia
 - Contare ogni boccata è preciso ma troppo faticoso.
 - Contare le "volte" mette sullo stesso piano un'ora di svapo continuo e due tiri.
 
-Serve un'unità che sostituisca la sigaretta nel timer dei pacchetti, nella media e nella scelta della domenica.
+Serve un'unità che sostituisca la sigaretta nel timer delle bustine, nella media e nella scelta della domenica.
 
 ## Le unità possibili
 
@@ -59,11 +59,11 @@ Quello che conta è quante volte nella giornata si torna allo svapo, e questo mi
 
 ## Come entra nel motore attuale
 
-Si adatta quasi senza toccare il motore dei pacchetti:
+Si adatta quasi senza toccare il motore delle bustine:
 
 - i tocchi si salvano come oggi le sigarette (`smokes: [{id, t}]`, tutti i tocchi, anche quelli gratis);
 - `recount()` in `js/stats.js` conta per ogni giorno le finestre invece dei tocchi;
-- la curva delle penalità, il tetto di 12 h a sigaretta, il tetto di 12 h per pacchetto, i 4 pacchetti e il rimborso restano
+- la curva delle penalità, il tetto di 12 h a sigaretta, il tetto di 12 h per bustina, le 4 bustine e il rimborso restano
   uguali, misurati in finestre;
 - la media diventa "finestre al giorno"; la scelta della domenica resta identica;
 - la durata della finestra va in `js/appsettings.js`, da tarare (20, 30 o 45 minuti).

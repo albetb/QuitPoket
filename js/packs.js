@@ -1,6 +1,6 @@
 // Pack timer engine. Pure: it works on a `game` object and a context, so it can be tested in Node.
 //
-// Rules (see "Tracker collezione di carte.md"):
+// Rules (docs/decisioni.md, "Timer e bustine"):
 //  - without smoking a pack arrives every BASE_H hours (4 a day);
 //  - each cigarette pushes the timer back by cigPenalty(i): each one of the day costs a little more
 //    than the one before, but never more than MAX_CIG_H (12 h); a day at the average costs

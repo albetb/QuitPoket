@@ -488,7 +488,12 @@ export default {
   // ---- Impostazioni ----
   'settings.title': 'Impostazioni',
   'settings.setupTitle': 'Quanto fumi?',
-  'settings.price': 'Prezzo di un pacchetto (€)',
+  'settings.price': 'Prezzo di un pacchetto',
+  'settings.currency': 'Valuta',
+  'settings.cur.eur': 'Euro',
+  'settings.cur.dollar': 'Dollaro o peso',
+  'settings.cur.gbp': 'Sterlina',
+  'settings.cur.chf': 'Franco svizzero',
   'settings.pricePh': 'es. 5,50',
   'settings.perPack': 'Sigarette per pacchetto',
   'settings.base': 'Media giornaliera',

@@ -488,7 +488,12 @@ export default {
   // ---- Settings ----
   'settings.title': 'Settings',
   'settings.setupTitle': 'How much do you smoke?',
-  'settings.price': 'Price of a pack (€)',
+  'settings.price': 'Price of a pack',
+  'settings.currency': 'Currency',
+  'settings.cur.eur': 'Euro',
+  'settings.cur.dollar': 'Dollar or peso',
+  'settings.cur.gbp': 'Pound',
+  'settings.cur.chf': 'Swiss franc',
   'settings.pricePh': 'e.g. 5.50',
   'settings.perPack': 'Cigarettes per pack',
   'settings.base': 'Daily average',

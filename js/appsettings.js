@@ -122,5 +122,6 @@ export const SIM_MAX = 99;          // highest number accepted for the simulatio
 // ---- Settings (store.js, ui/settings.js) ----
 export const MAX_BASE = 99;         // highest daily average: in the settings and with the Sunday "up"
 export const MAX_PER_PACK = 999;    // most cigarettes in a pack
-// Defaults of the settings (price of a pack, cigarettes in a pack, daily average, "count from" date).
-export const DEFAULT_CFG = { price: 6, perPack: 20, base: 15, start: '' };
+// Defaults of the settings (price of a pack, cigarettes in a pack, daily average, "count from" date, currency:
+// one of CURRENCIES in util.js; the first run proposes the phone's).
+export const DEFAULT_CFG = { price: 6, perPack: 20, base: 15, start: '', currency: 'eur' };

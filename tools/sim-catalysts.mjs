@@ -284,7 +284,7 @@ const up = (v, n = 1) => v > 0 ? v + n : 0;
 const second = c => { const o = c.s.filter(v => v > 0).sort((x, y) => x - y); return o.length > 1 ? c.s.indexOf(o[1]) : -1; };
 const FX = {};
 const fx = (id, label, hooks) => { FX[id] = { id, label, ...hooks }; };
-// The table of N3 (docs/da-fare.md), with decks of 20 points. "0 too": the bonus lifts a 0 too, as it did there.
+// The first ideas, tried and dropped or changed (docs/catalizzatori.md, "Effetti scartati"). "0 too": the bonus lifts a 0 too, as it did there.
 fx('second2', '+2 alla seconda stat più bassa', { val: (v, c, k) => k === second(c) ? v + 2 : v });
 fx('addict2', '+2 Dipendenza a chi non ce l\'ha (0 too)', { val: (v, c, k) => k === ADDICT && !c.s[k] ? 2 : v });
 fx('addict1', '+1 Dipendenza (0 too)', { val: (v, c, k) => k === ADDICT ? v + 1 : v });

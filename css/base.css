@@ -197,6 +197,11 @@ dialog:focus,dialog h3:focus{outline:none}
 .sheet .frow .f{flex:0 0 max(42%,146px);margin:0}
 .sheet .frow .f input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 10px;text-align:center}
 .sheet .frow+small{margin-top:6px}
+/* The price: its currency's round button at the side, within the width of the other fields (the input gives it the room).
+   It opens the card of the symbols (#curPop, ui/settings.js; .acc-pop below). */
+.sheet .frow .cur-f{position:relative;flex-wrap:nowrap;gap:6px}
+.cur-btn{flex:none;width:44px;min-height:44px;padding:0;font-size:18px}
+.cur-btn.long,.acc-pop.cur-pop .long{font-size:14px}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .group .row{margin-top:12px}
 #bkMsg{display:block;margin-top:8px}
@@ -216,6 +221,12 @@ dialog:focus,dialog h3:focus{outline:none}
 /* the colour in use: a ring of its own colour around it, and the tick */
 .acc-pop button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
 .acc-pop button[aria-pressed=true] svg{opacity:1}
+/* The currencies: a row of four symbols, the one in use in the accent */
+.acc-pop.cur-pop{grid-template-columns:repeat(4,46px);gap:8px;padding:10px;transform-origin:calc(100% - 22px) 0}
+.acc-pop.cur-pop.up{transform-origin:calc(100% - 22px) 100%}
+.cur-pop button{padding:0;font-weight:800;font-size:18px}
+.cur-pop button[aria-pressed=false]{color:var(--ink);background:var(--inset);box-shadow:none}
+.cur-pop button[aria-pressed=true]{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
 
 /* A view that must fit the screen (packs tab): the page itself never scrolls. */
 /* The tabs' pages: a page coming in from the right (main.js) must not widen the document for a moment (on the

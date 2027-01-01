@@ -488,7 +488,12 @@ export default {
   // ---- Ajustes ----
   'settings.title': 'Ajustes',
   'settings.setupTitle': '¿Cuánto fumas?',
-  'settings.price': 'Precio de una cajetilla (€)',
+  'settings.price': 'Precio de una cajetilla',
+  'settings.currency': 'Moneda',
+  'settings.cur.eur': 'Euro',
+  'settings.cur.dollar': 'Dólar o peso',
+  'settings.cur.gbp': 'Libra',
+  'settings.cur.chf': 'Franco suizo',
   'settings.pricePh': 'p. ej. 5,50',
   'settings.perPack': 'Cigarrillos por cajetilla',
   'settings.base': 'Media diaria',

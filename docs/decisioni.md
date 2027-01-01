@@ -1,34 +1,38 @@
 # Decisioni di QuitPoket
 
-Le scelte prese finora, con il motivo quando non è ovvio. Il progetto originale del gioco è in
-[Tracker collezione di carte.md](Tracker%20collezione%20di%20carte.md); dove questo file è diverso, vale questo file.
+Le scelte in vigore, con il motivo quando non è ovvio. Quando una scelta cambia si riscrive la sua riga: la storia sta in git.
 Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono nel [README](../README.md).
 
 ## Prodotto
 
 - **Nome**: QuitPoket (manifest, titolo, nome sulla Home).
-- **"Bustine", non "pacchetti"** (30/12/2026): nei testi visibili i pacchetti di carte sono **bustine** in italiano,
+- **"Bustine", non "pacchetti"**: nei testi visibili i pacchetti di carte sono **bustine** in italiano,
   **booster** in inglese e **sobres** in spagnolo, per non far pensare al pacchetto di sigarette. "Pacchetto" (in
   inglese "pack") resta solo quando si parla di sigarette: prezzo, sigarette per pacchetto, benvenuto. Nel codice
   i nomi restano "pack" (variabili, chiavi dei testi, classi CSS, file, l'indirizzo `#pacchetti`).
-- **Distribuzione**: PWA statica su GitHub Pages, si aggiorna da sola a ogni push su `main`. Niente artefatto Claude.
+- **Distribuzione**: PWA statica su GitHub Pages, si aggiorna da sola a ogni push su `main`.
   Il service worker chiede prima la rete e usa la copia salvata solo offline: così la nuova versione arriva alla
   prima apertura. Partire dalla copia salvata sarebbe più veloce, ma ogni aggiornamento richiederebbe due aperture.
-  Il carattere (Nunito) è nell'app, in `fonts/` (dal 1/1/2027; prima da Google Fonts): nessun telefono contatta altri siti e c'è anche offline.
+  Il carattere (Nunito) è nell'app, in `fonts/`: nessun telefono contatta altri siti e c'è anche offline.
   Un'APK forse in futuro (la struttura senza build si può impacchettare con Capacitor).
 - **Dati**: solo nel `localStorage` del telefono, nessun backend. Protezione: export/import JSON nelle impostazioni
   (con dentro anche tema, colore e lingua; importando un backup in un'altra lingua l'app si ricarica in quella), e dopo il
   primo salvataggio l'app chiede al browser di non cancellare i dati quando manca spazio (`navigator.storage.persist`).
-  Le sigarette registrate nella vecchia versione artefatto non sono state migrate.
 - **Tono**: l'app non deve far sentire in colpa. Il debito del timer non si mostra mai (né testo né rosso).
   Il "+x min" rosso quando si registra una sigaretta resta: è una penalità e va vista.
 - **Lingua**: italiano, inglese e spagnolo; i testi stanno in `locales/`, non nel codice (vedi README, "Testi e
   traduzioni"). Si usa la lingua del telefono se c'è, altrimenti l'inglese; si cambia con tre pulsanti sotto il tema
   nelle impostazioni (stessa card). L'italiano è la lingua di riferimento: si scrive prima lì, e un testo non
   tradotto si vede in italiano.
+- **Valuta**: accanto al prezzo, nelle impostazioni, un pulsante tondo bianco col simbolo in uso apre un riquadro con
+  **€, $, £ e CHF** (`CURRENCIES` in `util.js`); casella e pulsante insieme sono larghi come le altre caselle. Si sceglie un
+  simbolo, non una valuta: $ vale per tutti i dollari e i pesos. Cambia **solo il simbolo**, anche per i giorni passati:
+  nessun importo viene convertito. Vale dopo "Salva" e va nel backup (`cfg.currency`). Al primo avvio si propone quella
+  della regione del telefono, altrimenti l'euro; chi usava già l'app resta all'euro. Il posto dell'euro dipende dalla
+  lingua (`fmt.money`), gli altri simboli vanno sempre davanti. Altre valute solo insieme alla loro lingua.
 - **Tema**: chiaro o scuro, due pulsanti nelle impostazioni; niente "come il telefono". Al primo avvio si prende il
-  tema del telefono e si salva: da lì in poi vale sempre quello salvato, anche se il telefono cambia (chi aveva scelto
-  "Telefono" in una versione precedente, o importa un backup che lo dice, passa al tema del telefono di quel momento).
+  tema del telefono e si salva: da lì in poi vale sempre quello salvato, anche se il telefono cambia (un vecchio backup
+  che dice "Telefono" prende il tema del telefono di quel momento).
 - **Colore dell'app** (l'accento): accanto a chiaro/scuro (sotto la scritta "Stile") un pulsante **"Tema"**, tutto del
   colore scelto. Toccato apre un piccolo riquadro con 9 colori (3 per riga), sotto il pulsante o sopra se sotto non c'è
   spazio. Toccando un colore lo si usa subito e il riquadro resta aperto, per provarne diversi di fila; si chiude
@@ -36,58 +40,55 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Foglia, Bosco, Verde acqua, Turchese (predefinito), Laguna, Cielo, Oceano, Glicine, Orchidea, in quest'ordine, per
   tonalità (dal verde all'azzurro al viola): acqua, cielo, piante e
   fiori, che richiamano vita e benessere. **Niente rosso, arancione o rosa caldo**: l'accento
-  sta sui pulsanti con cui si accetta e non deve confondersi col rosso di "cancella" (per questo via Pesca, Corallo e
-  Rosa). **Niente colori simili a una rarità** (via Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
-  della Non comune), e niente menta piena (il verde delle bustine). Chi aveva un colore tolto torna al Turchese. Si salva
+  sta sui pulsanti con cui si accetta e non deve confondersi col rosso di "cancella" (scartati Pesca, Corallo e
+  Rosa). **Niente colori simili a una rarità** (scartati Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
+  della Non comune), e niente menta piena (il verde delle bustine). Un colore che non c'è più torna al Turchese. Si salva
   sul telefono e va nel backup.
 
 ## La giornata
 
-- **La giornata finisce alle 4 di notte** (31/12/2026, `DAY_START_HOUR`): quello che succede tra mezzanotte e le 3:59 conta
+- **La giornata finisce alle 4 di notte** (`DAY_START_HOUR`): quello che succede tra mezzanotte e le 3:59 conta
   per il giorno prima. Vale per tutto: contatore, calendario e grafici, addebiti del timer, media e risparmi, segno
-  "nuova" delle carte (prima alle 6), boss del giorno, domenica, feste, eventi, "Conta a partire dal". Il nome del file di
+  "nuova" delle carte, boss del giorno, domenica, feste, eventi, "Conta a partire dal". Il nome del file di
   backup invece ha la data del calendario.
 - **Aggiungendo un orario a un giorno**, le ore prima delle 4 sono la notte **dopo** quel giorno: le 02:00 del 10 si salvano
   l'11 alle 02:00. Nell'elenco degli orari stanno in fondo. Di giorno, le 02:00 scritte in **oggi** sono
-  quelle di stanotte: la sigaretta va da sola a ieri e il foglio scorre su ieri, senza messaggi (deciso il 31/12/2026).
+  quelle di stanotte: la sigaretta va da sola a ieri e il foglio scorre su ieri, senza messaggi.
   Non si aggiunge niente nel futuro.
 - Con l'ora legale una giornata dura 23 o 25 ore: si passa da un giorno all'altro con le date, mai contando 24 ore.
-- **I salvataggi di prima** passano alla regola nuova una volta sola, alla prima apertura o importando un vecchio backup
-  (`moveDays`, segno `game.dayHour`): le sigarette tra mezzanotte e le 4 vanno al giorno prima portandosi dietro quello che avevano aggiunto al
-  timer. Timer, bustine e premi non cambiano. La data "Conta a partire dal" resta quella scelta, tranne se sarebbe nel
-  futuro (scelta stanotte): diventa oggi. La bustina del boss presa dopo mezzanotte, prima del passaggio, vale per il giorno che sta per iniziare.
+- **I salvataggi con la giornata che finiva a mezzanotte** passano a questa regola una volta sola, alla prima apertura o
+  importando un vecchio backup (`moveDays`, segno `game.dayHour`): le sigarette tra mezzanotte e le 4 vanno al giorno prima
+  portandosi dietro quello che avevano aggiunto al timer. Timer, bustine e premi non cambiano.
 
 ## Timer e bustine
 
 - Senza fumare una bustina ogni 6 ore (4 al giorno); alla media esatta 2 al giorno.
 - Ogni sigaretta allunga il timer, e **ogni sigaretta del giorno costa un po' più della precedente**: la i-esima
-  costa 12 h / media × (½ + (i − ½) / media), ma **mai più di 12 h** (dal 23/12/2026; dal 21/12/2026 il tetto era 3 h). Con media 10 la 1ª costa
+  costa 12 h / media × (½ + (i − ½) / media), ma **mai più di 12 h** (`MAX_CIG_H`). Con media 10 la 1ª costa
   40 min, la 10ª 1 h 44, la 15ª 2 h 20; metà media costa 4 h 30 invece di 6. Una giornata alla media costa 12 h
   con qualunque media: il tetto tocca solo sigarette ben oltre la media (con media 1 ogni sigaretta costa 12 h, con
-  media 6 dalla 34ª). Le sigarette già registrate col tetto di 3 h restano addebitate com'erano.
+  media 6 dalla 34ª).
   Così fumare meno rende di più e fumare di più pesa di più. Il costo dipende solo da quante sigarette ha il giorno,
   quindi vale anche per quelle aggiunte dal calendario: registrarle dopo, o tutte insieme, non fa risparmiare niente.
-  La curva vale dal 20/12/2026: i giorni già addebitati non sono stati ricalcolati.
 - **Tetto di 12 h per bustina**: il timer di una bustina (6 h + la sua penalità) non supera mai 12 h; il tempo
   già passato conta sempre (6 h, passa 1 h, +30 min → timer di 6 h 30, ne mancano 5 h 30). La penalità che non ci
   sta passa alle bustine successive, ognuna sempre entro le 12 h; oltre **4 bustine** di penalità (24 h) il resto
   non conta. Così registrare 10 sigarette insieme non dà mai un timer lunghissimo. Conseguenza voluta: arrivano
   sempre almeno **2 bustine al giorno**; sopra la media un giorno pesante pesa sulle bustine successive, ma
   fumare di più tutti i giorni non scende sotto 2 (il gioco premia lo scendere sotto la media).
-- La penalità in attesa per le bustine successive non si mostra mai.
+- La penalità in attesa per le bustine successive non si mostra mai. Per riempirla in un giorno serve circa il 55% in più della
+  propria media; per smaltirla, circa 3 giorni a metà della media.
 - I giorni **prima di "Conta a partire dal"** non contano per le bustine: le sigarette aggiunte lì dal calendario
   non danno penalità, e spostare la data in avanti non restituisce penalità già date.
 - Massimo **4 bustine in attesa**: il timer si ferma, ma le sigarette fumate intanto contano comunque
-  (così non conviene tenere bustine chiuse per fumare "gratis"). Le **bustine extra** (benvenuto e domenica)
-  si contano a parte, senza limite, e non fermano il timer; si aprono prima quelli del timer.
+  (così non conviene tenere bustine chiuse per fumare "gratis"). Le **bustine extra** (benvenuto, domenica, feste, eventi e
+  battaglie) si contano a parte, fino a 999, e non fermano il timer; si aprono prima quelle del timer.
 - Le penalità si applicano **quando la sigaretta viene registrata**, mai riscrivendo il passato:
   le bustine già ottenute non si perdono mai.
-- Un giorno senza registrazioni **vale zero sigarette** (dal 21/12/2026; prima valeva la media e costava 12 h:
-  quelle penalità già date restano). Non c'è più il pulsante "giornata senza fumo".
+- Un giorno senza registrazioni **vale zero sigarette**.
   Un rimborso (una sigaretta cancellata) annulla prima le ultime sigarette del giorno e ognuna restituisce
   **esattamente quello che aveva aggiunto** quando è stata registrata, anche se nel frattempo è cambiata la media
-  o la regola (per questo `game.charged` tiene il costo di ogni sigaretta; i giorni addebitati prima del 21/12/2026
-  sono stati divisi tra le loro sigarette con la curva di allora). Una sigaretta scartata dal tetto, se annullata,
+  o la regola (per questo `game.charged` tiene il costo di ogni sigaretta). Una sigaretta scartata dal tetto, se annullata,
   non restituisce niente (altrimenti superare il tetto e
   poi annullare cancellerebbe penalità vere). Torna prima la penalità ancora in attesa, poi come avanzamento del
   timer, così correggere tardi non costa niente.
@@ -95,8 +96,8 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 
 ## Media e premio della domenica
 
-Prima chi abbassava la media nelle impostazioni prendeva penalità più alte per le stesse sigarette (dichiarare un
-progresso non conveniva), e si poteva alzare la media per ammorbidire le penalità. Ora:
+Se la media si potesse cambiare nelle impostazioni, abbassarla non converrebbe (penalità più alte per le stesse sigarette)
+e alzarla ammorbidirebbe le penalità. Per questo:
 
 - La media si sceglie **una volta sola**, al primo avvio (da 0 a 99, `MAX_BASE`), nella stessa card di prezzo, sigarette per
   pacchetto (al massimo 999, `MAX_PER_PACK`) e "Conta a partire dal". Dopo il primo avvio non compare più nelle impostazioni: si vede nel Tracker,
@@ -107,7 +108,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
     media e quello della media reale della settimana arrotondata per difetto (0,9 vale 0): chi dichiara 0 e ne
     fuma 3 al giorno prende il premio di 3. Vale anche per la domenica passata senza scelta.
-  - **Abbassa di 1**: premio grande, cioè 3 × il premio piccolo della media **attuale**, non di quella nuova (dal 31/12/2026). Es. da 10 a 9: 12; da 1 a 0: 15. Offerta solo se la media della settimana è **strettamente minore di
+  - **Abbassa di 1**: premio grande, cioè 3 × il premio piccolo della media **attuale**, non di quella nuova. Es. da 10 a 9: 12; da 1 a 0: 15. Offerta solo se la media della settimana è **strettamente minore di
     media + 1** e la media non è già 0.
   - **Abbassa di 2**: 3 × il premio piccolo della media attuale più 2 × quello della media attuale meno 1. Le bustine
     della settimana contano una volta sola: è una domenica sola, non due. Es. da 10 a 8: 12 + 8 = 20; da 3 a 1:
@@ -121,10 +122,10 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
   domenica: dalle 9 della domenica prima), o dalla data "Conta a partire dal", se è dopo. Le sigarette di oggi contano
   solo se registrate prima che il popup appaia; mentre è aperto i numeri non cambiano. Se il popup non è mai apparso, i 7 giorni finiscono alle 4 di notte
   tra domenica e lunedì. I giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
-- Premio piccolo per media: 0 → 6, 1–3 → 5, 4–10 → 4, 11–20 → 3, 21 e oltre → 2 (dal 31/12/2026; ogni colore della tabella ha un solo premio). Più la media è bassa, più bustine.
+- Premio piccolo per media: 0 → 6, 1–3 → 5, 4–10 → 4, 11–20 → 3, 21 e oltre → 2 (ogni colore della tabella ha un solo premio). Più la media è bassa, più bustine.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
   piccolo della media attuale (altrimenti su e giù darebbe il premio grande ogni due settimane).
-- **Ogni scelta chiede conferma** ("Sei sicuro?" con una frase sulle conseguenze), anche "Resta" (dal 30/12/2026).
+- **Ogni scelta chiede conferma** ("Sei sicuro?" con una frase sulle conseguenze), anche "Resta".
   Alzando la media la conferma ha l'etichetta "Sconsigliato" (anche da 1 in su). Nelle scelte la media è testo normale (scartata la pill colorata del Tracker: lì non stava bene). Il pulsante per
   abbassare è tinto di verde con una freccia giù, quello per alzare tinto di rosso con una freccia su.
 - Passare da 1 a 0 e da 0 a 1 ha parole proprie. Da 1 a 0 il pulsante è "Smetti di fumare" e la conferma
@@ -138,14 +139,13 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - Se la domenica passa senza scelta e senza il popup aperto, il lunedì arriva da solo il premio piccolo. Più domeniche **di fila** senza
   scelta danno **un solo premio, il più grande** fra i loro (cambia con la settimana fumata), anche se l'app è stata
   aperta in mezzo: per ognuna si aggiunge solo quanto supera quello già dato (`game.skip`). Una scelta chiude la serie.
-- **Avviso della scelta automatica** (dal 30/12/2026): quando le bustine arrivano senza scegliere (domenica passata, o
+- **Avviso della scelta automatica**: quando le bustine arrivano senza scegliere (domenica passata, o
   popup lasciato aperto fino alla fine della domenica), alla prima occasione un popup dice che la media resta quella e quante
   bustine sono arrivate davvero (il totale, se le domeniche sono più di una; con il tetto `MAX_EXTRA`). Si conta in
   `game.autoPacks` e sparisce quando si preme il pulsante, che porta alla tab Bustine: ricaricando o importando un
-  backup non torna. Se non è arrivato niente non appare. Ordine: festa, avviso, scelta della domenica, eventi. I
-  salvataggi di prima non hanno il campo: nessun avviso per domeniche già passate e pagate.
+  backup non torna. Se non è arrivato niente non appare. Ordine: festa, avviso, scelta della domenica, eventi.
 - **I popup con un pulsante obbligatorio** (azzeramento, feste, avviso, domenica, eventi, primo avvio) si chiudono solo con quello: Esc,
-  "indietro" del telefono e un tocco fuori non fanno niente (`data-locked`, gestito in `sheet.js`). Le spiegazioni si chiudono come prima.
+  "indietro" del telefono e un tocco fuori non fanno niente (`data-locked`, gestito in `sheet.js`). Le spiegazioni invece si chiudono anche così.
 - I premi vanno nelle **bustine extra**, al massimo 999 in attesa (`MAX_EXTRA`, vale per domenica, feste e
   battaglie: oltre si perdono). La polvere di ogni collezione arriva al massimo a 99999 (`MAX_DUST`). Nessun avviso: al massimo il
   numero rosso (riquadro degli extra nella tab Bustine) o quello della polvere (Collezione). Scegliendo un premio (Resta o Abbassa) il popup si chiude, l'app porta alla
@@ -159,8 +159,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - **Colore di un giorno** (calendario, barre degli ultimi 7 giorni, cerchio): da verde (0 sigarette) a rosso (la media).
   **Sopra la media** è sempre lo stesso rosso scuro, quello delle statistiche a 5 (`--lv5`), di quanto la si superi.
 - **I giorni passati non si ricolorano** quando la media cambia: ognuno ha il colore della media di quel giorno, anche se
-  corretto dopo (`cfg.bases`, come `cfg.prices`; la domenica della scelta usa già la media nuova). Per i dati di prima
-  vale la media in vigore al primo cambio.
+  corretto dopo (`cfg.bases`, come `cfg.prices`; la domenica della scelta usa già la media nuova).
 - **Sopra la media il cerchio** attorno al pulsante ha un secondo giro rosso scuro, sopra il primo (che resta rosso),
   dalla media al doppio; oltre resta pieno. Con media 0 è pieno dalla prima sigaretta. Ha un bordo sottile del colore
   del fondo, perché i due rossi si distinguano.
@@ -175,8 +174,7 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - Il riquadro "Media" del Tracker è la media degli **ultimi 7 giorni** (gli stessi del grafico), non del mese.
 - Se cambiano il prezzo o le sigarette per pacchetto, il nuovo prezzo vale **da quel giorno in poi**: i giorni
   prima restano al prezzo di allora (`cfg.prices`), sia nei risparmi sia nel dettaglio del giorno. Più cambi nello
-  stesso giorno contano come uno. I dati salvati prima di questa regola non hanno storico: lì vale il prezzo attuale.
-- Le partite già in corso il 21/12/2026 tengono la media che avevano; il primo premio è la domenica dopo.
+  stesso giorno contano come uno. Un salvataggio senza storico usa il prezzo attuale.
 
 ## Feste
 
@@ -202,13 +200,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 - Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, alla fine della giornata, alle 4 di notte). È un'ora vera
   dell'orologio; se è prima delle 4 è quella della notte che chiude il giorno.
   Il popup già aperto resta e il regalo si può prendere; dopo quell'ora non ne compaiono di nuovi.
-- Evento in corso: **"La sfida è aperta!"** (`friend-duel`), dal 24/12/2026 al 31/12/2026 compreso (fino alle
+- Nella lista: **"La sfida è aperta!"** (`friend-duel`), dal 24/12/2026 al 31/12/2026 compreso (fino alle
   4 di notte), 1 bustina, per tutti: annuncia la sfida e invita a leggere il testo sullo schermo mentre si gioca.
 - Un evento passato si toglie dalla lista, insieme ai suoi testi, e il suo `id` va in `PAST_EVENTS` (`appsettings.js`):
   non si riusa mai, e un test lo controlla.
-- Eventi passati (tolti dall'app):
-  - **"Grazie per i tuoi test!"** (`test-thanks`): solo il 22/12/2026, 3 bustine e 25 polvere.
-  - **"Stiamo aggiornando l'app"** (`update-sorry`): 23/12/2026 fino alle 17:00, 1 bustina, con le scuse per i disagi.
+- Eventi passati (tolti dall'app): `test-thanks` (22/12/2026), `update-sorry` (23/12/2026).
 
 ## Benvenuto e primo avvio
 
@@ -220,11 +216,11 @@ progresso non conveniva), e si poteva alzare la media per ammorbidire le penalit
 4. Se all'apertura della **quinta bustina** l'utente non ha ancora nessuna Epica (neanche neon) e la bustina non contiene
    un'Epica o di meglio, la sua **quinta carta è un'Epica** normale. È nascosto all'utente.
 5. La serie senza Leggendarie **parte da 90** (`WELCOME_DRY`), quindi la prima Leggendaria arriva al massimo alla **decima
-   bustina**. Non lo si dice: resta una sorpresa. (Fino al 31/12/2026: Leggendaria sicura alla quinta, Epica alla quarta.)
+   bustina**. Non lo si dice: resta una sorpresa.
 
-## Azzeramento della collezione (31/12/2026)
+## Azzeramento della collezione
 
-Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzatori sono cambiati insieme (`js/reset.js`, `js/ui/reset.js`).
+Una volta sola, per chi aveva iniziato con le statistiche, le rarità e i mazzi di prima (`js/reset.js`, `js/ui/reset.js`).
 
 - **Un popup lo spiega e aspetta il suo pulsante**: finché non lo si preme non cambia niente. Viene prima di ogni altro popup.
 - **"Scarica prima un backup"**, un interruttore già acceso: premendo "Ricomincia" il file si scarica **prima** di azzerare. Se il
@@ -232,7 +228,7 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 - **Ripartono da zero** carte (anche neon e segreta), polvere, catalizzatori, conti delle bustine aperte, mazzi e battaglie.
   **Restano** sigarette, impostazioni, media, timer con le sue bustine in attesa, premi della domenica, feste ed eventi già presi.
 - **Tornano tutte le bustine già aperte, meno una per ogni battaglia diversa vinta** (rivincendola si riprende), come bustine extra, al massimo 999.
-- Da lì valgono le garanzie dei nuovi giocatori. Le spiegazioni già lette non tornano, tranne quella del mazzo, che ora parla dei punti.
+- Da lì valgono le garanzie dei nuovi giocatori. Le spiegazioni già lette non tornano, tranne quella del mazzo.
 - `game.reset` dice l'azzeramento già fatto; `GAME_VERSION` non cambia. **Un backup di prima, importato dopo, riparte allo stesso modo.**
   Chi non ha ancora aperto bustine non vede il popup. La partita tra due telefoni lasciata a metà si perde.
 
@@ -243,8 +239,7 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
   - carte 1–3: sempre Comune;
   - carta 4: Rara 10% · Epica 2,5% · Epica neon 1% · Leggendaria 0,4% · Leggendaria neon 0,25% · segreta 0,05% · resto Non comune (85,8%);
   - carta 5: Rara 40% · Epica 10% · Epica neon 4% · Leggendaria 1,6% · Leggendaria neon 1% · segreta 0,2% · resto Non comune (43,2%).
-  La 4ª ha un quarto delle probabilità della 5ª (dal 31/12/2026; prima il resto della 5ª era Rara). L'Epica neon è scesa da 5% a 4% (e da 1,25% a 1%)
-  lo stesso giorno: la differenza è andata alla Non comune. Poi la Leggendaria è salita da 1,5% a 1,6% e la segreta da 0,16% a 0,2% (un quarto alla 4ª). Un'Epica o di meglio esce nel 20%
+  La 4ª ha un quarto delle probabilità della 5ª, per ogni rarità dalla Rara in su. Un'Epica o di meglio esce nel 20%
   delle bustine, una Leggendaria di qualsiasi tipo circa ogni 29, senza contare le garanzie.
   Le carte si rivelano dalla meno rara alla più rara.
 - **Garanzie: prima si tira normalmente.** Se nella bustina è già uscita una carta della rarità garantita o migliore, in
@@ -252,24 +247,24 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 - **Leggendaria garantita dopo 100 bustine**: la 100ª bustina di fila senza Leggendaria ne ha una come 5ª carta.
   Il conteggio riparte da ogni Leggendaria trovata in una bustina (anche neon o segreta), non da quelle create con la polvere.
   La regola è scritta sotto la tabella delle probabilità; che per un nuovo giocatore si parta da 90 no.
-- Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **32 / 31 / 25 / 15 / 8** (dal 31/12/2026,
-  prima 29 / 29 / 28 / 20 / 5), assegnate per classifica di **punteggio**: la forza di una statistica è il suo valore
+- Rarità: Comune, Non comune, Rara, **Epica**, Leggendaria. Quote fisse **32 / 31 / 25 / 15 / 8**,
+  assegnate per classifica di **punteggio**: la forza di una statistica è il suo valore
   per la quota di carte del set che quel valore batte, e il punteggio è la radice della somma dei quadrati delle
   cinque forze. Così una statistica rara nel set vale di più e la carta vale soprattutto per la sua statistica
   migliore, che è quella con cui vince in battaglia. A pari punteggio decide il numero della carta, così due carte
   identiche restano vicine; i confini non spezzano mai carte pari. Le 8 Leggendarie sono una scelta di gioco:
-  tra l'8ª (Acroleina) e la 9ª (Berillio) il punteggio è quasi uguale. 36 carte hanno cambiato rarità.
-  Chi ha già una carta la tiene con la rarità nuova; la polvere già ricevuta non cambia. Correzioni a mano possibili
-  dalla colonna `rarita` del foglio: oggi nessuna (l'Ammoniaca era fissata a Rara e con le regole nuove lo è da sé).
+  tra l'8ª (Acroleina) e la 9ª (Berillio) il punteggio è quasi uguale.
+  Se una carta cambia rarità, chi ce l'ha la tiene con quella nuova e la polvere già ricevuta non cambia. Correzioni a mano
+  possibili dalla colonna `rarita` del foglio: oggi nessuna.
 - **Simbolo della rarità**: Comune, Non comune e Rara hanno 1, 2 e 3 rombi; l'**Epica** una sola **stella a 4 punte**
-  (dal 30/12/2026; prima 4 rombi) e la Leggendaria una stella a 5 punte, ognuna nel colore della sua rarità
+  e la Leggendaria una stella a 5 punte, ognuna nel colore della sua rarità
   (`rarMark`/`rarGem` in `card.js`). Una sola e non quattro: sulla carta piccola quattro stelline si impastavano.
-- **Carte alternative** (31/12/2026): ogni Epica e ogni Leggendaria esiste anche in un'altra versione, **neon**: stessa
+- **Carte alternative**: ogni Epica e ogni Leggendaria esiste anche in un'altra versione, **neon**: stessa
   carta e stesse statistiche, un altro aspetto. "Epica neon", "Leggendaria neon" (in inglese "Neon Epic", in spagnolo "Épica neón").
   - **Probabilità**: Epica neon 4% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª. Nella tabella delle probabilità hanno
     una riga a parte. Possono uscire dalla prima bustina.
   - **Simbolo**: due simboli della rarità vicini (due stelle a 4 punte, due stelle), ovunque appaia la rarità. Tra i rombi
-    dei mazzi (Sfida) no: un simbolo solo, quello della rarità, perché in battaglia valgono come le normali (31/12/2026).
+    dei mazzi (Sfida) no: un simbolo solo, quello della rarità, perché in battaglia valgono come le normali.
   - **Escono dalle bustine**; con la polvere si creano solo a collezione finita (vedi "Polvere"). I doppioni si contano a parte e valgono il doppio (128 e 512).
   - **Non sbloccano** la carta normale (che si può ancora trovare o creare), ma si giocano anche senza averla.
   - **Non contano per l'album**: conto, barra e "N/111" sono solo delle normali. Nel riquadro in alto, solo se ne hai almeno
@@ -279,8 +274,8 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
   - **In un mazzo una sola delle due versioni**: nell'editor toccare l'altra le scambia, anche a mazzo pieno. Per
     sbloccare la Sfida servono 8 carte diverse: le due versioni di una carta valgono una.
   - Gli avversari del computer non le usano; nella sfida tra due telefoni l'altro vede la versione che usi.
-  - I salvataggi di prima restano validi: chi non ha l'elenco non ne ha nessuna.
-- **Carta segreta** (31/12/2026): una sola per set, un'altra versione della carta più importante. È la più rara e nasconde una
+  - Un salvataggio senza `game.alt` è valido: non ne ha nessuna.
+- **Carta segreta**: una sola per set, un'altra versione della carta più importante. È la più rara e nasconde una
   curiosità scientifica vera. Nel set 1 è la **(R)-nicotina**, sigla **80R**: la nicotina allo specchio. "Leggendaria segreta"
   (in inglese "Secret Legendary", in spagnolo "Legendaria secreta").
   - **Probabilità**: 0,2% alla 5ª carta e 0,05% alla 4ª: 1 bustina su 400.
@@ -296,21 +291,21 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
   - **Testi**: il retro dice che cos'è una forma speculare, quanta ce n'è nel tabacco (meno dell'1% della nicotina) e nel fumo (fino al 3%,
     di più per il calore e le reazioni della combustione); le note che si lega ai recettori circa dieci volte meno, **ma non che è innocua**. Fonti in
     `js/secret.js`.
-- Simulazione (31/12/2026): l'album si completa in circa 275 bustine con la polvere. Per chi resta a 10 al giorno sono circa 105 giorni, 74 vincendo ogni giorno il boss.
+- Simulazione: l'album si completa in circa 275 bustine con la polvere. Per chi resta a 10 al giorno sono circa 105 giorni, 74 vincendo ogni giorno il boss.
 
 ## Polvere
 
-- **Ogni collezione (espansione) ha la sua polvere** (31/12/2026): i doppioni danno polvere della loro collezione, che vale solo lì,
+- **Ogni collezione (espansione) ha la sua polvere**: i doppioni danno polvere della loro collezione, che vale solo lì,
   per le carte mancanti e per i suoi catalizzatori. Nel gioco salvato `game.dust` è `{collezione: polvere}`
-  (`dustIn`, `addDust` in `cards.js`); una carta dice di quale è nel campo `set` (senza: la prima). La polvere di prima è della prima.
+  (`dustIn`, `addDust` in `cards.js`); una carta dice di quale è nel campo `set` (senza: la prima).
 - Il numero si vede solo nella Collezione, nel **riquadro dei progressi** a destra del conto, così si capisce che vale per quella
-  collezione: simbolo e numero viola, rosso al limite (dal 30 al 31/12/2026 era una pill in alto a destra: tolta). Accanto al conto, a destra, le carte neon e la segreta che hai;
+  collezione: simbolo e numero viola, rosso al limite. Accanto al conto, a destra, le carte neon e la segreta che hai;
   sotto, la barra a tutta larghezza. Toccandolo si apre la spiegazione.
-- In futuro, con più collezioni, ogni riquadro si potrà premere per chiudere e aprire la sua collezione.
 - Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
   la polvere di 5 doppioni (1280), la metà. Un doppione neon vale il doppio (128, 512), uno della segreta 1024.
-- **Neon e segreta con la polvere, a collezione finita** (1/1/2027, `js/sale.js`). Vale per ogni espansione da sola: le sue carte, i suoi
+  Scartati prezzi più alti (16 e 8 doppioni): con i catalizzatori da comprare allungavano troppo l'album.
+- **Neon e segreta con la polvere, a collezione finita** (`js/sale.js`). Vale per ogni espansione da sola: le sue carte, i suoi
   catalizzatori, la sua polvere.
   - **Neon**: quando hai tutte le carte normali dell'espansione e hai comprato tutti i suoi catalizzatori. Il pulsante sta sopra la carta
     normale, se non hai la sua neon. **Segreta**: quando hai anche tutte le neon. Il pulsante sta sopra la neon della stessa carta (nel set 1 la nicotina).
@@ -325,19 +320,14 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 
 - 5 statistiche (cancro, polmoni, cuore, riproduzione, dipendenza), ognuna **0–5**, calcolate da classificazioni
   ufficiali (FDA, IARC, CLP, OEHHA della California) con le regole del README; mai punteggi inventati.
-- **Dalla lista ridotta alla gravità** (31/12/2026): il +1 della "lista ridotta" FDA è sparito, perché dice cosa i
-  produttori devono misurare, non quanto una sostanza è dannosa. Al suo posto: nel cancro +1 se la **potenza**
-  (quanto cresce il rischio di tumore per dose) è almeno 1; in polmoni, cuore e riproduzione +1 se per l'**OEHHA**
-  quella sostanza colpisce quell'organo. 46 carte hanno cambiato statistiche.
-- **Da 0–6 a 0–5** (24/12/2026): ogni valore è sceso di 1, e l'1 è rimasto 1. Un numero più tondo e più leggibile; il
-  gioco cambia pochissimo, perché si fondono solo l'1 e il 2, che sono rari (pareggi dal 16% al 17%). Scartati: il 6 che
-  diventa 5 (i valori massimi passavano da 11 a 30) e la scala in proporzione (pareggi al 21%, 16 carte di altra rarità).
+- **Il +1 di gravità**: nel cancro +1 se la **potenza** (quanto cresce il rischio di tumore per dose) è almeno 1; in
+  polmoni, cuore e riproduzione +1 se per l'**OEHHA** quella sostanza colpisce quell'organo. La "lista ridotta" della FDA
+  non conta: dice cosa i produttori devono misurare, non quanto una sostanza è dannosa.
 - 0 = nessuna classificazione: è un dato, non una stima.
 - Dove mancano dati ufficiali il valore è **stimato** e la parte piena è a strisce diagonali. Stime attuali:
-  CO e nicotina sul cuore, diacetile e berillio sui polmoni. L'**Ammoniaca** non ha più la stima sulla dipendenza
-  (da 1 a 0, 31/12/2026): per la Commissione europea gli esperimenti non mostrano più nicotina nel sangue con il
-  tabacco trattato con ammoniaca.
-- **Un valore a mano fa vedere lo stesso la scienza** (31/12/2026): la scheda "i" mostra comunque le
+  CO e nicotina sul cuore, diacetile e berillio sui polmoni. L'**Ammoniaca** ha 0 in dipendenza: per la Commissione
+  europea gli esperimenti non mostrano più nicotina nel sangue con il tabacco trattato con ammoniaca.
+- **Un valore a mano fa vedere lo stesso la scienza**: la scheda "i" mostra comunque le
   classificazioni ufficiali (se non ce n'è nessuna, "La FDA non classifica questa sostanza per…"), che
   il valore è «modificato da noi» (senza dire come si calcola:
   né il valore della regola né i nostri conti), il motivo e il link alla fonte, col solo nome del sito. La potenza stimata da noi (Aflatossina B1) è detta
@@ -352,48 +342,41 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 
 Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md). In breve:
 
-- Battaglie a carte contro il computer, con le regole della **"Mano di 3"** (dal 23/12/2026, dettagli in
+- Battaglie a carte contro il computer, con le regole della **"Mano di 3"** (dettagli in
   [variante-mano.md](variante-mano.md)): mazzo di **8 carte** diverse della collezione, fino a 4 mazzi salvati, mazzi
   mescolati, 3 carte in mano, si sceglie la carta anche in difesa, massimo 20 turni (poi vince chi ha più carte, mazzo
   e mano; a pari carte lo spareggio: vince il turno dopo). A ogni pareggio le carte vanno nel piatto e attacca l'altro.
-  - Prima i mazzi erano di 10 carte, con una carta alla volta e 40 turni. Ai mazzi già salvati sono state tolte le
-    ultime 2 carte, senza doverli rifare.
-- **Punti del mazzo (R6, dal 31/12/2026)**: ogni carta costa i punti della sua rarità (Comune 1, Non comune 2, Rara 3,
+- **Punti del mazzo**: ogni carta costa i punti della sua rarità (Comune 1, Non comune 2, Rara 3,
   Epica 4, Leggendaria 5; una versione alternativa o la segreta costano come la carta normale) e un mazzo di 8 carte
-  non può superare **24 punti** (20 il primo giorno: troppo pochi per un mazzo abbastanza raro) (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
-  le Comuni servono di nuovo: sono loro che permettono di portare le carte forti. Non si possono tenere più di tre
-  Leggendarie (15 punti più 5 Comuni fanno 20 dei 24).
+  non può superare **24 punti** (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
+  le Comuni servono: sono loro che permettono di portare le carte forti. Ci stanno al massimo quattro Leggendarie
+  (20 punti più 4 Comuni).
   - **Una carta che non ci sta non si può mettere**: nell'editor è spenta e scolorita, e toccandola lampeggia la
     pillola (come succede con il mazzo pieno). Niente stato "mazzo che sfora": nell'app non c'è nessun
     messaggio sui mazzi oltre il limite.
-  - **Una pillola sola** in alto nell'editor, con i due numeri (deciso il 31/12/2026): le carte, con il simbolo delle
+  - **Una pillola sola** in alto nell'editor, con i due numeri: le carte, con il simbolo delle
     due carte della tab Collezione, e i punti, con **un rombo della Comune preso da `rarGem()`**, lo stesso simbolo
     che portano le carte, così un punto si legge come una rarità. Il limite ("/8", "/24") è scritto più piccolo
     accanto al numero, che resta largo come il limite perché nulla si muova mentre scegli; a posti pieni il primo
-    numero diventa verde, a punti finiti il secondo prende il colore d'accento. Anteprima:
-    `anteprime/R6-pill-mazzo.png`. Scartate: due pillole separate (più larghe e con due limiti ripetuti per esteso),
-    una sola carta come simbolo (si leggeva meno).
-  - **Vale subito per tutti.** I mazzi salvati prima dei punti si sistemano **una volta sola**, all'avvio quando il
-    catalogo è pronto (`fitDecks` in `duel.js`, chiamata da `main.js`, segnata con `duel.v = 3`): si tolgono le carte
-    più care (a parità l'ultima della lista) finché il mazzo rientra. Resta un mazzo di meno di 8 carte, che non entra
-    in battaglia (`validDeck`) e si ricompone nell'editor, come un mazzo che non c'è. Nessuna carta della collezione si
-    perde e `GAME_VERSION` non si alza.
-  - Il limite vale anche **tra due telefoni**: `PROTO` è passato da 9 a 10, e a 11 con i 24 punti (le due app devono contare allo stesso modo) e
-    un QR con un mazzo oltre i punti viene rifiutato con il suo messaggio.
+    numero diventa verde, a punti finiti il secondo prende il colore d'accento. Scartate: due pillole separate (più
+    larghe e con due limiti ripetuti per esteso), una sola carta come simbolo (si leggeva meno).
+  - **I mazzi salvati prima dei punti** si sistemano una volta sola, all'avvio quando il catalogo è pronto (`fitDecks` in
+    `duel.js`, segnata con `duel.v = 3`): si tolgono le carte più care (a parità l'ultima della lista) finché il mazzo
+    rientra. Un mazzo di meno di 8 carte non entra in battaglia (`validDeck`) e si ricompone nell'editor.
+  - Il limite vale anche **tra due telefoni**: un QR con un mazzo oltre i punti viene rifiutato con il suo messaggio.
   - **Avversari**: i 9 nemici stanno nei 24 punti come il giocatore, i boss arrivano a **30** (`BOSS_POINTS`), altrimenti
-    il Conte non terrebbe insieme i veleni, le monete e la muffa. I mazzi sono stati rifatti tutti: vedi
-    [modalita-sfida.md](modalita-sfida.md).
-- **Catalizzatori (N3)**: fino a 3 per mazzo, comprati una volta con la polvere della loro collezione e usabili in più
+    il Conte non terrebbe insieme i veleni, le monete e la muffa. I mazzi sono in [modalita-sfida.md](modalita-sfida.md).
+- **Catalizzatori**: fino a 3 per mazzo, comprati una volta con la polvere della loro collezione e usabili in più
   mazzi. Sono 15: 9 effetti solo per te e 6 regole che valgono per tutti e due. Nell'app non si dice quali sono regole e quali
   effetti: basta la descrizione di cosa fanno. Il prezzo va da 50 (Combustione e Inalazione, le più utili a chi inizia) a 200, 2.000 in tutto. Uno 0 resta 0 e niente supera 5. Anche gli
   avversari dalla 5ª battaglia ne hanno. Tra due telefoni, se uno dei due non ne ha si gioca senza. La lista ne ha uno
-  per riga, con cosa fa e il suo pulsante; l'acquisto chiede conferma e non si annulla. Si apre anche da un pulsante nella Collezione, che dice quanti ne hai (in prova). **Accesi dal 31/12/2026** con l'azzeramento (`CATALYSTS_ON` in `appsettings.js`). In battaglia il popup che li spiega non ha titolo: i tuoi hanno il colore d'accento e il simbolo a sinistra, i suoi il rosso e il simbolo a destra. Tutto in [catalizzatori.md](catalizzatori.md).
-- **Statistiche cambiate dai catalizzatori, nella pila dell'attacco** (31/12/2026): il quadrato mostra il valore che conta. Tutta
-  la barra ha l'altezza e il colore del nuovo valore (provate anche le sole stanghette in più di un altro colore: brutte da vedere). Nell'angolo un "+" verde o un "-" rosso per ogni punto. Sul campo lo stesso, su tutte e due le carte, ma solo
+  per riga, con cosa fa e il suo pulsante; l'acquisto chiede conferma e non si annulla. Si apre anche da un pulsante nella Collezione, che dice quanti ne hai (in prova). `CATALYSTS_ON` in `appsettings.js` li spegne. In battaglia il popup che li spiega non ha titolo: i tuoi hanno il colore d'accento e il simbolo a sinistra, i suoi il rosso e il simbolo a destra. Tutto in [catalizzatori.md](catalizzatori.md).
+- **Statistiche cambiate dai catalizzatori, nella pila dell'attacco**: il quadrato mostra il valore che conta. Tutta
+  la barra ha l'altezza e il colore del nuovo valore (scartate le sole stanghette in più di un altro colore: brutte da vedere). Nell'angolo un "+" verde o un "-" rosso per ogni punto. Sul campo lo stesso, su tutte e due le carte, ma solo
   per la statistica giocata; sotto c'è il valore e **una freccia per ogni punto** in più o in meno, coperta per metà
   da quella dopo (lo stesso sui valori in difesa e nella barra della statistica scelta, dove stanno a sinistra della
-  barretta, così il numero non si sposta; se il nome non ci sta si accorcia la barretta, poi si rimpicciolisce il nome). (Prima: il numero nell'angolo.)
-  La barretta è a cinque tacche, del colore del valore come sulla carta, su un fondo bianco che la stacca dal rosso (31/12/2026).
+  barretta, così il numero non si sposta; se il nome non ci sta si accorcia la barretta, poi si rimpicciolisce il nome).
+  La barretta è a cinque tacche, del colore del valore come sulla carta, su un fondo bianco che la stacca dal rosso.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
   colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
   da 46. Con 24 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
@@ -407,16 +390,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   aperto le bustine di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia (la Griglia: i
   fumetti compaiono finché non la si gioca fino alla fine una volta).
-- **Il cambio di regole** (Mano di 3): chi aveva già vinto la prima battaglia, la prima volta che torna nella tab
-  Sfida, trova un messaggio (una volta sola) che spiega che le regole sono cambiate e propone di rigiocare la prima
-  battaglia, il tutorial nuovo, per **una bustina in più** ("Gioca" apre la Griglia, "Più tardi" chiude). La
-  bustina della Griglia torna disponibile per loro una volta sola, che accettino o no; chi non l'aveva mai vinta
-  ha solo la sua bustina della prima vittoria, come sempre.
+- **Chi aveva vinto la prima battaglia con le regole di prima** (una carta alla volta) trova nella tab Sfida, una volta
+  sola, un messaggio che propone di rigiocarla, con il tutorial, per **una bustina in più** ("Gioca" apre la Griglia, "Più
+  tardi" chiude e la bustina resta lì; `duel.redo`).
 - **Sfida tra due giocatori**: stessa stanza, QR iniziale e mosse toccate su tutti e due i telefoni,
   nessun premio, sbloccata dalla prima vittoria contro il computer. Ha le regole della Mano di 3: ogni carta in mano ha
   una forma (cerchio, triangolo, quadrato) che si dice a voce. Chi difende vede la carta dell'altro solo dopo aver
-  scelto forma e statistica, e da lì non può più cambiarle (così non sbircia la mano). Dal 24/12/2026 è aperta a tutti
-  (prima era "Prossimamente").
+  scelto forma e statistica, e da lì non può più cambiarle (così non sbircia la mano).
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
 - **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
   (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova.
@@ -431,27 +411,27 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 
 ## Interfaccia
 
-- **Schermata di avvio** (dal 30/12/2026): un telo verde con l'icona al centro, il reticolo di esagoni e il nome
+- **Schermata di avvio**: un telo verde con l'icona al centro, il reticolo di esagoni e il nome
   nell'etichetta storta dei titoli; con il tema scuro il verde è notturno. Quando l'app è pronta il telo sale e il suo
   bordo storto diventa la fascia verde in alto. **Non allunga mai l'avvio**: nessuna attesa minima, i tocchi passano già
   mentre esce, e il Tracker si scopre appena è usabile, senza aspettare le carte. I popup (benvenuto, festa, domenica,
   eventi) si aprono dopo. Sparisce sempre, anche con un errore (o dopo 8 s se non parte niente). Scartate: la bustina
   che viene incontro, il reticolo di grafene che si attraversa: belle, ma staccate dalla schermata del telefono.
   - **Android** (`background_color` del manifest): il verde della fascia, `#17c98a`. Il manifest ha un colore solo, senza
-    tema scuro: il bianco di prima lampeggiava a chi usa il tema scuro, il verde va bene con tutti e due ed è lo stesso
+    tema scuro: il bianco lampeggerebbe a chi usa il tema scuro, il verde va bene con tutti e due ed è lo stesso
     della barra in alto. Il primo fotogramma del telo è identico (verde piatto, icona a 128 px), poi si anima.
   - **iPhone**: 11 immagini in `icons/start/` (una per misura di schermo, ogni telefono scarica solo la sua), con lo
     stesso fotogramma: senza, iOS mostra il bianco. Le fa `node tools/start-images.mjs`, da rilanciare se cambia la
     schermata o esce un iPhone di un'altra misura (fino ad allora lì resta il bianco). Una serie sola per chiaro e
     scuro: il tema si sceglie nell'app, e iOS conosce solo quello del telefono. Non vanno in `APP` di `sw.js`.
-- **Pulsanti premuti** (dal 31/12/2026): un effetto solo, uguale per tutti. Premuto, il pulsante diventa appena più
+- **Pulsanti premuti**: un effetto solo, uguale per tutti. Premuto, il pulsante diventa appena più
   piccolo e la sua ombra si accorcia; lasciato, torna su con un rimbalzo leggero. Quelli senza ombra si
   rimpiccioliscono e basta. Niente per quelli disabilitati, bloccati o già scelti, né con "riduci movimento". Carte,
   bustina e tab in basso hanno i loro movimenti.
 - **Quattro tab**: Tracker, Bustine (badge teal con le bustine da aprire: non rosso, tenere bustine da parte non è un allarme), Collezione (punto per le carte nuove), Sfida.
-- **Pulsanti in basso solo con l'icona** (dal 30/12/2026; il nome resta per i lettori di schermo): quello selezionato
+- **Pulsanti in basso solo con l'icona** (il nome resta per i lettori di schermo): quello selezionato
   è nel colore d'accento (`--accent2`) con l'interno dell'icona pieno dello stesso colore al 65% (le parti da riempire
-  hanno la classe `tf` in `index.html`). Alla pressione ogni icona fa un movimento suo (scelti il 1/1/2027):
+  hanno la classe `tf` in `index.html`). Alla pressione ogni icona fa un movimento suo:
   nel Tracker si stringe solo l'anello esterno, nella Collezione le due carte si chiudono a mazzetto e si aprono a
   ventaglio, nella Sfida le spade si aprono e si colpiscono; la bustina si stringe tutta e rimbalza. La barra è alta 58px (`--navh`).
 - **Tab disattivate finché sono vuote** (grigie; toccandole non succede niente, senza avvisi, e un link diretto riporta al Tracker):
@@ -486,9 +466,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Con la tastiera il focus segue le carte e arriva al pulsante principale del riepilogo; un tasto tenuto giù vale una volta sola.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate. Con una bustina sola le carte arrivano in volo da sinistra, e
   l'ultima vista va da dov'è direttamente al suo posto.
-  Con **almeno 10 bustine da aprire**, sotto la bustina c'è "Aprle 10 bustine" (`OPEN_MANY`): la
+  Con **almeno 10 bustine da aprire**, sotto la bustina c'è "Apri 10 bustine" (`OPEN_MANY`): la
   bustina diventa dieci, in file da 3, 4 e 3, che esplodono a catena, sempre più in fretta, e versano le carte in un mucchio al
-  centro (circa 1,1 s, meno di prima), poi le 50 carte si girano di fila ("Bustina 2 di 10 · Carta
+  centro (circa 1,1 s), poi le 50 carte si girano di fila ("Bustina 2 di 10 · Carta
   3 di 5"). Ogni bustina conta da sola per le garanzie (benvenuto, Leggendaria dopo 100). Il riepilogo ha una riga
   da 5 carte per bustina, con le carte nuove di ciascuna, e scorre; i pulsanti restano sotto. Le righe entrano da sinistra una dopo l'altra, mentre l'ultima carta va via a destra.
   **Tenendo premuto** in un punto qualsiasi dello schermo le carte si girano e passano da sole alla massima velocità (una Leggendaria aspetta
@@ -514,7 +494,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Carta, fronte**: niente numero di serie (la collezione si segue dal raccoglitore; il numero resta nella griglia,
   nella sagoma delle carte mancanti e nei testi della creazione). Il riquadro con la molecola parte dall'alto, con il
   simbolo della rarità nel suo angolo in alto a destra (fermo, anche con la parallasse; nella sagoma della carta
-  mancante sta nello stesso punto) e la formula chimica piccola in quello in basso a destra; il nome (sempre su una riga: si rimpicciolisce
+  mancante sta nello stesso punto; se si sposta, ricontrollare le molecole che arrivano più vicine all'angolo: Stirene,
+  o-Toluidina, Acido cianidrico, Diacetile, Cresoli, Formaldeide) e la formula chimica piccola in quello in basso a destra; il nome (sempre su una riga: si rimpicciolisce
   quanto serve); sotto il nome la **famiglia chimica** (colonna `famiglia` del foglio: 16
   famiglie, es. Aldeidi, IPA, Metalli), nel colore della rarità; in fondo le statistiche.
 - **Rarità come materiali**: ogni rarità aggiunge qualcosa alla precedente. Tutte: cornice sfumata (più chiara in
@@ -527,13 +508,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   **Nel tema scuro** carta nera, la molecola e una linea dentro la cornice come tubi quasi bianchi, nella
   luce del colore della rarità (viola o oro); la Leggendaria su un nero blu, non bruno, per staccare dalla sua versione
   normale nel tema scuro. Tutto sta nello stesso posto della carta normale, statistiche comprese.
-  **Nel tema chiaro** (dal 31/12/2026; prima era nera anche lì) la stessa insegna di giorno: carta e cornice bianche, molecola e linea come tubi
+  **Nel tema chiaro** la stessa insegna di giorno: carta e cornice bianche, molecola e linea come tubi
   nel colore pieno della rarità, con il loro alone. Scartata: tubi bianchi su fondo colorato (si leggeva peggio, soprattutto oro e metalli); confronto in `anteprime/N1-tema-chiaro.png`.
   Appena girata, la molecola **si accende come un tubo** (due lampi, poi fissa). Scartati: Negativo (carta del colore
   pieno, disegno bianco), Cristallo (sfaccettature), Iride (arcobaleno pastello: nel tema chiaro l'Epica si confondeva con la
-  normale), Onice (nero e lamina: nel tema scuro la Leggendaria si confondeva con la normale). Le immagini sono in
-  `anteprime/N1-stili.png`, gli stili pronti da rimettere in `anteprime/N1-stili-scartati/`.
-- **Carta segreta, stile specchio** (`.v-mirror` in `card.css`): l'unica con questo effetto. Nel tema chiaro (dal 31/12/2026) è di madreperla, con la molecola indaco; in quello scuro: Nel riquadro c'è
+  normale), Onice (nero e lamina: nel tema scuro la Leggendaria si confondeva con la normale). Immagini e stili pronti da
+  rimettere in `anteprime/N1-stili-scartati/` (`anteprime/` non va in git).
+- **Carta segreta, stile specchio** (`.v-mirror` in `card.css`): l'unica con questo effetto. Nel tema chiaro è di madreperla, con la molecola indaco; in quello scuro: nel riquadro c'è
   **solo la sua molecola**, bianca e al centro come in ogni carta: il disegno della nicotina, girato. Fondo blu notte, cornice
   iridescente, d'oro solo le tre stelle. Da dietro la molecola partono due onde di luce, una specchio dell'altra.
   Statistiche, nome e formula stanno dove sono su ogni carta.
@@ -541,11 +522,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
     (`--mirror`, `--mirror2`, `--mirror3`), poi raggi in tre colori che girano nei due versi. Atterrata, mostra il
     disegno della nicotina comune, che in un lampo si gira e diventa il suo.
   - Scartati: Opale (un mosaico di esagoni colorati: chiara, tra le Comuni si perdeva), Luce polarizzata (un nastro di righe
-    che ruota: non si capiva), Due metà (metà Leggendaria e metà notte: bella ma pesante, piccola sembrava tagliata). Immagini in `anteprime/N2-stili.png`,
-    stili pronti in `anteprime/N2-stili-scartati/`.
-  - **Tolti il 31/12/2026**, dopo averli visti: la forma comune accanto alla sua con una lama di luce in mezzo (si vede solo la
-    R) e il legame a cuneo tra i due anelli (un triangolo diverso da ogni altra carta). Un disegno piatto non dice quale delle due
-    forme sia: lo dicono il nome e i testi.
+    che ruota: non si capiva), Due metà (metà Leggendaria e metà notte: bella ma pesante, piccola sembrava tagliata). Immagini
+    e stili in `anteprime/N2-stili-scartati/`.
+  - Niente forma comune accanto alla sua e niente legame a cuneo tra i due anelli: un disegno piatto non dice quale delle
+    due forme sia, lo dicono il nome e i testi.
 - **Retro delle carte** (`.cover`, `.fl-back`): uguale per tutte, la rarità non si deve capire prima del giro. Cornice chiara
   come quella del fronte, un reticolo di esagoni (il grafene) che sfuma verso il centro e, al centro, solo il simbolo dell'app;
   nella mano dell'avversario al posto del simbolo c'è il gettone con la forma. Scartato: un anello come una molecola
@@ -565,7 +545,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   della Leggendaria resta, ferma).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Colore d'accento**: turchese di partenza (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; il turchese
-  non deve somigliare a nessun colore di rarità (per questo la Rara è blu: prima era dello stesso turchese). Gli altri
+  non deve somigliare a nessun colore di rarità (per questo la Rara è blu). Gli altri
   8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
   sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, rinomina il mazzo, "i"
@@ -574,18 +554,19 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   `--accent` al 45%, `--accent2`).
 - **Pallini** (bustine da aprire nella tab e nel Tracker, carte nuove, "NUOVA", spunte del mazzo e dei nemici battuti):
   un semplice pallino in tinta unita, senza bordo bianco, sfumatura né ombra, col testo centrato in altezza.
-- **Statistiche sulla carta** (dal 24/12/2026; prima erano barrette sotto le icone, alte meno di 3 px nella mano):
+- **Statistiche sulla carta**:
   cinque **quadrati**, sempre tutti e cinque e ognuno al suo posto, così dalla posizione si vede anche che cosa manca.
   Il quadrato si riempie dal basso, un gradino per punto, con il simbolo disegnato **davanti** (scuro
   sul tema chiaro, bianco su quello scuro). Tra un gradino e l'altro c'è un vuoto di circa un pixel da cui si vede il
   grigio del quadrato (lo stesso della parte vuota), non la carta: non una riga disegnata. La parte vuota è liscia, senza gradini, e attaccata
-  all'ultimo gradino pieno: lì niente vuoto (24/12/2026). A 5 il quadrato si illumina appena. A 0 è spento.
-  **La barra è ritagliata attorno al simbolo** (24/12/2026): lo stesso vuoto dei gradini gli gira intorno, e anche lì si
-  vede il grigio del quadrato. Prima da righe e bordo si vedeva lo sfondo della carta. Il bordo è spesso uguale
+  all'ultimo gradino pieno: lì niente vuoto. A 5 il quadrato si illumina appena. A 0 è spento.
+  **La barra è ritagliata attorno al simbolo**: lo stesso vuoto dei gradini gli gira intorno, e anche lì si
+  vede il grigio del quadrato. Il bordo è spesso uguale
   in ogni direzione (per questo simbolo e ritaglio sono una sola immagine); gli occhielli troppo piccoli per averne uno dentro (nastro, polmoni, catena) sono ritagliati interi.
   I cinque **colori** (`--lv1`…`--lv5` in `base.css`, gli stessi nella barra della scheda "i") sono giallo, ambra, arancione,
-  rosso e cremisi: prima erano sfumature tra giallo e rosso, troppo simili tra loro.
-  Scartate: colonne alte, colonne con il numero, esagoni ad alveare (belli, ma in mano il valore si contava male).
+  rosso e cremisi, ben distinti tra loro.
+  Scartate: colonne alte, colonne con il numero, esagoni ad alveare (belli, ma in mano il valore si contava male), barrette
+  sotto le icone (troppo basse nella mano).
 - **Barra di una statistica** (scheda "i", battaglia): la parte piena finisce dritta (tonda solo quando arriva a 5), senza tacca in fondo.
   Sulla carta niente suggerimento al passaggio del mouse (l'app è per il telefono): i valori si leggono nella scheda
   "i" del dettaglio.
@@ -625,15 +606,14 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   numero, viola, in linea con il resto del testo, senza pillola, su un pulsante chiaro sfumato di viola (`.btn.forge` in `base.css`, lo stesso del pulsante "Crea" della schermata di creazione) (niente parola, quindi niente singolare e plurale); senza polvere a sufficienza:
   "Servono [polvere 40]" (senza "ne hai": o ne manca tanta, o ce l'hai). A parole solo nell'aria-label (`craft.*Label`).
   **Creazione**: premendo Crea la carta coperta della conferma resta e diventa la carta da girare, scendendo al suo
-  nuovo posto con un piccolo salto (`deal(..., { from: 'here' })`, `settle()` in `flight.js`); prima usciva a destra
-  ed entrava un'altra carta coperta identica.
+  nuovo posto con un piccolo salto (`deal(..., { from: 'here' })`, `settle()` in `flight.js`).
   **Una carta posseduta si trascina** (`rail.js`): il carosello segue il
   dito **senza ritardo** (per scorrere velocemente le carte), la carta ruota e si inclina in 3D come tenuta dal punto
   dove la si è presa e si solleva dalla sua ombra, con un piccolo ritardo (l'ombra la segue sotto); trascinata **può uscire dal pannello**, sopra il suo bordo e lo
   sfondo (non se il pannello scorre, perché salterebbe in cima); lasciata, passa alla carta dopo se spostata abbastanza o in fretta, altrimenti torna. Una
-  carta alla volta, come prima. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; quando
+  carta alla volta. Ferma, la carta posseduta sta sollevata sopra la sua ombra, senza ondeggiare; quando
   si gira per mostrare il retro **l'ombra si gira con lei** (si stringe fino a una striscia a metà giro e torna); le
-  carte non trovate scorrono come prima, senza effetti. Mentre una carta si gira, un altro tocco su di lei non fa nulla.
+  carte non trovate scorrono senza effetti. Mentre una carta si gira, un altro tocco su di lei non fa nulla.
 - **Bustina da aprire** (tab Bustine): ondeggia sopra la sua ombra; premuta e trascinata **non si apre**, segue
   il dito inclinandosi secondo dove la si è presa (`drag.js`) e lasciata torna al suo posto con un piccolo rimbalzo.
   Un tocco la apre.
@@ -645,13 +625,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Creare una carta con la polvere** apre una schermata intera, come l'apertura di una bustina: prima la carta
   coperta con quanta polvere hai, quanto costa e quanto ti resta, e i pulsanti Annulla / Crea; dopo "Crea" la carta
   si gira al tocco con gli stessi effetti delle bustine (carica della Leggendaria, alone e scintille di Epiche e
-  Leggendarie), poi un tocco chiude. Nella griglia non c'è più il segno ✦ sulle carte che si possono creare.
-- **Statistiche**: il colore va dal giallo (1) al rosso (6) in base al valore.
+  Leggendarie), poi un tocco chiude. Nella griglia nessun segno sulle carte che si possono creare.
 - **Impostazioni**: "Elimina tutti i dati" apre una conferma con un interruttore da attivare prima che il
   pulsante funzioni; cancella tutto e riporta al primo avvio. Nella riga del titolo "Dati", a destra, piccolo e grigio, il numero di versione
   (quello della cache del service worker, `CACHE` in `sw.js`; se la cache non c'è, come in locale su http, si legge da `sw.js`): serve per le segnalazioni di bug.
-
-## Da fare
-
-- Far rileggere le descrizioni delle sostanze.
-- Forse in futuro: sincronizzazione tra dispositivi, APK.
