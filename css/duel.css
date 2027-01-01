@@ -181,7 +181,7 @@
 .cg{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;list-style:none;display:flex;flex-direction:column;gap:8px;margin:0 -16px;padding:12px 16px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .cg::-webkit-scrollbar{display:none}
 /* one for each row: symbol, name and what it does, its button */
-.cg-t{flex:none;display:flex;align-items:center;gap:12px;min-height:78px;padding:8px 12px 8px 14px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.cg-t{flex:none;display:flex;align-items:center;gap:12px;min-height:70px;padding:4px 12px 4px 14px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .cg-t.buy .ct-i{background:var(--line);color:var(--mute)}
 .cg-t.on{background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--accent)}
 .ct-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
@@ -199,7 +199,7 @@
 #catBuyI .ct-i{width:64px;height:64px;border-radius:19px;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
 #catBuyI svg{width:36px;height:36px}
 #catCost{margin-top:4px}
-@media (max-width:350px){.cg-t{gap:8px;padding:8px 10px}.cg-b{width:76px}.cg-t .ct-i{width:30px;height:30px;border-radius:9px}.ct-head h3{font-size:22px}}
+@media (max-width:350px){.cg-t{gap:8px;padding:4px 10px}.cg-b{width:76px}.cg-t .ct-i{width:30px;height:30px;border-radius:9px}.ct-head h3{font-size:22px}}
 /* to read: symbol, name and what it does, one under the other */
 .ct-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .ct-list li{display:flex;align-items:center;gap:10px}
