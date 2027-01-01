@@ -167,7 +167,9 @@
 .bt-mark.pk .pack{animation:bob 3.25s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(2px) rotate(7deg)}50%{transform:translateY(-3px) rotate(10deg)}}
 .bt-mark.lock svg{width:20px;height:20px}
-.bt-mark.ok svg{width:26px;height:26px;padding:5px;border-radius:50%;color:#fff;background:var(--accent2)}
+/* won: a raised disc, with the light edge, the sheen and the shadow of the power badge (.dk-pw) */
+.bt-mark.ok svg{width:26px;height:26px;padding:5px;border-radius:50%;color:#fff;stroke-width:3;background:linear-gradient(118deg,rgba(255,255,255,.3),transparent 55%),var(--accent2);box-shadow:inset 0 1.5px 0 color-mix(in srgb,var(--accent2) 62%,#fff),0 1px 1px rgba(4,32,48,.26),0 4px 6px rgba(4,32,48,.38)}
+.bt-mark.ok path{filter:drop-shadow(0 1px .5px rgba(0,0,0,.2))}
 /* today's boss pack taken: the grey pack */
 .bt-mark.wait .pack{filter:grayscale(1);opacity:.5;box-shadow:none;transform:rotate(7deg)}
 

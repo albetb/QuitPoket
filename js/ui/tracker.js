@@ -57,6 +57,8 @@ function renderPill() {
   p.innerHTML = `<span>${m}</span>`;
   p.setAttribute('aria-label', t('tracker.basePillLabel', { n: m }));
   p.style.setProperty('--rc', tierColor(m));
+  p.classList.toggle('one', String(m)[0] === '1');
+  p.classList.toggle('grey', tierColor(m) === RARITIES[0].color);
 }
 
 /** The Sunday packs for every average: each row has its colour on the left edge, the user's is all tinted. */
@@ -126,11 +128,13 @@ export function render() {
   const lead = (new Date(y, m, 1).getDay() + 6) % 7;
   // Whole weeks: the first and last rows are filled with the days of the months before and after, faded (.out).
   const cells = Math.ceil((lead + dim) / 7) * 7;
+  // How far today's glass goes past the day: 1px, rounded to whole pixels of the screen (.day.today).
+  const px = globalThis.devicePixelRatio || 1, edge = Math.max(1, Math.round(px)) / px;
   let h = '';
   for (let i = 1 - lead; i <= cells - lead; i++) {
     const date = new Date(y, m, i), d = date.getDate(), out = i < 1 || i > dim, k = dateKey(date), v = dayVal(k);
     const cls = ['day', out ? 'out' : '', v.kind !== 'off' ? 'on' : '', v.kind === 'off' && k > tk ? 'off' : '', k === tk ? 'today' : ''].join(' ');
-    const st = v.kind !== 'off' ? `background-color:${color(v.n, k)}` : '';
+    const st = (v.kind !== 'off' ? `background-color:${color(v.n, k)};` : '') + (k === tk ? `--edge:${edge}px` : '');
     const label = v.kind === 'off' ? '' : v.n;
     h += `<button class="${cls}" data-k="${k}" style="${st}" aria-label="${t('tracker.calDay', { day: out ? fmtDate(date, { day: 'numeric', month: 'long' }) : d, n: v.n })}"><span class="d">${d}</span><span class="c">${label}</span></button>`;
   }

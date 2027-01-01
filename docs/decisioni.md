@@ -102,7 +102,7 @@ e alzarla ammorbidirebbe le penalità. Per questo:
 - La media si sceglie **una volta sola**, al primo avvio (da 0 a 99, `MAX_BASE`), nella stessa card di prezzo, sigarette per
   pacchetto (al massimo 999, `MAX_PER_PACK`) e "Conta a partire dal". Dopo il primo avvio non compare più nelle impostazioni: si vede nel Tracker,
   in una pill nella casella "Media", sulla riga della scritta, a destra (solo il numero, es. "12"; la scritta "Media" si rimpicciolisce per farle spazio), tinta col colore della rarità della sua fascia:
-  0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. Toccandola si apre la tabella delle bustine
+  0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. È un tondo in rilievo, come la spunta delle battaglie vinte (l'esagono è solo della potenza). Toccandola si apre la tabella delle bustine
   della domenica per ogni media: ogni riga ha sul lato sinistro un bordo spesso e arcuato del colore della sua fascia, e la riga della media attuale è tutta colorata.
 - **Ogni domenica** (dalle 4 di domenica alle 4 di lunedì) si apre una finestra che resta finché non si sceglie:
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
@@ -163,7 +163,7 @@ e alzarla ammorbidirebbe le penalità. Per questo:
 - **Sopra la media il cerchio** attorno al pulsante ha un secondo giro rosso scuro, sopra il primo (che resta rosso),
   dalla media al doppio; oltre resta pieno. Con media 0 è pieno dalla prima sigaretta. Ha un bordo sottile del colore
   del fondo, perché i due rossi si distinguano.
-- **Oggi** nel calendario è sotto un vetro, lo stesso delle statistiche in battaglia (senza sottolineatura).
+- **Oggi** nel calendario è sotto un vetro, lo stesso delle statistiche in battaglia, che come lì sporge intorno al giorno: 1px intero (0,8 in battaglia), perché con una frazione un lato viene più spesso dell'altro (senza sottolineatura).
 - Il **calendario** mostra settimane intere: la prima e l'ultima riga sono completate con i giorni del mese prima e di
   quello dopo, semitrasparenti ma con il loro colore, e si toccano come gli altri (i giorni futuri restano non toccabili).
 - Nel **dettaglio di un giorno** si passa al giorno prima o dopo trascinando in orizzontale (verso destra: il giorno

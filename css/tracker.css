@@ -4,10 +4,15 @@
 .hero{position:relative;padding:10px 16px 1.7px}
 /* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
 /* In the average box, on the label's line at its right: the label shrinks to leave it room (fitTop in tracker.js). */
-.basepill{flex:none;height:24px;min-width:28px;padding:0 7px;text-align:center;border-radius:99px;font:800 12px/24px Nunito,sans-serif;color:color-mix(in srgb,var(--rc) 70%,var(--ink));background:color-mix(in srgb,var(--rc) 16%,var(--card));box-shadow:0 4px 10px var(--sh),inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 45%,transparent)}
-/* Nunito's digits sit 0.3px above the middle (measured: 7.4px above them, 8px below). Padding cannot fix it: the
-   button centres its content and the text snaps to whole pixels; a translate on the number does not snap. */
-.basepill>span{display:inline-block;translate:0 .29px}
+/* A raised disc, as the tick of a battle won (duel.css .bt-mark.ok): the light edge, the sheen and the shadow of the power badge. Larger
+   than its line (24px), which it does not make taller. text-box: only the digits' own height, in the very middle. */
+.basepill{--f:var(--rc);flex:none;box-sizing:border-box;width:30px;height:30px;margin:-3px 0;padding:0;display:grid;place-items:center;border-radius:50%;font:900 14px/1 Nunito,sans-serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.2);background:linear-gradient(118deg,rgba(255,255,255,.3),transparent 55%),var(--f);box-shadow:inset 0 1.5px 0 color-mix(in srgb,var(--f) 55%,#fff),0 1px 1px rgba(4,32,48,.26),0 4px 6px rgba(4,32,48,.38)}
+.basepill[hidden]{display:none}
+/* the Common's grey is a light one on the dark theme: darker, or the white number is hard to read */
+.basepill.grey{--f:light-dark(var(--rc),color-mix(in srgb,var(--rc) 74%,#0b1a28))}
+.basepill>span{display:block;text-box:trim-both cap alphabetic}
+/* a number that starts with 1: Nunito leaves more room on the left of it (measured .4px) */
+.basepill.one>span{translate:-.38px 0}
 table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight:700;font-size:15px;margin-top:4px}
 .bonus th{color:var(--mute);font-size:13px;font-weight:800;padding:0 14px 4px}
 /* rows: the inset colour in light mode; in dark mode it is as dark as the pop-up itself, so a light veil instead */
@@ -93,16 +98,16 @@ main.wrap>:last-child{margin-bottom:0}
 .day.off{opacity:.5;pointer-events:none}
 /* Days of the months before and after, in the first and last rows: same colours, faded. */
 .day.out{opacity:.4}.day.out.off{opacity:.25}
-/* Today: a pane of clear glass over the day, the same as on a statistic in battle and as large on the screen (fight.css): a
-   veil, a bright rim, the light in the upper corner, a thin dark line and a soft shadow outside. The pane is
-   exactly the day: even .8px larger, it was rounded to the screen's pixels on its own, and its rim was outside the day on
-   one side and inside on the other; all outside, on the white of the calendar, it looked like a gap. The day's own light and shadow (.on) go: the
+/* Today: a pane of clear glass over the day, the same as on a statistic in battle and as large on the screen (fight.css .pl-s): a
+   veil, a bright rim, the light in the upper corner, a thin dark line and a soft shadow outside. As there, its rim
+   runs just outside the square. By how much is --edge (tracker.js): 1px (.8 in battle), in whole pixels of the screen, as the day and the
+   pane are each rounded to them on their own, and the rim would be thicker on one side (seen with .67px: 3 pixels on the left, none on the right). The day's own light and shadow (.on) go: the
    strip at its top, inside the rim, made the pane look off centre. */
 .day.today{box-shadow:none}
 .day.today .d{font-weight:900}
-.day.today::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+.day.today::after{content:"";position:absolute;inset:calc(-1*var(--edge,1px));border-radius:13px;pointer-events:none;
   background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14));
-  box-shadow:inset 0 0 0 1.2px light-dark(rgba(255,255,255,.75),rgba(255,255,255,.34)),inset 1px 1.6px 1.9px rgba(255,255,255,.5),inset -.8px -1.3px 2.1px rgba(255,255,255,.2),0 0 0 .6px light-dark(rgba(50,70,100,.3),rgba(0,0,0,.25)),0 2.7px 6.4px light-dark(rgba(40,60,90,.3),rgba(0,0,0,.5))}
+  box-shadow:inset 0 0 0 1.06px light-dark(rgba(255,255,255,.75),rgba(255,255,255,.34)),inset 1px 1.6px 1.9px rgba(255,255,255,.5),inset -.8px -1.3px 2.1px rgba(255,255,255,.2),0 0 0 .6px light-dark(rgba(50,70,100,.3),rgba(0,0,0,.25)),0 2.7px 6.4px light-dark(rgba(40,60,90,.3),rgba(0,0,0,.5))}
 
 /* The day sheet's carousel (ui/days.js): the view is as wide as the sheet, each day with the sheet's own margins. Still,
    it is as tall as the shown day; moving, its height is set and what goes past it is cut. */
