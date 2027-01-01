@@ -121,7 +121,7 @@
 .cv-slide.held .tcard{outline:none}
 /* carried, the card and its shadow are moved from JS every frame: their own layers, drawn once (without this the card
    was redrawn at each new size, every frame) */
-.cv-slide.held .tcard{will-change:transform}.cv-slide.held .cv-shade{will-change:transform,opacity}
+.cv-slide.held .tcard{will-change:transform}.cv-slide.held .cv-shade{will-change:transform,translate,rotate,scale,opacity}
 .cv-slide>*{grid-area:1/1}
 .cv-slide .tcard{--w:100%}
 /* The back is laid out only when it is first turned (fitBack() in card.js marks it before measuring): at the opening,
@@ -129,7 +129,9 @@
 .cv-slide .info>.c-in:not([data-fit]){content-visibility:hidden}
 /* your card stands raised over its own shadow (no drop shadow of its own); carried, the shadow falls further */
 .cv-slide .tcard:not(.r-4) :is(.front,.info){box-shadow:none}
-.cv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(9px);--z:150;pointer-events:none}
+/* a layer of its own: as the row goes along every shadow moves a little on its own (the light, rail.js), and without one its blur was
+   drawn again with what is around it at every frame */
+.cv-shade{border-radius:5.5%/3.93%;background:var(--float-sh);filter:blur(9px);--z:150;pointer-events:none;will-change:translate,opacity}
 /* missing card in the carousel: the rarity's border and symbol, faded */
 /* cqw on the container itself would measure the container above it (on a wide screen, the window): the radius
    is in %. The silhouette is the frame, a child (where cqw is the silhouette's width) the inside, as on the card (.c-in). */

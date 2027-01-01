@@ -24,6 +24,15 @@ export function onScreen(count, row, top, height) {
   return [from * 3, Math.min(count, (from + Math.ceil(height / row) + 1) * 3)];
 }
 
+/** How many cards of a grid just opened are on the screen (w × h), whole or in part, with `taken` px of its height over and
+ *  under the grid: whole rows of three, cards 5:7. The columns are taken a little narrow (the sides, the gaps of 10 px): at
+ *  worst a row too many, never one missing. */
+export const firstTiles = (w, h, taken) => 3 * Math.max(1, Math.ceil((h - taken) / ((Math.min(w, 560) - 56) / 3 * 7 / 5 + 10)));
+
+/** Of the first n cards, those drawn at once: the upper half of the rows. The others come after the first frame (filler start()),
+ *  as the grid is only starting to come in: all in one go they held the tap back twice as long. */
+export const firstHalf = n => 3 * Math.ceil(n / 6);
+
 /** How many rows down (up: negative) a tile goes when the tiles shown, three to a row, are no longer `was` but `now`. */
 export const rowsMoved = (was, now, tile) => Math.floor(now.indexOf(tile) / 3) - Math.floor(was.indexOf(tile) / 3);
 
@@ -75,14 +84,14 @@ export function showTiles(grid, tiles, pass, own = false, keep = null) {
  * Gives the tiles of `grid` their cards a little at a time: laying out all the cards at once held the opening back, also
  * with the cards already made. A grid opens with a tile for every card, so it scrolls to the end at once, but those
  * after the first ones wait empty (.wait, album.css). start(ms): they get theirs from `ms` on (the opening's animation, and a
- * little more), from the row being looked at, step(done) at a frame (done:
+ * little more; `soon`: the tiles that get theirs already after the first frame, see firstHalf()), from the row being looked at, step(done) at a frame (done:
  * how many it has given already); now(): from the next frame, if some still wait (the grid was scrolled or filtered);
  * fill(tiles): these, now; stop(); due(): start() still waits
  * (to be asked before reading the scroll, which at every event is a layout). make(tile): what goes in it, made the first time, then only
  * hidden by .wait; done(): after each fill. `own`: as for showTiles().
  */
 export function filler(grid, { make, done, step = () => STEP, own = false }) {
-  let timer = 0, frame = 0, given = 0;
+  let timer = 0, frame = 0, given = 0, early = null;
   const fill = list => {
     for (const b of list) {
       if (!b.firstChild) b.innerHTML = make(b);
@@ -105,9 +114,16 @@ export function filler(grid, { make, done, step = () => STEP, own = false }) {
     given += l.length;
     frame = requestAnimationFrame(go);
   };
-  const stop = () => { clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = 0; };
+  const stop = () => { clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = 0; early = null; };
   const now = () => { if (timer) { clearTimeout(timer); timer = 0; frame = requestAnimationFrame(go); } };
-  return { fill, stop, now, due: () => timer > 0, start(ms) { stop(); given = 0; timer = setTimeout(now, ms); } };
+  return { fill, stop, now, due: () => timer > 0, start(ms, soon = []) {
+    stop();
+    given = 0;
+    timer = setTimeout(now, ms);
+    if (!soon.length) return;
+    const mine = early = {};
+    requestAnimationFrame(() => setTimeout(() => { if (early === mine) fill(soon); }));
+  } };
 }
 
 /**

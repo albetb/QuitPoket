@@ -9,8 +9,8 @@ import { duel, saveDeck, deleteDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, ICONS, watchShine, rarGem, cardName } from './card.js';
 import { svg } from './icons.js';
-import { filterBar, showTiles, filler } from './filters.js';
-import { shadeGrid } from './sun.js';
+import { filterBar, showTiles, filler, firstTiles, firstHalf } from './filters.js';
+import { shadeGrid, screen } from './sun.js';
 import * as cats from './catalysts.js';
 
 let byId = () => null;
@@ -54,7 +54,8 @@ let openedAt = 0;
 const SETTLE = 400; // ms after opening in which a tap on a card is not taken
 
 // The cards come into the grid a little at a time (filters.js filler), once the editor has faded in.
-const FIRST = 15;       // cards drawn at once when it opens: those on the screen and a row or so more
+const TAKEN = 240;      // px of the screen's height not of the cards (the rows over them, the buttons under): the others are drawn at once when
+                        // it opens (filters.js firstTiles)
 const FILL_AFTER = 300; // ms from the opening: the fade (packs.css fadein) and a little more
 let cardsIn = null;
 
@@ -79,18 +80,18 @@ export function openDeck(i) {
     const cards = owned.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || baseId(a.id) - baseId(b.id) || a.id - b.id);
     $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-label="${esc(cardName(c))}"></button>`).join('') + `<p class="empty" role="status" hidden>${t('album.empty')}</p>`;
   }
-  const all = allTiles();
+  const all = allTiles(), first = firstTiles(screen().w, screen().h, TAKEN), half = firstHalf(first);
   all.forEach((b, k) => {
     b.setAttribute('aria-pressed', pick.has(+b.dataset.id));
     b.hidden = false;
     b.classList.remove('now', 'late'); // left by a filter (showTiles)
-    b.classList.toggle('wait', k >= FIRST);
+    b.classList.toggle('wait', k >= half);
   });
   $('dkGrid').querySelector('.empty').hidden = true;
-  cardsIn.fill(all.slice(0, FIRST));
+  cardsIn.fill(all.slice(0, half));
   deckState();
   $('deckDlg').showModal();
-  if (all.length > FIRST) cardsIn.start(FILL_AFTER);
+  if (all.length > half) cardsIn.start(FILL_AFTER, all.slice(half, first));
   openedAt = performance.now();
   $('dkGrid').scrollTop = 0;
   if (!d.seen.deck) $('deckIntroDlg').showModal();

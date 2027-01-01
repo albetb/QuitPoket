@@ -27,7 +27,7 @@ const CARRY = { ...TUNE, follow: 30 };
  * onChange(i): the slide in the middle changes (on letting go, toward where it goes; with go()).
  * onHold(on): a card is carried (true: called before anything is written, so it may measure) or back in its slide
  * (false; taking a card while another one still springs back, true comes before the other's false).
- * Returns { go(i, smooth), active() }.
+ * Returns { go(i, smooth), light(), active() }.
  */
 export function rail(track, { carry, onChange, onHold }) {
   let pos = 0, vel = 0, idx = 0, raf = 0, last = 0;
@@ -237,6 +237,8 @@ export function rail(track, { carry, onChange, onHold }) {
       }
       if (mode === 'idle' || mode === 'settle') { mode = 'settle'; run(); }
     },
+    /** Slides were drawn near the middle while the row is still: their shadows, and their molecules', by the light there. */
+    light() { if (mode === 'idle' && gap) place(); },
     /** Moving (held or settling): the slides must not be redrawn under it. */
     active: () => mode !== 'idle',
   };

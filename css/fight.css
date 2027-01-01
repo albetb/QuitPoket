@@ -156,6 +156,8 @@
 :is(.hd,.pl) .front .c-in::after{transition:opacity .15s,visibility .15s}
 :is(.hd.mv,.pl.mv,.pl.go) .front .c-in::after{opacity:0;visibility:hidden}
 :is(.hd.mv,.pl.mv,.pl.go) .v-mirror .front .c-in::before{visibility:hidden}
+/* The hand down off the screen: no sheen running where nobody sees it */
+.hd.down .front .c-in::after,.hd.down .v-mirror .front .c-in::before{animation:none}
 .pl-c .tcard{--w:100%}
 /* its shadow, like the field's (the card picked flies to the slot with it: fight.js pickPile) */
 .pl-sh{--z:90;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(7px);pointer-events:none}

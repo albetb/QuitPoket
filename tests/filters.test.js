@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterCounts, onScreen, passes, rowsMoved } from '../js/ui/filters.js';
+import { filterCounts, firstHalf, firstTiles, onScreen, passes, rowsMoved } from '../js/ui/filters.js';
 import { RARITIES, STATS } from '../js/cards.js';
 
 test('filters: the tiles on the screen, from the top of the grid', () => {
@@ -8,6 +8,17 @@ test('filters: the tiles on the screen, from the top of the grid', () => {
   assert.deepEqual(onScreen(111, 167, -260, 580), [0, 15]);
   assert.deepEqual(onScreen(4, 167, 0, 580), [0, 4]);
   assert.deepEqual(onScreen(0, 167, 0, 580), [0, 0]);
+});
+
+test('filters: the cards of a grid just opened that are on the screen', () => {
+  // the collection (350 px not of the cards) and the deck editor (240)
+  assert.equal(firstTiles(390, 844, 350), 9);
+  assert.equal(firstTiles(390, 844, 240), 12);
+  assert.equal(firstTiles(412, 915, 350), 12);
+  assert.equal(firstTiles(320, 568, 240), 9);
+  assert.equal(firstTiles(1280, 300, 350), 3);   // never none
+  // at once the upper rows, whole
+  assert.deepEqual([3, 9, 12, 15].map(firstHalf), [3, 6, 6, 9]);
 });
 
 test('filters: a scrolled grid starts from its row, and goes back when the rows left are fewer', () => {

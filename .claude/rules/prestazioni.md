@@ -16,9 +16,9 @@ paths:
   posseduta, nuova), e le carte fuori
   dallo schermo saltano il lavoro (`content-visibility:auto`, per questo l'ombra sta sulla `.tcard` stessa).
   L'editor del mazzo tiene le caselle tra un'apertura e l'altra (le rifà solo se cambiano le carte possedute). A ogni
-  apertura ci sono tutte, così si scorre subito fino in fondo, ma solo le prime 15 (`FIRST` in `ui/deck.js`) hanno la
-  carta: le altre sono vuote (`.wait`) e la ricevono a dissolvenza finita, o al primo scorrimento o filtro, due righe a
-  fotogramma a partire da quella che si guarda (`filler()` in `ui/filters.js`). La Collezione fa lo stesso la prima volta: 12 carte, poi una riga a fotogramma. Impaginarle tutte insieme rallentava anche le aperture
+  apertura ci sono tutte, così si scorre subito fino in fondo, ma solo quelle sullo schermo (`firstTiles()` in `ui/filters.js`) hanno la
+  carta, metà al tocco e metà dopo il primo fotogramma (`firstHalf()`): le altre sono vuote (`.wait`) e la ricevono a dissolvenza finita, o al primo scorrimento o filtro, due righe a
+  fotogramma a partire da quella che si guarda (`filler()` in `ui/filters.js`). La Collezione fa lo stesso la prima volta, poi una riga a fotogramma. Impaginarle tutte insieme rallentava anche le aperture
   con le carte già pronte (24/12/2026). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro
   né il 3D del giro (impaginati e disegnati per niente). Il disegno delle molecole è in cache (`moleculeSVG`).
   I filtri non rifanno le carte: nascondono le caselle (`hidden`), dopo che il pulsante toccato è stato disegnato
@@ -26,7 +26,8 @@ paths:
   a fotogramma (`.late`): da solo `content-visibility:auto` ne disegnava 36 invece di 12, vuote per un fotogramma. Provato e scartato (24/12/2026): tenere le caselle nascoste fuori
   schermo già impaginate. Con `content-visibility:auto` tornano vuote per un fotogramma, e `visibility:hidden`
   ricalcola lo stile di ogni elemento delle carte.
-  Il carosello del dettaglio all'apertura disegna solo la carta e le due vicine, le altre dopo l'apertura.
+  Il carosello del dettaglio all'apertura disegna solo la carta, le due vicine dopo il primo fotogramma, le altre dopo l'apertura.
+  In battaglia, quando si comincia in attacco, le carte della mano (nascosta) arrivano una alla volta dopo il tocco (`dressHand()` in `ui/fight.js`).
   Misurato (22/12/2026, 111 carte piatte): il costo è stile + impaginazione, e conta più *come* sono scritti gli stili
   che quanti elementi ci sono. **Una dichiarazione lunga che contiene `var()` si rianalizza per ogni elemento**:
   le barre delle statistiche con sfondi a più livelli e `var()` erano il ~20% del tempo della griglia. Su elementi
@@ -60,6 +61,9 @@ paths:
   `--sx`/`--sy` in `base.css`), e nascondi con `visibility` sul contenitore invece che con regole sui discendenti.
   Lo stesso vale per le proprietà ereditate, anche quelle messe da un attributo: `inert` su un dialog ricalcola tutti i
   suoi elementi (per questo `sheet.js` blocca i tocchi con `deaf()`).
+- **Un'animazione legata allo scorrimento (`animation-timeline: scroll()`) costa anche dove non scorre niente**: le sfumature ai bordi
+  dei pannelli, su ogni dialog, facevano perdere una decina di fotogrammi a ogni tocco che tiene occupato il thread principale. Stanno
+  solo sui dialog che scorrono: la classe `.scrolls` la mette `sheet.js` con un `ResizeObserver`, che legge le misure a impaginazione fatta.
 - **Due animazioni della stessa proprietà sullo stesso elemento** (un'entrata con `opacity` e un respiro infinito con
   `opacity`): Chrome non le dà al compositor e le fa sul thread principale per sempre. La seconda va su un elemento
   dentro (`.ft-hint>span`). Una transizione di opacità su molte carte insieme (l'editor del mazzo) ricalcola lo stile

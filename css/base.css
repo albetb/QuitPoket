@@ -161,13 +161,14 @@ dialog[open]::backdrop{animation:veil .34s ease-out}@keyframes veil{from{opacity
 dialog::backdrop{background:light-dark(rgba(200,215,230,.6),rgba(0,0,0,.55));backdrop-filter:blur(4px);opacity:calc(1 - var(--drag,0))}
 dialog::-webkit-scrollbar{display:none}
 /* A sheet or a pop-up too tall for the screen scrolls: what is in it fades into the sheet's colour at the edge where there is more, and
-   not where it ends. Two strips stuck to the edges, in no room of their own, lit by the scroll itself: a sheet that does not scroll
-   has no timeline, and they stay off (as where the browser has none). !important: with reduced motion too, nothing moves.
+   not where it ends. Two strips stuck to the edges, in no room of their own, lit by the scroll itself (not where the browser cannot). Only on a sheet that
+   scrolls (.scrolls, sheet.js): on the others they were never seen, but with their two animations waiting for a scroll Chrome lost some 10
+   frames at every tap that kept it busy. !important: with reduced motion too, nothing moves.
    Not the catalysts, whose list scrolls by itself (duel.css .cg). Under the settings' colours (.acc-pop, z-index 3). */
 @supports (animation-timeline:scroll()){
-  dialog:not(.full,#catDlg)::before,dialog:not(.full,#catDlg)::after{content:"";position:sticky;z-index:2;display:block;height:28px;opacity:0;pointer-events:none;animation:edge linear both!important;animation-timeline:scroll()!important}
-  dialog:not(.full,#catDlg)::before{top:0;margin-bottom:-28px;background:linear-gradient(var(--bg2),transparent);animation-name:edge-top!important;animation-range:0 2800px!important}
-  dialog:not(.full,#catDlg)::after{bottom:0;margin-top:-28px;background:linear-gradient(transparent,var(--bg2));animation-direction:reverse!important;animation-range:calc(100% - 28px) 100%!important}
+  dialog.scrolls:not(.full,#catDlg)::before,dialog.scrolls:not(.full,#catDlg)::after{content:"";position:sticky;z-index:2;display:block;height:28px;opacity:0;pointer-events:none;animation:edge linear both!important;animation-timeline:scroll()!important}
+  dialog.scrolls:not(.full,#catDlg)::before{top:0;margin-bottom:-28px;background:linear-gradient(var(--bg2),transparent);animation-name:edge-top!important;animation-range:0 2800px!important}
+  dialog.scrolls:not(.full,#catDlg)::after{bottom:0;margin-top:-28px;background:linear-gradient(transparent,var(--bg2));animation-direction:reverse!important;animation-range:calc(100% - 28px) 100%!important}
 }
 @keyframes edge{from{opacity:0}to{opacity:1}}
 /* lit in its first 28px, of 2800: once at its end Chrome would keep it lit, if the sheet then no longer scrolls (the phone turned) */

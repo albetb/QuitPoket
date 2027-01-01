@@ -7,11 +7,12 @@ import { markSeen } from '../actions.js';
 import { MAX_DUST, CATALYSTS_ON } from '../appsettings.js';
 import { t } from '../i18n.js';
 import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, pad3 } from './card.js';
-import { filterBar, showTiles, filler } from './filters.js';
+import { filterBar, showTiles, filler, firstTiles, firstHalf } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
 import * as forge from './forge.js';
 import { rail } from './rail.js';
 import { turnShade } from './flight.js';
+import { screen } from './sun.js';
 import { countHTML, openList } from './catalysts.js';
 
 // The catalogue is the album; the grid and the carousel show `list`: its cards and, beside each, its other versions that
@@ -19,7 +20,8 @@ import { countHTML, openList } from './catalysts.js';
 let catalog = [], list = [];
 // The filters (filters.js): the tick keeps only the cards you have.
 let bar = null, open = null, gridKeys = [], cardsIn = null;
-const FIRST = 12;       // cards drawn at once when the tab opens: those on the screen
+const TAKEN = 350;      // px of the screen's height not of the cards when the tab opens (what is over them, the bar of the tabs): the others are
+                        // drawn at once (filters.js firstTiles)
 const CLOSE = 27;       // of the others, those the browser lays out at once though off the screen, some 10 ms each on a phone: a row
                         // at a frame; the ones further down cost almost nothing until they are scrolled to
 const FILL_AFTER = 260; // ms from the opening of the tab: its way in (main.js SLIDE), and a little more
@@ -65,8 +67,9 @@ export function render() {
   const keys = list.map(c => tileKey(g, c)), grid = $('agrid');
   if (!gridKeys.length) {
     // The first time only the cards on the screen, the others just after (filters.js filler).
-    grid.innerHTML = list.map((c, i) => tileHTML(g, c, i >= FIRST)).join('') + `<p class="empty">${t('album.empty')}</p>`;
-    if (list.length > FIRST) cardsIn.start(FILL_AFTER);
+    const first = firstTiles(screen().w, screen().h, TAKEN), half = firstHalf(first);
+    grid.innerHTML = list.map((c, i) => tileHTML(g, c, i >= half)).join('') + `<p class="empty">${t('album.empty')}</p>`;
+    if (list.length > half) cardsIn.start(FILL_AFTER, [...grid.children].slice(half, Math.min(first, list.length)));
   } else {
     // A version found, or gone (another backup): its tile comes in, or out; the others stay.
     const old = new Map(gridKeys.map((k, i) => [idOf(k), { k, tile: grid.children[i] }])), now = new Set(keys.map(idOf));
@@ -126,13 +129,16 @@ function buildTrack(i) {
   sigs = deck.map(() => null);
   track.innerHTML = deck.map((c, k) => `<div class="cv-slide" data-i="${k}"></div>`).join('');
   cur = -1;
-  // Opening, only the card and its two neighbours (what is seen): the others near it once the sheet is up, so their
+  // Opening, only the card: its two neighbours (their edges are seen) from the next frame, with the sheet still under the
+  // screen, so that the tap does not wait for three cards; the others near it once the sheet is up, so their
   // layout does not slow the opening; not while the row is moving (they are drawn as it reaches them).
-  setCur(i, 1);
+  setCur(i, 0);
   // The way in starts with the first frame, some time after the tap on a slow phone: counted from the tap, the drawing
   // of the other cards (and the saving of a new card as seen) fell in the middle of it.
   requestAnimationFrame(() => setTimeout(() => {
     if (!open) return;
+    fill(cur, 1);
+    row.light(); // their shadows
     whenStill('fill', () => fill(cur, NEAR), OPENING);
     whenStill('seen', () => markSeen(open.id), OPENING);
     whenStill('back', readyBack, OPENING + BACK_AFTER);
@@ -163,7 +169,7 @@ function setCur(i, near = NEAR) {
   cur = i; open = deck[i];
   s[i].classList.add('cur');
   // Its neighbours at once (they are seen), the others near it once the row has stopped.
-  fill(i, 1);
+  fill(i, Math.min(near, 1));
   if (near > 1) whenStill('fill', () => fill(cur, near), 0);
   renderCard();
   // Mark as seen once the carousel settles on it (markSeen saves and re-renders everything).

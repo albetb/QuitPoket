@@ -259,13 +259,27 @@ function nextHand() {
   $('ftAct').innerHTML = '';
   // The hand as it is now, with the card drawn at its end (still down: it comes up with the hand).
   hand.values(null);
-  hand.set($('ftAct'), keysOf(b.hand.p));
+  // A battle that starts in attack: the hand is not seen until the defence, and its three cards, laid out at the tap that
+  // opens the battle, were half of its work. They come one at a time while the screen fades in (dressHand).
+  hand.set($('ftAct'), keysOf(b.hand.p), b.att === 'p' && !hand.order.length);
+  dressHand();
   if (cfg.pvp) {
     // Undo goes back to the turn before; on a result, "Rifai il turno" does it for the turn just played.
     $('ftUndo').hidden = !cfg.pvp.moves.length;
     return later(wait, b.att === 'p' ? choosePile : foeMarks);
   }
   later(wait, () => b.att === 'p' ? coach(tipsFor('p'), choosePile) : cpuHand());
+}
+
+const DRESS_MS = 70; // between a card of the hidden hand and the next
+/** The cards still missing in the hidden hand, one at a time, while nothing moves (the pause before the pile, you are
+ *  choosing, or a result waits for a tap). Those not there by the next turn come with it (hand.set). */
+function dressHand() {
+  if (!hand?.bare || phase === 'end') return;
+  later(DRESS_MS, () => {
+    if (['deal', 'card', 'next'].includes(phase) && !$('ftPile')?.classList.contains('mv')) hand?.dress();
+    dressHand();
+  });
 }
 
 /* ---- between two phones: the marks ---- */

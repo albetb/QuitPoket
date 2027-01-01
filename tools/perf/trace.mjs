@@ -89,10 +89,12 @@ export function measure(events, { slow = 1 } = {}) {
   close();
 
   // The animations the compositor could not take, by element and name (0: it could; those with nothing to show too).
+  // In the order of time: Chrome gives the id of an animation that is over to another one.
   const label = new Map(), slowOnes = new Set();
-  for (const e of events) if (e.name === 'Animation' && e.ph === 'b' && e.args?.data?.nodeName) label.set(e.id2?.local, `${e.args.data.displayName || e.args.data.name || 'animazione'} su ${e.args.data.nodeName}`);
-  for (const e of inside) if (e.name === 'Animation' && e.args?.data?.compositeFailed && !HARMLESS.has(e.args.data.compositeFailed)) {
-    slowOnes.add(`${label.get(e.id2?.local) || '?'}${e.args.data.unsupportedProperties?.length ? ` (${e.args.data.unsupportedProperties.join(', ')})` : ''}`);
+  for (const e of events.filter(e => e.name === 'Animation' && e.ts < b.ts).sort((x, y) => x.ts - y.ts)) {
+    const d = e.args?.data, id = e.id2?.local;
+    if (e.ph === 'b' && d?.nodeName) label.set(id, `${d.displayName || d.name || 'animazione'} su ${d.nodeName}`);
+    if (e.ts >= a.ts && d?.compositeFailed && !HARMLESS.has(d.compositeFailed)) slowOnes.add(`${label.get(id) || '?'}${d.unsupportedProperties?.length ? ` (${d.unsupportedProperties.join(', ')})` : ''}`);
   }
   m.onMain = slowOnes.size;
   return { metrics: m, notes: { functions: [...fns].sort((x, y) => y[1] - x[1]).slice(0, 6), animations: [...slowOnes].sort() } };

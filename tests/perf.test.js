@@ -93,6 +93,16 @@ test('perf trace: an animation the compositor refused is named', () => {
   assert.deepEqual(m.notes.animations, ["glow su DIV class='x' (box-shadow)"]);
 });
 
+test('perf trace: an animation is named as it was then, not as the one that took its id later', () => {
+  const a = { name: 'Animation', id2: { local: '0x1' }, ...MAIN };
+  const m = measure(trace(
+    { ...a, ph: 'b', ts: 20000, args: { data: { displayName: 'glow', nodeName: 'DIV' } } },
+    { ...a, ph: 'n', ts: 21000, args: { data: { compositeFailed: 8192, unsupportedProperties: ['box-shadow'] } } },
+    { ...a, ph: 'b', ts: 30000, args: { data: { displayName: 'sheen', nodeName: '::after' } } },
+  ));
+  assert.deepEqual(m.notes.animations, ['glow su DIV (box-shadow)']);
+});
+
 test('perf trace: without the marks there is nothing to measure', () => {
   assert.throws(() => measure([thread('CrRendererMain', MAIN)]));
 });

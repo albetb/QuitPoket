@@ -77,6 +77,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   let slide = { from: 0, to: 0, t0: 0 };
   let drag = null; // { c, from (its place before), off, lever, finger, gap }
   let press = null; // a finger down on a card, not yet a drag: { c, x, y, pid }
+  layer.classList.add('down');
   const reduce = still();
   const tune = reduce ? { ...TUNE, follow: TUNE.follow * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : TUNE;
   const speed = reduce ? SPEED * 2 : SPEED;
@@ -89,18 +90,26 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   const slideAt = now => slide.from + (slide.to - slide.from) * ease((now - slide.t0) / (reduce ? SLIDE_MS / 2 : SLIDE_MS));
   const sliding = now => now - slide.t0 < (reduce ? SLIDE_MS / 2 : SLIDE_MS);
 
-  function make(id) {
+  function make(id, bare) {
     const el = document.createElement('div');
     el.className = 'hd-c';
     el.dataset.id = id;
-    el.innerHTML = `<span class="hd-sh"></span><div class="hd-tilt">${face(id)}</div><span class="hd-val" hidden></span>`;
+    el.innerHTML = `<span class="hd-sh"></span><div class="hd-tilt">${bare ? '' : face(id)}</div><span class="hd-val" hidden></span>`;
     el.style.width = w + 'px';
     layer.append(el);
-    const c = { id, el, tilt: el.querySelector('.hd-tilt'), sh: el.querySelector('.hd-sh'), val: el.querySelector('.hd-val'), art: el.querySelector('.r-4 .c-art'),
+    const c = { id, el, bare, tilt: el.querySelector('.hd-tilt'), sh: el.querySelector('.hd-sh'), val: el.querySelector('.hd-val'), art: el.querySelector('.r-4 .c-art'),
       x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 0, r: 0, rx: 0, ry: 0, s: 1, lift: 0, land: 0, mode: 'hand' };
     el.addEventListener('pointerdown', e => grabCard(e, c));
     cards.set(id, c);
     return c;
+  }
+
+  /** The card of a place still bare (set()). */
+  function dress(c) {
+    if (!c?.bare) return;
+    c.bare = false;
+    c.tilt.innerHTML = face(c.id);
+    c.art = c.el.querySelector('.r-4 .c-art');
   }
 
   /** Where each card should be: the hand's places (with the dragged card's gap), down off the screen when hidden. */
@@ -295,8 +304,9 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   }
 
   return {
-    /** Measure the room (an element of the battle screen) and lay out `ids` (the hand: kept, new ones at the end). */
-    set(roomEl, ids) {
+    /** Measure the room (an element of the battle screen) and lay out `ids` (the hand: kept, new ones at the end).
+     *  bare: the new ones without their card, which comes with dress(), or at the latest when the hand comes up. */
+    set(roomEl, ids, bare = false) {
       org = layer.getBoundingClientRect(); S = null; slot = null;
       room = local(roomEl.getBoundingClientRect());
       w = cardWidth(room, size);
@@ -307,19 +317,24 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
       const at = places(size, room, w);
       for (const id of ids) if (!order.includes(id)) {
         order.push(id);
-        const c = make(id), p = at[Math.min(order.length - 1, at.length - 1)];
+        const c = make(id, bare), p = at[Math.min(order.length - 1, at.length - 1)];
         // A new card waits under its place, off the screen, and comes up with the hand.
         Object.assign(c, { x: p.x, y: p.y + slideAt(performance.now()), r: p.r });
         draw(c);
       }
-      for (const c of cards.values()) c.el.style.width = w + 'px';
+      for (const c of cards.values()) { c.el.style.width = w + 'px'; if (!bare) dress(c); }
       run();
     },
+    /** Whether some place is still bare; dress(): the card of the first one. */
+    get bare() { return [...cards.values()].some(c => c.bare); },
+    dress() { dress([...cards.values()].find(c => c.bare)); },
     /** Slide the hand up (playable) or down off the screen. */
     show(up = true) {
+      if (up) cards.forEach(dress);
       const now = performance.now(), to = up ? 0 : hideBy();
       if (down !== !up || slide.to !== to) slide = { from: room ? slideAt(now) : to, to, t0: now };
       down = !up;
+      layer.classList.toggle('down', down);
       enabled = up;
       run();
     },

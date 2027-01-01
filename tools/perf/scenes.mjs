@@ -364,7 +364,7 @@ export const SCENES = [
     id: 'tracker-sfida', what: 'Passare dal tracker alla tab Sfida', files: [...DUEL, 'js/ui/tabs.js'],
     ready: app => app.at('#duelTab'),
     play: async (app, p) => { await app.tap(p); await app.wait(800); },
-    after: () => document.querySelectorAll('#duelMain .bt').length === 10,
+    after: () => document.querySelectorAll('#duelMain .bt[data-b]').length === 10,
   },
 ];
 

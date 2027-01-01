@@ -15,6 +15,8 @@
 // A full-screen dialog (a battle, the deck editor, crafting) covers the page: once it is up, the page under it is
 // neither drawn nor animated (html.covered, base.css) until it starts going away. Under a battle the page went on
 // being drawn, blurred by the veil, and its packs went on rocking, at every frame of the battle.
+//
+// A sheet or a pop-up too tall for the screen has .scrolls, for the strips that fade its edges (base.css).
 
 const CLOSE_AT = 0.3;   // share of the sheet's height past which letting go closes it
 const FLICK = 0.6;      // px/ms downwards that close it whatever the distance
@@ -101,6 +103,13 @@ function showModal() {
   rise(this);
 }
 
+/** .scrolls on the dialogs that scroll. Told by the browser once they are laid out, before they are drawn: reading their
+ *  height here costs no layout. Their own size is enough: what is in a dialog can only outgrow it once it is as tall as it may be. */
+const tall = globalThis.ResizeObserver && new ResizeObserver(list => {
+  const now = list.map(({ target: d }) => [d, d.clientHeight, d.scrollHeight]);
+  for (const [d, h, all] of now) if (h && d.classList.contains('scrolls') !== all > h + 1) d.classList.toggle('scrolls', all > h + 1);
+});
+
 function set(d, dy, anim) {
   d.style.transition = anim ? `transform ${BACK}ms ease-out` : 'none';
   d.style.transform = dy ? `translateY(${dy}px)` : '';
@@ -159,6 +168,7 @@ export function init() {
     e.stopImmediatePropagation();
     d.showModal();
   }, true);
+  for (const d of document.querySelectorAll('dialog:not(.full)')) tall?.observe(d);
   for (const k of ['pointerdown', 'mousedown', 'click', 'keydown']) window.addEventListener(k, deaf, true);
   document.addEventListener('pointerdown', down);
   document.addEventListener('pointermove', move);

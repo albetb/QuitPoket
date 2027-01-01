@@ -91,7 +91,7 @@ sono in `METRICS` di `tools/perf/compare.mjs` (per il lavoro il 10%). Provato co
   fotogramma del carosello (JS, e la funzione).
 
 **Attenzione al riflesso** di Epiche e Leggendarie: nelle scene `collezione-*`, nella parte in cui sta fermo, conta come
-fotogrammi persi. Se cambiano le rarità o le carte sullo schermo, quei numeri cambiano senza che l'app sia più lenta.
+fotogrammi persi (e come vuoto più lungo, nella coda di `collezione-apri`). Se cambiano le rarità o le carte sullo schermo, quei numeri cambiano senza che l'app sia più lenta.
 
 Qualche secondo dopo l'avvio Chrome tiene occupati tutti i core per circa un secondo
 con faccende sue, e una scena misurata in quel momento durava fino a 2,8 volte tanto. Per questo si aspetta che ogni
@@ -141,16 +141,15 @@ l'immagine.
 ## Dove intervenire
 
 In ordine di quanto si dovrebbe sentire. Blocco = per quanto l'app non risponde al dito, con il processore rallentato 4 volte;
-sopra 50 ms si può sentire. I numeri sono di fine dicembre 2026: prima di lavorare su una voce vanno rimisurati. Le cause vengono
+sopra 50 ms si può sentire. I numeri sono del 1° gennaio 2027: prima di lavorare su una voce vanno rimisurati. Le cause vengono
 dalle tracce; **le idee sono da provare**. Sistemata una voce, si toglie da qui.
 
 | Scena | Cosa succede | Causa | Idea |
 |---|---|---|---|
-| **Aprire l'editor del mazzo** (`mazzo-apri`) | blocco di circa 270 ms, poi una settantina di fotogrammi persi (il vuoto più lungo è circa 300 ms) | prima l'impaginazione delle prime 15 carte, poi `filler()` (`ui/filters.js`): ogni gruppo di 6 carte occupa più di un fotogramma | nessuna: con 3 carte per volta si perdono gli stessi fotogrammi e c'è più lavoro |
-| **Aprire il dettaglio di una carta** (`carosello-apri`) | blocco di circa 150 ms al tocco | `ui/album.js`, il click sulla griglia: dopo aver aperto il pannello `row.go()` misura subito, e il browser ricalcola circa 1600 elementi | capire perché sono 1600, se le carte disegnate sono tre |
-| **Entrare in battaglia** (`battaglia-apri`) | blocco di circa 140 ms al tocco su "Gioca" | 19 ricalcoli forzati: in `fight.start` si scrive e si misura a turno (`fitFoe`, la mano) | prima scrivere tutto, poi misurare tutto |
-| **Aprire la Collezione** (`collezione-apri`) | blocco di circa 125 ms, 45-50 fotogrammi persi | l'impaginazione delle prime 12 carte, poi le altre una riga per fotogramma | |
-| **Scorrere il carosello**, e tenere una carta in mano (`carosello-scorri`, `carosello-trascina`) | nessun blocco lungo, ma il thread principale è occupato per circa due terzi del tempo e ci sono 23 passaggi grafici per fotogramma (in battaglia 2–7) | soprattutto disegno e stile, a ogni fotogramma | **provarlo sul telefono**: è la scena in cui la scheda grafica conta di più |
+| **Aprire l'editor del mazzo** (`mazzo-apri`) | blocco di circa 180 ms, poi una sessantina di fotogrammi persi | l'impaginazione delle prime 6 carte, poi le altre 6 sullo schermo, poi `filler()` (`ui/filters.js`): ogni gruppo di 6 carte occupa più di un fotogramma | nessuna: con 3 carte per volta si perdono gli stessi fotogrammi e c'è più lavoro |
+| **Aprire il dettaglio di una carta** (`carosello-apri`) | blocco di circa 100 ms al tocco | `showModal()` rende inerte la pagina sotto, e il browser ricalcola lo stile di tutte le carte disegnate nella griglia: sono loro i circa 1600 elementi, non il pannello | nessuna, finché il pannello è un dialog modale |
+| **Aprire la Collezione** (`collezione-apri`) | blocco di circa 90 ms, poi le carte arrivano per mezzo secondo | l'impaginazione delle prime 6 carte, poi le altre 3 sullo schermo, poi una riga per fotogramma. Dividere le prime ha quasi dimezzato il blocco (da 147 ms) ma costa il 12% di lavoro in più in tutto | |
+| **Scorrere il carosello**, e tenere una carta in mano (`carosello-scorri`, `carosello-trascina`) | nessun blocco lungo, ma il thread principale è occupato per circa due terzi del tempo e ci sono 23 passaggi grafici per fotogramma (in battaglia 2–7) | soprattutto disegno e stile, a ogni fotogramma | **provarlo sul telefono**: è la scena in cui la scheda grafica conta di più. Togliere il riflesso, la trasparenza delle vicine, la sfocatura dietro o l'ombra della molecola cambia poco (provati uno alla volta: al massimo il 5% del lavoro) |
 
-Al limite (blocchi tra 50 e 80 ms): creare una carta con la polvere, filtrare la collezione e l'editor, la bustina che esplode,
+Al limite (blocchi tra 50 e 90 ms): entrare in battaglia, creare una carta con la polvere, filtrare la collezione e l'editor, la bustina che esplode,
 "Apri 10", le carte che volano nei mazzi.
