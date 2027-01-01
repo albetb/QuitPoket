@@ -612,7 +612,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   Il pulsante "Crea con [polvere N]" sta **sopra** la carta e tiene sempre il suo spazio (invisibile sulle carte
   possedute), così scorrendo la carta non si sposta. La polvere nel pulsante è come altrove: il suo simbolo e il
   numero, viola, in linea con il resto del testo, senza pillola, su un pulsante chiaro sfumato di viola (`.btn.forge` in `base.css`, lo stesso del pulsante "Crea" della schermata di creazione) (niente parola, quindi niente singolare e plurale); senza polvere a sufficienza:
-  "Servono [polvere 40]" (senza "ne hai": o ne manca tanta, o ce l'hai). A parole solo nell'aria-label (`craft.*Label`).
+  "Hai [polvere 12], servono [polvere 40]" (per una neon "Neon: hai…", per la segreta "???: hai…", corti per stare su una riga). A parole solo nell'aria-label (`craft.*Label`).
   **Creazione**: premendo Crea la carta coperta della conferma resta e diventa la carta da girare, scendendo al suo
   nuovo posto con un piccolo salto (`deal(..., { from: 'here' })`, `settle()` in `flight.js`).
   **Una carta posseduta si trascina** (`rail.js`): il carosello segue il

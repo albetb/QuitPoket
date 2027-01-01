@@ -213,10 +213,11 @@ function renderCard() {
   if (o) {
     // The dust as everywhere else: its symbol and the number, in its colour (no word, so no singular and plural);
     // in words only for who does not see it.
-    const cost = forge.costOf(o), poor = dustIn(g, setOf(o)) < cost, key = (poor ? 'need' : 'button') + KIND[o.ver || 0], html = t('craft.' + key, { cost: dustChip(cost) });
+    const cost = forge.costOf(o), have = dustIn(g, setOf(o)), poor = have < cost, key = (poor ? 'need' : 'button') + KIND[o.ver || 0];
+    const html = t('craft.' + key, { have: dustChip(have), cost: dustChip(cost) });
     b.disabled = poor;
     if (b.innerHTML !== html) b.innerHTML = html;
-    b.setAttribute('aria-label', t('craft.' + key + 'Label', { cost }));
+    b.setAttribute('aria-label', t('craft.' + key + 'Label', { have, cost }));
   }
 }
 

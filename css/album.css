@@ -143,7 +143,7 @@
    from a card you have to a missing one in the carousel the symbol stays put */
 .miss.rar .c-rar{position:absolute;top:11.2cqw;right:11.4cqw;opacity:.4}
 /* always takes its place (hidden on owned cards), so the carousel doesn't move while you scroll */
-.cv-craft{width:100%;margin-bottom:0}
+.cv-craft{width:100%;margin-bottom:0;padding:0 8px}
 /* the dust in the button: its symbol and number in its colour, in the line of the text (no pill) */
 .dchip{color:var(--dust);font-weight:900;white-space:nowrap}
 .dchip svg{width:15px;height:15px;margin-right:2px;vertical-align:-2px}

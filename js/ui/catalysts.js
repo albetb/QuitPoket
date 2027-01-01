@@ -141,7 +141,7 @@ function draw() {
     go.hidden = act === 'owned';
     go.innerHTML = pay ? ICONS.dust + c.price : t(act === 'remove' ? 'cats.remove' : 'cats.use');
     // Which one, for who hears the buttons one after the other.
-    go.setAttribute('aria-label', `${catalystName(c.id)}: ${pay ? t(act === 'buy' ? 'cats.buyLabel' : 'craft.needLabel', { cost: c.price }) : go.textContent}`);
+    go.setAttribute('aria-label', `${catalystName(c.id)}: ${pay ? t(act === 'buy' ? 'cats.buyLabel' : 'cats.needLabel', { cost: c.price }) : go.textContent}`);
     // With no deck, in the button's place: it is yours.
     go.nextElementSibling.innerHTML = act === 'owned' ? ICONS.owned + t('cats.owned') : '';
   }
