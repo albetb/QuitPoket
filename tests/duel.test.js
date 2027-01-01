@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, deckCost, fitsPoints, roomFor, fitting, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts, catalystShare } from '../js/duel.js';
+import { deckPower, byRarity, deckCost, fitsPoints, roomFor, fitting, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts, catalystShare } from '../js/duel.js';
 import { CATALYSTS } from '../js/catalysts.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE, DECK_POINTS } from '../js/appsettings.js';
@@ -278,4 +278,12 @@ test('catalysts: how much of the dust they all cost is spent, by collection', ()
   for (const c of CATALYSTS) buyCatalyst(g, c.id, true);
   assert.deepEqual(catalystShare(g), { n: CATALYSTS.length, of: CATALYSTS.length, spent: 1 });
   assert.deepEqual(catalystShare(g, 2), { n: 0, of: 0, spent: 0 });
+});
+
+test('byRarity: the rarest first, and of the same rarity the first picked', () => {
+  const cards = { 1: { id: 1, rarity: 0 }, 2: { id: 2, rarity: 3, score: 1 }, 3: { id: 3, rarity: 3, score: 9 }, 4: { id: 4, rarity: 1 } };
+  const ids = [1, 2, 4, 3, 99];
+  assert.deepEqual(byRarity(ids, id => cards[id]).map(c => c.id), [2, 3, 4, 1]); // an unknown card is left out
+  assert.deepEqual(byRarity([3, 2], id => cards[id]).map(c => c.id), [3, 2]);
+  assert.deepEqual(ids, [1, 2, 4, 3, 99]);
 });

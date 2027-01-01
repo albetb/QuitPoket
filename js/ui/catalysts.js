@@ -13,8 +13,9 @@ import { ICONS, costHTML } from './card.js';
 import { svg, plus } from './icons.js';
 
 /** One symbol for each, told apart at 14 px: the breath, the flame, what piles up, the funnel, the level in a drop, the
- *  hourglass, the links of a chain, two things mixed, what comes back; the curve that halves, the scales, one each in
- *  turn, the bars that stop under a ceiling, the same again, the curve that dips. All centred in the 24, 1.4 from the edge at least, and
+ *  hourglass, the links of a chain, two things mixed, what is left in a test tube; the curve that halves, the scales, a face
+ *  that breathes out, the bars that stop under a ceiling, the capsule of a habit, the curve that dips. No arrows (three were, and looked alike), and never a
+ *  cigarette or a syringe. All centred in the 24, 1.4 from the edge at least, and
  *  with the gaps wide enough to stay open at 13 px. */
 export const SYMBOLS = {
   inalazione: '<path d="M3 9.5h11a3 3 0 1 0-3-3"/><path d="M3 14.5h15a3 3 0 1 1-3 3"/>',
@@ -25,12 +26,12 @@ export const SYMBOLS = {
   latenza: '<path d="M6 3.5h12M6 20.5h12M8 3.5V7c0 2.5 4 3.5 4 5s-4 2.5-4 5v3.5M16 3.5V7c0 2.5-4 3.5-4 5s4 2.5 4 5v3.5"/>',
   reazione: '<circle cx="5.5" cy="17" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M6.9 14.9l3.7-5.8M13.4 9.1l3.7 5.8"/>',
   miscela: '<circle cx="8.9" cy="12" r="6.2"/><circle cx="15.1" cy="12" r="6.2"/>',
-  residuo: '<path d="M8.7 5l-4 4 4 4"/><path d="M4.7 9h9.5a5 5 0 0 1 0 10h-3"/>',
+  residuo: '<path d="M6.3 3.5h11.4M7.8 3.5v12.8a4.2 4.2 0 0 0 8.4 0V3.5"/><path d="M7.8 10.2c1.4-1.5 2.8-1.5 4.2 0s2.8 1.5 4.2 0"/>',
   emivita: '<path d="M4 4v16h16"/><path d="M8.5 4c.3 7 4 11 11.5 11.5"/>',
   equilibrio: '<path d="M12 4v16M8 20h8M5.3 6.5h13.4"/><path d="M5.3 6.5l-2.9 6.7a2.9 2.9 0 0 0 5.8 0zM18.7 6.5l-2.9 6.7a2.9 2.9 0 0 0 5.8 0z"/>',
-  respiro: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>',
+  respiro: '<path d="M4.5 20.5v-4C3 14.8 2.6 13 2.8 11 3.3 6.5 6.6 3.8 10.3 4c3.5.2 5.4 2.7 5.5 5.7l1.7 3h-1.7v2.6a2 2 0 0 1-2 2h-2.3v3.2"/><path d="M19.3 16h2.2M18.6 19.2l1.9 1"/>',
   saturazione: '<path d="M4 4h16"/><path d="M6 20v-5M12 20V8.5M18 20V8.5"/>',
-  assuefazione: '<path d="M19.34 14.12a7.6 7.6 0 1 1-1.97-7.34l2.23 2.23"/><path d="M19.6 4.2v4.81h-4.81"/>',
+  assuefazione: '<g transform="rotate(45 12 12)"><rect x="7.6" y="2.3" width="8.8" height="19.4" rx="4.4"/><path d="M7.6 12h8.8"/></g>',
   ormesi: '<path d="M4 7c1.6 10.5 4 13 6.5 13S17 16 20 4"/><circle cx="10.5" cy="10.3" r="2.3" fill="currentColor" stroke="none"/>',
 };
 const FLASK = svg('<path d="M9 3.5h6M10 3.5v6L4.9 17.8a1.8 1.8 0 0 0 1.5 2.7h11.2a1.8 1.8 0 0 0 1.5-2.7L14 9.5v-6"/><path d="M7.6 14.5h8.8"/>', 2.1);
@@ -60,20 +61,18 @@ const wide = (s, weight) => {
   return pen.measureText(s).width / 100;
 };
 const slotName = s => `<b style="--l:${Math.max(...s.split(/\s+/).map(x => wide(x, 800))).toFixed(2)}">${esc(s)}</b>`;
-/** "In use" beside the places on a deck's card: it gets smaller where they would not fit on one line (duel.css .has-ct; its
- *  capitals and the .033em between them are there). */
-export const useHTML = s => `<span${s ? ` style="--l:${(wide(s.toUpperCase(), 900) + s.length * .033 + .02).toFixed(2)}"` : ''}>${esc(s)}</span>`;
-/** The three places in the deck editor: symbol and name, or "Aggiungi". */
+/** The three places in the deck editor: the name over its symbol, large and cut off, or "Aggiungi". */
 export const slotsHTML = ids => Array.from({ length: CATALYST_SLOTS }, (_, i) => ids[i]
-  ? `<button class="ct-slot" data-slot="${i}">${tile(ids[i])}${slotName(catalystName(ids[i]))}</button>`
+  ? `<button class="ct-slot" data-slot="${i}">${slotName(catalystName(ids[i]))}${symbol(ids[i])}</button>`
   : `<button class="ct-slot no" data-slot="${i}">${PLUS}${slotName(t('cats.add'))}</button>`).join('');
 
 /** What catalyst id does, told of the opponent ("Le sue carte..."): a rule says the same of both. */
 const foeText = id => catalystOf(id).rule ? catalystText(id) : t('cats.foe.' + id, { n: CATALYST_NUM[id] });
 
-/** Each with its name and what it does, to read: before a battle, in it, and from the other phone's QR. foe: they are
- *  the opponent's. */
-export const listHTML = (ids, foe = false) => `<ul class="ct-list">${ids.map(id => `<li>${tile(id)}<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(foe ? foeText(id) : catalystText(id))}</small></span></li>`).join('')}</ul>`;
+/** To read, before a battle, in it, and from the other phone's QR: a slanted banner for each (duel.css .cb), all as
+ *  high, with its name, what it does and its symbol, large and cut off. foe: the opponent's, in red. Once on the page: fitBanners(). */
+export const listHTML = (ids, foe = false) => `<ul class="cb-set ${foe ? 'e' : 'p'}" aria-label="${esc(t(foe ? 'cats.theirs' : 'cats.yours'))}">${ids.map((id, i) => `<li class="cb" style="--i:${i}"><span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(foe ? foeText(id) : catalystText(id))}</small></span>${symbol(id)}</li>`).join('')}</ul>`;
+export const fitBanners = el => twoLines([...el.querySelectorAll('.cb small')]);
 
 /** Beside a value the catalysts changed: an arrow for each point, up or down from the card's own (nothing if it is the
  *  same), each over half of the one before: one drawing, as wide as they are. The value is the one that counts already:
@@ -125,7 +124,7 @@ function twoLines(list) {
 
 /** The order of the list: those bought first, then the others, each group by price. */
 export const inOrder = owned => [...CATALYSTS.filter(c => owned.includes(c.id)), ...CATALYSTS.filter(c => !owned.includes(c.id))];
-const rowHTML = ({ id }) => `<li class="cg-t" data-cat="${id}">${tile(id)}<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(catalystText(id))}</small></span><span class="cg-b"><button class="btn"></button><small></small></span></li>`;
+const rowHTML = ({ id }) => `<li class="cg-t" data-cat="${id}">${symbol(id)}<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(catalystText(id))}</small></span><span class="cg-b"><button class="btn"></button><small></small></span></li>`;
 
 function draw() {
   const s = { mine, owned: ownedCatalysts(state.game), dust: dustIn(state.game, FIRST_SET) };

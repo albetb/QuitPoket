@@ -12,8 +12,8 @@
 .ft-turn.late{color:var(--warn)}
 .ft-turn.last{color:var(--bad);animation:breathe 1.2s ease-in-out infinite}
 .ft-sp{width:42px}
-/* the tie-break: "Spareggio" in a red pill, a red pulse around the screen, the decks beating like a heart */
-.ft-turn.sd{padding:4px 14px;border-radius:99px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font-size:13px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 4px 14px rgba(229,83,75,.45);animation:beat 1.1s ease-in-out infinite}
+/* the tie-break: "Spareggio" in a red pill that stays still, a red pulse around the screen, the decks beating like a heart */
+.ft-turn.sd{padding:4px 14px;border-radius:99px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font-size:13px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 4px 14px rgba(229,83,75,.45)}
 #fightDlg.sudden::before{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 14px rgba(229,83,75,.5);animation:sdpulse 1.1s ease-in-out infinite}
 #fightDlg.sudden .ft-side b>span{animation:beat 1.1s ease-in-out infinite}
 @keyframes beat{12%{scale:1.16}24%{scale:1}36%{scale:1.1}50%{scale:1}}
@@ -24,7 +24,7 @@
 .ft-sd span{padding:8px 16px;border-radius:12px;background:var(--card);font-weight:900;font-size:17px;box-shadow:0 8px 22px var(--sh)}
 @keyframes sdin{0%{opacity:0;scale:2.2}14%{opacity:1;scale:1}86%{opacity:1;scale:1}100%{opacity:0;scale:.9}}
 @media (prefers-reduced-motion:reduce){
-  .ft-turn.sd,.ft-turn.last,#fightDlg.sudden .ft-side b>span{animation:none}
+  .ft-turn.last,#fightDlg.sudden .ft-side b>span{animation:none}
   #fightDlg.sudden::before{animation:none;opacity:.8}
   .ft-sd{animation-name:sdfade}
   @keyframes sdfade{0%,100%{opacity:0}10%,90%{opacity:1}}
@@ -52,12 +52,23 @@
 .ft-cats svg{display:block;width:100%;height:100%}
 /* out of the score's grid: in it, open, it was one more row, and its gap pushed the cards down */
 .ft-pop{position:absolute;z-index:6;inset:0;pointer-events:auto}
-.ct-veil{position:fixed;inset:0;cursor:default}
-.ct-pop{position:absolute;z-index:1;top:calc(100% + 8px);left:0;right:0;padding:15px;border-radius:20px;background:var(--card);box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);animation:popin .2s ease-out;pointer-events:none}
-.ct-pop.e{box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--bad) 45%,transparent)}
-/* the opponent's, on its side of the score: mirrored */
-.ct-pop.e li{flex-direction:row-reverse}
-.ct-pop.e .ct-t{text-align:right}
+.ct-veil{position:fixed;inset:0;cursor:default;background:color-mix(in srgb,var(--bg) 65%,transparent);animation:fadein .2s ease-out}
+/* the banners (duel.css .cb) come in from the side of their owner, yours from the left and the opponent's from the right, where the symbols
+   tapped are, as the statistics do (sbin), and go back there. --from: that side. The opponent's are mirrored. */
+.ct-pop{position:absolute;z-index:1;top:calc(100% + 10px);left:5px;right:5px;pointer-events:none}
+.ct-pop .cb-set{--lean:-8deg;--from:-115%}
+.ct-pop .e{--tilt:-100deg;--lean:8deg;--side:row-reverse;--from:115%}
+.ct-pop .e .ct-t{align-self:center;text-align:right;padding-inline:86px 17px}
+.ct-pop .e .cb>svg{right:auto;left:8px}
+@media(max-width:350px){.ct-pop .e .ct-t{padding-inline:48px 14px}.ct-pop .e .cb>svg{left:3px}}
+.ct-pop .cb{animation:cbin .36s calc(var(--i,0)*60ms) cubic-bezier(.2,.9,.3,1.1) both}
+.ct-pop .cb{box-shadow:0 8px 20px var(--sh),inset 0 1px 0 var(--hi)}
+@keyframes cbin{from{transform:translateX(var(--from)) skewX(var(--lean))}}
+.leave,.leave *{pointer-events:none}
+.leave .ct-veil{animation:cbveil .3s forwards}
+.leave .cb{animation:cbout .24s calc(var(--i,0)*35ms) cubic-bezier(.6,0,.9,.5) forwards}
+@keyframes cbveil{to{opacity:0}}
+@keyframes cbout{to{transform:translateX(var(--from)) skewX(var(--lean))}}
 /* those that acted in the turn, over "tap to go on" */
 .ft-acted{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0;font-weight:800;font-size:14px;color:var(--mute);animation:popin .25s ease-out}
 .ft-acted span{display:inline-flex;align-items:center;gap:5px}
@@ -318,7 +329,10 @@
 .end-note{margin:0;color:var(--mute);font-weight:700}
 /* scoreboard: you and the foe, a bar split by the cards each holds, the turns */
 .es,.ep{width:100%;max-width:360px;border-radius:22px;background:var(--card);box-shadow:0 10px 26px var(--sh),inset 0 1px 0 var(--hi)}
-.es{padding:14px 18px 12px}
+.es{position:relative;isolation:isolate;overflow:hidden;padding:14px 18px 12px}
+/* a boss's drawing behind its side of the scoreboard, as in its banner (duel.css .bt): in the middle of the room between
+   "VS" (17px: half of it) and the edge, so that each has the same margin on both sides */
+.es>.foe-art{position:absolute;z-index:-1;left:calc(50% + 17px);right:0;top:50%;margin:0 auto;width:calc((50% - 17px)*.78);height:auto;aspect-ratio:1;color:light-dark(#e0a92a,#a8874a);opacity:.25;transform:translateY(-50%) rotate(-10deg)}
 /* "VS" leans right (italic) and the letters sit above the middle of their line: the padding and the 1px of the clock
    set them by eye (measured on the pixels) */
 .es-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2px 8px}
@@ -329,7 +343,6 @@
 .es-side.foe b{grid-area:1/3;justify-self:end}
 .es-side span{grid-area:2/1/auto/-1;align-self:start;justify-self:start;font-size:12.5px;line-height:1.3;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
 .es-side.foe span{justify-self:end;margin-left:48px;min-width:0;text-align:right;overflow-wrap:anywhere}
-.es-side .foe-ic{display:inline-grid;vertical-align:4px;margin-right:9px}
 .win .es-side:not(.foe) b{color:var(--accent)}
 .lose .es-side.foe b{color:var(--bad)}
 .win .es-side.foe b,.lose .es-side:not(.foe) b{color:var(--mute);opacity:.6}

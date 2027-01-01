@@ -3,7 +3,7 @@
 import { state } from '../store.js';
 import { $, dayOf, nextDayStart, HOUR, leftUnit } from '../util.js';
 import { cardIndex } from '../cards.js';
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS } from '../appsettings.js';
+import { DECK_SIZE, BATTLE_PACKS } from '../appsettings.js';
 import { deckable, validDeck, rewardState, battleDeck, deckPower, battleCatalysts } from '../duel.js';
 import { BATTLES, BOSS, enemyOf, catalystsOf } from '../enemies.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
@@ -32,17 +32,6 @@ const canPlay = g => deckable(g) >= DECK_SIZE;
 
 /** The Sfida tab stays disabled until the collection has DECK_SIZE different cards. */
 export const locked = () => !state.game || !canPlay(state.game);
-function decksHTML(d) {
-  const list = d.decks.map((_, i) => deck.deckCard(d, i));
-  if (d.decks.length < MAX_DECKS) {
-    // The empty tile where the new deck will go. No deck yet: as wide as the row, as tall as a deck; with two decks
-    // the row is full: a low button as wide as both instead of a whole empty tile.
-    const n = d.decks.length, cls = n === 0 ? ' first' : n === 2 ? ' wide' : '';
-    list.push(`<button class="dk dk-new${cls}" data-edit="new">${plus(2.2)}<span>${t('duel.newDeck')}</span></button>`);
-  }
-  return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
-}
-
 /** "Sfida un amico", a slanted button of the cards' colour: locked until the first battle is won (the reason inside the button),
  *  then ready, or resuming. small: a line under the name, only where there is something to do first. */
 function pvpHTML(d) {
@@ -96,7 +85,7 @@ export function render() {
   }
   const d = duel();
   // The tab is locked until there are enough cards for a deck (locked()): here there always are.
-  const out = decksHTML(d) + pvpHTML(d) + battlesHTML(d);
+  const out = `<h2 class="duel-h">${t('duel.decks')}</h2>${deck.pickerHTML(d)}${pvpHTML(d)}` + battlesHTML(d);
   // Redrawn every 30 s (the boss timer): only touch the page when something changed.
   if (out !== html) $('duelMain').innerHTML = html = out;
 }
@@ -145,6 +134,7 @@ ${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${rea
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
   fitTitle();
+  cats.fitBanners($('preBody'));
   // The time left is updated every 30 s while the sheet is open (no need to be exact); when the day changes the pack is there again: the sheet is redrawn.
   clearInterval(tick);
   if (r === 'done') tick = setInterval(() => {
@@ -155,7 +145,7 @@ ${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${rea
 }
 
 /** No deck yet: in the deck's place a grey card of the same size that says so (the button beside makes one). */
-const noDeckCard = () => `<div class="dk pre-prize off"><div class="dk-pick"><span class="dk-name">${t('pre.deck')}</span><span class="pp-body"><span class="pp-ic">${CARDS}</span><b>${t('pre.noDeckCard')}</b></span><span class="dk-use">&nbsp;</span></div></div>`;
+const noDeckCard = () => `<div class="dk pre-prize off"><span class="dk-name">${t('pre.deck')}</span><span class="pp-body"><span class="pp-ic">${CARDS}</span><b>${t('pre.noDeckCard')}</b></span></div>`;
 
 /** The card beside the deck, the same size: the packs this battle gives, or that its reward is already taken. */
 function prizeCard(r, boss) {
@@ -164,7 +154,7 @@ function prizeCard(r, boss) {
   const tag = boss && r === 'first' ? 'daily' : r;
   const icon = prize ? packHTML() : `<span class="pp-ic">${r === 'done' ? CLOCK : ICONS.owned}</span>`;
   const main = prize ? t('pre.prize.packs', { n: BATTLE_PACKS }) : r === 'done' ? leftText() : t('pre.prize.' + r);
-  return `<div class="dk pre-prize ${prize ? 'on' : 'off'}"><div class="dk-pick"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b${r === 'done' ? ' class="pp-left"' : ''}>${main}</b></span><span class="dk-use">${r === 'none' ? '&nbsp;' : t('pre.prize.tag.' + tag)}</span></div></div>`;
+  return `<div class="dk pre-prize ${prize ? 'win' : 'off'}"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b${r === 'done' ? ' class="pp-left"' : ''}>${main}</b></span>${r === 'none' ? '' : `<span class="pp-tag">${t('pre.prize.tag.' + tag)}</span>`}</div>`;
 }
 
 function go() {
@@ -174,6 +164,13 @@ function go() {
   // The first battle is the tutorial, until it has been played to the end once.
   const i = chosen;
   fight.start({ index: i, enemy: foe, deck: ids, cats: battleCatalysts(g), tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
+}
+
+/** Another deck: its cards are dealt and the light passes once (.now, only on the page: a redraw does not play them again). */
+function pickDeck(i) {
+  if (i === duel().sel) return;
+  selectDeck(i);
+  $('duelMain').querySelector('.dx-box')?.classList.add('now');
 }
 
 export function init(cat, { goPacks }) {
@@ -186,7 +183,7 @@ export function init(cat, { goPacks }) {
   $('duelMain').addEventListener('click', e => {
     if (e.target.closest('[data-pvp]')) return pvp.open();
     const sel = e.target.closest('[data-sel]');
-    if (sel) return selectDeck(+sel.dataset.sel);
+    if (sel) return pickDeck(+sel.dataset.sel);
     const ed = e.target.closest('[data-edit]');
     if (ed) return deck.openDeck(ed.dataset.edit === 'new' ? null : +ed.dataset.edit);
     const b = e.target.closest('[data-b]');

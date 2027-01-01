@@ -376,14 +376,19 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   mazzi. Sono 15: 9 effetti solo per te e 6 regole che valgono per tutti e due. Nell'app non si dice quali sono regole e quali
   effetti: basta la descrizione di cosa fanno. Il prezzo va da 50 (Combustione e Inalazione, le più utili a chi inizia) a 200, 2.000 in tutto. Uno 0 resta 0 e niente supera 5. Anche gli
   avversari dalla 5ª battaglia ne hanno. Tra due telefoni, se uno dei due non ne ha si gioca senza. La lista ne ha uno
-  per riga, con cosa fa e il suo pulsante; l'acquisto chiede conferma e non si annulla. Si apre anche da un pulsante nella Collezione, che dice quanti ne hai (in prova). `CATALYSTS_ON` in `appsettings.js` li spegne. In battaglia il popup che li spiega non ha titolo: i tuoi hanno il colore d'accento e il simbolo a sinistra, i suoi il rosso e il simbolo a destra. Tutto in [catalizzatori.md](catalizzatori.md).
+  per riga, con cosa fa e il suo pulsante; l'acquisto chiede conferma e non si annulla. Si apre anche da un pulsante nella Collezione, che dice quanti ne hai (in prova). `CATALYSTS_ON` in `appsettings.js` li spegne. **Per leggerli** (prima della battaglia, in battaglia, dopo il QR): un riquadro inclinato per catalizzatore, tutti della stessa altezza, con il nome, cosa fa e il suo simbolo grande intarsiato. Di chi sono lo dice il colore, senza scritte: i tuoi l'accento, i suoi il rosso; in battaglia i suoi sono anche specchiati e arrivano dal suo lato. Scartati il fumetto unico, l'etichetta "I suoi catalizzatori" e il simbolo piccolo su una fascia piena. Tutto in [catalizzatori.md](catalizzatori.md).
 - **Statistiche cambiate dai catalizzatori, nella pila dell'attacco**: il quadrato mostra il valore che conta. Tutta
   la barra ha l'altezza e il colore del nuovo valore (scartate le sole stanghette in più di un altro colore: brutte da vedere). Nell'angolo un "+" verde o un "-" rosso per ogni punto. Sul campo lo stesso, su tutte e due le carte, ma solo
   per la statistica giocata; sotto c'è il valore e **una freccia per ogni punto** in più o in meno, coperta per metà
   da quella dopo (lo stesso sui valori in difesa e nella barra della statistica scelta, dove stanno a sinistra della
   barretta, così il numero non si sposta; se il nome non ci sta si accorcia la barretta, poi si rimpicciolisce il nome).
   La barretta è a cinque tacche, del colore del valore come sulla carta, su un fondo bianco che la stacca dal rosso.
-- **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
+- **Scelta del mazzo** (1/1/2027): come la scelta del personaggio in un gioco, nello stile degli striscioni. Un ritratto per mazzo (la molecola
+  della carta più rara, la prima scelta se sono più d'una) e il banner di quello in uso, uniti in una forma sola. Il riquadro bianco
+  intorno e la scritta "In uso" non ci sono più: il mazzo in uso è quello pieno, del colore d'accento. Le carte del mazzo sono piccole carte
+  colorate, senza bordo bianco e con l'ombra, come staccate dal banner. Scartate la griglia inclinata e gli striscioni uno sotto l'altro (con
+  4 mazzi lunghi, e troppo simili alle battaglie).
+- **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono nel riquadro del mazzo e nell'editor (nella scelta del mazzo è solo il numero),
   colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
   da 46. Con 16 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
   un mazzo di 8 buone Comuni (16).
@@ -561,7 +566,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   non deve somigliare a nessun colore di rarità (per questo la Rara è blu). Gli altri
   8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
-  sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, rinomina il mazzo, "i"
+  sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, "i"
   del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;
   ogni posto sceglie solo la misura. I pulsanti turchesi usano la stessa sfumatura (`--accent-hi`,
   `--accent` al 45%, `--accent2`).

@@ -4,17 +4,73 @@
 /* ---- tab ---- */
 .duel-need{padding:16px 18px;margin-bottom:16px}
 .duel-need p{margin:0;font-weight:700;color:var(--mute);text-align:center}
-.duel-decks{padding:16px 18px;margin-bottom:18px}
-.duel-decks h2{font-size:19px}
-.dk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.dk{position:relative;border-radius:18px;background:var(--inset);box-shadow:inset 0 1px 3px var(--sh);transition:box-shadow .2s}
-.dk.on{background:color-mix(in srgb,var(--accent) 10%,var(--card));box-shadow:inset 0 0 0 2.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 20%,transparent)}
-.dk-pick{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px 44px 10px 14px;text-align:left}
-.dk-name{display:block;max-width:100%;font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* power and rarities on one row: the hexagon as tall as the two rows of diamonds (with their corners) */
-.dk-row{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:8px}
-/* the row goes under the edit button too (the name stops before it): to the same 14px from the edge as on the left */
-.dk:not(.dk-noedit,.dk-show) .dk-row{margin-right:-30px}
+/* The choice of the deck (ui/deck.js pickerHTML): a portrait for each deck and the banner of the chosen one, one slanted shape.
+   The portraits hang from the line where they meet the banner (their transform-origin is at the bottom, the banner's at the top), so
+   the two slants are one line whatever their heights. The margins put the whole, which leans out over both sides, in the middle.
+   --top: the colour along that line. What is inside is put straight again piece by piece (--up), each in the middle of the
+   shape at its own height. The columns are whole pixels: with half ones the last portrait was drawn out of line with the banner. */
+.dx-row,.dx-box,.dk{--skew:skewX(-7deg);--up:skewX(7deg)}
+.dx-row,.dx-box{--top:color-mix(in srgb,var(--accent) 62%,var(--accent2));--dxr:16px}
+.dx-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-columns:repeat(4,round(down,(100% - 24px)/4,1px));justify-content:space-between;gap:8px;align-items:end;margin:0 9px 0 11px}
+.dx{position:relative;height:86px;margin-bottom:7px;border-radius:var(--dxr);transform-origin:50% 100%;transform:translateX(1px) var(--skew);color:var(--accent2);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.dx-in{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+/* the molecule in one colour, its lines a little heavier: it is small (1.5%: a molecule is drawn that much over the middle, an element on
+   its tile is not) */
+.dx svg{position:absolute;left:50%;top:9px;width:min(50px,80%);aspect-ratio:1;transform:translate(-50%,1.5%) var(--up)}
+.dx svg:has(rect){transform:translateX(-50%) var(--up)}
+.dx-in svg :is(path,rect){stroke-width:3.2}
+.dx-in svg rect{fill:none!important}
+.dx-in svg text{fill:currentColor}
+/* 1.5px to the left: the digits lean, and their ink sits that much to the right (measured on the pixels) */
+.dx b{position:absolute;inset:auto 1.5px 10px -1.5px;text-align:center;font:italic 900 19px/1 Nunito,sans-serif;text-box:trim-both cap alphabetic;color:var(--ink);transform:var(--up)}
+.dx.on{height:100px;margin-bottom:-1px;padding-bottom:1px;border-radius:var(--dxr) var(--dxr) 0 0;transform:var(--skew);color:#fff;background:linear-gradient(var(--accent),var(--top) 90%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.dx.on svg{top:11px;width:min(57px,80%)}
+.dx.on b{bottom:11px;font-size:22px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.14)}
+/* where it meets the banner, the corners inside are round too */
+.dx.on::before,.dx.on::after{content:"";position:absolute;bottom:1px;width:7px;height:7px;background:radial-gradient(circle at 0 0,transparent 6.6px,var(--top) 7.1px)}
+.dx.on::before{right:calc(100% - 1px)}
+.dx.on::after{left:calc(100% - 1px);transform:scaleX(-1)}
+.dx.on:first-child::before,.dx.on:nth-child(4)::after{display:none}
+.dx.new{grid-column:span var(--n);background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--accent2) 45%,var(--line))}
+.dx.new>span{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;font-size:15px;line-height:1.2;transform:var(--up)}
+.dx.new svg{position:static;width:24px;transform:none}
+.dx-row.none{margin-right:11px;margin-bottom:24px}
+.dx-row.none .dx{height:104px;margin:0;transform-origin:50% 50%}
+.dx-box{position:relative;display:flex;flex-direction:column;gap:16px;width:calc(100% - 20px);margin:0 9px 24px 11px;padding:15px 17px 17px;border-radius:var(--dxr);transform-origin:50% 0;transform:var(--skew);color:#fff;text-align:left;background:linear-gradient(var(--top),color-mix(in srgb,var(--accent2) 86%,#0b3a55));box-shadow:0 10px 22px color-mix(in srgb,var(--accent2) 34%,transparent)}
+.dx-box.first{border-top-left-radius:0}
+.dx-box.last{border-top-right-radius:0}
+.dx-box .dx-in i{position:absolute;inset:-10% auto -10% 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-120%)}
+.dx-box.now .dx-in i{animation:dxsweep .8s .1s ease-out}
+@keyframes dxsweep{to{transform:translateX(420%)}}
+.dx-h{container-type:inline-size;position:relative;display:flex;align-items:center;gap:12px;width:100%;height:24px;transform:var(--up)}
+.dx-h .dk-name{--max:23px;--side:113px;flex:1;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.dx-ed{flex:none;display:grid;margin-right:-3px}
+.dx-ed svg{width:21px;height:21px}
+/* the tiny cards of a deck: in a row in its banner, one over the other on its small card. No line around them: the shadow lifts them */
+.mc{display:flex;position:relative;transform:var(--up)}
+.mc>i{flex:none;display:grid;place-items:center;aspect-ratio:5/7;border-radius:22%/15.7%;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 78%,#fff),var(--rc) 55%);box-shadow:0 1px 2px rgba(4,32,48,.24),0 7px 10px -1px rgba(4,32,48,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.mc>.no{background:none;border:1.5px dashed color-mix(in srgb,currentColor 50%,transparent);box-shadow:none}
+.mc .rgem{background:#fff;opacity:.9}
+.mc .rm-star{filter:none}
+.mc .rm-star path{fill:#fff;stroke:#fff}
+.dx-box .mc{--rm:10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;width:100%}
+.dx-box.now .mc>i{animation:dxdeal .36s cubic-bezier(.2,1.2,.5,1) backwards}
+.dx-box.now .mc>i:nth-child(n+3){animation-delay:.04s}
+.dx-box.now .mc>i:nth-child(n+5){animation-delay:.08s}
+.dx-box.now .mc>i:nth-child(n+7){animation-delay:.12s}
+@keyframes dxdeal{from{transform:translate(-22px,8px) rotate(-14deg);opacity:0}}
+/* one line: smaller as the name gets longer (--len; .58: a letter's mean width; --side: what is beside it) */
+.dk-name{--max:17px;--side:0px;display:block;min-width:0;max-width:100%;font-weight:900;font-size:clamp(11px,calc((100cqw - var(--side))/var(--len,1)/.58),var(--max));line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the small card of a deck, slanted too: its name, its cards, its power and its catalysts */
+.dk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin:12px 8px 0}
+.dk{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;height:130px;padding:11px 16px 14px;border-radius:16px;transform:var(--skew);color:var(--ink);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
+.dk>*{transform:var(--up)}
+.dk.on{color:#fff;background:linear-gradient(100deg,var(--accent),color-mix(in srgb,var(--accent2) 86%,#0b3a55));box-shadow:0 8px 18px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
+.dk .mc{--rm:7px}
+/* each one over the one before: its shadow falls there too, to tell them apart */
+.dk .mc>i{--cw:20px;width:var(--cw);margin-right:calc((100% - var(--cw))/7 - var(--cw));box-shadow:-1.5px 0 3px rgba(4,32,48,.3),0 3px 5px rgba(4,32,48,.26),inset 0 1px 0 rgba(255,255,255,.4)}
+.dk .mc>i:last-child{margin-right:0}
+.dk-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dk-pw{position:relative;flex:none;width:26px;height:30px;display:grid;place-items:center}
 .dk-pw svg{position:absolute;inset:0;width:100%;height:100%}
 .dk-pw path{fill:color-mix(in srgb,var(--rc) 14%,var(--card));stroke:var(--rc);stroke-width:1.6}
@@ -22,7 +78,6 @@
    digits' own height (cap to baseline), so they sit in the middle of the hexagon (without it they were up to 1px high) */
 .dk-pw b{position:relative;font:900 12px/1 Nunito,sans-serif;letter-spacing:-.3px;color:color-mix(in srgb,var(--rc) 70%,var(--ink));text-box:trim-both cap alphabetic}
 .dk-pw.w3 b{font-size:10.5px;letter-spacing:-.4px}
-.dk-row .dk-gems{padding:0 2px}
 #dkPower{flex:none;display:flex}
 .dk-pw.big{width:34px;height:39px;filter:drop-shadow(0 4px 8px var(--sh))}
 .dk-pw.big b{font-size:15px}
@@ -32,16 +87,6 @@
 .pre-pw{position:absolute;top:22px;right:18px}
 .pre-step,#preBody h3{padding:0 40px}
 #preBody h3{white-space:nowrap;overflow:hidden}
-.dk-gems{--rm:10px;display:grid;grid-template-columns:repeat(4,10px);gap:5px 6px;padding:2px 0 0 2px}
-.dk-use{font-size:12px;font-weight:900;color:var(--accent2);text-transform:uppercase;letter-spacing:.4px}
-.dk-edit{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
-.dk-edit svg{width:19px;height:19px}
-.dk-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;color:var(--accent2);font-weight:800;font-size:14px;background:none;box-shadow:none;border:2px dashed var(--line)}
-.dk-new svg{width:24px;height:24px}
-.dk-new.wide{grid-column:1/-1;flex-direction:row;gap:8px;min-height:48px}
-.dk-new.wide svg{width:20px;height:20px}
-/* no deck yet: as tall as a deck tile (name, power row, "in use") */
-.dk-new.first{grid-column:1/-1;min-height:108px}
 .duel-h{font-size:19px;margin:0 4px 10px}
 /* A battle (ui/duel.js battlesHTML): a slanted banner, its number in large italics and the opponent's sign cut off behind the name.
    One colour for all, the accent (--a, --b: its gradient), and the gold for the boss alone. Full where a pack is still to win, pale
@@ -89,10 +134,8 @@
 .bt.pvp.locked{box-shadow:0 3px 8px var(--sh)}
 .bt.pvp.locked b,.bt.pvp.locked svg{color:var(--mute)}
 .bt.pvp.locked svg{width:24px;height:24px}
-/* the drawing of an opponent (ui/foes.js); at the end of a battle, a boss's on a small gold tile */
+/* the drawing of an opponent (ui/foes.js) */
 .foe-art{display:block;width:30px;height:30px}
-.foe-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 3px 8px rgba(224,169,42,.3)}
-.foe-ic .foe-art{width:24px;height:24px}
 .bt-mark{flex:none;display:grid;place-items:center;min-width:26px}
 .bt-mark .pack{--pw:34px;box-shadow:0 5px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5)}
 .big .bt-mark .pack{--pw:54px}
@@ -102,14 +145,13 @@
 .bt-mark.ok svg{width:26px;height:26px;padding:5px;border-radius:50%;color:#fff;background:var(--accent2)}
 /* today's boss pack taken: the grey pack */
 .bt-mark.wait .pack{filter:grayscale(1);opacity:.5;box-shadow:none;transform:rotate(7deg)}
-.dk-noedit .dk-pick{padding-right:14px}
 
 /* ---- deck editor ---- */
 .dk-ed{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .dk-top{display:flex;align-items:center;gap:10px}
-.dk-top h3{flex:1;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk-ren{width:42px;height:42px}
-.dk-ren svg{width:19px;height:19px}
+/* the name, tapped to change it (ui/deck.js renameStart) */
+.dk-top h3{flex:1;min-width:0;font-size:24px}
+#dkRen{display:block;max-width:100%;min-height:44px;padding:0 4px;font:inherit;color:inherit;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 19px Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
 .dk-ed .fbar{flex:none;margin:0 0 4px}
 /* One pill with the two numbers of the deck (R6): the cards, with the two cards of the Collezione tab, and the points,
@@ -127,12 +169,11 @@
 .dk-sum>.dks-on:first-child,.dk-sum>.dks-on:first-child .dks-i{color:var(--good)}
 .dk-sum>.dks-on:last-child,.dk-sum>.dks-on:last-child .rgem{color:var(--accent2)}
 .dk-sum>.dks-on:last-child .rgem{background:var(--accent2)}
-/* on a narrow phone the pencil, the hexagon and the pill leave little room: everything shrinks a little, so that the
+/* on a narrow phone the hexagon and the pill leave little room: everything shrinks a little, so that the
    deck's name is still readable */
 @media(max-width:360px){
  .dk-top{gap:6px}
  .dk-top h3{font-size:19px}
- .dk-ren{width:36px;height:36px}
  .dk-pw.big{width:30px;height:35px}
  .dk-pw.big b{font-size:14px}
  .dk-sum{gap:8px;padding:6px 11px;font-size:15px}
@@ -162,35 +203,27 @@
 .dk-foot .btn{padding:0 10px}
 
 /* ---- the catalysts (ui/catalysts.js) ---- */
-/* a symbol on its tile of the accent; grey, one not bought yet */
+/* a symbol on its tile of the accent (the question before buying one) */
 .ct-i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
 .ct-i svg{width:21px;height:21px}
-/* on a deck's card: "in use" on the left, the three places on the right; at the bottom, on the same line
-   on two cards side by side. Always one line: where there is no room "in use" gets smaller (--l: its width at 1px,
-   catalysts.js; 66px: the places and the gap). text-box: its capitals, not their line, are level with the places */
-.dk-use.has-ct{container-type:inline-size;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px;margin-top:auto}
-.dk:has(.has-ct) .dk-pick{height:100%}
-.dk:not(.dk-noedit,.dk-show) .has-ct{margin-right:-30px}
-/* as wide as the rarities above them (.dk-gems: 58px and the tips of its diamonds) */
-.has-ct>[style]{white-space:nowrap;font-size:min(12px,calc((100cqw - 66px) / var(--l)));letter-spacing:.033em;text-box:trim-both cap alphabetic}
-.ct-m{flex:none;display:flex;gap:4px;margin-left:auto}
-.ct-m>span{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
+/* on a deck: its three places, slanted as it is */
+.ct-m{flex:none;display:flex;gap:5px}
+.ct-m>span{width:20px;height:20px;border-radius:6px;transform:var(--skew);display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2))}
 .ct-m>.no{background:none;border:1.5px dashed color-mix(in srgb,var(--mute) 45%,transparent)}
-.ct-m svg{width:13px;height:13px}
-/* in the editor: three buttons, the symbol and the name beside it, on two lines if it has more words. --l: the width of its
-   longest word at 1px (catalysts.js), so that the size is the largest, up to 12.5px, at which that word is whole; under
-   8.7px the word is hyphenated instead. */
-.ct-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
-.ct-slot{container-type:inline-size;display:flex;align-items:center;justify-content:space-between;gap:5px;height:48px;padding:0 clamp(10px,calc(5vw - 9.5px),14px) 0 clamp(9px,calc(5vw - 10.5px),11px);border-radius:15px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink)}
-.ct-slot>b{min-width:0;font:800 clamp(8.7px,calc((100cqw - 31.5px) / var(--l)),12.5px)/1.1 Nunito,sans-serif;letter-spacing:-.2px;text-align:right;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
-.ct-slot .ct-i{width:26px;height:26px;border-radius:8px}
-.ct-slot .ct-i svg{width:17px;height:17px}
-.ct-slot.no{justify-content:center;gap:4px;padding:0 6px;background:none;box-shadow:none;border:2px dashed var(--line);color:var(--accent2)}
-.ct-slot.no svg{flex:none;width:18px;height:18px}
-/* where there is room, both larger: the symbol as far from the side as from the top and the bottom */
-@media(min-width:480px){.ct-slot{height:50px;padding:0 16px 0 11px}.ct-slot .ct-i{width:28px;height:28px}.ct-slot .ct-i svg{width:18px;height:18px}.ct-slot>b{font-size:clamp(8.7px,calc((100cqw - 33.5px) / var(--l)),14px)}}
-/* the narrowest phones have no room beside it: the symbol over the name */
-@media(max-width:350px){.ct-slot{flex-direction:column;justify-content:center;gap:4px;height:62px;padding:0 2px}.ct-slot>b{font-size:11.5px;text-align:center}}
+.ct-m svg{width:14px;height:14px;transform:var(--up)}
+:is(.dx-box,.dk.on) .ct-m>:not(.no){color:var(--accent2);background:#fff}
+:is(.dx-box,.dk.on) .ct-m>.no{border-color:rgba(255,255,255,.6)}
+/* in the editor: three slanted buttons, as the banners to read (.cb): the accent, stronger towards the symbol, large and cut off behind the
+   end of the name, which is on two lines if it has more words. --l: the width of its longest word at 1px (catalysts.js), so that
+   the size is the largest, up to 14px, at which that word is whole; under 9px the word is hyphenated instead. */
+.ct-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin:0 3px}
+.ct-slot{--lean:-7deg;container-type:inline-size;position:relative;isolation:isolate;display:flex;align-items:center;height:50px;padding:0 9px 0 12px;border-radius:13px;overflow:hidden;transform:skewX(var(--lean));color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 9%,var(--card)),color-mix(in srgb,var(--accent) 34%,var(--card)));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.ct-slot>*{transform:skewX(calc(var(--lean)*-1))}
+.ct-slot>b{min-width:0;font:900 clamp(9px,calc(100cqw / var(--l)),14px)/1.12 Nunito,sans-serif;letter-spacing:-.2px;text-align:left;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+.ct-slot>svg{position:absolute;z-index:-1;right:clamp(-14px,calc(100cqw - 124px),0px);top:50%;width:58px;height:58px;color:var(--accent2);opacity:.3;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.ct-slot.no{justify-content:center;gap:4px;padding:0 6px;background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--accent2) 45%,var(--line));color:var(--accent2)}
+.ct-slot.no>b{font-size:clamp(9px,calc((100cqw - 20px) / var(--l)),13px)}
+.ct-slot.no>svg{position:static;flex:none;width:16px;height:16px;color:inherit;opacity:1;transform:skewX(calc(var(--lean)*-1))}
 /* the list: only the grid scrolls, the title and the panel stay; under the title the same room as over the cards of the
    deck editor (16px, with the 12 where the rows fade) */
 #catDlg{overflow:hidden}
@@ -204,14 +237,24 @@
 #catX svg{width:20px;height:20px}
 .cg{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;list-style:none;display:flex;flex-direction:column;gap:8px;margin:0 -16px;padding:12px 16px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .cg::-webkit-scrollbar{display:none}
-/* one for each row: symbol, name and what it does, its button */
-.cg-t{flex:none;display:flex;align-items:center;gap:12px;min-height:70px;padding:4px 12px 4px 14px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
-.cg-t.buy .ct-i{background:var(--line);color:var(--mute)}
-.cg-t.on{background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--accent)}
+/* one for each row, a slanted banner as those to read (.cb), all as high: name and what it does, its symbol, large and cut off behind the
+   button, its button. The colour says what it is: strong in the deck (as in its places, .ct-slot), pale bought, none to buy. */
+.cg-t{--lean:-7deg;--c0:0%;--c1:14%;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;height:66px;padding:0 14px 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));background:linear-gradient(100deg,color-mix(in srgb,var(--accent) var(--c0),var(--card)),color-mix(in srgb,var(--accent) var(--c1),var(--card)));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.cg-t>*{transform:skewX(calc(var(--lean)*-1))}
+.cg-t>svg{position:absolute;z-index:-1;right:84px;top:50%;width:74px;height:74px;color:var(--accent2);opacity:.26;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.cg-t.on{--c0:16%;--c1:42%}
+.cg-t.on>svg{opacity:.42}
+.cg-t.buy{--c1:0%}
+.cg-t.buy>svg{color:var(--mute);opacity:.17}
+.cg-t .ct-t{padding-right:44px}
+/* a button that is off is see-through: under it the row's own colour, not the symbol. With no button (bought, no deck) the symbol keeps clear of the word */
+.cg-b:has(:disabled){border-radius:99px;background:color-mix(in srgb,var(--accent) calc(var(--c1)*.85),var(--card))}
+.cg-t:has(.btn[hidden])>svg{right:100px}
 .ct-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
 .ct-t b{font-weight:900;font-size:16px;line-height:1.2}
 .ct-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
 .cg .ct-t small{text-wrap:balance}
+.cg-t.on small{color:color-mix(in srgb,var(--ink) 76%,transparent)}
 .cg-b{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cg-b .btn{width:100%;min-height:44px;padding:0 6px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .cg-b .btn.forge{color:var(--dust)}
@@ -223,18 +266,20 @@
 #catBuyI .ct-i{width:64px;height:64px;border-radius:19px;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
 #catBuyI svg{width:36px;height:36px}
 #catCost{margin-top:4px}
-@media (max-width:350px){.cg-t{gap:8px;padding:4px 10px}.cg-b{width:76px}.cg-t .ct-i{width:30px;height:30px;border-radius:9px}.ct-head h3{font-size:22px}}
-/* to read: symbol, name and what it does, one under the other */
-.ct-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-.ct-list li{display:flex;align-items:center;gap:10px}
-.ct-list .ct-i{width:32px;height:32px;border-radius:10px}
-.ct-list .ct-i svg{width:19px;height:19px}
-.ct-list .ct-t{gap:0}
-.ct-list .ct-t b{font-size:14.5px}
-.ct-list .ct-t small{margin:0}
-/* the opponent's in its red, as everything of its in a battle */
-:is(#preBody,.ct-pop.e,.pv-cats) .ct-list .ct-i{background:linear-gradient(160deg,#ff8a80,var(--bad))}
-#preBody .ct-list{margin:0 0 14px;padding:11px 13px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+@media (max-width:350px){.cg-t{gap:8px;padding:0 11px 0 14px}.cg-t .ct-t{padding-right:14px}.cg-t>svg{right:72px;width:64px;height:64px}.cg-t:has(.btn[hidden])>svg{right:84px}.cg-b{width:76px}.ct-head h3{font-size:22px}}
+/* to read (ui/catalysts.js listHTML): a slanted banner for each, all as high whatever they say (two lines: fitBanners). Whose they are: the
+   accent is yours, the red the opponent's (--o, --od its dark), pale on the banner, stronger towards the symbol, large and cut off as in the battles' list (.bt): the words stop before it. In a battle the opponent's are mirrored (fight.css .ct-pop). */
+.cb-set{--lean:-7deg;--side:row;--tilt:100deg;--o:var(--accent);--od:var(--accent2)}
+.cb-set.e{--o:#f0665d;--od:var(--bad)}
+.cb-set{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cb{position:relative;display:flex;flex-direction:var(--side);align-items:center;height:62px;border-radius:14px;overflow:hidden;transform:skewX(var(--lean));background:linear-gradient(var(--tilt),color-mix(in srgb,var(--o) 9%,var(--card)),color-mix(in srgb,var(--o) 34%,var(--card)));box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.cb .ct-t{gap:1px;padding-inline:17px 86px;transform:skewX(calc(var(--lean)*-1))}
+.cb .ct-t b{line-height:1.15}
+.cb .ct-t small{text-wrap:balance;color:color-mix(in srgb,var(--ink) 76%,transparent)}
+.cb>svg{position:absolute;z-index:-1;right:8px;top:50%;width:76px;height:76px;color:var(--od);opacity:.42;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.cb{isolation:isolate}
+#preBody .cb-set{margin:0 6px 16px}
+@media(max-width:350px){.cb .ct-t{padding-inline:14px 48px}.cb>svg{right:3px;width:66px;height:66px}}
 /* the arrows beside a value they changed: as tall as this, as wide as they are many (also in a bar, whose icons are larger) */
 .chg{flex:none;display:block;height:13px;margin-left:-3px}
 .chg.chg>svg{display:block;width:auto;height:100%;color:inherit}
@@ -243,17 +288,16 @@
 .pre-step{text-align:center;color:var(--mute);font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 #preBody h3{text-transform:none;margin-top:4px;font-size:26px}
 .pre-fam{text-align:center;color:var(--mute);font-weight:700;margin:4px 0 14px}
-.pre-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.pre-pair>:only-child{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
-.pre-pair .dk-pick{height:100%;padding-right:14px}
-.pre-pair .dk-use{margin-top:auto}
-.pre-prize.on{background:color-mix(in srgb,var(--good) 10%,var(--card));box-shadow:inset 0 0 0 2.5px var(--good),0 6px 14px rgba(34,178,106,.2)}
-.pre-prize.on .dk-use{color:var(--good)}
+.pre-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 8px 20px}
+.pre-prize{justify-content:flex-start;gap:8px}
 .pre-prize.off{color:var(--mute)}
-.pre-prize.off .dk-use{color:var(--mute)}
-.pp-body{flex:1;display:flex;align-items:center;gap:10px;min-height:31px}
-.pp-body b{font-weight:900;font-size:15px;line-height:1.2}
-.pp-body .pack{--pw:22px;flex:none;box-shadow:0 3px 8px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.pp-body{flex:1;display:flex;align-items:center;gap:10px}
+.pp-tag{font-size:12px;line-height:1.2;font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.win :is(.pp-tag,b){color:var(--good)}
+.pp-body b{font-weight:900;font-size:16px;line-height:1.2}
+.pp-body .pack{--pw:34px;transform:rotate(-6deg);flex:none;box-shadow:0 3px 8px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+@media(max-width:350px){.dk{padding-inline:14px}.dk .mc{--rm:6px}.dk .mc>i{--cw:17px}.dk .ct-m{gap:3px}.dk .ct-m>span{width:18px;height:18px}.dk-row{gap:5px}}
+@media(max-width:375px){.pp-body{gap:8px}.pp-body .pack{--pw:30px}}
 .pp-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line)}
 .pp-ic svg{width:16px;height:16px;stroke-width:2.6}
 
@@ -269,7 +313,7 @@
 .pv-qr svg{display:block;width:100%;height:100%}
 .pv-decks h3{margin:0 0 -2px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
 .pv-decks .dk-list{margin-top:8px}
-.pv-cats h3{margin:0 0 9px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.pv-decks .dk:not(.on){background:var(--inset);box-shadow:none}
 .pv-nocats{margin:0;font-weight:700;font-size:15px;line-height:1.35;color:var(--mute)}
 .pv-scan{display:flex;align-items:center;justify-content:center;gap:10px}
 .pv-scan svg{width:22px;height:22px}

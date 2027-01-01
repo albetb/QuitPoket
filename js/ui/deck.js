@@ -1,14 +1,15 @@
-// A deck on the screen: its small card (in the Sfida tab, the sheet before a battle and the QR screen) and its editor: the
-// cards to pick, the catalysts, the name. The rules of a deck are in js/duel.js and docs/modalita-sfida.md.
+// A deck on the screen: the choice of the deck (the Sfida tab), its small card (the sheet before a battle and the QR screen)
+// and its editor: the cards to pick, the catalysts, the name. The rules of a deck are in js/duel.js and docs/modalita-sfida.md.
 import { state } from '../store.js';
 import { $, esc } from '../util.js';
 import { RARITIES, baseId, cardIndex } from '../cards.js';
-import { DECK_SIZE, DECK_NAME_MAX, DECK_POINTS, RARITY_COST, CATALYSTS_ON } from '../appsettings.js';
-import { ownedIds, validDeck, cleanName, deckPower, powerTier, deckCost, fitting, deckCatalysts } from '../duel.js';
+import { DECK_SIZE, MAX_DECKS, DECK_NAME_MAX, DECK_POINTS, RARITY_COST, CATALYSTS_ON } from '../appsettings.js';
+import { ownedIds, validDeck, cleanName, deckPower, byRarity, powerTier, deckCost, fitting, deckCatalysts } from '../duel.js';
 import { duel, saveDeck, deleteDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, ICONS, watchShine, rarGem, cardName } from './card.js';
-import { svg } from './icons.js';
+import { svg, plus } from './icons.js';
+import { moleculeSVG } from './molecule.js';
 import { filterBar, showTiles, filler, firstTiles, firstHalf } from './filters.js';
 import { shadeGrid, screen } from './sun.js';
 import * as cats from './catalysts.js';
@@ -24,9 +25,9 @@ const POINT_IC = rarGem(0);
 /** A deck's name: the one given, else "Mazzo N". */
 const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
-/** Eight symbols (a diamond; a star for the Epic and the Legendary) in the colours of the deck's rarities, rarest first (four a row). */
-const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity)
-  .map(c => rarGem(c.rarity)).join('');
+/** The deck's cards, tiny: the colour and the symbol of their rarity; an empty place for each one missing. */
+const minis = cards => `<span class="mc">${Array.from({ length: DECK_SIZE }, (_, i) => cards[i]
+  ? `<i style="--rc:${RARITIES[cards[i].rarity].color}">${rarGem(cards[i].rarity)}</i>` : '<i class="no"></i>').join('')}</span>`;
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
  *  deck editor, larger; three digits
@@ -34,14 +35,34 @@ const gems = ids => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.ra
 const HEX = '<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z"/></svg>';
 export const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `<span class="dk-pw${big ? ' big' : ''}${n > 99 ? ' w3' : ''}" style="--rc:${RARITIES[powerTier(n)].color}" role="img" aria-label="${label}" title="${label}">${HEX}<b>${n}</b></span>`;
 
-/** The small card of deck i: its name, its power beside its rarities, "in use" and the places of its catalysts. In the tab it selects the deck (and has the edit
- *  button); in the sheet before a battle it is only shown; on the QR screen it selects, without the edit button. */
-export function deckCard(d, i, { pick = true, edit = true } = {}) {
-  const name = esc(deckName(d, i)), on = i === d.sel;
-  const inner = `<span class="dk-name">${name}</span><span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}<span class="dk-gems">${gems(d.decks[i])}</span></span>${CATALYSTS_ON ? `<span class="dk-use has-ct">${cats.useHTML(on ? t('duel.inUse') : '')}${cats.placesHTML(deckCatalysts(state.game, i))}</span>` : `<span class="dk-use">${on ? t('duel.inUse') : '&nbsp;'}</span>`}`;
+/** A name that gets smaller to stay whole in its line (duel.css .dk-name): --len is how many characters it has. */
+const nameHTML = s => `<span class="dk-name" style="--len:${[...s].length}">${esc(s)}</span>`;
+
+/** The choice of the deck, in the Sfida tab: a portrait for each (the molecule of its rarest card, the first picked of them; its power) and, joined to
+ *  the chosen one, its banner with the name, the catalysts and the eight cards, which opens the editor. The places left are
+ *  one button for a new deck. */
+export function pickerHTML(d) {
+  const n = d.decks.length, left = MAX_DECKS - n, on = d.decks[d.sel] ? d.sel : 0;
+  const face = (ids, i) => {
+    const power = deckPower(ids, byId), top = byRarity(ids, byId)[0];
+    return `<button class="dx${i === on ? ' on' : ''}" data-sel="${i}" aria-pressed="${i === on}" aria-label="${esc(deckName(d, i))}, ${t('deck.power', { n: power })}"><span class="dx-in">${top ? moleculeSVG(top.mol, 'currentColor') : ''}</span><b>${power}</b></button>`;
+  };
+  // With one place left there is no room for the words.
+  const add = left ? `<button class="dx new" data-edit="new" style="--n:${left}"${left > 1 ? '' : ` aria-label="${t('duel.newDeck')}"`}><span>${plus(2.6)}${left > 1 ? t('duel.newDeck') : ''}</span></button>` : '';
+  const row = `<div class="dx-row${n ? '' : ' none'}">${d.decks.map(face).join('')}${add}</div>`;
+  if (!n) return row;
+  const name = deckName(d, on), side = on === 0 ? ' first' : on === MAX_DECKS - 1 ? ' last' : '';
+  return `${row}<button class="dx-box${side}" data-edit="${on}"><span class="dx-in"><i></i></span><span class="dx-h">${nameHTML(name)}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, on)) : ''}<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span></span>${minis(byRarity(d.decks[on], byId))}</button>`;
+}
+
+/** The small card of deck i: its name, its cards, its power and the places of its catalysts. On the QR screen it selects the
+ *  deck; in the sheet before a battle it is only shown. */
+export function deckCard(d, i, { pick = true } = {}) {
+  const on = i === d.sel;
+  const inner = `${nameHTML(deckName(d, i))}${minis(byRarity(d.decks[i], byId))}<span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, i)) : ''}</span>`;
   return pick
-    ? `<div class="dk${on ? ' on' : ''}${edit ? '' : ' dk-noedit'}"><button class="dk-pick" data-sel="${i}" aria-pressed="${on}">${inner}</button>${edit ? `<button class="dk-edit" data-edit="${i}" aria-label="${t('duel.edit', { name })}">${EDIT}</button>` : ''}</div>`
-    : `<div class="dk on dk-show"><div class="dk-pick">${inner}</div></div>`;
+    ? `<button class="dk${on ? ' on' : ''}" data-sel="${i}" aria-pressed="${on}">${inner}</button>`
+    : `<div class="dk">${inner}</div>`;
 }
 
 /* ---- deck editor ---- */
@@ -106,10 +127,13 @@ function showCats() {
 /** The deck's title: the name given, else "Mazzo N" (the number it has or will have). */
 function showName() {
   const n = (editing === null ? duel().decks.length : editing) + 1;
-  $('dkTitle').textContent = wname || t('deck.title', { n });
+  const name = wname || t('deck.title', { n });
+  $('dkRen').textContent = name;
+  $('dkRen').setAttribute('aria-label', `${name}, ${t('deck.rename')}`);
   $('dkName').placeholder = t('deck.title', { n });
 }
 
+/** The name is its own button: tapped, it becomes the field where it is written. */
 function renameStart() {
   const inp = $('dkName');
   inp.maxLength = DECK_NAME_MAX;
@@ -227,8 +251,7 @@ export function init(cat) {
     if (b) cats.openList(wcats, wcats[+b.dataset.slot], ids => { wcats = ids; showCats(); });
   });
   // The pencil opens the name field; tapping it again (or Enter, or leaving the field) closes it.
-  $('dkRen').addEventListener('pointerdown', e => { if (!$('dkName').hidden) e.preventDefault(); });
-  $('dkRen').addEventListener('click', () => $('dkName').hidden ? renameStart() : renameEnd());
+  $('dkRen').addEventListener('click', renameStart);
   $('dkName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); renameEnd(); } });
   $('dkName').addEventListener('blur', renameEnd);
   $('dkCancel').addEventListener('click', () => $('deckDlg').close());

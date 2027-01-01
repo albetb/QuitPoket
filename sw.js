@@ -1,7 +1,7 @@
 // Offline support. App files: network first (so updates arrive as soon as you are online),
 // cached copy when offline. The font: cache first (it never changes). The network request always asks the server whether the file
 // changed (cache: 'no-cache'): the browser's own cache could otherwise mix new and old files of the app.
-const CACHE = 'quitpoket-v303';
+const CACHE = 'quitpoket-v304';
 
 const APP = [
   './', 'index.html', 'manifest.webmanifest',

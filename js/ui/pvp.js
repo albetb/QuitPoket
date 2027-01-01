@@ -12,7 +12,7 @@ import { t } from '../i18n.js';
 import { ICONS } from './card.js';
 import { svg, X } from './icons.js';
 import { deckCard } from './deck.js';
-import { listHTML } from './catalysts.js';
+import { listHTML, fitBanners } from './catalysts.js';
 import * as fight from './fight.js';
 
 let byId = () => null, onClose = () => {};
@@ -80,7 +80,7 @@ function makeMine() {
 function catsHTML() {
   if (!offer || !theirs || !(offer.cats?.length || theirs.cats?.length)) return '';
   const m = matchCatalysts({ mine: offer, theirs });
-  return m ? `<div class="pv-cats"><h3>${t('cats.theirs')}</h3>${listHTML(m.e, true)}</div>` : `<p class="pv-nocats">${t('cats.none')}</p>`;
+  return m ? listHTML(m.e, true) : `<p class="pv-nocats">${t('cats.none')}</p>`;
 }
 
 function draw() {
@@ -95,7 +95,7 @@ function draw() {
   } else {
     const qr = offer && window.qrcode ? qrSVG(encode(offer)) : '';
     const decks = d.decks.length > 1
-      ? `<div class="pv-decks"><h3>${t('pvp.deck')}</h3><div class="dk-list">${d.decks.map((_, i) => deckCard(d, i, { edit: false })).join('')}</div></div>` : '';
+      ? `<div class="pv-decks"><h3>${t('pvp.deck')}</h3><div class="dk-list">${d.decks.map((_, i) => deckCard(d, i)).join('')}</div></div>` : '';
     const read = theirs
       ? `<div class="pv-ok">${ICONS.owned}<span>${t('pvp.scanned', { name: esc(foeName(theirs)) })}</span></div>${catsHTML()}<button class="btn" data-act="scan">${t('pvp.rescan')}</button>`
       : `<button class="btn pri pv-scan" data-act="scan">${CAM}<span>${t('pvp.scan')}</span></button>`;
@@ -106,6 +106,7 @@ function draw() {
 <p class="pv-hint">${t('pvp.startHint')}</p>`;
   }
   $('pvp').innerHTML = top + `<div class="pv-body">${body}</div>`;
+  fitBanners($('pvp'));
 }
 
 function showError(msg) {

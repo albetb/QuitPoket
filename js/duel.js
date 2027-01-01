@@ -61,6 +61,9 @@ export const validDeck = (g, ids, byId) =>
   ids.length === DECK_SIZE && new Set(ids.map(baseId)).size === DECK_SIZE && ids.every(id => copies(g, id) > 0)
   && fitsPoints(ids, byId);
 
+/** The cards of a deck, rarest first; of the same rarity, in the order they were picked (the order they are saved in). */
+export const byRarity = (ids, byId) => ids.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity);
+
 /** A deck's power: the sum of every statistic of its cards (byId: id -> card; unknown ids count 0). */
 export const deckPower = (ids, byId) => ids.reduce((s, id) => s + Object.values(byId(id)?.stats || {}).reduce((a, v) => a + v, 0), 0);
 

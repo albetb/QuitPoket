@@ -69,8 +69,7 @@ export function initPress() {
     if (!e.isPrimary || e.button > 0 || still()) return;
     const btn = e.target.closest?.(PRESSED);
     if (!btn || btn.matches(LEFT) || btn.closest('.pl.go')) return;
-    // A deck's button is the inside of its box: the box is what one sees.
-    const el = btn.matches('.dk-pick') ? btn.parentElement : btn;
+    const el = btn;
     const css = getComputedStyle(el), rect = el.getBoundingClientRect();
     const from = { scale: scaleFor(el.offsetWidth, el.offsetHeight) };
     const shadow = css.boxShadow !== 'none' && !el.style.boxShadow;
