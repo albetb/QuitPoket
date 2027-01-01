@@ -43,20 +43,32 @@
 /* no deck yet: as tall as a deck tile (name, power row, "in use") */
 .dk-new.first{grid-column:1/-1;min-height:108px}
 .duel-h{font-size:19px;margin:0 4px 10px}
-.bt-list{display:flex;flex-direction:column;gap:10px}
-/* the line starts where the battles' corners start to curve (their border-radius, 20px) */
-.bt-sep{width:auto;margin:6px 20px;border:0;border-top:2px solid var(--line);border-radius:99px}
-/* every row is as tall as one with a two-line description, so the list is even */
-.bt{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 12px 10px 13px;border-radius:20px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
-.bt-n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 18px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent);transform:skewX(-8deg)}
-.bt-n>span{display:inline-block;transform:skewX(8deg)}
-.bt-t{flex:1;display:flex;flex-direction:column;gap:1px}
-.bt-t b{font-weight:900;font-size:16px;line-height:1.2}
-.bt-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
+.bt-list{display:flex;flex-direction:column;gap:16px;padding-top:3px}
+/* the line starts where the bars do, inside their slant */
+.bt-sep{width:auto;margin:3px 14px;border:0;border-top:2px solid var(--line);border-radius:99px}
+/* A battle, and "Sfida un amico" (ui/duel.js barHTML): the slanted bar of a statistic in a battle (fight.css .sb) and of the
+   catalysts in the collection (album.css .al-cats), 5px in on each side for its corners. In place of their coloured edge, the
+   tile with the number; the tile and the pack are a little taller than the bar and come out of it, over and under (so no
+   overflow:hidden here). What is inside is slanted with the bar, and --up puts it straight again. */
+.bt{--up:skewX(12deg);position:relative;display:flex;align-items:center;gap:13px;width:calc(100% - 10px);min-height:42px;margin:0 5px;padding:0 20px 0 0;border-radius:12px;transform:skewX(-12deg);background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink);text-align:left}
+/* the finger's room: as far as the tile goes, and a little more */
+.bt::after{content:"";position:absolute;inset:-6px 0}
+.bt-n{flex:none;width:48px;height:48px;margin:-3px 0 -3px -2px;border-radius:13px;display:grid;place-items:center;font:900 21px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent)}
+.bt-n>span{display:block;transform:var(--up)}
+.bt-n svg:not(.foe-art){display:block;width:26px;height:26px}
+/* text-box: the capitals of the name, not its line, are level with the number */
+.bt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:5px 0;transform:var(--up)}
+.bt-t b{font-weight:900;font-size:16px;line-height:1.1;text-box:trim-both cap alphabetic}
+.bt-t small{color:var(--mute);font-weight:700;font-size:12px;line-height:1.15}
 .bt.locked{opacity:.55;box-shadow:0 3px 8px var(--sh)}
 .bt.locked .bt-n{background:var(--line);color:var(--mute);box-shadow:none}
 .bt.boss{background:linear-gradient(115deg,color-mix(in srgb,#e0a92a 16%,var(--card)),var(--card) 65%);box-shadow:inset 0 0 0 2px color-mix(in srgb,#e0a92a 55%,transparent),0 8px 20px rgba(224,169,42,.2)}
 .bt.boss .bt-n{background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 4px 10px rgba(224,169,42,.35)}
+/* the boss open (then every battle is, and it is the first of the list): a little apart from the others */
+.bt.boss:not(.locked){margin-bottom:14px}
+.bt.pvp{margin-bottom:24px}
+.bt.pvp:disabled{cursor:default}
+.bt.pvp:disabled:not(.locked){opacity:.6}
 /* the drawing of an opponent (ui/foes.js): in the list in the place of the number, elsewhere on a small tile like it */
 .foe-art{display:block;width:30px;height:30px}
 .foe-art .cut{fill:#b97a0c}
@@ -64,20 +76,16 @@
 .foe-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 3px 8px rgba(224,169,42,.3)}
 .foe-ic .foe-art{width:24px;height:24px}
 .bt.boss.locked{box-shadow:0 3px 8px var(--sh)}
-.bt-mark{flex:none;position:relative;width:46px;height:46px;display:grid;place-items:center;color:var(--mute)}
-.bt-mark .pack{--pw:27px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent2) 30%,transparent)}
+/* no taller than the bar for the layout: the pack comes out of it */
+.bt-mark{flex:none;position:relative;width:38px;height:42px;display:grid;place-items:center;align-content:center;color:var(--mute);transform:var(--up)}
+.bt-mark .pack{--pw:36px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent2) 30%,transparent)}
 .bt-mark.pk .pack{animation:bob 3.25s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(4px)}50%{transform:translateY(-3px) rotate(1.5deg)}}
-.bt-mark.lock svg{width:24px;height:24px}
+@keyframes bob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-2px) rotate(1.5deg)}}
+.bt-mark.lock svg{width:22px;height:22px}
 .bt-mark.ok svg{width:28px;height:28px;padding:5px;border-radius:50%;color:#fff;background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.3)}
-/* today's boss pack taken: the grey pack */
-.bt-mark.wait .pack{--pw:22px;filter:grayscale(1);opacity:.4;box-shadow:none}
-.btn.pvp{width:100%;margin-bottom:18px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-.btn.pvp small{font-size:11px;font-weight:900;color:var(--accent2);text-transform:uppercase;letter-spacing:.6px}
-.btn.pvp:disabled{opacity:.6}
-.btn.pvp>span{display:inline-flex;align-items:center;gap:8px}
-.btn.pvp>span svg{width:18px;height:18px}
-.btn.pvp.locked small,.btn.pvp:disabled small{color:var(--mute)}
+/* today's boss pack taken: the grey pack; under it the bar's colour, or the bar's edge would be seen through it */
+.bt-mark.wait::before{content:"";grid-area:1/1;width:36px;aspect-ratio:5/7;border-radius:12%/9%;background:var(--card)}
+.bt-mark.wait .pack{grid-area:1/1;filter:grayscale(1);opacity:.4;box-shadow:none}
 .dk-noedit .dk-pick{padding-right:14px}
 
 /* ---- deck editor ---- */

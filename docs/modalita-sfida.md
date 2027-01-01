@@ -85,6 +85,8 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
 
 ### Nella lista delle battaglie
 
+- **Aspetto**: ogni avversario è una barra inclinata come quella di una statistica in battaglia e dei catalizzatori nella Collezione, con solo il nome (la frase sulla famiglia è nel foglio prima della battaglia). Il riquadro del numero (o il disegno) e la bustina sono un po' più alti della barra e sporgono sopra e sotto. **"Sfida un amico"** è la stessa barra, con due persone al posto del numero; una riga piccola sotto il nome c'è solo quando serve (bloccata, senza mazzo, partita da riprendere).
+- **Il boss sbloccato** (quindi con tutte le battaglie aperte) sta un po' staccato dalle altre; finché è bloccato è in fondo alla lista come le altre.
 - **Ordine**: in alto le battaglie sbloccate, dalla più difficile alla più facile (così la più difficile, alla fine il boss, è sempre in cima senza scorrere); sotto una linea quelle ancora bloccate, dalla prossima da sbloccare all'ultima. La linea c'è solo se ci sono tutti e due i gruppi.
 - Accanto al pulsante di ogni battaglia che **deve ancora dare il premio** c'è il simbolo di una **bustina** (lo stesso disegno delle bustine dell'app, in piccolo).
 - Le battaglie già vinte hanno una spunta; quelle ancora bloccate un lucchetto.
@@ -154,7 +156,7 @@ meglio del gioco, tutti entro i 16 punti), 10.000 partite per battaglia, errore 
 I boss sono i più duri di tutti su tutti e due i panel di mazzi del giocatore, ma non sempre i mazzi di **potenza**
 più alta (i Metalli superano due boss): la potenza è una somma. Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
 
-**Il disegno**: il Conte è una cicca con cilindro, maschera e mantello (`js/ui/foes.js`). È l'unico avversario ad averne uno: nella lista sta al posto del 10, e nel tabellone di fine partita accanto al nome. In battaglia non c'è. Gli altri tengono il numero.
+**Il disegno**: ogni boss ha il suo copricapo, una forma semplice che si riconosce dal contorno (`js/ui/foes.js`): Don Ciminiera un fedora, Baronessa Nicotina un diadema con le perle, Lord Posacenere una bombetta, il Conte un cilindro; nella lista sta al posto del 10, e nel tabellone di fine partita accanto al nome. In battaglia non c'è. Gli altri avversari tengono il numero.
 
 Scartato: "King del bong" (il bong si usa per la cannabis: fuori tema per un'app sul tabacco).
 

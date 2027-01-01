@@ -20,6 +20,7 @@ let catalog = [], byId = () => null, html = '';
 
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
 const CARDS = svg('<rect x="3.6" y="5.5" width="10" height="14" rx="2.2" transform="rotate(-12 8.6 12.5)"/><rect x="10.4" y="5" width="10" height="14" rx="2.2" transform="rotate(8 15.4 12)"/>');
+const FRIENDS = svg('<circle cx="8.5" cy="8" r="3.6"/><path d="M2.2 19.5c0-3.6 2.8-6 6.3-6s6.3 2.4 6.3 6"/><path d="M15.3 4.7a3.6 3.6 0 0 1 0 6.6M18 14.1c2.3.8 3.8 2.8 3.8 5.4"/>', 2.4);
 const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
 
 const enemyName = en => t('enemy.' + en.id);
@@ -39,9 +40,17 @@ function decksHTML(d) {
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
 }
 
+/** A row of the tab, for a battle and for "Sfida un amico": the slanted bar with its tile on the left and its mark on the
+ *  right, both a little taller than the bar (duel.css .bt). small: a line under the name, only where there is something to do first. */
+const barHTML = ({ cls = '', attrs = '', tile, name, small = '', mark = '' }) => `<button class="bt${cls}"${attrs}>
+<span class="bt-n"><span>${tile}</span></span><span class="bt-t"><b>${name}</b>${small ? `<small>${small}</small>` : ''}</span>${mark}</button>`;
+
 /** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
 function pvpHTML(d) {
-  const btn = (small, { on = false, lock = false } = {}) => `<button class="btn pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}><span>${lock ? LOCK : ''}${t('duel.pvp')}</span>${small ? `<small>${small}</small>` : ''}</button>`;
+  const btn = (small, { on = false, lock = false } = {}) => barHTML({
+    cls: ` pvp${lock ? ' locked' : ''}`, attrs: on ? ' data-pvp' : ' disabled', tile: FRIENDS, name: t('duel.pvp'), small,
+    mark: lock ? `<span class="bt-mark lock">${LOCK}</span>` : '',
+  });
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game, byId)) return btn(t('duel.pvpNoDeck'));
@@ -61,10 +70,11 @@ function markHTML(r) {
 function battlesHTML(d) {
   const day = today();
   const row = i => {
-    const en = enemyOf(i, day), r = rewardState(d, i, day), boss = i === BOSS;
-    const sub = boss ? t('duel.bossToday') : t('enemy.' + en.id + '.family');
-    return `<button class="bt${boss ? ' boss' : ''}${r === 'locked' ? ' locked' : ''}" data-b="${i}"${r === 'locked' ? ' aria-disabled="true"' : ''}>
-<span class="bt-n"><span>${foeArt(en.id) || i + 1}</span></span><span class="bt-t"><b>${enemyName(en)}</b><small>${sub}</small></span>${markHTML(r)}</button>`;
+    const en = enemyOf(i, day), r = rewardState(d, i, day), lock = r === 'locked';
+    return barHTML({
+      cls: `${i === BOSS ? ' boss' : ''}${lock ? ' locked' : ''}`, attrs: ` data-b="${i}"${lock ? ' aria-disabled="true"' : ''}`,
+      tile: foeArt(en.id) || i + 1, name: enemyName(en), mark: markHTML(r),
+    });
   };
   // The hardest unlocked battle on top (in the end the boss, without scrolling), then under a line the locked
   // ones, from the next to unlock to the last.

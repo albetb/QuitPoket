@@ -394,6 +394,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   dipendono dal fumo: pochi (10 più 1 al giorno) rispetto al timer, per questo vanno bene.
 - **La tab Sfida è disattivata (grigia) finché non si hanno 8 carte diverse**, così non ci si entra prima di aver
   aperto le bustine di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
+- **Lista delle battaglie** (1/1/2027): barre inclinate come le statistiche in battaglia, non più riquadri, senza sottotitolo;
+  numero e bustina sporgono dalla barra, il boss sbloccato è un po' staccato. "Sfida un amico" ha lo stesso aspetto.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia (la Griglia: i
   fumetti compaiono finché non la si gioca fino alla fine una volta).
 - **Chi aveva vinto la prima battaglia con le regole di prima** (una carta alla volta) trova nella tab Sfida, una volta
