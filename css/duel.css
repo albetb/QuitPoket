@@ -61,7 +61,6 @@
 /* one line: smaller as the name gets longer (--len; .58: a letter's mean width; --side: what is beside it) */
 .dk-name{--max:17px;--side:0px;display:block;min-width:0;max-width:100%;font-weight:900;font-size:clamp(11px,calc((100cqw - var(--side))/var(--len,1)/.58),var(--max));line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the small card of a deck, slanted too: its name, its cards, its power and its catalysts */
-.dk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin:12px 8px 0}
 .dk{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;height:130px;padding:11px 16px 14px;border-radius:16px;transform:var(--skew);color:var(--ink);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
 .dk>*{transform:var(--up)}
 .dk.on{color:#fff;background:linear-gradient(100deg,var(--accent),color-mix(in srgb,var(--accent2) 86%,#0b3a55));box-shadow:0 8px 18px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
@@ -214,7 +213,7 @@
 .ct-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin:0 3px}
 .ct-slot{--lean:-7deg;container-type:inline-size;position:relative;isolation:isolate;display:flex;align-items:center;height:50px;padding:0 9px 0 12px;border-radius:13px;overflow:hidden;transform:skewX(var(--lean));color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 9%,var(--card)),color-mix(in srgb,var(--accent) 34%,var(--card)));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .ct-slot>*{transform:skewX(calc(var(--lean)*-1))}
-.ct-slot>b{min-width:0;font:900 clamp(9px,calc(100cqw / var(--l)),14px)/1.12 Nunito,sans-serif;letter-spacing:-.2px;text-align:left;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+.ct-slot>b{min-width:0;font:900 clamp(9px,calc(100cqw / var(--l)),14px)/1.12 Nunito,sans-serif;text-box:trim-both cap alphabetic;letter-spacing:-.2px;text-align:left;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
 .ct-slot>svg{position:absolute;z-index:-1;right:clamp(-10px,calc(100cqw - 120px),4px);top:50%;width:58px;height:58px;color:var(--accent2);opacity:.3;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
 .ct-slot.no{justify-content:center;gap:4px;padding:0 6px;background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--accent2) 45%,var(--line));color:var(--accent2)}
 .ct-slot.no>b{font-size:clamp(9px,calc((100cqw - 20px) / var(--l)),13px)}
@@ -245,8 +244,9 @@
 /* a button that is off is see-through: under it the row's own colour, not the symbol. */
 .cg-b:has(:disabled){border-radius:99px;background:color-mix(in srgb,var(--accent) calc(var(--c1)*.85),var(--card))}
 .ct-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
-.ct-t b{font-weight:900;font-size:16px;line-height:1.2}
-.ct-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
+/* text-box: in the middle are the letters, from the capitals of the name to the last baseline, not their lines (without it they were 1px high) */
+.ct-t b{font-weight:900;font-size:16px;line-height:1.2;text-box:trim-start cap alphabetic}
+.ct-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25;text-box:trim-end cap alphabetic}
 .cg .ct-t small{text-wrap:balance}
 .cg-t.on small{color:color-mix(in srgb,var(--ink) 76%,transparent)}
 .cg-b{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -299,14 +299,13 @@
 .pv-title{flex:1;margin:0;text-align:center;font-size:20px}
 .pv-body{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;padding:12px 2px;margin:-8px 0 -2px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .pv-body::-webkit-scrollbar{display:none}
-.pv-box{flex:none;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:22px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi)}
+.pv-box{position:relative;flex:none;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:22px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi)}
 .pv-step{margin:0;display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1.3}
 .pv-step b{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:900 15px Nunito,sans-serif;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));transform:skewX(-8deg)}
 .pv-qr{align-self:center;width:min(70vw,280px,40dvh);aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .pv-qr svg{display:block;width:100%;height:100%}
-.pv-decks h3{margin:0 0 -2px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
-.pv-decks .dk-list{margin-top:8px}
-.pv-decks .dk:not(.on){background:var(--inset);box-shadow:none}
+.pv-decks{flex:none}
+.pv-decks .dx-box{margin-bottom:2px}
 .pv-nocats{margin:0;font-weight:700;font-size:15px;line-height:1.35;color:var(--mute)}
 .pv-scan{display:flex;align-items:center;justify-content:center;gap:10px}
 .pv-scan svg{width:22px;height:22px}

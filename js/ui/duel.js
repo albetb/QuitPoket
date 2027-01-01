@@ -126,7 +126,7 @@ function openPre(i) {
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
-${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${ready ? deck.deckCard(d, d.sel, { pick: false }) : noDeckCard()}${prizeCard(r, i === BOSS)}</div>
+${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${ready ? deck.deckCard(d, d.sel) : noDeckCard()}${prizeCard(r, i === BOSS)}</div>
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
   fitTitle();
@@ -162,18 +162,10 @@ function go() {
   fight.start({ index: i, enemy: foe, deck: ids, cats: battleCatalysts(g), tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
 }
 
-/** Another deck: its cards are dealt and the light passes once (.now, only on the page: a redraw does not play them again). The
- *  light is one band over the banner and the portrait joined to it: each draws its own piece, from the banner's edge (--x) and
- *  as wide as it is for the banner (--w). */
 function pickDeck(i) {
   if (i === duel().sel) return;
   selectDeck(i);
-  const box = $('duelMain').querySelector('.dx-box'), face = $('duelMain').querySelector('.dx.on');
-  if (!box || !face) return;
-  face.style.setProperty('--x', `${face.offsetLeft}px`);
-  face.style.setProperty('--w', `${box.offsetWidth}px`);
-  box.classList.add('now');
-  face.classList.add('now');
+  deck.dealDeck($('duelMain'));
 }
 
 export function init(cat, { goPacks }) {

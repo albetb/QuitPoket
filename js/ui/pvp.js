@@ -11,7 +11,7 @@ import { PROTO, makeOffer, encode, decode, pairError, newMatch, matchCatalysts, 
 import { t } from '../i18n.js';
 import { ICONS } from './card.js';
 import { svg, X } from './icons.js';
-import { deckCard } from './deck.js';
+import { pickerHTML, dealDeck } from './deck.js';
 import { listHTML, fitBanners } from './catalysts.js';
 import * as fight from './fight.js';
 
@@ -94,13 +94,13 @@ function draw() {
 <button class="btn" data-act="stop">${t('common.cancel')}</button></section>`;
   } else {
     const qr = offer && window.qrcode ? qrSVG(encode(offer)) : '';
-    const decks = d.decks.length > 1
-      ? `<div class="pv-decks"><h3>${t('pvp.deck')}</h3><div class="dk-list">${d.decks.map((_, i) => deckCard(d, i)).join('')}</div></div>` : '';
+    // The deck first: the QR is made from it.
+    const decks = d.decks.length > 1 ? `<div class="pv-decks"><h3 class="duel-h">${t('pvp.deck')}</h3>${pickerHTML(d, { edit: false })}</div>` : '';
     const read = theirs
       ? `<div class="pv-ok">${ICONS.owned}<span>${t('pvp.scanned', { name: esc(foeName(theirs)) })}</span></div>${catsHTML()}<button class="btn" data-act="scan">${t('pvp.rescan')}</button>`
       : `<button class="btn pri pv-scan" data-act="scan">${CAM}<span>${t('pvp.scan')}</span></button>`;
-    body = `<section class="pv-box"><p class="pv-step"><b>1</b>${t('pvp.show')}</p>
-<div class="pv-qr" role="img" aria-label="${t('pvp.qr')}">${qr}</div>${decks}</section>
+    body = `${decks}<section class="pv-box"><p class="pv-step"><b>1</b>${t('pvp.show')}</p>
+<div class="pv-qr" role="img" aria-label="${t('pvp.qr')}">${qr}</div></section>
 <section class="pv-box"><p class="pv-step"><b>2</b>${t('pvp.scanStep')}</p>${read}<p class="pv-err" role="alert">${esc(error)}</p></section>
 <button class="btn pri pv-go" data-act="start"${theirs ? '' : ' disabled'}>${t('pvp.start')}</button>
 <p class="pv-hint">${t('pvp.startHint')}</p>`;
@@ -221,9 +221,11 @@ export function init(cat, opts) {
     const sel = e.target.closest('[data-sel]');
     if (sel) {
       // Another deck: a new QR, with the same number (a friend who already read the old one must read it again).
+      if (+sel.dataset.sel === duel().sel) return;
       selectDeck(+sel.dataset.sel);
       makeMine();
-      return draw();
+      draw();
+      return dealDeck($('pvp'));
     }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'close') return $('pvpDlg').close();

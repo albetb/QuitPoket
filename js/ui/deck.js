@@ -1,4 +1,4 @@
-// A deck on the screen: the choice of the deck (the Sfida tab), its small card (the sheet before a battle and the QR screen)
+// A deck on the screen: the choice of the deck (the Sfida tab and the QR screen), its small card (the sheet before a battle)
 // and its editor: the cards to pick, the catalysts, the name. The rules of a deck are in js/duel.js and docs/modalita-sfida.md.
 import { state } from '../store.js';
 import { $, esc } from '../util.js';
@@ -38,32 +38,39 @@ export const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {
 /** A name that gets smaller to stay whole in its line (duel.css .dk-name): --len is how many characters it has. */
 const nameHTML = s => `<span class="dk-name" style="--len:${[...s].length}">${esc(s)}</span>`;
 
-/** The choice of the deck, in the Sfida tab: a portrait for each (the molecule of its rarest card, the first picked of them; its power) and, joined to
+/** The choice of the deck, in the Sfida tab and on the QR screen: a portrait for each (the molecule of its rarest card, the first picked of them; its power) and, joined to
  *  the chosen one, its banner with the name, the catalysts and the eight cards, which opens the editor. The places left are
- *  one button for a new deck. */
-export function pickerHTML(d) {
+ *  one button for a new deck. edit false (the QR screen): only to choose, with no editor to open and no new deck. */
+export function pickerHTML(d, { edit = true } = {}) {
   const n = d.decks.length, left = MAX_DECKS - n, on = d.decks[d.sel] ? d.sel : 0;
   const face = (ids, i) => {
     const power = deckPower(ids, byId), top = byRarity(ids, byId)[0];
     return `<button class="dx${i === on ? ' on' : ''}" data-sel="${i}" aria-pressed="${i === on}" aria-label="${esc(deckName(d, i))}, ${t('deck.power', { n: power })}"><span class="dx-in">${top ? moleculeSVG(top.mol, 'currentColor') : ''}${i === on ? '<i></i>' : ''}</span><b>${power}</b></button>`;
   };
   // With one place left there is no room for the words.
-  const add = left ? `<button class="dx new" data-edit="new" style="--n:${left}"${left > 1 ? '' : ` aria-label="${t('duel.newDeck')}"`}><span>${plus(2.6)}${left > 1 ? t('duel.newDeck') : ''}</span></button>` : '';
+  const add = edit && left ? `<button class="dx new" data-edit="new" style="--n:${left}"${left > 1 ? '' : ` aria-label="${t('duel.newDeck')}"`}><span>${plus(2.6)}${left > 1 ? t('duel.newDeck') : ''}</span></button>` : '';
   const row = `<div class="dx-row${n ? '' : ' none'}">${d.decks.map(face).join('')}${add}</div>`;
   if (!n) return row;
   const name = deckName(d, on), side = on === 0 ? ' first' : on === MAX_DECKS - 1 ? ' last' : '';
-  return `${row}<button class="dx-box${side}" data-edit="${on}"><span class="dx-in"><i></i></span><span class="dx-h">${nameHTML(name)}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, on)) : ''}<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span></span>${minis(byRarity(d.decks[on], byId))}</button>`;
+  const tag = edit ? 'button' : 'div';
+  return `${row}<${tag} class="dx-box${side}"${edit ? ` data-edit="${on}"` : ''}><span class="dx-in"><i></i></span><span class="dx-h">${nameHTML(name)}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, on)) : ''}${edit ? `<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span>` : ''}</span>${minis(byRarity(d.decks[on], byId))}</${tag}>`;
 }
 
-/** The small card of deck i: its name, its cards, its power and the places of its catalysts. On the QR screen it selects the
- *  deck; in the sheet before a battle it is only shown, in the accent as the chosen one. */
-export function deckCard(d, i, { pick = true } = {}) {
-  const on = i === d.sel;
-  const inner = `${nameHTML(deckName(d, i))}${minis(byRarity(d.decks[i], byId))}<span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, i)) : ''}</span>`;
-  return pick
-    ? `<button class="dk${on ? ' on' : ''}" data-sel="${i}" aria-pressed="${on}">${inner}</button>`
-    : `<div class="dk on">${inner}</div>`;
+/** Another deck was chosen, and the picker in `root` drawn again: its cards are dealt and the light passes once (.now, only on
+ *  the page: a redraw does not play them again). The light is one band over the banner and the portrait joined to it: each draws
+ *  its own piece, from the banner's edge (--x) and as wide as it is for the banner (--w). */
+export function dealDeck(root) {
+  const box = root.querySelector('.dx-box'), face = root.querySelector('.dx.on');
+  if (!box || !face) return;
+  face.style.setProperty('--x', `${face.offsetLeft}px`);
+  face.style.setProperty('--w', `${box.offsetWidth}px`);
+  box.classList.add('now');
+  face.classList.add('now');
 }
+
+/** The small card of deck i: its name, its cards, its power and the places of its catalysts, in the accent as the
+ *  chosen one: in the sheet before a battle, only shown. */
+export const deckCard = (d, i) => `<div class="dk on">${nameHTML(deckName(d, i))}${minis(byRarity(d.decks[i], byId))}<span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, i)) : ''}</span></div>`;
 
 /* ---- deck editor ---- */
 // The deck being edited: its index (null = new), the cards picked, its catalysts, its name ('' = the default) and the filters
