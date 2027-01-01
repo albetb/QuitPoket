@@ -95,13 +95,15 @@
 .dk .mc>i:last-child{margin-right:0}
 .dk-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dk .dx-ct{--cz:32px;height:30px;margin-right:-6px}
-.dk-pw{position:relative;flex:none;width:30px;height:35px;display:grid;place-items:center;filter:drop-shadow(0 1px 1px rgba(4,32,48,.26)) drop-shadow(0 4px 4px rgba(4,32,48,.38))}
+.dk-pw{position:relative;flex:none;width:30px;height:35px;display:grid;place-items:center;filter:drop-shadow(0 3px 4px light-dark(rgba(40,60,90,.3),rgba(0,0,0,.5)))}
 .dk-pw svg{position:absolute;inset:0;width:100%;height:100%}
-.dk-pw path:first-child{fill:color-mix(in srgb,var(--rc) 45%,#fff)}
-.dk-pw .pw-f{fill:var(--rc)}
+/* glass, as the discs (base.css): the tint with its thin line, the veil of light, the bright rim inside */
+.pw-g{fill:light-dark(color-mix(in srgb,var(--rc) 30%,#fff),color-mix(in srgb,color-mix(in srgb,var(--rc) 42%,#101826) 92%,transparent))}
+.pw-o{fill:url(#art-pw);stroke:color-mix(in srgb,var(--rc) 75%,transparent);stroke-width:.8}
+.pw-r{fill:none;stroke:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.4));stroke-width:1.2}
 /* the number: text-box keeps only the digits' own height (cap to baseline), so they sit in the middle of the hexagon (without it they were up
    to 1px high) */
-.dk-pw b{position:relative;font:900 14px/1 Nunito,sans-serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.2);text-box:trim-both cap alphabetic}
+.dk-pw b{position:relative;font:900 14px/1 Nunito,sans-serif;color:light-dark(color-mix(in srgb,var(--rc) 58%,#0a1420),color-mix(in srgb,var(--rc) 26%,#fff));text-box:trim-both cap alphabetic}
 .dk-pw.w3 b{font-size:12px}
 #dkPower{flex:none;display:flex}
 /* (44px, not 45: with an even height the digits can be in the very middle) */
@@ -167,9 +169,8 @@
 .bt-mark.pk .pack{animation:bob 3.25s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(2px) rotate(7deg)}50%{transform:translateY(-3px) rotate(10deg)}}
 .bt-mark.lock svg{width:20px;height:20px}
-/* won: a raised disc, with the light edge, the sheen and the shadow of the power badge (.dk-pw) */
-.bt-mark.ok svg{width:26px;height:26px;padding:5px;border-radius:50%;color:#fff;stroke-width:3;background:linear-gradient(118deg,rgba(255,255,255,.3),transparent 55%),var(--accent2);box-shadow:inset 0 1.5px 0 color-mix(in srgb,var(--accent2) 62%,#fff),0 1px 1px rgba(4,32,48,.26),0 4px 6px rgba(4,32,48,.38)}
-.bt-mark.ok path{filter:drop-shadow(0 1px .5px rgba(0,0,0,.2))}
+/* won: a disc of glass (base.css) */
+.bt-mark.ok svg{--f:var(--accent2);width:26px;height:26px;padding:5px;border-radius:50%;stroke-width:3}
 /* today's boss pack taken: the grey pack */
 .bt-mark.wait .pack{filter:grayscale(1);opacity:.5;box-shadow:none;transform:rotate(7deg)}
 

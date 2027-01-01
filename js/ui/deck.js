@@ -30,10 +30,10 @@ const minis = cards => `<span class="mc">${Array.from({ length: DECK_SIZE }, (_,
   ? `<i style="--rc:${tinyColor(cards[i])}">${rarGem(cards[i].rarity, cards[i].ver)}</i>` : '<i class="no"></i>').join('')}</span>`;
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
- *  deck editor, larger: full, with a light along the top edge (the face, FACE, starts a little lower) and a shadow, as the tiny cards; three digits
+ *  deck editor, larger: clear glass (duel.css .pw-g, .pw-o, .pw-r); three digits
  *  (the most is 106, the 8 strongest cards) a little smaller, to keep their room from the sides. */
-const FACE = 'M11.3 3.38A3.4 3.4 0 0 1 14.7 3.38L23.34 8.37A3.4 3.4 0 0 1 25.04 11.31L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 11.31A3.4 3.4 0 0 1 2.66 8.37Z';
-const HEX = `<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z"/><path class="pw-f" d="${FACE}"/><path fill="url(#art-pw)" d="${FACE}"/></svg>`;
+const SIX = 'M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z';
+const HEX = `<svg viewBox="0 0 26 30" aria-hidden="true"><path class="pw-g" d="${SIX}"/><path class="pw-o" d="${SIX}"/><path class="pw-r" d="${SIX}" transform="translate(13 15) scale(.93) translate(-13 -15)"/></svg>`;
 export const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `<span class="dk-pw${big ? ' big' : ''}${n > 99 ? ' w3' : ''}" style="--rc:${RARITIES[powerTier(n)].color}" role="img" aria-label="${label}" title="${label}">${HEX}<b>${n}</b></span>`;
 
 /** A name that gets smaller to stay whole in its line (duel.css .dk-name): --len is how many characters it has. */

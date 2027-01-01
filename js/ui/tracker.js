@@ -58,7 +58,6 @@ function renderPill() {
   p.setAttribute('aria-label', t('tracker.basePillLabel', { n: m }));
   p.style.setProperty('--rc', tierColor(m));
   p.classList.toggle('one', String(m)[0] === '1');
-  p.classList.toggle('grey', tierColor(m) === RARITIES[0].color);
 }
 
 /** The Sunday packs for every average: each row has its colour on the left edge, the user's is all tinted. */
