@@ -10,8 +10,7 @@ import { ownedCatalysts, catalystShare } from '../duel.js';
 import { buyCatalyst, duel, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { ICONS, costHTML } from './card.js';
-
-const svg = (d, w = 2.1) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+import { svg, plus } from './icons.js';
 
 /** One symbol for each, told apart at 14 px: the breath, the flame, what piles up, the funnel, the level in a drop, the
  *  hourglass, the links of a chain, two things mixed, what comes back; the curve that halves, the scales, one each in
@@ -34,10 +33,10 @@ export const SYMBOLS = {
   assuefazione: '<path d="M19.34 14.12a7.6 7.6 0 1 1-1.97-7.34l2.23 2.23"/><path d="M19.6 4.2v4.81h-4.81"/>',
   ormesi: '<path d="M4 7c1.6 10.5 4 13 6.5 13S17 16 20 4"/><circle cx="10.5" cy="10.3" r="2.3" fill="currentColor" stroke="none"/>',
 };
-const FLASK = svg('<path d="M9 3.5h6M10 3.5v6L4.9 17.8a1.8 1.8 0 0 0 1.5 2.7h11.2a1.8 1.8 0 0 0 1.5-2.7L14 9.5v-6"/><path d="M7.6 14.5h8.8"/>');
-const PLUS = svg('<path d="M12 5v14M5 12h14"/>', 2.4);
+const FLASK = svg('<path d="M9 3.5h6M10 3.5v6L4.9 17.8a1.8 1.8 0 0 0 1.5 2.7h11.2a1.8 1.8 0 0 0 1.5-2.7L14 9.5v-6"/><path d="M7.6 14.5h8.8"/>', 2.1);
+const PLUS = plus(2.4);
 
-export const symbol = (id, w) => svg(SYMBOLS[id] || '', w);
+export const symbol = (id, w = 2.1) => svg(SYMBOLS[id] || '', w);
 const tile = id => `<span class="ct-i">${symbol(id)}</span>`;
 const names = ids => esc(ids.map(catalystName).join(', '));
 

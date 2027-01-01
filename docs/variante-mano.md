@@ -51,7 +51,7 @@ vittoria sono in [modalita-sfida.md](modalita-sfida.md#i-10-nemici).
 
 ## La schermata
 
-`js/ui/fight.js`, `css/duel.css`: in alto la X e i turni, poi i conteggi, poi i due slot (il tuo a sinistra, quello
+`js/ui/fight.js`, `css/fight.css`: in alto la X e i turni, poi i conteggi, poi i due slot (il tuo a sinistra, quello
 dell'avversario a destra), il messaggio e lo spazio dei pulsanti.
 
 - **Conteggi**: le tue carte, il piatto e quelle dell'avversario. Il numero è il **totale delle carte, mazzo più mano**: così
@@ -128,7 +128,7 @@ La fisica è quella di `js/ui/drag.js` ([animazioni.md](animazioni.md#trascinare
 - Si muovono solo `transform` e `opacity`. Le misure si leggono prima di scrivere gli stili e restano in memoria fino alla
   mano successiva (`set()` e `slotNow` in `hand.js`).
 - **Mentre si muove non si ridisegna niente**: ogni carta ha dall'inizio due livelli suoi, la faccia e l'ombra
-  (`will-change` in `duel.css`); il riflesso aspetta (`.mv`, `.go` quando la pila esce); gli stili uguali non si riscrivono
+  (`will-change` in `fight.css`); il riflesso aspetta (`.mv`, `.go` quando la pila esce); gli stili uguali non si riscrivono
   (`write` in `drag.js`); la luce sulla molecola Leggendaria cambia a passi larghi (`MOL_STEP`). L'ombra in movimento è
   scritta in un posto solo per mano e pila: `castShade` in `drag.js`.
 - **Riduci movimento**: niente inclinazione né sollevamento, gli spostamenti restano ma brevi.
@@ -149,7 +149,8 @@ La fisica è quella di `js/ui/drag.js` ([animazioni.md](animazioni.md#trascinare
   stanno in un livello sopra tutta la battaglia (`.hd`), e le loro posizioni vengono dallo spazio dei pulsanti
   (`#ftAct`), misurato a ogni turno.
 - La battaglia: `js/ui/fight.js` (`nextHand`, `choosePile`, `pickPile`, `chooseCard`, `cpuHand`,
-  `onArrive`, `reveal`); stili `.pl` e `.hd` in `css/duel.css`.
+  `onArrive`, `reveal`); stili `.pl` e `.hd` in `css/fight.css`.
+  Il volo dalla pila allo slot è `intoSlot` in `ui/flight.js` (puro).
 - Tra due telefoni: `foeMarks`, `tapMark`, `defStat`, `waitTurn`, `turnFoe`, `defend`, `commit` in `ui/fight.js`; `marked()`
   mette la forma sulle carte della pila e della mano. In `pvp.js`: `MARKS`, `cardOfMark`, `playMove`, e `canAttack` (la forma
   e la statistica dette sono una mossa possibile?), che chi difende chiede prima di girare la carta. La carta già girata sta

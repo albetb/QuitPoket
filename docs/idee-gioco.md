@@ -81,6 +81,43 @@ Il limite di 16 punti è in [decisioni.md](decisioni.md#sfida). Qui le idee coll
 - Se il costo per rarità non bastasse, il passo successivo è un costo per singola carta, come fanno altri giochi di carte: più preciso, ma è un numero in più da imparare e da mantenere.
 - **[Aperto]** Sentire su Reddit (r/gamedesign) se le carte economiche sono una scelta interessante o solo un riempitivo.
 
+### Alzare il limite a 18 o 20 punti
+
+**[Aperto]** Studiato il 1/1/2027 per far entrare più carte belle in un mazzo. Per ora resta 16. Se si cambia, Claude consiglia **18**.
+
+Per ogni limite il simulatore ha cercato 18 mazzi forti con tutte le carte, e 18 con le carte di chi ha aperto 60 bustine. Battaglie
+senza catalizzatori. Le vittorie sono contro nemici **rifatti** per ogni limite (dalla 7ª battaglia ai boss, nelle stesse famiglie), scelti perché
+chi ha tutte le carte vinca quanto oggi.
+
+| | 16 (oggi) | 18 | 20 |
+|---|---|---|---|
+| Comuni in un mazzo forte, in media | 2,3 | 1,9 | 1,3 |
+| Non comuni | 1,7 | 1,4 | 1,6 |
+| Leggendarie | 2,5 | 3,0 | 3,4 |
+| Rare, Epiche e Leggendarie insieme | 4,1 | 4,6 | 5,1 |
+| Mazzi forti senza nessuna Comune | 0 su 18 | 0 su 18 | 2 su 18 (5 su 18 in un'altra prova) |
+| Vittorie contro i boss, con tutte le carte | 61% | 61% | 60% |
+| Vittorie contro i boss, con 60 bustine | 41% | 43% | 38% |
+| Le stesse, senza rifare i nemici: tutte le carte / 60 bustine | 61% / 41% | 63% / 46% | 69% / 46% |
+| 60 bustine contro i mazzi di chi ha tutto (50% = alla pari) | 45% | 39% | 36% |
+
+Con 60 bustine l'errore è di circa ±4: differenze di pochi punti non contano.
+
+- **Con 20 le Comuni diventano facoltative**: 4 Leggendarie + 4 Non comuni fanno esattamente 20. Con 16, 4 Leggendarie vogliono 4 Comuni; con 18 almeno 2.
+- **Le Comuni non sparirebbero** nemmeno a 20, ma ne resterebbe circa la metà.
+- **I nemici più forti riportano la difficoltà a quella di oggi** contro il computer, sia a 18 sia a 20.
+- **Chi ha poche carte** è più svantaggiato contro chi le ha tutte, ma non è un motivo per dire no: 30-60 bustine sono circa le prime 1-3 settimane, ed è
+  normale in questi giochi.
+- **Alternativa**: lasciare 16 e fare ogni tanto una battaglia speciale con un limite più alto.
+
+**Cosa cambiare per passare a 18:**
+
+- `DECK_POINTS` a 18 e `BOSS_POINTS` a 24 in `js/appsettings.js`. I testi prendono il numero da lì.
+- I mazzi dei nemici dalla 7ª battaglia in poi, da cercare con i simulatori (`sim-hand.mjs pick`, `sim-catalysts.mjs foes`) e riprovare con i catalizzatori. Nella prova costavano da 13 a 22 punti.
+- `PROTO` in `js/pvp.js`: un telefono non aggiornato rifiuterebbe i mazzi oltre 16 punti.
+- I colori della potenza (`POWER_TIERS`), da ricontrollare: il mazzo più forte possibile vale 56 con 16 punti, 60 con 18, 65 con 20.
+- I mazzi di prova dei catalizzatori (`decks`, poi `set` e `triples`), i test e i documenti. I mazzi salvati restano validi.
+
 ## 4. Supporter
 
 - **[Deciso]** **1 bustina extra al giorno per 30 giorni**, a circa 2,30 €.

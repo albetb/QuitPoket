@@ -23,10 +23,10 @@
  *  tests/sun.test.js checks them. */
 export const SUN = { x: .5, y: .12, album: .44, pack: .415, reveal: .33, high: 2200, far: 700 };
 
-/** The height (px) of a card on the battle field: .ft-shade's --z (duel.css), for the cards flown to it. */
+/** The height (px) of a card on the battle field: .ft-shade's --z (fight.css), for the cards flown to it. */
 export const FIELD_Z = 120;
 /** The pose a card carried into a slot ends in, the one the slot's rocking then starts from (.landed, a quarter of
- *  ftfloat and ftshade, duel.css): straight, `up` px up, its shadow further by the share `far` and smaller by `small`.
+ *  ftfloat and ftshade, card.css): straight, `up` px up, its shadow further by the share `far` and smaller by `small`.
  *  Landing in any other, the card snapped as the slot took it. tests/sun.test.js checks them against the CSS. */
 export const LANDED = { up: 2, far: .15, small: .0175 };
 

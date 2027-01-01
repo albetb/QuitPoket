@@ -13,21 +13,23 @@ import { HAND_SIZE } from '../appsettings.js';
 import { STATS, STAT_MAX, cardIndex } from '../cards.js';
 import { rng, options, winOdds } from '../battle.js';
 import { newHand, playHand, cpuAttack, cpuDefend, cardsOf, valueOf, compare, playable, turnsOf, lasting } from '../hand.js';
-import { replay, matchCards, isA, checkCode, SHAPES, COLORS, MARKS, playMove, cardOfMark, canAttack, matchCatalysts } from '../pvp.js';
+import { replay, matchCards, isA, checkCode, playMove, cardOfMark, canAttack, matchCatalysts } from '../pvp.js';
 import { rewardState } from '../duel.js';
 import { ENEMIES, BOSS, catalystsOf } from '../enemies.js';
 import { catalystName } from '../catalysts.js';
 import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
-import { cardHTML, cover, packHTML, ICONS, statName, leanStyle, statSquare } from './card.js';
+import { cardHTML, cover, ICONS, statName, statSquare } from './card.js';
+import { X, UNDO } from './icons.js';
 import { glowIn } from './reveal.js';
 import { still } from './drag.js';
-import { fly, deal, hop, pulse, turnShade, point } from './flight.js';
-import { aim, restRect, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
-import { foeTile } from './foes.js';
+import { fly, deal, hop, pulse, turnShade, intoSlot } from './flight.js';
+import { aim, restRect, screen } from './sun.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
+import { markName, markHTML, foeHandHTML, codeHTML } from './marks.js';
+import { endHTML } from './fightend.js';
 import { symbol, listHTML, changeHTML, pointsHTML } from './catalysts.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
@@ -46,6 +48,8 @@ const calm = () => { inc = { p: 0, e: 0, pot: 0 }; potOut = 0; keep = { p: 0, e:
 // The hand on screen (ui/hand.js) and the turn being chosen: { a: attacker's card, stat, d: defender's }
 // (between two phones each one known once tapped).
 let hand = null, pile = null, move = null;
+const dropPile = () => { pile?.stop(); pile = null; };
+const clearTable = () => { dropPile(); hand?.clear(); hand = null; };
 // The same card can be twice in a hand (a substance in both decks: you win the other's copy), so the hand on screen
 // knows its cards by a key of their own, "id.n", kept from a turn to the next for the cards still there.
 let handKeys = [], keyN = 0;
@@ -56,12 +60,6 @@ function keysOf(ids) {
   return handKeys;
 }
 
-const svg = (d, w = 2.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const X = svg('<path d="M6 6l12 12M18 6 6 18"/>');
-const UNDO = svg('<path d="M5.33 8.36A7.7 7.7 0 1 1 5.52 19.05"/><path d="M11 10.31 5.33 8.36 7.28 2.69"/>', 2.4);
-const RETRY = svg('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>');
-const CLOCK = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 2.2);
-const UNLOCK = svg('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>', 2.4);
 const foeText = () => cfg.pvp ? cfg.foe : t('enemy.' + cfg.enemy.id);
 const foeName = () => esc(foeText());
 const glow = c => glowIn($('fightDlg'))(c);
@@ -147,10 +145,7 @@ export function start(c) {
     rnd = rng((Date.now() ^ Math.floor(Math.random() * 2 ** 32)) >>> 0);
     b = newHand(c.deck, c.enemy.cards, rnd, cats);
   }
-  hand?.clear();
-  pile?.stop();
-  pile = null;
-  hand = null;
+  clearTable();
   move = null;
   handKeys = [];
   // An empty place under each slot, where its card will go (it stays while a card is dealt over it).
@@ -222,7 +217,7 @@ const put = (slot, card, cls = '') => {
   aim(slot.firstElementChild, at);
 };
 
-/** The statistic attacked (null: none) lights up a little on every card of the battle (duel.css [data-hit]). */
+/** The statistic attacked (null: none) lights up a little on every card of the battle (fight.css [data-hit]). */
 const hit = k => { if (k) $('fight').dataset.hit = k; else delete $('fight').dataset.hit; };
 
 function nextTurn() {
@@ -274,26 +269,13 @@ function nextHand() {
 }
 
 /* ---- between two phones: the marks ---- */
-// Each card in a hand has a mark (pvp.js): drawn on your cards (in the pile and in the hand, at the end of the family's
-// line) and on the backs of the other's, which you tap when the other says it. Outlined, not filled: the check code's
-// symbols are filled, and none of its shapes.
-const MARK_D = {
-  circle: '<circle cx="12" cy="12" r="7.5"/>',
-  triangle: '<path d="M12 4.5 20 18.5H4z"/>',
-  square: '<rect x="5" y="5" width="14" height="14" rx="1.5"/>',
-};
-const markName = k => t('pvp.mark.' + MARKS[k]);
-const markHTML = k => `<i class="mk" role="img" aria-label="${markName(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true">${MARK_D[MARKS[k]]}</svg></i>`;
+// Each card in a hand has a mark (pvp.js, drawn by marks.js): on your cards (in the pile and in the hand, at the end of the
+// family's line) and on the backs of the other's, which you tap when the other says it.
 /** A card's HTML with its mark, between two phones (unchanged otherwise, or for a card with none). */
 const marked = (html, id) => cfg?.pvp && b?.mark?.[id] !== undefined
   ? html.replace(/(<div class="c-fam">[^<]*)<\/div>/, `$1${markHTML(b.mark[id])}</div>`) : html;
 
-/** The other's hand, face down, in the order of the marks: tap the one the other says. `on`: the one tapped. */
-function foeHandHTML(on = null, caption = '') {
-  const ks = b.hand.e.map(id => b.mark[id]).sort();
-  return `<div class="fh" role="group" aria-label="${esc(t('pvp.foeHand', { name: cfg.foe }))}">${caption ? `<p class="fh-t">${esc(caption)}</p>` : ''}<div class="fh-row">${ks.map(k =>
-    `<button class="fh-c${k === on ? ' on' : ''}" data-mark="${k}" aria-pressed="${k === on}"><i class="fl-back"></i>${markHTML(k)}</button>`).join('')}</div></div>`;
-}
+const foeHand = caption => foeHandHTML(b.hand.e.map(id => b.mark[id]), cfg.foe, caption);
 
 /** Defence: the other attacks. You tap the mark it says, then the statistic: its card stays face down until both are
  *  chosen, so its hand cannot be looked at. Turned already (the page was reloaded): it is still turned. */
@@ -309,7 +291,7 @@ function foeMarks() {
   phase = 'mark';
   move = {};
   $('ftMsg').textContent = t('pvp.defend', { name: cfg.foe });
-  $('ftAct').innerHTML = foeHandHTML();
+  $('ftAct').innerHTML = foeHand();
 }
 
 const ROOM_MS = 420; // the other's cards going up to make room for the bars
@@ -412,12 +394,9 @@ function turnFoe() {
   slot.querySelector('.ft-float').innerHTML = marked(cardHTML(look(move.a), { mode: 'deal' }), move.a);
   changeStat(slot, move.a, move.stat, read('e', move.a, move.stat));
   aim(slot.firstElementChild, restRect(slot));
-  const card = slot.querySelector('.tcard');
-  void card.offsetWidth;
+  void slot.querySelector('.tcard').offsetWidth;
   slot.classList.add('up');
-  card.classList.add('flipped');
-  hop(slot);
-  turnShade(card, slot.querySelector('.ft-shade'));
+  turnCard();
   later(TURN_MS, defend);
 }
 
@@ -426,10 +405,7 @@ function turnFoe() {
 function defend() {
   phase = 'card';
   const k = move.stat, { v, was } = read('e', move.a, k);
-  $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(k, v, 0, 'foe pick', was)}</div>`;
-  const bars = $('ftAct').querySelector('.ft-bars');
-  fitName(bars);
-  bars.style.marginTop = Math.max(0, (hand.top() - $('ftAct').getBoundingClientRect().top - bars.offsetHeight) / 2) + 'px';
+  redBar(k, { v, was });
   hand.values(k, against(k, v));
   hit(k);
   $('ftMsg').textContent = t('pvp.play');
@@ -456,7 +432,7 @@ const pileCard = k => `<span class="pl-sh"></span>${marked(cardHTML(look(keyId(k
  *  those that cannot be played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro
  *  to a card all at 0). With the catalysts, one that a rule forbids is crossed out, and one worth another value than
  *  the card's own is drawn at that value, with a "+" or a "-" for each point: in the slot the card shows it only on
- *  the statistic played, so the others have the printed square too, for the flight (duel.css .was, .now). */
+ *  the statistic played, so the others have the printed square too, for the flight (fight.css .was, .now). */
 function statButtons(key) {
   const c = look(keyId(key)), can = playable(b, 'p', c, look), all = options(c);
   return STATS.map(s => {
@@ -465,7 +441,6 @@ function statButtons(key) {
   }).join('');
 }
 
-const ease = u => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
 const PILE_IN = 460, PILE_FLY = 520, PILE_OUT = 420, BACK_MS = 320;
 
 function choosePile() {
@@ -506,8 +481,7 @@ function pickPile(key, k) {
   if (phase !== 'card' || b.att !== 'p') return;
   const id = keyId(key);
   phase = 'reveal';
-  pile?.stop();
-  pile = null;
+  dropPile();
   // Played: out of the hand's keys (with two copies, the other keeps its own and its place).
   handKeys = handKeys.filter(x => x !== key);
   buzz(20);
@@ -522,7 +496,7 @@ function pickPile(key, k) {
   // Nothing can be tapped any more. The buttons still look like buttons: their glass goes in flight (.plain), and the
   // other cards leave the screen with theirs.
   el.classList.add('go');
-  fl?.el.querySelector(`.pl-s[data-stat="${k}"]`)?.classList.add('on'); // its glass stays in flight (duel.css .plain)
+  fl?.el.querySelector(`.pl-s[data-stat="${k}"]`)?.classList.add('on'); // its glass stays in flight (fight.css .plain)
   move = { a: id, stat: k };
   const val = read('p', id, k);
   if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look, b);
@@ -549,7 +523,7 @@ function pickPile(key, k) {
       if (cfg.pvp) {
         phase = 'mark';
         $('ftMsg').textContent = t('pvp.sayAtt', { mark: markName(b.mark[id]), stat: statName(k) });
-        $('ftAct').insertAdjacentHTML('beforeend', foeHandHTML(null, t('pvp.tapFoe', { name: cfg.foe })));
+        $('ftAct').insertAdjacentHTML('beforeend', foeHand(t('pvp.tapFoe', { name: cfg.foe })));
         // Until then the card in the slot can be tapped to take it back (repick).
         move.key = key;
         $('ftMe').insertAdjacentHTML('beforeend', `<button class="ft-back" data-act="repick" aria-label="${t('pvp.restat')}"></button>`);
@@ -566,40 +540,19 @@ function pickPile(key, k) {
           { duration: PILE_OUT, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).onfinish = () => c.el.remove();
         continue;
       }
-      const a = { x: c.r.left + c.r.width / 2, y: c.r.top + c.r.height / 2 }, z = { x: to.left + to.width / 2, y: to.top + to.height / 2 };
-      // Almost straight: a very light bow, and a small tilt with its head toward where it goes (the other way it
-      // seemed to skid into the slot, sideways).
-      const dx = z.x - a.x, dy = z.y - a.y, side = Math.sign(dx) || 1;
-      const bow = { x: -dy * .05 * side, y: dx * .05 * side };
-      const path = [a, { x: a.x + dx * .33 + bow.x, y: a.y + dy * .33 + bow.y }, { x: a.x + dx * .7 + bow.x * .6, y: a.y + dy * .7 + bow.y * .6 }, z];
-      const s1 = to.width / c.r.width, frames = [], shades = [];
-      // Its shadow flies with it (sun.js): from its height in the pile to the field's, higher in the middle, away from
-      // the sun where the card is; turned back into the card's axes and its size (it is inside the card, which turns
-      // and shrinks), so it lands where the slot's own shadow is. Its blur is the slot's once the card is as small.
-      if (sh) sh.style.filter = `blur(${(7 / s1).toFixed(1)}px)`;
-      // A Legendary's molecule casts its shadow by the same light on the way: from the pile's (its --sx, --sy) to the
-      // slot's, so it does not change as the card lands.
-      const mols = [], l0 = ray(a, S.w, S.h), d0 = { x: sun0.x - l0.x, y: sun0.y - l0.y };
-      for (let i = 0; i <= 24; i++) {
-        const e = ease(i / 24), q = point(path, e), env = Math.sin(Math.PI * e);
-        const sc = (1 + (s1 - 1) * e) * (1 + .04 * env), rz = 6 * side * env;
-        // It ends in the pose the slot's rocking starts from (LANDED, sun.js). The perspective comes after the translate, from the card's own middle: before it, it was
-        // the pile's, and pulled the card out of shape the further it went.
-        frames.push({ transform: `translate(${(q.x - a.x).toFixed(1)}px,${(q.y - a.y - LANDED.up * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) perspective(700px) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
-        const h = z0 + (FIELD_Z - z0) * e + FIELD_Z * env, l = ray(q, S.w, S.h), t = -rz * Math.PI / 180;
-        const k = 1 + LANDED.far * e, ox = l.x * h * k / sc, oy = (l.y * h * k + LANDED.up * e) / sc; // not up with the card: it stays on the ground
-        if (mol) mols.push(leanStyle(true, 0, 0, { x: l.x + d0.x * (1 - e), y: l.y + d0.y * (1 - e) }).mol);
-        shades.push({ translate: `${(ox * Math.cos(t) - oy * Math.sin(t)).toFixed(2)}px ${(ox * Math.sin(t) + oy * Math.cos(t)).toFixed(2)}px`, scale: (grow(h) * (1 - LANDED.small * e)).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
-      }
-      sh?.animate(shades, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
-      mol?.animate(mols, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
+      const mid = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }), size = to.width / c.r.width;
+      const way = intoSlot(mid(c.r), mid(to), { size, high: z0, light: sun0, w: S.w, h: S.h });
+      // Its shadow's blur is the slot's once the card is as small.
+      if (sh) sh.style.filter = `blur(${(7 / size).toFixed(1)}px)`;
+      sh?.animate(way.shade, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
+      mol?.animate(way.mol, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
       // It lands when the animation ends, or at the latest a moment after its time (as fly() in flight.js); not in a
       // battle closed meanwhile.
       let done = false;
       const mine = b, end = () => { if (done) return; done = true; c.el.remove(); if (b === mine) land(); };
-      c.el.animate(frames, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' }).onfinish = end;
+      c.el.animate(way.card, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' }).onfinish = end;
       later(PILE_FLY + 250, end);
-      // Halfway, where it goes fastest, the glass of its buttons goes (duel.css .plain): all the rest is the same as on the
+      // Halfway, where it goes fastest, the glass of its buttons goes (fight.css .plain): all the rest is the same as on the
       // card drawn in the slot.
       later(PILE_FLY / 2, () => c.el.classList.add('plain'));
     }
@@ -655,11 +608,7 @@ function cpuHand() {
     changeStat($('ftFoe'), move.a, move.stat, { v, was });
     $('ftMsg').classList.remove('wait');
     $('ftMsg').textContent = t('fight.chose', { name });
-    $('ftAct').innerHTML = `<div class="ft-bars foe">${barHTML(move.stat, v, 0, 'foe pick', was)}</div>`;
-    // In the middle of the room between the message and the hand (its values included).
-    const bars = $('ftAct').querySelector('.ft-bars'), room = hand.top() - $('ftAct').getBoundingClientRect().top;
-    fitName(bars);
-    bars.style.marginTop = Math.max(0, (room - bars.offsetHeight) / 2) + 'px';
+    const bars = redBar(move.stat, { v, was });
     pin(bars);
     bars.style.marginTop = '0'; // pinned where the margin put it
     buzz(20);
@@ -667,22 +616,25 @@ function cpuHand() {
   });
 }
 
-/** The other's card dealt into its slot: face up when it attacks, face down when it defends (turned at the
- *  comparison). */
-function foeCard(id, up = false) {
-  put($('ftFoe'), up ? faceMarked(id) : cardHTML(look(id), { mode: 'deal' }));
+/** A card dealt into the other's slot, face up or down. */
+function dealFoe(card, up) {
+  put($('ftFoe'), card);
   $('ftFoe').classList.toggle('up', up);
   deal($('ftFoe'), 1);
   // Its empty place goes once the card has slid in over it.
   later(still() ? 0 : 600, () => $('ftHoleFoe').classList.add('full'));
 }
+/** The other's card: face up when it attacks, face down when it defends (turned at the comparison). */
+const foeCard = (id, up = false) => dealFoe(up ? faceMarked(id) : cardHTML(look(id), { mode: 'deal' }), up);
+/** The attacker's card, its mark tapped but not yet its statistic (between two phones). */
+const foeBack = () => dealFoe(backHTML(), false);
 
-/** The attacker's card dealt face down, its mark tapped but not yet its statistic (between two phones). */
-function foeBack() {
-  put($('ftFoe'), backHTML());
-  $('ftFoe').classList.remove('up');
-  deal($('ftFoe'), 1);
-  later(still() ? 0 : 600, () => $('ftHoleFoe').classList.add('full'));
+/** The other's card, face down in its slot, turns. */
+function turnCard() {
+  const slot = $('ftFoe'), card = slot.querySelector('.tcard');
+  card.classList.add('flipped');
+  hop(slot);
+  turnShade(card, slot.querySelector('.ft-shade'));
 }
 
 /** A card left the hand toward the slot (defence): the others slide down off the screen meanwhile. */
@@ -715,10 +667,21 @@ function onArrive(key) {
 // value on the card, if the catalysts changed it: its arrows are before the bar, so that the bar and the value stay in place.
 const barHTML = (k, v, i, cls = '', was = v) => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `${changeHTML(v, was)}<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
 /** The name of a statistic in its bar, smaller if it does not fit (a narrow phone, a long name and its arrows): the
- *  value's bar has already got as short as it can (duel.css). To call as soon as the bar is in the page. */
+ *  value's bar has already got as short as it can (fight.css). To call as soon as the bar is in the page. */
 function fitName(bars) {
   const el = bars.querySelector('.sb-name'), w = el.clientWidth, full = el.scrollWidth;
   if (full > w) el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * w / full * 10) / 10 - .2) + 'px';
+}
+
+/** The statistic the other attacks with: the red bar, in the middle of the room between the message and the hand (the
+ *  values over its cards included). Returns its box. */
+function redBar(k, { v, was }) {
+  const act = $('ftAct');
+  act.innerHTML = `<div class="ft-bars foe">${barHTML(k, v, 0, 'foe pick', was)}</div>`;
+  const bars = act.firstElementChild;
+  fitName(bars);
+  bars.style.marginTop = Math.max(0, (hand.top() - act.getBoundingClientRect().top - bars.offsetHeight) / 2) + 'px';
+  return bars;
 }
 
 /* ---- the comparison ---- */
@@ -735,9 +698,8 @@ function planOf(res, potBefore) {
 }
 
 function reveal(k) {
-  let res;
   const potBefore = b.pot.length * 2;
-  res = last = cfg.pvp ? playMove(b, cfg.pvp.moves.at(-1), look) : playHand(b, move, look);
+  const res = last = cfg.pvp ? playMove(b, cfg.pvp.moves.at(-1), look) : playHand(b, move, look);
   res.plan = planOf(res, potBefore);
   // A card going to its own side's deck was counted all along; one going elsewhere still counts where it was until
   // it leaves the slot, and where it goes once it lands.
@@ -747,11 +709,7 @@ function reveal(k) {
   counts();
   changeStat($('ftFoe'), res.e.id, k, { v: res.ev, was: res.ep }); // that of who defends, still face down
   // The other's card turns face up (only the one that defended: the attacker's is already).
-  if (!$('ftFoe').classList.contains('up')) {
-    $('ftFoe').querySelector('.tcard').classList.add('flipped');
-    hop($('ftFoe'));
-    turnShade($('ftFoe').querySelector('.tcard'), $('ftFoe').querySelector('.ft-shade'));
-  }
+  if (!$('ftFoe').classList.contains('up')) turnCard();
   later(480, () => {
     $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k, res.pp));
     $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k, res.ep));
@@ -769,24 +727,6 @@ function reveal(k) {
   });
 }
 
-/* ---- the check code: three coloured shapes, the same on both phones when they are in step ---- */
-// None of them is a mark of the cards in hand (circle, triangle, square: MARK_D, outlined).
-const SHAPE_D = {
-  heart: '<path d="M12 20.5C6.5 16.6 3.2 13.4 3.2 9.4A4.6 4.6 0 0 1 12 7.3a4.6 4.6 0 0 1 8.8 2.1c0 4-3.3 7.2-8.8 11.1Z"/>',
-  moon: '<path d="M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2Z"/>',
-  drop: '<path d="M12 2.8C8.2 8 5.5 11.4 5.5 14.6a6.5 6.5 0 0 0 13 0c0-3.2-2.7-6.6-6.5-11.8Z"/>',
-  star: '<path d="M12 2.8 14.6 8.7 21 9.4 16.2 13.7 17.6 20 12 16.8 6.4 20 7.8 13.7 3 9.4 9.4 8.7Z"/>',
-  diamond: '<path d="M12 2.5 21 12 12 21.5 3 12z"/>',
-  cross: '<path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9z"/>',
-};
-function codeHTML() {
-  const code = checkCode(b, isA(cfg.pvp));
-  const names = code.map(([s, c]) => t('pvp.sym', { shape: t('pvp.shape.' + SHAPES[s]), color: t('pvp.color.' + COLORS[c]) }));
-  const syms = code.map(([s, c]) => `<svg class="sym ${COLORS[c]}" viewBox="0 0 24 24" aria-hidden="true">${SHAPE_D[SHAPES[s]]}</svg>`).join('');
-  // One pill under the result: the code, then "Cambia statistica" as a back arrow.
-  return `<div class="ft-check"><span class="ft-code" role="img" aria-label="${esc(t('pvp.codeLabel', { code: names.join(', ') }))}"><span>${t('pvp.code')}</span>${syms}</span><button class="ft-change" data-act="change" aria-label="${t('pvp.change')}" title="${t('pvp.change')}">${UNDO}</button></div>`;
-}
-
 function showNext() {
   phase = 'next';
   // The chosen bar dashes off the screen (yours to the left, the enemy's to the right): it is kept where it was, out
@@ -795,7 +735,7 @@ function showNext() {
   // No button: the whole screen (except the quit button, and between two phones the check pill) is one transparent
   // button, with a hint where the bars were.
   $('ftAct').classList.toggle('check', !!cfg.pvp);
-  $('ftAct').innerHTML = `${cfg.pvp ? codeHTML() : ''}${actedHTML(last.acted)}<p class="ft-hint" aria-hidden="true"><span>${t('fight.tap')}</span></p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
+  $('ftAct').innerHTML = `${cfg.pvp ? codeHTML(checkCode(b, isA(cfg.pvp))) : ''}${actedHTML(last.acted)}<p class="ft-hint" aria-hidden="true"><span>${t('fight.tap')}</span></p><button class="ft-tap" data-act="next" aria-label="${t('fight.tap')}"></button>`;
   if (bars) {
     bars.classList.add('leave');
     $('ftAct').prepend(bars);
@@ -886,8 +826,7 @@ function rewind() {
   move = null;
   calm();
   // The hand and the pile as at the start of the turn: the cards again, with their marks.
-  pile?.stop();
-  pile = null;
+  dropPile();
   $('fight').classList.remove('pile');
   if (hand) { hand.show(false); hand.values(null); handKeys = []; }
   glow();
@@ -944,70 +883,28 @@ function showTip() {
 }
 
 /* ---- the end ---- */
-function confetti() {
-  const colors = ['var(--accent)', '#e0a92a', '#22b26a', '#8b5cf6', '#e5534b'];
-  return `<span class="confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--c:${colors[i % 5]};--d:${(1.8 + Math.random() * 1.4).toFixed(2)}s;--t:${(Math.random() * .8).toFixed(2)}s;--r:${Math.floor(Math.random() * 360)}deg"></i>`).join('')}</span>`;
+/** The battle against the computer is over: record it. Returns what the end screen tells: the packs won, its reward as it
+ *  was before (duel.js rewardState) and the battle just unlocked ('' none). */
+function settle(won) {
+  const i = cfg.index, before = rewardState(duel(), i, dayOf(Date.now())), had = duel().won;
+  const packs = won ? winBattle(i) : 0;
+  if (cfg.tutorial) duelSeen('learn');
+  // A new battle open (not the first battle won once more for its pack: duel.redo).
+  const unlocked = duel().won > had && i < BOSS ? (i + 1 < BOSS ? t('enemy.' + ENEMIES[i + 1].id) : t('duel.bossToday')) : '';
+  return { packs, before, unlocked };
 }
 
 function end() {
   phase = 'end';
   $('fightDlg').classList.remove('sudden');
-  const won = b.over === 'p', name = foeName();
-  let prize = '', unlocked = '', buttons, loseText = 'end.loseText';
-  if (cfg.pvp) {
-    // No prize between two phones; the rematch needs no new QR: both tap it, and the other player starts.
-    loseText = 'pvp.loseText';
-    prize = `<p class="end-note">${t('pvp.noReward')}</p>`;
-    buttons = `<button class="btn pri end-wide" data-act="again">${t('pvp.again')}</button><p class="end-note small">${t('pvp.againHint')}</p><button class="btn" data-act="back">${t('pvp.exit')}</button>`;
-  } else {
-    const i = cfg.index, before = rewardState(duel(), i, dayOf(Date.now())), had = duel().won;
-    const packs = won ? winBattle(i) : 0;
-    if (cfg.tutorial) duelSeen('learn');
-    // A new battle open (not the first battle won once more for its pack: duel.redo).
-    unlocked = duel().won > had && i < BOSS ? (i + 1 < BOSS ? t('enemy.' + ENEMIES[i + 1].id) : t('duel.bossToday')) : '';
-    if (packs) prize = prizeHTML('', t('end.prize'), t('end.reward', { n: packs }));
-    // No pack: the boss gives one a day (come back tomorrow); the other battles only on the first win, said nowhere.
-    else if (won) prize = before === 'done'
-      ? prizeHTML('taken', t('end.takenDay'), t('end.taken'), t('end.takenBoss'))
-      : prizeHTML('taken', t('end.prize'), t('end.taken'));
-    buttons = won
-      ? packs ? `<div class="row"><button class="btn" data-act="back">${t('end.back')}</button><button class="btn pri" data-act="open">${ICONS.hex}${t('end.open')}</button></div>`
-        : `<button class="btn pri end-wide" data-act="back">${t('end.back')}</button>`
-      : `<div class="row"><button class="btn" data-act="back">${t('end.back')}</button><button class="btn pri" data-act="again">${RETRY}${t('end.again')}</button></div>`;
-  }
+  const won = b.over === 'p';
+  const html = endHTML({ over: b.over, name: foeName(), p: cardsOf(b, 'p'), e: cardsOf(b, 'e'), pot: b.pot.length * 2, turns: b.turn,
+    ...(cfg.pvp ? { pvp: true } : { foe: cfg.enemy.id, ...settle(won) }) });
   glow();
-  const title = t(won ? 'end.win' : b.over === 'e' ? 'end.lose' : 'end.draw');
-  const text = t(won ? 'end.winText' : b.over === 'e' ? loseText : 'end.drawText', { name: `<b>${name}</b>` });
-  const p = cardsOf(b, 'p'), e = cardsOf(b, 'e');
-  hand?.clear();
-  hand = null;
-  pile?.stop();
-  pile = null;
+  clearTable();
   $('fight').classList.remove('hand', 'pile', 'cats');
-  $('fight').innerHTML = `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
-<h2 class="end-t">${title}</h2>
-<p class="end-p">${text}</p>
-<div class="es"><div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${cfg.pvp ? '' : foeTile(cfg.enemy.id)}${e}</b><span>${name}</span></div></div>
-<div class="es-bar" aria-hidden="true">${endBar(p, e, b.pot.length * 2)}</div>
-<div class="es-turns">${CLOCK}${t('end.turns', { n: b.turn })}</div></div>
-${prize}
-${unlocked ? `<div class="eu"><span class="eu-ic">${UNLOCK}</span><span class="eu-t">${t('end.unlocked')}<b>${esc(unlocked)}</b></span></div>` : ''}
-<div class="end-btns">${buttons}</div></div>`;
+  $('fight').innerHTML = html;
   buzz(won ? [40, 60, 80, 60, 120] : 40);
-}
-
-/** The bar of the end: your cards, the other's, and the cards left in the pot as an empty piece, so the whole bar is
- *  every card of the game. The empty piece sits between the two, or on the side of whoever has no cards left. */
-function endBar(p, e, pot) {
-  const piece = (cls, n) => n ? `<i class="${cls}" style="flex:${n}"></i>` : '';
-  const parts = !p ? [['pot', pot], ['p', p], ['e', e]] : !e ? [['p', p], ['e', e], ['pot', pot]] : [['p', p], ['pot', pot], ['e', e]];
-  return parts.map(([cls, n]) => piece(cls, n)).join('');
-}
-
-/** The prize box: the pack and three lines; 'taken' when the win gave none (the pack grey, with a check). */
-function prizeHTML(cls, kicker, value, hint = '') {
-  return `<div class="ep ${cls}"><div class="ep-pack">${packHTML()}${cls ? `<span class="ep-ok">${ICONS.owned}</span>` : ''}</div>
-<div><div class="ep-k">${kicker}</div><div class="ep-v">${value}</div>${hint ? `<div class="ep-s">${hint}</div>` : ''}</div></div>`;
 }
 
 function again() {
@@ -1022,8 +919,7 @@ function again() {
 function close(then) {
   // Between two phones, leaving ends the game: a new one needs the QR codes again.
   if (cfg?.pvp) savePvp(null);
-  pile?.stop();
-  pile = null;
+  dropPile();
   $('fightDlg').classList.remove('sudden');
   $('fightDlg').close();
   then?.();
@@ -1076,7 +972,7 @@ export function init(cat, opts) {
   $('fightDlg').addEventListener('close', () => {
     const done = cfg?.onClose;
     stopHold();
-    hand?.clear(); hand = null; move = null;
+    clearTable(); move = null;
     b = null; phase = 'idle'; tipQueue = []; tipThen = null; calm(); glow(); $('fight').innerHTML = ''; $('fight').classList.remove('hand', 'pile');
     done?.();
   });

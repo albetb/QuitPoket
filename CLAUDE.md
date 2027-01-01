@@ -67,19 +67,20 @@ I dati della segreta (molecola, CAS, fonti) stanno in `js/secret.js` e i suoi te
 **Neon e segreta con la polvere (`sale.js`, puro)**: si creano solo a espansione finita, ognuna per sé (`saleLevel(g, catalog, set)`); cosa
 vende il pulsante sopra una carta lo dice `offerOn()`. Il popup dello sblocco è in `ui/sale.js`.
 La carta da girare (in una bustina e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
-(carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
+(carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/forge.js` (la creazione) decidono solo i testi.
 Quello che esplode (la bustina, dal punto toccato; il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura.
 "Apri 10" è in `js/ui/volley.js`: dieci bustine in file che esplodono a catena, con le immagini dipinte prima (`prepareVolley()`).
 Tutte le immagini (schegge, luci, aloni) sono canvas dipinti da `js/ui/paint.js`: nei momenti liberi mentre la bustina o la
 carta aspettano (`ahead()`; `prepare()` per la bustina, `legendKit()` per la Leggendaria), o, per le schegge della bustina che dipendono
 dal tocco, subito dopo, a pochi ms per volta (`soon()`): l'animazione le sposta e basta.
 Aprendo una bustina, tutto lo schermo è la carta: tocchi e pressione lunga si ascoltano su `document` (`ui/packs.js`, `.pk-all`).
-Gli stili: `card.css` (carta, bustina, effetti), `packs.css`, `album.css`.
+Gli stili: `card.css` (carta, bustina, effetti), `packs.css`, `album.css`, `duel.css` (tab Sfida, mazzi, QR), `fight.css` (battaglia).
+Le icone a tratto si disegnano con `svg()` di `ui/icons.js`, dove stanno quelle usate da più moduli.
 **Sfida (battaglie a carte)**: regole pure in `hand.js` (stesso seme e scelte = stessa partita; i pezzi comuni, `rng`, `shuffle`, `options`, `winOdds`, in `battle.js`), nemici e boss del
-giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); il disegno di un avversario in `ui/foes.js` (oggi solo il Conte); interfaccia in `ui/duel.js` e
+giorno in `enemies.js`, mazzi e premi in `duel.js` (dentro `game.duel`, creato al primo uso); il disegno di un avversario in `ui/foes.js` (oggi solo il Conte); interfaccia in `ui/duel.js` (tab), `ui/deck.js` (riquadro di un mazzo ed editor) e
 `ui/fight.js` (battaglia in un dialog a tutto schermo, non ridisegnato dal render ogni 30 s; le carte che entrano e
 volano nei mazzi sono in `ui/flight.js`, geometria pura testata in Node, animazioni Web Animations su transform e
-opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano).
+opacity; i numeri dei riquadri contano le carte in volo solo quando atterrano); la schermata finale in `ui/fightend.js`, forme e codice di controllo tra due telefoni in `ui/marks.js`.
 **Catalizzatori (`catalysts.js`, puro)**: i modificatori di un mazzo, giocati da `hand.js` (`h.fx`, `h.mem`) (`CATALYSTS_ON` in `appsettings.js` li spegne). Simboli, lista e pezzi delle schermate in `ui/catalysts.js`.
 Un valore in battaglia si legge con `valueOf()` e le statistiche giocabili con `playable()`, non dalla carta. Stesse regole in `tools/sim-catalysts.mjs` (un test le confronta): si cambiano insieme, alzando `PROTO`. Dettagli in [docs/catalizzatori.md](docs/catalizzatori.md).
 **Pressione dei pulsanti (`ui/press.js`)**: un effetto solo per tutti (più piccolo, ombra più corta, rimbalzo), dato da sé a ogni

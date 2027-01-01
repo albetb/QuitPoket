@@ -3,8 +3,9 @@ import { RARITIES, STATS, STAT_MAX, VERSIONS, EPIC, LEGEND } from '../cards.js';
 import { esc } from '../util.js';
 import { t } from '../i18n.js';
 import { moleculeSVG } from './molecule.js';
+import { svg as line } from './icons.js';
 
-const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
+const svg = (d, extra) => line(d, 2, extra);
 
 export const ICONS = {
   owned: svg('<path d="M4.5 12.5l5 5 10-11"/>'),
@@ -39,7 +40,8 @@ export const rarMark = (r, { ver = 0, cls = '', own = true } = {}) =>
  *  filters and the deck's gems (one per card, the same in any version: in a battle they are worth the same). */
 export const rarGem = r => r < EPIC ? `<i class="rgem"${rc(r)}></i>` : (r === LEGEND ? star : star4)(rc(r));
 
-const pad3 = n => String(n).padStart(3, '0');
+/** The number of a card, three digits. */
+export const pad3 = n => String(n).padStart(3, '0');
 
 /* ---- the look of the other versions ---- */
 // One for each version (cards.js VERSIONS), the only place that chooses it. id: its class on the card, whose style is in

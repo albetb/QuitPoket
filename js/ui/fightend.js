@@ -1,0 +1,72 @@
+// The end screen of a battle (fight.js): the title, the scoreboard, the prize, the battle unlocked and the buttons. Only its
+// HTML: the battle is recorded, and the buttons listened to, in fight.js.
+import { esc } from '../util.js';
+import { t } from '../i18n.js';
+import { packHTML, ICONS } from './card.js';
+import { svg } from './icons.js';
+import { still } from './drag.js';
+import { foeTile } from './foes.js';
+
+const RETRY = svg('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>', 2.6);
+const CLOCK = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+const UNLOCK = svg('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>', 2.4);
+
+function confetti() {
+  const colors = ['var(--accent)', '#e0a92a', '#22b26a', '#8b5cf6', '#e5534b'];
+  return `<span class="confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--c:${colors[i % 5]};--d:${(1.8 + Math.random() * 1.4).toFixed(2)}s;--t:${(Math.random() * .8).toFixed(2)}s;--r:${Math.floor(Math.random() * 360)}deg"></i>`).join('')}</span>`;
+}
+
+/** The bar of the end: your cards, the other's, and the cards left in the pot as an empty piece, so the whole bar is
+ *  every card of the game. The empty piece sits between the two, or on the side of whoever has no cards left. */
+function endBar(p, e, pot) {
+  const piece = (cls, n) => n ? `<i class="${cls}" style="flex:${n}"></i>` : '';
+  const parts = !p ? [['pot', pot], ['p', p], ['e', e]] : !e ? [['p', p], ['e', e], ['pot', pot]] : [['p', p], ['pot', pot], ['e', e]];
+  return parts.map(([cls, n]) => piece(cls, n)).join('');
+}
+
+/** The prize box: the pack and three lines; 'taken' when the win gave none (the pack grey, with a check). */
+function prizeHTML(cls, kicker, value, hint = '') {
+  return `<div class="ep ${cls}"><div class="ep-pack">${packHTML()}${cls ? `<span class="ep-ok">${ICONS.owned}</span>` : ''}</div>
+<div><div class="ep-k">${kicker}</div><div class="ep-v">${value}</div>${hint ? `<div class="ep-s">${hint}</div>` : ''}</div></div>`;
+}
+
+/** Between two phones: no prize; the rematch needs no new QR: both tap it, and the other player starts. */
+const pvpEnd = () => ({
+  prize: `<p class="end-note">${t('pvp.noReward')}</p>`,
+  buttons: `<button class="btn pri end-wide" data-act="again">${t('pvp.again')}</button><p class="end-note small">${t('pvp.againHint')}</p><button class="btn" data-act="back">${t('pvp.exit')}</button>`,
+});
+
+/** Against the computer. before: the battle's reward before it was won. */
+function cpuEnd(won, packs, before) {
+  let prize = '';
+  if (packs) prize = prizeHTML('', t('end.prize'), t('end.reward', { n: packs }));
+  // No pack: the boss gives one a day (come back tomorrow); the other battles only on the first win, said nowhere.
+  else if (won) prize = before === 'done'
+    ? prizeHTML('taken', t('end.takenDay'), t('end.taken'), t('end.takenBoss'))
+    : prizeHTML('taken', t('end.prize'), t('end.taken'));
+  const back = `<button class="btn" data-act="back">${t('end.back')}</button>`;
+  const buttons = !won ? `<div class="row">${back}<button class="btn pri" data-act="again">${RETRY}${t('end.again')}</button></div>`
+    : packs ? `<div class="row">${back}<button class="btn pri" data-act="open">${ICONS.hex}${t('end.open')}</button></div>`
+      : `<button class="btn pri end-wide" data-act="back">${t('end.back')}</button>`;
+  return { prize, buttons };
+}
+
+/**
+ * The whole screen. over: who won ('p' | 'e' | 'draw'); name: the other's, already escaped; p, e, pot: the cards each side
+ * holds and those left in the pot; turns. Between two phones pvp is true; against the computer foe is its id, packs those
+ * won, before and unlocked as from fight.js settle().
+ */
+export function endHTML({ over, name, p, e, pot, turns, pvp = false, foe = '', packs = 0, before = '', unlocked = '' }) {
+  const won = over === 'p', { prize, buttons } = pvp ? pvpEnd() : cpuEnd(won, packs, before);
+  const title = t(won ? 'end.win' : over === 'e' ? 'end.lose' : 'end.draw');
+  const text = t(won ? 'end.winText' : over === 'e' ? (pvp ? 'pvp.loseText' : 'end.loseText') : 'end.drawText', { name: `<b>${name}</b>` });
+  return `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
+<h2 class="end-t">${title}</h2>
+<p class="end-p">${text}</p>
+<div class="es"><div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${pvp ? '' : foeTile(foe)}${e}</b><span>${name}</span></div></div>
+<div class="es-bar" aria-hidden="true">${endBar(p, e, pot)}</div>
+<div class="es-turns">${CLOCK}${t('end.turns', { n: turns })}</div></div>
+${prize}
+${unlocked ? `<div class="eu"><span class="eu-ic">${UNLOCK}</span><span class="eu-t">${t('end.unlocked')}<b>${esc(unlocked)}</b></span></div>` : ''}
+<div class="end-btns">${buttons}</div></div>`;
+}

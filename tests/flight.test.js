@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { point, intoDeck, lob, samples, bezier, hiddenAt, beyond, PILE, pileAt } from '../js/ui/flight.js';
+import { point, intoDeck, intoSlot, lob, samples, bezier, hiddenAt, beyond, PILE, pileAt } from '../js/ui/flight.js';
+import { FIELD_Z, LANDED, grow, ray } from '../js/ui/sun.js';
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 // A card on the field and the two decks' boxes above it (a phone screen, in px).
@@ -76,4 +77,23 @@ test('flight: the pile of a pack: each card lower at its bottom edge by one step
   for (let l = 1; l <= 4; l++) { const { y, s } = pileAt(l, h); assert.ok(near(y + h / 2 * s, h / 2 + l * PILE.step)); }
   const css = readFileSync(new URL('../css/packs.css', import.meta.url), 'utf8');
   assert.ok(css.includes(`transform-origin:50% 100%;transform:translateY(calc(var(--l) * ${PILE.step}px)) scale(calc(1 - var(--l) * ${String(PILE.shrink).replace(/^0/, '')}))`));
+});
+
+test('flight: from the pile a card lands in its slot in the pose the slot starts from, its shadow too', () => {
+  const from = { x: 195, y: 480 }, to = { x: 100, y: 250 }, W = 390, H = 844, size = .5, high = 40;
+  const way = intoSlot(from, to, { size, high, light: ray(from, W, H), w: W, h: H });
+  assert.deepEqual([way.card.length, way.shade.length, way.mol.length], [25, 25, 25]);
+  const nums = s => s.match(/-?[\d.]+(?=px|deg|\)|$)/g).map(Number);
+  // it starts where it is, as it is
+  assert.match(way.card[0].transform, /^translate\(-?0\.0px,-?0\.0px\) rotate\(-?0\.0deg\) .* scale\(1\.000\)$/);
+  // and ends straight on the slot, as small as it, LANDED.up px up
+  const [x, y, rz, , rx, ry, s] = nums(way.card.at(-1).transform);
+  assert.deepEqual([x, y, s], [to.x - from.x, to.y - from.y - LANDED.up, size]);
+  for (const r of [rz, rx, ry]) assert.ok(near(r, 0));
+  // the shadow, in the card's own size, is the slot's: from the field's height, a little further and smaller
+  const l = ray(to, W, H), [sx, sy] = nums(way.shade.at(-1).translate);
+  assert.ok(near(sx, l.x * FIELD_Z * (1 + LANDED.far) / size, .01) && near(sy, (l.y * FIELD_Z * (1 + LANDED.far) + LANDED.up) / size, .01));
+  assert.ok(near(+way.shade.at(-1).scale, grow(FIELD_Z) * (1 - LANDED.small), 1e-4));
+  // in the middle it tilts with its head toward where it goes
+  assert.ok(nums(way.card[12].transform)[2] < 0);
 });

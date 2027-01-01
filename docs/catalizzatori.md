@@ -138,9 +138,9 @@ in [modalita-sfida.md](modalita-sfida.md#i-10-nemici)), e si capisce dal nome de
 | 8 | I Metalli Pesanti | **Bioaccumulo + Filtro** | i metalli si accumulano nella pianta: +1 negli ultimi 5 turni, e la pianta filtra il tuo Cancro |
 | 9 | La Nube | **Inalazione + Dose soglia + Latenza** | il fumo nei polmoni: difende con +1, i suoi 1-2 valgono 3, e il danno arriva dopo |
 | B | Don Ciminiera | **Combustione + Inalazione + Filtro** | brucia dalla prima boccata (+1 nei primi 5 turni), ti respira dentro e ha il suo filtro |
-| B | Baronessa Nicotina | **Assuefazione + Latenza + Dose soglia** | assuefazione, latenza e dose soglia: il suo mazzo gioca cinque statistiche diverse, il tuo una sola, e la regola vale per tutti e due |
-| B | Lord Posacenere | **Filtro + Dose soglia + Latenza** | la cenere filtra, ne basta poca e il danno arriva dopo |
-| B | Conte di Montecicco | **Bioaccumulo + Ormesi + Dose soglia** | il veleno lento: si accumula, un 1 batte un 5 (la vendetta a piccole dosi) e una dose minima basta |
+| B | Baronessa Nicotina | **Assuefazione + Latenza + Inalazione** | assuefazione e latenza, e la respiri: in difesa i suoi Polmoni hanno +1. Il suo mazzo gioca cinque statistiche diverse, il tuo una sola, e la regola vale per tutti e due |
+| B | Lord Posacenere | **Filtro + Residuo + Combustione** | il filtro del mozzicone, la cenere che resta (il primo piatto perso gli ridà la carta) e quello che brucia (+1 nei primi 5 turni) |
+| B | Conte di Montecicco | **Bioaccumulo + Latenza + Residuo** | il veleno lento: si accumula, il danno arriva dopo e qualcosa resta sempre |
 
 **Quanto spostano** (vittorie del giocatore, mazzi da 16 punti; "tutti e due" = anche lui ne ha tre: Bioaccumulo + Filtro
 + Residuo). "3 mazzi" sono quelli di `tools/sim-hand.mjs`, "16 mazzi" quelli di `DECKS`, tutti e due con il giocatore
@@ -154,11 +154,16 @@ veloce (±1); "ragiona" sono i 16 mazzi con i giocatori che ragionano (±4).
 | 8 | Metalli | 44,9 | 33,1 | 65,9 | 67,8 | 78,2 | 73,0 |
 | 9 | Nube | 41,5 | 32,3 | 54,1 | 60,2 | 69,3 | 77,0 |
 | B | Ciminiera | 12,2 | 4,9 | 24,5 | 51,0 | 49,6 | 48,0 |
-| B | Nicotina | 16,9 | 20,8 | 46,9 | 46,7 | 64,6 | 57,4 |
-| B | Posacenere | 18,8 | 18,8 | 46,7 | 48,7 | 66,8 | 51,6 |
-| B | Conte | 16,4 | 5,6 | 16,9 | 51,7 | 52,8 | 55,9 |
+| B | Nicotina | 16,9 | 6,8 | 30,9 | 46,5 | 50,9 | 46,1 |
+| B | Posacenere | 18,8 | 7,6 | 34,5 | 48,7 | 57,4 | 48,0 |
+| B | Conte | 16,3 | 1,3 | 9,7 | 51,6 | 45,1 | 46,3 |
 
 - **La difficoltà sale fino ai boss** in tutte le colonne, con Metalli e Nube quasi pari per chi ragiona.
+- **I boss rifatti l'1/1/2027** provando tutte le combinazioni con ogni mazzo. Contro un giocatore che ragiona e non ha catalizzatori (±3-4)
+  ora vincono tutti circa uguale: il giocatore è a Ciminiera 25%, Nicotina 27%, Posacenere 22%, Conte 25% (prima 25, 41, 30 e 39).
+- **Scartate per i boss**: *Dose soglia*, che al computer dà al massimo 1 punto circa (anche alla Fabbrica e alla Nube, dove resta perché è a tema);
+  *Filtro + Dose soglia + Latenza* per Posacenere, che si sovrappongono: togliendone uno non cambia niente; *Ormesi* per il Conte, che non
+  lo aiuta. Le terne più forti per il Conte (Bioaccumulo + Combustione + Reazione a catena: 11%) lo mettono troppo sopra gli altri boss.
 - **Scartata per la Nube, Respiro**: le toglie i turni di fila e la rende più facile (61% invece di 42%).
 - **Un giocatore con Latenza batte quasi sempre la Famiglia N e il Gruppo 1**, che attaccano quasi solo con il Cancro:
   è il modo giusto di usarla.

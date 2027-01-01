@@ -16,7 +16,7 @@ paths:
   posseduta, nuova), e le carte fuori
   dallo schermo saltano il lavoro (`content-visibility:auto`, per questo l'ombra sta sulla `.tcard` stessa).
   L'editor del mazzo tiene le caselle tra un'apertura e l'altra (le rifà solo se cambiano le carte possedute). A ogni
-  apertura ci sono tutte, così si scorre subito fino in fondo, ma solo le prime 15 (`FIRST` in `ui/duel.js`) hanno la
+  apertura ci sono tutte, così si scorre subito fino in fondo, ma solo le prime 15 (`FIRST` in `ui/deck.js`) hanno la
   carta: le altre sono vuote (`.wait`) e la ricevono a dissolvenza finita, o al primo scorrimento o filtro, due righe a
   fotogramma a partire da quella che si guarda (`filler()` in `ui/filters.js`). La Collezione fa lo stesso la prima volta: 12 carte, poi una riga a fotogramma. Impaginarle tutte insieme rallentava anche le aperture
   con le carte già pronte (24/12/2026). Le griglie (collezione e mazzo) usano `cardHTML(..., { mode: 'flat' })`: solo il fronte, senza il retro

@@ -1,19 +1,17 @@
-// Album: numbered grid of the collection, filters, card detail with flip, crafting with dust.
+// Album: numbered grid of the collection, filters, card detail with flip. Crafting with dust is in forge.js.
 import { state } from '../store.js';
 import { $, esc } from '../util.js';
-import { craftCost, ownedCount, versionCount, copies, codeOf, inAlbum, dustIn, setOf, ALT, SECRET } from '../cards.js';
+import { ownedCount, versionCount, copies, codeOf, inAlbum, dustIn, setOf, ALT, SECRET } from '../cards.js';
 import { offerOn } from '../sale.js';
-import { craft, markSeen } from '../actions.js';
+import { markSeen } from '../actions.js';
 import { MAX_DUST, CATALYSTS_ON } from '../appsettings.js';
 import { t } from '../i18n.js';
-import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, costHTML } from './card.js';
+import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, pad3 } from './card.js';
 import { filterBar, showTiles, filler } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
-import { deal, glowIn, liftHTML } from './reveal.js';
-import { still } from './drag.js';
+import * as forge from './forge.js';
 import { rail } from './rail.js';
-import { turnShade, leave } from './flight.js';
-import { aimAll } from './sun.js';
+import { turnShade } from './flight.js';
 import { countHTML, openList } from './catalysts.js';
 
 // The catalogue is the album; the grid and the carousel show `list`: its cards and, beside each, its other versions that
@@ -25,8 +23,6 @@ const FIRST = 12;       // cards drawn at once when the tab opens: those on the 
 const CLOSE = 27;       // of the others, those the browser lays out at once though off the screen, some 10 ms each on a phone: a row
                         // at a frame; the ones further down cost almost nothing until they are scrolled to
 const FILL_AFTER = 260; // ms from the opening of the tab: its way in (main.js SLIDE), and a little more
-
-const pad3 = n => String(n).padStart(3, '0');
 
 /** Number of cards obtained and not yet looked at, for the tab badge. */
 export const newCount = () => Object.keys(state.game?.seen || {}).length;
@@ -217,76 +213,32 @@ function renderCard() {
   if (o) {
     // The dust as everywhere else: its symbol and the number, in its colour (no word, so no singular and plural);
     // in words only for who does not see it.
-    const cost = costOf(o), poor = dustIn(g, setOf(o)) < cost, key = (poor ? 'need' : 'button') + KIND[o.ver || 0], html = t('craft.' + key, { cost: dustChip(cost) });
+    const cost = forge.costOf(o), poor = dustIn(g, setOf(o)) < cost, key = (poor ? 'need' : 'button') + KIND[o.ver || 0], html = t('craft.' + key, { cost: dustChip(cost) });
     b.disabled = poor;
     if (b.innerHTML !== html) b.innerHTML = html;
     b.setAttribute('aria-label', t('craft.' + key + 'Label', { cost }));
   }
 }
 
-// The texts of the button, by version; the secret card stays a secret until it is turned: no name, no number.
+// The texts of the button, by version; the secret card stays a secret until it is turned: no name.
 const KIND = ['', 'Alt', 'Unknown'];
-const costOf = c => craftCost(c.rarity, c.ver);
-const numOf = c => c.ver === SECRET ? '???' : c.ver ? codeOf(c) : pad3(c.id);
 
 /** An amount of dust in a button: its symbol and the number, in dust's colour, in the line of the text. */
 const dustChip = n => `<span class="dchip" aria-hidden="true">${ICONS.dust}${n}</span>`;
 
-/* ---- crafting with dust: a full screen like opening a pack ---- */
-// Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn (reveal.js).
-// The card of the confirmation floats over its shadow like the one to turn (reveal.js liftHTML): made, it is the card
-// to turn (deal() 'here'), moving to its new place.
-// made: another version just made, to be shown in the detail under this screen.
-let forging = null, dealt = null, made = null;
-const forgeGlow = c => glowIn($('forgeDlg'))(c);
-
-function forgeAsk(c) {
-  const have = dustIn(state.game, setOf(c)), cost = costOf(c);
-  if (have < cost) return;
-  forging = c;
-  $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: numOf(c) })}</div>
-${liftHTML(cardHTML(c, { mode: 'deal', attrs: 'aria-hidden="true"' }))}
-<div class="cost">${costHTML(have, cost)}</div>
-<div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn forge" data-act="craft">${t('craft.do')}</button></div>`;
-  forgeGlow();
-  $('forgeDlg').showModal();
-  aimAll($('forgeStage')); // its shadow, from where it stands (sun.js)
-}
-
-function forgeDo() {
-  const c = forging;
-  if (!c || !craft(c, catalog)) return $('forgeDlg').close();
-  markSeen(c.id);
-  if (c.ver) made = c;
-  dealt = deal($('forgeStage'), c, { step: t('craft.card', { num: numOf(c) }), glow: forgeGlow, from: 'here' });
-}
-
 /** Another version just made has no place in the row of the detail, which is as it was when opened: the row is built again,
- *  on that card, while this screen still covers it. */
-function showMade() {
-  const id = made?.id;
-  made = null;
-  if (!id || !open) return;
+ *  on that card, while the screen of the crafting (forge.js) still covers it. */
+function showMade({ id }) {
+  if (!open) return;
   const now = visible(), i = now.findIndex(c => c.id === id);
   if (i < 0) return; // hidden by the filters
   deck = now;
   buildTrack(i);
   row.go(i, false);
 }
-function forgeEnd() { showMade(); $('forgeDlg').close(); }
-
-function forgeTap() {
-  const turned = dealt?.tap({ tag: ['new', t('reveal.new')], hint: t('reveal.tapClose'), label: t('common.close') });
-  if (turned) return;
-  // Taken: it leaves to the right, as in a pack, then the screen closes.
-  const spot = $('forgeStage').querySelector(':scope>.rv-spot:not(.rv-gone)');
-  if (!spot || still()) return forgeEnd();
-  spot.classList.add('rv-gone');
-  spot.inert = true;
-  leave(spot, 1, forgeEnd);
-}
 
 export function init(cat) {
+  forge.init(cat, { onMade: showMade });
   catalog = cat;
   bar = filterBar($('fBar'), { tick: t('album.owned'), cards: () => list, ticked: c => copies(state.game, c.id) > 0, change: () => { filterGrid(); cardsIn.now(); } });
   cardsIn = filler($('agrid'), { make: b => insideHTML(state.game, list.find(c => c.id === +b.dataset.id)), done: () => watchShine($('agrid')), step: n => n < CLOSE ? 3 : 12 });
@@ -329,14 +281,7 @@ export function init(cat) {
     e.preventDefault();
     row.go(cur + (e.key === 'ArrowRight' ? 1 : -1), true);
   });
-  $('cvCraft').addEventListener('click', () => { const o = open && offerOn(state.game, catalog, open); if (o) forgeAsk(o); });
-  $('forgeStage').addEventListener('click', e => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'cancel') return $('forgeDlg').close();
-    if (act === 'craft') return forgeDo();
-    if (e.target.closest('[data-deal]')) forgeTap();
-  });
-  $('forgeDlg').addEventListener('close', () => { showMade(); forging = null; dealt?.cancel(); dealt = null; forgeGlow(); });
+  $('cvCraft').addEventListener('click', () => { const o = open && offerOn(state.game, catalog, open); if (o) forge.ask(o); });
   $('cvClose').addEventListener('click', () => dlg.close());
   // Statistics and sources: built once when opened (static per card, so the 30 s re-render doesn't touch it).
   const info = $('infoDlg');

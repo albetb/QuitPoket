@@ -16,9 +16,6 @@ Solo quello che resta da fare. Quando un punto è finito si cancella da qui, e l
 Già fatti, manca solo la prova.
 
 - [ ] **La sfida tra due telefoni** su due telefoni veri, anche in lingue diverse, con e senza catalizzatori (insieme a S4).
-- [ ] **Le icone in basso** che si muovono.
-- [ ] **L'apertura delle bustine**, singola e "Apri 10"; su un iPhone, che le ombre sopra le carte non abbiano un bordo dritto.
-- [ ] **L'azzeramento della collezione** con un backup vero.
 - [ ] **I testi del tutorial** (`tut.*`): l'utente li deve ancora rileggere.
 - [ ] Le altre animazioni segnate "da provare" o "controllare" in [animazioni.md](animazioni.md).
 
@@ -38,22 +35,8 @@ Polvere e catalizzatori sono già divisi per collezione. Resta:
 
 ## Da provare o studiare
 
-### S1. 👁 Trascinare le carte mentre si apre una bustina
-Provare se è piacevole muoverle con il dito, come nella collezione. Attenzione: il tocco ovunque per andare avanti e il tener premuto usano lo stesso gesto.
-
-### S2. 👁 Molecole a palline e bastoncini in 3D per le alternative
-Un prototipo dello stile 3D come immagine delle carte alternative. Verificare che si legga anche sulle carte piccole e quanto pesa nell'album.
-- **Servono dati nuovi:** `data/molecole.json` ha solo coordinate piatte e senza la maggior parte degli idrogeni. PubChem offre anche strutture 3D: in `tools/fetch-molecules.mjs` la richiesta usa `record_type=2d`. Bastano le 23 Epiche e Leggendarie, in un file a parte.
-- **9 carte su 23 sono un solo atomo** (n. 17, 28, 31, 36, 70, 72, 79, 108, 109): niente bastoncini. Per loro serve un'altra idea, per esempio una sfera lucida o un piccolo reticolo di atomi.
-- **Prove consigliate:** nicotina (n. 80), benzene (n. 21), benzo[a]pirene (n. 25, la più grande con 20 atomi), monossido di carbonio (n. 33, la più piccola con 2) e cadmio (n. 31, un atomo).
-- Disegnarle in SVG con sfumature, ferme: niente librerie 3D. I colori degli atomi possono seguire quelli usati di solito in chimica (carbonio grigio, ossigeno rosso, azoto blu).
-
 ### S4. Rivedere il pvp schermata per schermata
 Passare tutte le schermate della sfida tra due telefoni e fare un elenco di cosa non va, con le immagini.
-
-### S5. Partita già decisa: regola dei vantaggi
-Deciso di **non** chiudere la partita in anticipo. Va studiata una regola che tenga vivi gli ultimi turni, dando a chi è sotto una possibilità di recupero.
-Dato utile: ogni turno sposta la differenza di carte al massimo di 2. Una partita è già decisa quando il vantaggio supera `2 × turni rimasti + carte nel piatto`. Per prima cosa misurare quanto spesso succede e a che turno.
 
 ### S6. Psicologia dello smettere di fumare
 Ricerca su cosa aiuta davvero, con fonti affidabili, per proporre meccaniche nuove e controllare quelle attuali. Guardare anche i rischi: premi che spingono a non registrare le sigarette, senso di colpa dopo una ricaduta.

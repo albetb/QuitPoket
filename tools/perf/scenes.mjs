@@ -14,16 +14,16 @@ import { CRAFT } from './world.mjs';
 
 // Touched by every scene: the page, what draws the cards, the base styles, the way in and out of dialogs, the shadows.
 export const ALWAYS = ['index.html', 'css/base.css', 'css/card.css', 'js/main.js', 'js/store.js', 'js/actions.js', 'js/cards.js', 'js/secret.js', 'js/util.js', 'js/i18n.js',
-  'js/ui/card.js', 'js/ui/molecule.js', 'js/ui/sheet.js', 'js/ui/press.js', 'js/ui/sun.js', 'data/sostanze.json'];
+  'js/ui/card.js', 'js/ui/icons.js', 'js/ui/molecule.js', 'js/ui/sheet.js', 'js/ui/press.js', 'js/ui/sun.js', 'data/sostanze.json'];
 
 // Parts of the interface no scene plays: small pop-ups and forms (the day sheet's swipe too), and the game between two phones.
-export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/reset.js', 'js/ui/sale.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js'];
+export const UNMEASURED = ['js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/reset.js', 'js/ui/sale.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js', 'js/ui/marks.js'];
 
 const ALBUM = ['css/album.css', 'js/ui/album.js', 'js/ui/filters.js'];
 const RAIL = [...ALBUM, 'js/ui/rail.js', 'js/ui/drag.js', 'js/ui/flight.js'];
-const DUEL = ['css/duel.css', 'js/ui/duel.js', 'js/ui/catalysts.js', 'js/duel.js', 'js/enemies.js'];
+const DUEL = ['css/duel.css', 'js/ui/duel.js', 'js/ui/deck.js', 'js/ui/catalysts.js', 'js/duel.js', 'js/enemies.js'];
 const EDITOR = [...DUEL, 'css/album.css', 'css/packs.css', 'js/ui/filters.js'];
-const FIGHT = [...DUEL, 'css/packs.css', 'js/ui/fight.js', 'js/ui/foes.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/hand.js', 'js/ui/pile.js', 'js/hand.js', 'js/battle.js', 'js/ui/reveal.js'];
+const FIGHT = [...DUEL, 'css/fight.css', 'css/packs.css', 'js/ui/fight.js', 'js/ui/fightend.js', 'js/ui/foes.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/hand.js', 'js/ui/pile.js', 'js/hand.js', 'js/battle.js', 'js/ui/reveal.js'];
 const PACKS = ['css/packs.css', 'js/ui/packs.js', 'js/ui/drag.js', 'js/ui/burst.js', 'js/ui/volley.js', 'js/ui/paint.js', 'js/ui/reveal.js', 'js/ui/flight.js', 'js/ui/roll.js', 'js/packs.js'];
 
 const by = (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy });
@@ -189,7 +189,7 @@ export const SCENES = [
     after: () => !!document.querySelector('.cv-slide.cur .tcard:not(.flipped)'),
   },
   {
-    id: 'carosello-crea', what: 'Creare un\'Epica con la polvere e girarla', hash: '#collezione', files: [...RAIL, 'css/packs.css', 'js/ui/reveal.js'],
+    id: 'carosello-crea', what: 'Creare un\'Epica con la polvere e girarla', hash: '#collezione', files: [...RAIL, 'css/packs.css', 'js/ui/forge.js', 'js/ui/reveal.js'],
     ready: async app => {
       await detail(app, CRAFT);
       await app.tap('#cvCraft');

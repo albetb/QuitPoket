@@ -7,13 +7,13 @@
 // the dragged card follows the finger with drag.js's physics (the lever, the turn, the 3D lean, the lift off its
 // shadow). The cards are in a layer over the whole battle screen, so they can fly into the slot; their places come
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
-// and opacity move, on layers that are there from the start (duel.css: the card's face, its shadow), so nothing is
+// and opacity move, on layers that are there from the start (fight.css: the card's face, its shadow), so nothing is
 // painted while they do; the sheen of the Epics and Legendaries waits meanwhile (.mv).
 import { cardHTML, ICONS, lean } from './card.js';
 import { changeHTML } from './catalysts.js';
 import { held, leverOf, TUNE, still, share, MOVE, write, castShade } from './drag.js';
 import { aim, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
-import { point, tangent } from './flight.js';
+import { point, tangent, sine as ease } from './flight.js';
 
 // At rest the cards are held as a light fan: each over the one on its left by the coloured border only (3.2cqw,
 // card.css .front), so the values on them (.hd-val) stay clear; turned by TILT degrees a place from the middle, and
@@ -29,7 +29,7 @@ const SLIDE_MS = 420;    // the hand sliding down off the screen, or back up
 // How much higher a card of the hand is at the top of its lift, for its shadow (sun.js): less than a pack (drag.js
 // RISE), so the shadow of a card dragged stays near it.
 const HAND_RISE = .8;
-const SLOT_BLUR = 7;     // px of blur of the slot's shadow (duel.css .ft-shade)
+const SLOT_BLUR = 7;     // px of blur of the slot's shadow (fight.css .ft-shade)
 // A card's shadow comes from its height (c.h): the hand's (.hd-sh --z, low: the cards held overlap, so their shadows
 // stay near them) in the hand and while dragged, the field's (FIELD_Z) in the slot; it rises on its way there. On the
 // same way (c.land, 0 to 1) the card takes the pose the slot's rocking starts from (LANDED), so nothing changes as the
@@ -86,7 +86,6 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   const slotNow = () => slot ??= local(target());
   // Down off the screen, glow and shadow too (the layer does not clip: the battle's dialog does).
   const hideBy = () => org.height - room.y + w * 7 / 5 + 40;
-  const ease = u => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
   const slideAt = now => slide.from + (slide.to - slide.from) * ease((now - slide.t0) / (reduce ? SLIDE_MS / 2 : SLIDE_MS));
   const sliding = now => now - slide.t0 < (reduce ? SLIDE_MS / 2 : SLIDE_MS);
 

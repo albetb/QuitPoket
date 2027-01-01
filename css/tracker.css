@@ -32,7 +32,7 @@ table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight
 #over circle{transition:stroke-dashoffset .5s}
 .smoke{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle at 35% 25%,var(--card),var(--inset) 85%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 14px 30px var(--sh),inset 0 2px 0 var(--hi),inset 0 -6px 14px light-dark(rgba(120,150,180,.12),rgba(0,0,0,.3))}
 .smoke .num{font-size:clamp(68px,22vw,100px);font-weight:900;color:var(--ink)}
-/* its own name: duel.css has another "pop" (loaded later, it would win) */
+/* its own name: fight.css has another "pop" (loaded later, it would win) */
 .pulse{animation:smokepop .35s}@keyframes smokepop{50%{transform:scale(1.05)}}
 /* The line is centred on the row: the ::before is as wide as the undo button and its gap, and shrinks first when the text is long, so the text moves left and the button stays put (hidden, it keeps its space). */
 /* The margins take back the 6px the button is taller than the 40px the distances above were measured with. */
@@ -93,7 +93,7 @@ main.wrap>:last-child{margin-bottom:0}
 .day.off{opacity:.5;pointer-events:none}
 /* Days of the months before and after, in the first and last rows: same colours, faded. */
 .day.out{opacity:.4}.day.out.off{opacity:.25}
-/* Today: a pane of clear glass over the day, the same as on a statistic in battle and as large on the screen (duel.css): a
+/* Today: a pane of clear glass over the day, the same as on a statistic in battle and as large on the screen (fight.css): a
    veil, a bright rim, the light in the upper corner, a thin dark line and a soft shadow outside. The pane is
    exactly the day: even .8px larger, it was rounded to the screen's pixels on its own, and its rim was outside the day on
    one side and inside on the other; all outside, on the white of the calendar, it looked like a gap. The day's own light and shadow (.on) go: the

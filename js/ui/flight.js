@@ -7,7 +7,7 @@
 // turns smoothly turns the card smoothly; the more it has to turn, the longer the handles, so the arc widens to give
 // it room. It shrinks early (an ease out): a whole card sailing over the screen would hide it.
 import { leanStyle } from './card.js';
-import { aim, ray, screen, restRect, FIELD_Z } from './sun.js';
+import { aim, ray, grow, screen, restRect, FIELD_Z, LANDED } from './sun.js';
 import { still, clamp } from './drag.js';
 
 /** How long a card takes to fly into a deck, and a small one from the pot (ms). */
@@ -64,7 +64,8 @@ export function lob(from, to, deg = 40) {
   return path(from, rot(dir, turn), to, rot(dir, -turn), len / (3 * Math.cos(a)));
 }
 
-const sine = u => (1 - Math.cos(Math.PI * u)) / 2;
+/** A sine in and out, at the share `u` of the time (kept between 0 and 1). */
+export const sine = u => (1 - Math.cos(Math.PI * clamp(u, 0, 1))) / 2;
 
 /**
  * The flight sampled in time: n + 1 steps of { u (time, 0..1), x, y (from the start), r (degrees, the head along the
@@ -123,6 +124,39 @@ export function hiddenAt(p, ks, w, h, r, to = p[3]) {
   let i = last;
   while (i > 0 && last - i < EARLY && inside(ks[i - 1])) i--;
   return ks[i].u;
+}
+
+/**
+ * From the pile into its slot (fight.js pickPile): the frames of the card, of its shadow and of a Legendary's molecule,
+ * n + 1 each, evenly spaced in time. from, to: the card's centre in the pile and the slot's. size: the slot's width as a
+ * share of the card's. high: how high the card stands in the pile (its shadow's --z). light: the light on its molecule
+ * there (--sx, --sy). w, h: the screen.
+ */
+export function intoSlot(from, to, { size, high, light, w, h, n = 24 }) {
+  // Almost straight: a very light bow, and a small tilt with its head toward where it goes (the other way it seemed to
+  // skid into the slot, sideways).
+  const dx = to.x - from.x, dy = to.y - from.y, side = Math.sign(dx) || 1;
+  const bow = { x: -dy * .05 * side, y: dx * .05 * side };
+  const way = [from, { x: from.x + dx * .33 + bow.x, y: from.y + dy * .33 + bow.y }, { x: from.x + dx * .7 + bow.x * .6, y: from.y + dy * .7 + bow.y * .6 }, to];
+  const card = [], shade = [], mol = [];
+  const l0 = ray(from, w, h), d0 = { x: light.x - l0.x, y: light.y - l0.y };
+  for (let i = 0; i <= n; i++) {
+    const e = sine(i / n), q = point(way, e), env = Math.sin(Math.PI * e);
+    const sc = (1 + (size - 1) * e) * (1 + .04 * env), rz = 6 * side * env;
+    // It ends in the pose the slot's rocking starts from (LANDED, sun.js). The perspective comes after the translate,
+    // from the card's own middle: before it, it was the pile's, and pulled the card out of shape the further it went.
+    card.push({ transform: `translate(${(q.x - from.x).toFixed(1)}px,${(q.y - from.y - LANDED.up * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) perspective(${PERSP}px) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+    // Its shadow flies with it (sun.js): from its height in the pile to the field's, higher in the middle, away from the
+    // sun where the card is; turned back into the card's axes and its size (it is inside the card, which turns and
+    // shrinks), so it lands where the slot's own shadow is. Not up with the card: it stays on the ground.
+    const z = high + (FIELD_Z - high) * e + FIELD_Z * env, l = ray(q, w, h), far = 1 + LANDED.far * e;
+    const off = rot({ x: l.x * z * far / sc, y: (l.y * z * far + LANDED.up * e) / sc }, -rz * Math.PI / 180);
+    shade.push({ translate: `${off.x.toFixed(2)}px ${off.y.toFixed(2)}px`, scale: (grow(z) * (1 - LANDED.small * e)).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
+    // The molecule casts its shadow by the same light on the way, from the pile's to the slot's, so it does not change
+    // as the card lands.
+    mol.push(leanStyle(true, 0, 0, { x: l.x + d0.x * (1 - e), y: l.y + d0.y * (1 - e) }).mol);
+  }
+  return { card, shade, mol };
 }
 
 /* ---- in the page ---- */

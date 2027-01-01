@@ -32,9 +32,6 @@
 .pk-t .num{font-size:clamp(26px,8vw,34px);font-weight:900;font-variant-numeric:tabular-nums;margin:4px 0 8px}
 .pk-bar{display:block;height:10px;border-radius:99px;background:var(--inset);box-shadow:inset 0 2px 4px var(--sh);overflow:hidden}
 .pk-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--pack-a),var(--pack-c))}
-.pk-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:13px;color:var(--mute);font-weight:700}
-.pk-dots b{width:12px;height:12px;border-radius:4px;background:var(--inset);box-shadow:inset 0 1px 3px var(--sh)}
-.pk-dots b.on{background:linear-gradient(160deg,var(--pack-a),var(--pack-c));box-shadow:none}
 .pk-pen{position:absolute;right:16px;top:8px;font:900 18px Nunito,sans-serif;color:var(--bad);opacity:0;pointer-events:none}
 .pk-pen.go{animation:pen 1.8s ease-out}
 .pk-pen.gain{color:var(--good)}
@@ -88,7 +85,7 @@ body.opening .banner{cursor:pointer} /* it lies over it */
 #view-pacchetti main:has(.bigpack.held){z-index:6}
 .stage .tcard{--w:min(64vw,280px,calc((100dvh - var(--banh) - var(--navh) - 190px) * 5 / 7))}
 .stage>.tcard{animation:deal .35s cubic-bezier(.3,.7,.3,1.2)}
-/* The card to turn (reveal.js) floats over its own shadow, as in a battle (ftfloat and ftshade are in duel.css); it
+/* The card to turn (reveal.js) floats over its own shadow, as in a battle (ftfloat and ftshade are in card.css); it
    comes up out of the pack and jumps as it turns (flight.js rise, hop). */
 .rv-spot{position:relative;z-index:1;display:grid}
 .rv-gone{z-index:2;pointer-events:none} /* the card leaving to the right (reveal.js swap), picked up over the next one */

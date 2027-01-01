@@ -10,16 +10,17 @@ import { duel, selectDeck, duelSeen } from '../actions.js';
 import { PROTO, makeOffer, encode, decode, pairError, newMatch, matchCatalysts, replay } from '../pvp.js';
 import { t } from '../i18n.js';
 import { ICONS } from './card.js';
+import { svg, X } from './icons.js';
+import { deckCard } from './deck.js';
 import { listHTML } from './catalysts.js';
 import * as fight from './fight.js';
 
-let byId = () => null, deckCard = () => '', onClose = () => {};
+let byId = () => null, onClose = () => {};
 // The screen: this phone's number for the game (kept while the screen is open, so a QR already read stays good),
 // its offer, the friend's offer once read, 'show' (your QR) or 'scan' (the camera), and the camera itself.
 let nonce = 0, offer = null, theirs = null, mode = 'show', stream = null, timer = 0, reader = null, error = '';
 
-const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 12h8"/></svg>';
+const CAM = svg('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 12h8"/>');
 
 /* ---- the libraries ---- */
 const loaded = {};
@@ -214,7 +215,6 @@ export async function open() {
 
 export function init(cat, opts) {
   byId = cardIndex(cat);
-  deckCard = opts.deckCard;
   onClose = opts.onClose;
   $('pvp').addEventListener('click', e => {
     const sel = e.target.closest('[data-sel]');

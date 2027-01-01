@@ -40,9 +40,9 @@ export const ENEMIES = [
 // mercury, cyanide), the coins of the treasure (nickel, cobalt) and the mould of the cell (aflatoxin, coumarin).
 export const BOSSES = [
   { id: 'chimney', ai: 'smart', cards: [33, 7, 21, 63, 14, 83, 69, 57], cats: ['combustione', 'inalazione', 'filtro'] },
-  { id: 'nicotine', ai: 'smart', cards: [80, 15, 93, 29, 64, 13, 10, 104], cats: ['assuefazione', 'latenza', 'soglia'] },
-  { id: 'ashtray', ai: 'smart', cards: [31, 70, 21, 29, 81, 96, 102, 34], cats: ['filtro', 'soglia', 'latenza'] },
-  { id: 'count', ai: 'smart', cards: [17, 70, 72, 79, 10, 39, 38, 64], cats: ['bioaccumulo', 'ormesi', 'soglia'] },
+  { id: 'nicotine', ai: 'smart', cards: [80, 15, 93, 29, 64, 13, 10, 104], cats: ['assuefazione', 'latenza', 'inalazione'] },
+  { id: 'ashtray', ai: 'smart', cards: [31, 70, 21, 29, 81, 96, 102, 34], cats: ['filtro', 'residuo', 'combustione'] },
+  { id: 'count', ai: 'smart', cards: [17, 70, 72, 79, 10, 39, 38, 64], cats: ['bioaccumulo', 'latenza', 'residuo'] },
 ];
 
 /** The catalysts an enemy plays with: none while the switch is off (on: for the tests). */

@@ -22,7 +22,7 @@
 @media(max-width:374px){.album-head .num{font-size:23px}.album-head .num small{font-size:12.5px}.al-row{gap:8px}.al-alt{gap:7px;font-size:18px}.al-alt i{width:14px;height:19.6px}.al-alt b{margin-left:5px}.album-head .dust{font-size:18px;gap:4px}}
 @media(max-width:350px){.album-head{padding-inline:14px;column-gap:7px}.album-head .num{font-size:20px}.album-head .num small{font-size:11px}.al-row{gap:7px}.al-alt{gap:6px;font-size:16px}.al-alt i{width:12px;height:16.8px}.al-alt b{margin-left:4px}.album-head .dust{font-size:16px}.album-head .dust svg{width:18px;height:18px}}
 /* the catalysts: how many you have; it opens the list where they are bought (ui/catalysts.js). The shape of a statistic's
-   banner in a battle (duel.css .sb), without its motion: slanted, 5px in on each side for its corners. It fills with the
+   banner in a battle (fight.css .sb), without its motion: slanted, 5px in on each side for its corners. It fills with the
    accent, from its edge on, as far as the dust spent of what they all cost (--p, 0-1): all of it when you have them all. */
 .al-cats{position:relative;display:block;width:calc(100% - 10px);height:46px;margin:0 5px 12px;padding:0;border-radius:12px;overflow:hidden;transform:skewX(-12deg);background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink)}
 .al-cats::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(180deg,var(--accent-hi),var(--accent2))}

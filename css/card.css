@@ -9,6 +9,11 @@
 .pack svg{width:52%;height:auto;color:#fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
 .pack .band{position:absolute;left:0;right:0;bottom:18%;text-align:center;font:900 11cqw/1.6 Nunito,sans-serif;color:#fff;background:rgba(255,255,255,.18);letter-spacing:.5px;text-shadow:0 1px 1px rgba(0,0,0,.15)}
 
+/* ---- a card floating over its shadow: on a battle's field (fight.css .ft-float) and out of a pack (packs.css .rv-float) ----
+   Its pose a quarter of the way is LANDED (sun.js), where a card flown there lands. */
+@keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(1.8deg) rotateY(-2.5deg) rotate(-.35deg)}50%{transform:perspective(900px) translateY(-4px) rotateX(-1.8deg) rotateY(2.5deg) rotate(.35deg)}}
+@keyframes ftshade{50%{transform:translate(calc(var(--sx) * var(--z) * .3px),calc(var(--sy) * var(--z) * .3px)) scale(.965)}}
+
 /* ---- trading card ---- */
 .tcard{--rc:var(--r1);position:relative;width:var(--w,100%);aspect-ratio:5/7;container-type:inline-size;padding:0;text-align:left}
 /* perspective in card widths (not px): the edge that turns toward you grows only ~9%, and the carousel has room for it */
@@ -232,7 +237,7 @@
 
 /* card back used while a pack is being opened */
 /* The back of a card (packs opening, crafting, a card face down in a battle) and, without the symbol, of the cards in the
-   other's hand and the pot's (.fl-back, duel.css): a lattice of hexagons (graphene) that fades toward the middle, in
+   other's hand and the pot's (.fl-back, fight.css): a lattice of hexagons (graphene) that fades toward the middle, in
    the light frame of a card.
    It looks the same whatever the card. The same drawing, shape by shape, is painted in paint.js (coverArt: a Legendary's
    back that blows up); tests/burst.test.js checks it. */

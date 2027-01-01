@@ -41,12 +41,12 @@ test('sun: the CSS has the same sun (base.css, the grids in card.css)', () => {
   const S = (1 + 70 / SUN.high).toFixed(4);
   assert.ok(card.includes(`@keyframes sun-grid{from{scale:${S};translate:0 calc(${100 - y}dvh * ${K})}to{scale:${S};translate:0 calc((-100% - ${y}dvh) * ${K})}}`));
   // the field's height, as flight.js and fight.js fly a card to it
-  const duel = readFileSync(new URL('../css/duel.css', import.meta.url), 'utf8');
-  assert.match(duel, new RegExp(`\\.ft-shade\\{--z:${FIELD_Z};`));
+  const fight = readFileSync(new URL('../css/fight.css', import.meta.url), 'utf8');
+  assert.match(fight, new RegExp(`\\.ft-shade\\{--z:${FIELD_Z};`));
   // the pose a card lands in is a quarter of the rocking (.landed: -1.1s of 4.4s): halfway to its middle keyframe
-  assert.match(duel, /\.ft-lift\.landed :is\(\.ft-float,\.ft-shade\)\{animation-delay:-1\.1s\}/);
-  assert.match(duel, /\.ft-float\{[^}]*ftfloat 4\.4s/);
-  assert.match(duel, new RegExp(`@keyframes ftfloat\\{.*50%\\{transform:perspective\\(900px\\) translateY\\(-${LANDED.up * 2}px\\)`));
+  assert.match(fight, /\.ft-lift\.landed :is\(\.ft-float,\.ft-shade\)\{animation-delay:-1\.1s\}/);
+  assert.match(fight, /\.ft-float\{[^}]*ftfloat 4\.4s/);
+  assert.match(card, new RegExp(`@keyframes ftfloat\\{.*50%\\{transform:perspective\\(900px\\) translateY\\(-${LANDED.up * 2}px\\)`));
   const far = String(LANDED.far * 2).replace(/^0/, ''), small = String(1 - LANDED.small * 2).replace(/^0/, '');
-  assert.ok(duel.includes(`calc(var(--sy) * var(--z) * ${far}px)) scale(${small})`));
+  assert.ok(card.includes(`calc(var(--sy) * var(--z) * ${far}px)) scale(${small})`));
 });
