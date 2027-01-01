@@ -14,7 +14,7 @@
 //   deckCats, // [['filtro', ...], ...] those of each deck, same order as decks; missing until a deck is given some
 // }
 // The functions of the catalysts take the switch as their last parameter, for the tests: the app leaves the default.
-import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, RARITY_COST, DECK_POINTS, CATALYSTS_ON, CATALYST_SLOTS } from './appsettings.js';
+import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_BAR_STEP, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, RARITY_COST, DECK_POINTS, CATALYSTS_ON, CATALYST_SLOTS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
 import { STATS, STAT_MAX, baseId, copies, dustIn, addDust, FIRST_SET } from './cards.js';
 import { CATALYSTS, catalystOf } from './catalysts.js';
@@ -67,15 +67,11 @@ export const byRarity = (ids, byId) => ids.map(byId).filter(Boolean).sort((a, b)
 /** A deck's power: the sum of every statistic of its cards (byId: id -> card; unknown ids count 0). */
 export const deckPower = (ids, byId) => ids.reduce((s, id) => s + Object.values(byId(id)?.stats || {}).reduce((a, v) => a + v, 0), 0);
 
-/** What a deck is made of: for each statistic (in the order of STATS) its share of the power, from 0 (none) to STAT_MAX, a step every 10%
- *  (the last: over 40%). */
-export function deckShares(ids, byId) {
-  const all = deckPower(ids, byId);
-  return STATS.map(({ id }) => {
-    const sum = ids.reduce((s, c) => s + (byId(c)?.stats[id] || 0), 0);
-    return sum && Math.min(STAT_MAX, Math.ceil(sum * 10 / all));
-  });
-}
+/** What a deck is made of: for each statistic (in the order of STATS) how long its bar is, from 0 (none) to STAT_MAX, a step every
+ *  DECK_BAR_STEP points of all its cards together. The points, not their share of the power: that made a weak deck look strong in the
+ *  little it has. */
+export const deckBars = (ids, byId) => STATS.map(({ id }) =>
+  Math.min(STAT_MAX, Math.ceil(ids.reduce((s, c) => s + (byId(c)?.stats[id] || 0), 0) / DECK_BAR_STEP)));
 
 /** The rarity (0 = Common … 4 = Legendary) whose colour a deck of this power takes. */
 export const powerTier = n => POWER_TIERS.filter(min => n >= min).length;

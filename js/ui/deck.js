@@ -4,7 +4,7 @@ import { state } from '../store.js';
 import { $, esc } from '../util.js';
 import { RARITIES, baseId, cardIndex } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, DECK_NAME_MAX, DECK_POINTS, RARITY_COST, CATALYSTS_ON } from '../appsettings.js';
-import { ownedIds, validDeck, cleanName, deckPower, deckShares, byRarity, powerTier, deckCost, fitting, deckCatalysts } from '../duel.js';
+import { ownedIds, validDeck, cleanName, deckPower, deckBars, byRarity, powerTier, deckCost, fitting, deckCatalysts } from '../duel.js';
 import { duel, saveDeck, deleteDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
 import { cardHTML, ICONS, watchShine, rarGem, cardName } from './card.js';
@@ -38,8 +38,8 @@ export const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {
 /** A name that gets smaller to stay whole in its line (duel.css .dk-name): --len is how many characters it has. */
 const nameHTML = s => `<span class="dk-name" style="--len:${[...s].length}">${esc(s)}</span>`;
 
-/** The deck's statistics (deckShares) as five bars, in the order they have on a card: length and colour say how much of each, a dash none. */
-const sharesHTML = ids => `<span class="dx-st">${deckShares(ids, byId).map(n => n ? `<span style="--n:${n};color:var(--lv${n})"></span>` : '<span class="no"></span>').join('')}</span>`;
+/** The deck's statistics (deckBars) as five bars, in the order they have on a card: the longer, the more of it; an empty place, none. */
+const barsHTML = ids => `<span class="dx-st">${deckBars(ids, byId).map(n => n ? `<span style="--n:${n}"></span>` : '<span class="no"></span>').join('')}</span>`;
 
 /** The choice of the deck, in the Sfida tab and on the QR screen: a portrait for each (what it is made of, a bar for each statistic; its power; behind, the molecule of its rarest card, the first picked of them) and, joined to
  *  the chosen one, its banner with the name, the catalysts and the eight cards, which opens the editor. The places left are
@@ -48,7 +48,7 @@ export function pickerHTML(d, { edit = true } = {}) {
   const n = d.decks.length, left = MAX_DECKS - n, on = d.decks[d.sel] ? d.sel : 0;
   const face = (ids, i) => {
     const power = deckPower(ids, byId), top = byRarity(ids, byId)[0];
-    return `<button class="dx${i === on ? ' on' : ''}" data-sel="${i}" aria-pressed="${i === on}" aria-label="${esc(deckName(d, i))}, ${t('deck.power', { n: power })}"><span class="dx-in">${top ? moleculeSVG(top.mol, 'currentColor') : ''}${sharesHTML(ids)}${i === on ? '<i></i>' : ''}</span><b>${power}</b></button>`;
+    return `<button class="dx${i === on ? ' on' : ''}" data-sel="${i}" aria-pressed="${i === on}" aria-label="${esc(deckName(d, i))}, ${t('deck.power', { n: power })}"><span class="dx-in">${top ? moleculeSVG(top.mol, 'currentColor') : ''}${barsHTML(ids)}${i === on ? '<i></i>' : ''}</span><b>${power}</b></button>`;
   };
   // With one place left there is no room for the words.
   const add = edit && left ? `<button class="dx new" data-edit="new" style="--n:${left}"${left > 1 ? '' : ` aria-label="${t('duel.newDeck')}"`}><span>${plus(2.6)}${left > 1 ? t('duel.newDeck') : ''}</span></button>` : '';

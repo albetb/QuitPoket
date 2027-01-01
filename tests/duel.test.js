@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, deckShares, byRarity, deckCost, fitsPoints, roomFor, fitting, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts, catalystShare } from '../js/duel.js';
+import { deckPower, deckBars, byRarity, deckCost, fitsPoints, roomFor, fitting, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts, catalystShare } from '../js/duel.js';
 import { CATALYSTS } from '../js/catalysts.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE, DECK_POINTS } from '../js/appsettings.js';
@@ -288,9 +288,10 @@ test('byRarity: the rarest first, and of the same rarity the first picked', () =
   assert.deepEqual(ids, [1, 2, 4, 3, 99]);
 });
 
-test('duel: what a deck is made of, a step every 10% of its power, five at most, zero only with none', () => {
-  const cards = { 1: { cancer: 5 }, 2: { cancer: 4, lungs: 1 }, 3: { lungs: 5, heart: 4, repro: 1 } }, get = id => cards[id] && { stats: cards[id] };
-  assert.deepEqual(deckShares([1, 2, 3], get), [5, 3, 2, 1, 0]); // 45%, 30%, 20%, 5%, none
-  assert.deepEqual(deckShares([1], get), [5, 0, 0, 0, 0]);
-  assert.deepEqual(deckShares([], get), [0, 0, 0, 0, 0]);
+test('duel: the bars of a deck, a step every 5 points of a statistic, five at most, zero only with none', () => {
+  const cards = { 1: { cancer: 5 }, 2: { cancer: 1, lungs: 5 }, 3: { lungs: 5, heart: 4 }, 4: { cancer: 20, repro: 1 } }, get = id => cards[id] && { stats: cards[id] };
+  assert.deepEqual(deckBars([1], get), [1, 0, 0, 0, 0]);
+  assert.deepEqual(deckBars([1, 2, 3], get), [2, 2, 1, 0, 0]); // 6, 10, 4
+  assert.deepEqual(deckBars([1, 2, 4], get), [5, 1, 0, 1, 0]); // 26, over the last step
+  assert.deepEqual(deckBars([], get), [0, 0, 0, 0, 0]);
 });

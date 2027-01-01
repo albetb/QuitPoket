@@ -81,6 +81,7 @@ export const BOSS_POINTS = 22;
 // With 16 points the strongest deck of 8 is worth 56, so the tiers go by 10 from the power of a deck of 8 good Commons
 // (16, green): green 16, blue 26, purple 36, gold 46. The enemies go from 14 to 45 and the bosses from 42 to 52.
 export const POWER_TIERS = [16, 26, 36, 46];
+export const DECK_BAR_STEP = 5;     // the bars on a deck's tab: a step for this many points of a statistic, five at most
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)
 export const BATTLE_PACKS = 1;      // extra packs for the first win of each battle, and for the daily boss
 // The rules of the battles against the computer, "Mano di 3" (hand.js, docs/variante-mano.md).
