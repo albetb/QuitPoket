@@ -62,12 +62,13 @@ export function pickerHTML(d, { edit = true } = {}) {
 
 /** Another deck was chosen, and the picker in `root` drawn again: its cards are dealt and the light passes once (.now, only on
  *  the page: a redraw does not play them again). The light is one band over the banner and the portrait joined to it: each draws
- *  its own piece, from the banner's edge (--x) and as wide as it is for the banner (--w). */
+ *  its own piece, from the banner's edge (--x) and as wide as it is for the banner (--w); so do the two corners between them (--f: the tab's width). */
 export function dealDeck(root) {
   const box = root.querySelector('.dx-box'), face = root.querySelector('.dx.on');
   if (!box || !face) return;
   face.style.setProperty('--x', `${face.offsetLeft}px`);
   face.style.setProperty('--w', `${box.offsetWidth}px`);
+  face.style.setProperty('--f', `${face.offsetWidth}px`);
   box.classList.add('now');
   face.classList.add('now');
 }

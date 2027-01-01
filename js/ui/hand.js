@@ -9,8 +9,8 @@
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
 // and opacity move, on layers that are there from the start (fight.css: the card's face, its shadow), so nothing is
 // painted while they do; the sheen of the Epics and Legendaries waits meanwhile (.mv).
-import { cardHTML, ICONS, lean } from './card.js';
-import { changeHTML } from './catalysts.js';
+import { cardHTML, ICONS, lean, statSquare } from './card.js';
+import { changeHTML, pointsHTML } from './catalysts.js';
 import { held, leverOf, TUNE, still, share, MOVE, write, castShade } from './drag.js';
 import { aim, ray, grow, screen, FIELD_Z, LANDED } from './sun.js';
 import { point, tangent, sine as ease } from './flight.js';
@@ -77,6 +77,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
   let slide = { from: 0, to: 0, t0: 0 };
   let drag = null; // { c, from (its place before), off, lever, finger, gap }
   let press = null; // a finger down on a card, not yet a drag: { c, x, y, pid }
+  let told = null; // the statistic to defend, while the values are over the cards: { k, read } (values())
   layer.classList.add('down');
   const reduce = still();
   const tune = reduce ? { ...TUNE, follow: TUNE.follow * 2, maxTilt: 0, lean: 0, swing: 0, lift: 0 } : TUNE;
@@ -110,6 +111,21 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     c.bare = false;
     c.tilt.innerHTML = face(c.id);
     c.art = c.el.querySelector('.r-4 .c-art');
+    square(c);
+  }
+
+  /** On the card too, the statistic to defend (that alone) at what the catalysts make of it, with a "+" or a "-" for each point, as in the
+   *  pile of the attack and then in the slot (fight.js changeStat); with none to defend, the printed square is back. */
+  function square(c) {
+    if (c.now) { c.now.replaceWith(c.was); c.now = c.was = null; }
+    if (!told || c.bare) return;
+    const { v, was } = told.read(c.id), st = v !== was && c.tilt.querySelector(`.front .st-${told.k}`);
+    if (!st) return;
+    const box = document.createElement('span');
+    box.innerHTML = statSquare(told.k, v, card(c.id).est?.includes(told.k), pointsHTML(v - was), ' now');
+    c.was = st;
+    c.now = box.firstElementChild;
+    st.replaceWith(c.now);
   }
 
   /** Where each card should be: the hand's places (with the dragged card's gap), down off the screen when hidden. */
@@ -342,10 +358,12 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     top() { return org.top + places(1, room, w)[0].y - w * 7 / 10 - 16; },
     enable(on) { enabled = on; },
     /** The big value over each card (defence), of statistic k: green if the card would win the turn, grey if it would
-     *  tie (the pot), red if it would lose. k null: none. read(id) -> { v: what it is worth, was: on the card, d: 1 it
+     *  tie (the pot), red if it would lose; the card's own square changes with it (square()). k null: none. read(id) -> { v: what it is worth, was: on the card, d: 1 it
      *  wins | 0 a tie | -1 it loses }. */
     values(k, read) {
+      told = k ? { k, read } : null;
       for (const c of cards.values()) {
+        square(c);
         const { v, was, d } = k ? read(c.id) : { v: 0, was: 0, d: 0 };
         c.val.dataset.on = k ? '1' : '';
         c.val.hidden = !k || c.mode !== 'hand';

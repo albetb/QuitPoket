@@ -733,7 +733,9 @@ function reveal(k) {
   for (const to of res.plan.pot) inc[to]++;
   potOut = res.plan.pot.length;
   counts();
-  changeStat($('ftFoe'), res.e.id, k, { v: res.ev, was: res.ep }); // that of who defends, still face down
+  // That of who defends, still face down. By its id in the game: between two phones the other's cards have another one (pvp.js FOE), and with
+  // res.e.id, the catalogue's, the card was not found and the battle stopped here.
+  changeStat($('ftFoe'), res.att === 'p' ? move.d : move.a, k, { v: res.ev, was: res.ep });
   // The other's card turns face up (only the one that defended: the attacker's is already).
   if (!$('ftFoe').classList.contains('up')) turnCard();
   later(480, () => {
