@@ -30,9 +30,10 @@ const minis = cards => `<span class="mc">${Array.from({ length: DECK_SIZE }, (_,
   ? `<i style="--rc:${RARITIES[cards[i].rarity].color}">${rarGem(cards[i].rarity)}</i>` : '<i class="no"></i>').join('')}</span>`;
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
- *  deck editor, larger; three digits
+ *  deck editor, larger: full, with a light along the top edge (the face, FACE, starts a little lower) and a shadow, as the tiny cards; three digits
  *  (the most is 106, the 8 strongest cards) a little smaller, to keep their room from the sides. */
-const HEX = '<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z"/></svg>';
+const FACE = 'M11.3 3.38A3.4 3.4 0 0 1 14.7 3.38L23.34 8.37A3.4 3.4 0 0 1 25.04 11.31L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 11.31A3.4 3.4 0 0 1 2.66 8.37Z';
+const HEX = `<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z"/><path class="pw-f" d="${FACE}"/><path fill="url(#art-pw)" d="${FACE}"/></svg>`;
 export const powerHTML = (n, { big = false, label = t('deck.power', { n }) } = {}) => `<span class="dk-pw${big ? ' big' : ''}${n > 99 ? ' w3' : ''}" style="--rc:${RARITIES[powerTier(n)].color}" role="img" aria-label="${label}" title="${label}">${HEX}<b>${n}</b></span>`;
 
 /** A name that gets smaller to stay whole in its line (duel.css .dk-name): --len is how many characters it has. */
@@ -55,8 +56,8 @@ export function pickerHTML(d, { edit = true } = {}) {
   const row = `<div class="dx-row${n ? '' : ' none'}">${d.decks.map(face).join('')}${add}</div>`;
   if (!n) return row;
   const name = deckName(d, on), side = on === 0 ? ' first' : on === MAX_DECKS - 1 ? ' last' : '';
-  const tag = edit ? 'button' : 'div';
-  return `${row}<${tag} class="dx-box${side}"${edit ? ` data-edit="${on}"` : ''}><span class="dx-in"><i></i></span><span class="dx-h">${nameHTML(name)}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, on)) : ''}${edit ? `<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span>` : ''}</span>${minis(byRarity(d.decks[on], byId))}</${tag}>`;
+  const tag = edit ? 'button' : 'div', cat = CATALYSTS_ON ? deckCatalysts(state.game, on) : [];
+  return `${row}<${tag} class="dx-box${side}"${edit ? ` data-edit="${on}"` : ''}><span class="dx-in"><i></i></span><span class="dx-h" style="--cats:${cat.length}">${nameHTML(name)}${cats.inlayHTML(cat)}${edit ? `<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span>` : ''}</span>${minis(byRarity(d.decks[on], byId))}</${tag}>`;
 }
 
 /** Another deck was chosen, and the picker in `root` drawn again: its cards are dealt and the light passes once (.now, only on
@@ -71,9 +72,9 @@ export function dealDeck(root) {
   face.classList.add('now');
 }
 
-/** The small card of deck i: its name, its cards, its power and the places of its catalysts, in the accent as the
+/** The small card of deck i: its name, its cards, its power and its catalysts, in the accent as the
  *  chosen one: in the sheet before a battle, only shown. */
-export const deckCard = (d, i) => `<div class="dk on">${nameHTML(deckName(d, i))}${minis(byRarity(d.decks[i], byId))}<span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, i)) : ''}</span></div>`;
+export const deckCard = (d, i) => `<div class="dk on">${nameHTML(deckName(d, i))}${minis(byRarity(d.decks[i], byId))}<span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}${CATALYSTS_ON ? cats.inlayHTML(deckCatalysts(state.game, i)) : ''}</span></div>`;
 
 /* ---- deck editor ---- */
 // The deck being edited: its index (null = new), the cards picked, its catalysts, its name ('' = the default) and the filters

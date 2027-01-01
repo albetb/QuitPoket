@@ -1,7 +1,7 @@
 // The screens of the catalysts (js/ui/catalysts.js): the symbols and what the button of the list does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SYMBOLS, actionFor, firstPick, inOrder, changeHTML, listHTML } from '../js/ui/catalysts.js';
+import { SYMBOLS, actionFor, firstPick, inOrder, changeHTML, listHTML, inlayHTML } from '../js/ui/catalysts.js';
 import { CATALYSTS, catalystOf, catalystText } from '../js/catalysts.js';
 import { CATALYST_SLOTS } from '../js/appsettings.js';
 
@@ -51,4 +51,10 @@ test('catalysts on screen: an arrow only beside a value that changed', () => {
 
 test('catalysts on screen: the opponent\'s effects are told as its own, the rules as they are', () => {
   for (const x of CATALYSTS) assert.equal(listHTML([x.id], true).includes(catalystText(x.id)), x.rule, x.id);
+});
+
+test('catalysts on screen: those in the deck\'s banner, all with the same line, and nothing with none', () => {
+  const widths = [...inlayHTML([a, b, c]).matchAll(/stroke-width="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(widths.length >= 3 && new Set(widths).size === 1 && +widths[0] > 1, widths.join());
+  assert.equal(inlayHTML([]), '');
 });

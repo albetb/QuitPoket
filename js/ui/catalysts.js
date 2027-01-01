@@ -47,8 +47,8 @@ export function countHTML() {
   return `<span class="ac-fill" style="--p:${+spent.toFixed(4)}"></span><b>${t('cats.title')}</b><span class="al-cn">${n}<small> / ${of}</small></span>${FLASK}`;
 }
 
-/** The three places of a deck, small, on its card. */
-export const placesHTML = ids => `<span class="ct-m" role="img" aria-label="${esc(t('cats.title'))}: ${names(ids) || '0'}">${Array.from({ length: CATALYST_SLOTS }, (_, i) => ids[i] ? `<span>${symbol(ids[i])}</span>` : '<span class="no"></span>').join('')}</span>`;
+/** Those of a deck, large and pale in its banner and on its small card (duel.css .dx-ct); nothing where there are none. */
+export const inlayHTML = ids => ids.length ? `<span class="dx-ct" role="img" aria-label="${esc(t('cats.title'))}: ${names(ids)}">${ids.map(id => symbol(id)).join('')}</span>` : '';
 
 // Its longest word sets the size of the letters (duel.css .ct-slot): --l is how wide it is at 1px. Measured on a canvas, in
 // the font the page has now, so nothing is laid out for it.

@@ -389,8 +389,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   colorate, senza bordo bianco e con l'ombra, come staccate dal banner. Scartate la griglia inclinata e gli striscioni uno sotto l'altro (con
   4 mazzi lunghi, e troppo simili alle battaglie). È dritta: alta com'è, l'inclinazione degli altri riquadri era troppa.
   La stessa scelta è in cima alla schermata del QR, senza matita né "Nuovo mazzo": lì si sceglie soltanto.
+  I catalizzatori del mazzo sono intarsiati accanto al nome (e, nel riquadro piccolo prima della battaglia, accanto alla potenza), grandi e tenui come i simboli delle battaglie; i posti vuoti non si segnano. Scartati: i quadratini bianchi, anche più grandi, e i simboli più grandi dietro il nome, che con un nome lungo lo disturbavano.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono nel riquadro del mazzo e nell'editor (nella scelta del mazzo è solo il numero),
-  colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
+  pieno e in rilievo come le cartine del mazzo, con il numero bianco, colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
   da 46. Con 16 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
   un mazzo di 8 buone Comuni (16).
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
@@ -571,7 +572,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   non deve somigliare a nessun colore di rarità (per questo la Rara è blu). Gli altri
   8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
 - **Riquadri inclinati** (1/1/2027): solo per battaglie, mazzi e catalizzatori, in qualunque schermata si trovino. Nient'altro nell'app si
-  inclina, così quella forma vuol dire sempre "battaglia". Fa eccezione la scelta del mazzo, dritta perché alta (i posti dei catalizzatori dentro restano inclinati).
+  inclina, così quella forma vuol dire sempre "battaglia". Fa eccezione la scelta del mazzo, dritta perché alta.
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
   sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, "i"
   del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;

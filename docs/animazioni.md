@@ -131,7 +131,7 @@ che costa o che può andare a scatti; *da provare* = mai vista su un telefono ve
 
 | Animazione | Dove | Come | Stato |
 |---|---|---|---|
-| Bustina premio che ondeggia sulle battaglie che devono ancora darla (di solito una, in cima) | `duel.css` `.bt-mark.pk .pack` (`bob`) | CSS infinito, transform | ok |
+| Bustina premio che ondeggia sulle battaglie che devono ancora darla (di solito una, in cima) e nel riquadro del premio prima della battaglia | `duel.css` `.bt-mark.pk .pack`, `.pp-body .pack` (`bob`) | CSS infinito, transform | ok |
 | Riflesso che passa sulla battaglia da giocare, solo se ha una bustina da dare | `duel.css` `.bt-in i` (`btsweep`) | CSS infinito, transform, 4,2 s (fermo per più di metà), ritagliato da `.bt-in` | da provare |
 | Mazzo scelto nella tab Sfida: le sue carte arrivano e un riflesso passa una volta sul banner | `duel.css` `.dx-box.now` (`dxdeal`, `dxsweep`); la classe la mette `pickDeck()` in `ui/duel.js` sulla pagina, non nell'HTML: un ridisegno non le fa ripartire. Il riflesso è una banda sola su banner e ritratto: ognuno ne disegna il suo pezzo (`--x`, `--w`), se no si tagliava dove si uniscono | CSS, transform e opacity, 0,5 s le carte e 0,9 s il riflesso | da provare |
 | Pillola del mazzo che lampeggia (carte o punti finiti) | `duel.css` `.dk-sum.bump` (`dkBump`), `bump()` in `deck.js` | CSS a classe, transform + **`filter` + `box-shadow`** | ok (elemento piccolo, classe tolta a fine animazione) |
