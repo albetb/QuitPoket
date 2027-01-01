@@ -58,7 +58,7 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
     - **La molecola** è quella della carta più rara; tra carte della stessa rarità, la prima che hai scelto nell'editor (`byRarity` in `duel.js`: i mazzi sono salvati nell'ordine in cui tocchi le carte).
     - I posti liberi sono un solo riquadro tratteggiato "Nuovo mazzo", largo quanto i posti che restano (con un posto solo c'è solo il più); senza mazzi è largo quanto la riga.
   - **Il nome del mazzo** si cambia toccandolo nell'editor: diventa il campo dove scriverlo; Invio o un tocco fuori lo confermano. Nessun pulsante a parte.
-  - **Il riquadro piccolo** (`deckCard`: prima della battaglia, accanto al premio, e nella schermata del QR) è inclinato anche lui: nome, carte una sull'altra, potenza nell'esagono e catalizzatori.
+  - **Il riquadro piccolo** (`deckCard`: prima della battaglia, accanto al premio, e nella schermata del QR) è inclinato anche lui: nome, carte una sull'altra, potenza nell'esagono e catalizzatori. Il mazzo scelto, e prima della battaglia il tuo, ha lo sfondo del colore d'accento.
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario (mazzo e mano);

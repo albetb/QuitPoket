@@ -56,13 +56,13 @@ export function pickerHTML(d) {
 }
 
 /** The small card of deck i: its name, its cards, its power and the places of its catalysts. On the QR screen it selects the
- *  deck; in the sheet before a battle it is only shown. */
+ *  deck; in the sheet before a battle it is only shown, in the accent as the chosen one. */
 export function deckCard(d, i, { pick = true } = {}) {
   const on = i === d.sel;
   const inner = `${nameHTML(deckName(d, i))}${minis(byRarity(d.decks[i], byId))}<span class="dk-row">${powerHTML(deckPower(d.decks[i], byId))}${CATALYSTS_ON ? cats.placesHTML(deckCatalysts(state.game, i)) : ''}</span>`;
   return pick
     ? `<button class="dk${on ? ' on' : ''}" data-sel="${i}" aria-pressed="${on}">${inner}</button>`
-    : `<div class="dk">${inner}</div>`;
+    : `<div class="dk on">${inner}</div>`;
 }
 
 /* ---- deck editor ---- */
