@@ -117,7 +117,7 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 .rmark{--rm:11px;display:inline-flex;align-items:center;gap:calc(var(--rm) * .4)}
 .rmark>i,.rgem{flex:none;display:block;width:var(--rm);height:var(--rm);transform:rotate(45deg);border-radius:calc(var(--rm) * .22);background:var(--rc)}
 .rm-star{flex:none;display:block;width:calc(var(--rm) * 1.58);height:calc(var(--rm) * 1.58);margin:calc(var(--rm) * -.29);filter:drop-shadow(0 calc(var(--rm) * .15) calc(var(--rm) * .2) color-mix(in srgb,var(--rc) 55%,transparent))}
-.rm-six{--rc:var(--unique);width:calc(var(--rm) * 2.13);height:calc(var(--rm) * 2.13);margin:calc(var(--rm) * -.565)} /* the secret card's, larger, its centre in the same place */
+.rm-six{--rc:var(--unique);width:calc(var(--rm) * 1.4);height:calc(var(--rm) * 1.4);margin:calc(var(--rm) * -.2)} /* the secret card's fills ~92% of its box: a smaller box makes it as tall as the others */
 .bonus td.grp{font-weight:900;vertical-align:middle}
 /* pull rates: each group is one row, its rarities stacked in lines of the same height; the marks start at the
    left of a box as wide as the widest (4 gems), centred in the column, the star centred on the first gem */

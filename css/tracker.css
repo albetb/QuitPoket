@@ -4,12 +4,12 @@
 .hero{position:relative;padding:10px 16px 1.7px}
 /* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
 /* In the average box, on the label's line at its right: the label shrinks to leave it room (fitTop in tracker.js). */
-/* A disc of glass, as the tick of a battle won (base.css, its colours). As tall as its line (24px). text-box: only the digits' own height, in the very middle. */
-.basepill{--f:var(--rc);flex:none;box-sizing:border-box;width:24px;height:24px;padding:0;display:grid;place-items:center;border-radius:50%;font:900 12px/1 Nunito,sans-serif}
+/* A disc of glass, as the tick of a battle won (base.css, its colours). As tall as its line (26px). text-box: only the digits' own height, in the very middle. */
+.basepill{--f:var(--rc);flex:none;box-sizing:border-box;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;font:900 13px/1 Nunito,sans-serif}
 .basepill[hidden]{display:none}
 .basepill>span{display:block;text-box:trim-both cap alphabetic}
 /* a number that starts with 1: Nunito leaves more room on the left of it (measured .4px) */
-.basepill.one>span{translate:-.38px 0}
+.basepill.one>span{translate:-.41px 0}
 table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight:700;font-size:15px;margin-top:4px}
 .bonus th{color:var(--mute);font-size:13px;font-weight:800;padding:0 14px 4px}
 /* rows: the inset colour in light mode; in dark mode it is as dark as the pop-up itself, so a light veil instead */
@@ -55,7 +55,7 @@ main.wrap>:last-child{margin-bottom:0}
 .save .num{color:var(--good)}
 /* On the label's line, as the average's pill (.basepill) in the card next to it: the line is as tall as the pill, and the
    negative margins let the button be larger than it and put its circle as far from the edge as the pill. */
-.save .avg-head{min-height:24px}
+.save .avg-head{min-height:26px}
 .sim-help{flex:none;margin:-6px -7px -6px -4px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}
 .sim-help svg{width:22px;height:22px}
 /* The simulation's cigarettes: the label on the left, the number in a small box on the right, in one inset row. */

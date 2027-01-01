@@ -281,7 +281,7 @@ Una volta sola, per chi aveva iniziato con le statistiche, le rarità e i mazzi 
   - **Probabilità**: 0,2% alla 5ª carta e 0,05% alla 4ª: 1 bustina su 400.
   - **Nessun indizio prima di trovarla**: né posto vuoto, né contatore, né voce, né testo. L'unica eccezione è la sua riga
     nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo, o quando si può creare; lo stesso le righe delle neon, ognuna quando ne hai una di quella rarità.
-  - **Simbolo**: una stella sola a sei punte, piena, quasi un esagono, arancione dorata (`--unique` in `base.css`), più grande delle altre; anche tra le cartine dei mazzi, su fondo dello stesso arancione, per far vedere che la si ha. Scartati: tre stelle da Leggendaria, e le punte più marcate (era la stella di David).
+  - **Simbolo**: una stella sola a sei punte, piena, quasi un esagono, arancione dorata (`--unique` in `base.css`), alta come gli altri simboli dappertutto (più grande, provata, stonava accanto a loro); anche tra le cartine dei mazzi, su fondo dello stesso arancione, per far vedere che la si ha. Scartati: tre stelle da Leggendaria, e le punte più marcate (era la stella di David).
   - Per il resto vale quello delle neon: stesse statistiche della normale, fuori dai conti dell'album, si crea solo quando hai tutte le neon (vedi "Polvere"), non
     sblocca la normale, in un mazzo una sola delle tre versioni, l'altro giocatore la vede. Un doppione vale 1024, il doppio di una
     Leggendaria neon (scelta nostra, `SECRET_DUST`).
