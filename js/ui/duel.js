@@ -28,11 +28,11 @@ const canPlay = g => deckable(g) >= DECK_SIZE;
 
 /** The Sfida tab stays disabled until the collection has DECK_SIZE different cards. */
 export const locked = () => !state.game || !canPlay(state.game);
-/** "Sfida un amico", a slanted button of the cards' colour: locked until the first battle is won (the reason inside the button),
+/** "Sfida un amico", a slanted button of the cards' colour with its sign cut off behind: locked until the first battle is won (the reason inside the button),
  *  then ready, or resuming. small: a line under the name, only where there is something to do first. */
 function pvpHTML(d) {
   const btn = (small, { on = false, lock = false } = {}) => `<button class="bt pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}>
-<span class="bt-up">${lock ? LOCK : FRIENDS}<span class="bt-t"><b>${t('duel.pvp')}</b>${small ? `<small>${small}</small>` : ''}</span></span></button>`;
+<span class="bt-in">${FRIENDS}</span><span class="bt-up"><span class="bt-t"><b>${t('duel.pvp')}</b>${small ? `<small>${small}</small>` : ''}</span>${lock ? `<span class="bt-mark lock">${LOCK}</span>` : ''}</span></button>`;
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game, byId)) return btn(t('duel.pvpNoDeck'));

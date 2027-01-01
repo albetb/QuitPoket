@@ -387,7 +387,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   della carta più rara, la prima scelta se sono più d'una) e il banner di quello in uso, uniti in una forma sola. Il riquadro bianco
   intorno e la scritta "In uso" non ci sono più: il mazzo in uso è quello pieno, del colore d'accento. Le carte del mazzo sono piccole carte
   colorate, senza bordo bianco e con l'ombra, come staccate dal banner. Scartate la griglia inclinata e gli striscioni uno sotto l'altro (con
-  4 mazzi lunghi, e troppo simili alle battaglie).
+  4 mazzi lunghi, e troppo simili alle battaglie). È dritta: alta com'è, l'inclinazione degli altri riquadri era troppa.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono nel riquadro del mazzo e nell'editor (nella scelta del mazzo è solo il numero),
   colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
   da 46. Con 16 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
@@ -403,7 +403,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   nome. **Un solo colore per tutte**, l'accento (scartato un colore per avversario: troppi), e **l'oro solo per il boss**, spento
   finché è bloccato: chiaro con il testo scuro nel tema chiaro, più scuro con il testo crema in quello scuro. Piena la battaglia che deve ancora dare la bustina, più tenui le vinte, grigie le bloccate. Quella da giocare è
   la più grande, in cima, ed è l'unica che si muove. "Sfida un amico" è del colore delle schede, per non confonderla con una
-  battaglia. Scartate le barre bianche sottili: vuote e tutte uguali.
+  battaglia, ma ha anche lei il simbolo grande e tagliato dietro. Scartate le barre bianche sottili: vuote e tutte uguali.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia (la Griglia: i
   fumetti compaiono finché non la si gioca fino alla fine una volta).
 - **Chi aveva vinto la prima battaglia con le regole di prima** (una carta alla volta) trova nella tab Sfida, una volta
@@ -570,7 +570,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   non deve somigliare a nessun colore di rarità (per questo la Rara è blu). Gli altri
   8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
 - **Riquadri inclinati** (1/1/2027): solo per battaglie, mazzi e catalizzatori, in qualunque schermata si trovino. Nient'altro nell'app si
-  inclina, così quella forma vuol dire sempre "battaglia".
+  inclina, così quella forma vuol dire sempre "battaglia". Fa eccezione la scelta del mazzo, dritta perché alta (i posti dei catalizzatori dentro restano inclinati).
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
   sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, "i"
   del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;
