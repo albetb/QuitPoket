@@ -43,49 +43,60 @@
 /* no deck yet: as tall as a deck tile (name, power row, "in use") */
 .dk-new.first{grid-column:1/-1;min-height:108px}
 .duel-h{font-size:19px;margin:0 4px 10px}
-.bt-list{display:flex;flex-direction:column;gap:16px;padding-top:3px}
-/* the line starts where the bars do, inside their slant */
-.bt-sep{width:auto;margin:3px 14px;border:0;border-top:2px solid var(--line);border-radius:99px}
-/* A battle, and "Sfida un amico" (ui/duel.js barHTML): the slanted bar of a statistic in a battle (fight.css .sb) and of the
-   catalysts in the collection (album.css .al-cats), 5px in on each side for its corners. In place of their coloured edge, the
-   tile with the number; the tile and the pack are a little taller than the bar and come out of it, over and under (so no
-   overflow:hidden here). What is inside is slanted with the bar, and --up puts it straight again. */
-.bt{--up:skewX(12deg);position:relative;display:flex;align-items:center;gap:13px;width:calc(100% - 10px);min-height:42px;margin:0 5px;padding:0 20px 0 0;border-radius:12px;transform:skewX(-12deg);background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink);text-align:left}
-/* the finger's room: as far as the tile goes, and a little more */
-.bt::after{content:"";position:absolute;inset:-6px 0}
-.bt-n{flex:none;width:48px;height:48px;margin:-3px 0 -3px -2px;border-radius:13px;display:grid;place-items:center;font:900 21px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent)}
-.bt-n>span{display:block;transform:var(--up)}
-.bt-n svg:not(.foe-art){display:block;width:26px;height:26px}
-/* text-box: the capitals of the name, not its line, are level with the number */
-.bt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:5px 0;transform:var(--up)}
-.bt-t b{font-weight:900;font-size:16px;line-height:1.1;text-box:trim-both cap alphabetic}
-.bt-t small{color:var(--mute);font-weight:700;font-size:12px;line-height:1.15}
-.bt.locked{opacity:.55;box-shadow:0 3px 8px var(--sh)}
-.bt.locked .bt-n{background:var(--line);color:var(--mute);box-shadow:none}
-.bt.boss{background:linear-gradient(115deg,color-mix(in srgb,#e0a92a 16%,var(--card)),var(--card) 65%);box-shadow:inset 0 0 0 2px color-mix(in srgb,#e0a92a 55%,transparent),0 8px 20px rgba(224,169,42,.2)}
-.bt.boss .bt-n{background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 4px 10px rgba(224,169,42,.35)}
-/* the boss open (then every battle is, and it is the first of the list): a little apart from the others */
-.bt.boss:not(.locked){margin-bottom:14px}
-.bt.pvp{margin-bottom:24px}
+/* A battle (ui/duel.js battlesHTML): a slanted banner, its number in large italics and the opponent's sign cut off behind the name.
+   One colour for all, the accent (--a, --b: its gradient), and the gold for the boss alone. Full where a pack is still to win, pale
+   where there is none left (.won), grey where locked. What is inside (.bt-up, the sign) is put straight again by --up.
+   The big one is the battle to play: the only one that moves (its pack and the light that passes over it). */
+.bt-list{display:flex;flex-direction:column;gap:9px}
+.bt{--up:skewX(10deg);--a:var(--accent);--b:color-mix(in srgb,var(--accent2) 86%,#0b3a55);position:relative;display:block;width:calc(100% - 10px);min-height:56px;margin:0 5px;padding:0;border-radius:14px;transform:skewX(-10deg);color:#fff;background:linear-gradient(100deg,var(--a),var(--b) 78%);box-shadow:0 5px 12px color-mix(in srgb,var(--b) 30%,transparent),inset 0 1.5px 0 rgba(255,255,255,.4);text-align:left}
+.bt-in{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.bt-in .foe-art{position:absolute;right:62px;top:50%;width:78px;height:78px;opacity:.28;transform:translateY(-50%) var(--up) rotate(-10deg)}
+.bt-up{position:relative;display:flex;align-items:center;gap:12px;min-height:inherit;padding:0 18px 0 16px;transform:var(--up)}
+.bt-n{flex:none;width:34px;text-align:center;font:italic 900 32px/1 Nunito,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.14)}
+.bt-n .foe-art{width:28px;height:28px;margin:auto}
+.bt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:5px 0;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+.bt-t b{font-weight:900;font-size:18px;line-height:1.1}
+.bt-t small{font-weight:800;font-size:13px;line-height:1.2}
+.bt.big{min-height:98px;margin-bottom:8px;border-radius:18px;box-shadow:0 10px 24px color-mix(in srgb,var(--b) 42%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
+.bt.big .bt-in .foe-art{width:130px;height:130px;right:64px;opacity:.3}
+.bt.big .bt-n{width:44px;font-size:54px}
+.bt.big .bt-t b{font-size:23px}
+.bt-in i{position:absolute;inset:-10% auto -10% 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-120%);animation:btsweep 4.2s ease-in-out infinite}
+@keyframes btsweep{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(420%)}}
+.bt.won{--a:color-mix(in srgb,var(--accent) 15%,var(--card));--b:color-mix(in srgb,var(--accent) 30%,var(--card));color:var(--accent2);box-shadow:0 4px 10px var(--sh),inset 0 1.5px 0 var(--hi)}
+.bt.won b{color:var(--ink)}
+.bt.boss{--a:#ffdc69;--b:#dd9d1d;color:#4b3205}
+.bt.boss.big .bt-up{padding-left:24px}
+.bt.boss.big .bt-t b{font-size:22px}
+.bt.boss.big .bt-in .foe-art{right:74px;color:#fff;opacity:.55}
+.bt.locked{--a:light-dark(#dfe6ee,#2a3543);--b:light-dark(#d0dae4,#222c39);color:light-dark(#8796a8,#7f8ea0);box-shadow:none}
+.bt.locked .bt-in .foe-art{opacity:.16}
+.bt.boss.locked{--a:color-mix(in srgb,#e0a92a 20%,var(--card));--b:color-mix(in srgb,#e0a92a 32%,var(--card));color:light-dark(#a88a45,#a08a55)}
+.bt:is(.won,.boss,.locked,.pvp) :is(.bt-n,.bt-t){text-shadow:none}
+/* "Sfida un amico": of the cards' colour, not to be taken for a battle */
+.bt.pvp{--a:var(--card);--b:var(--card);min-height:62px;margin-bottom:24px;border-radius:16px;color:var(--ink);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi)}
+.bt.pvp .bt-up{justify-content:center;gap:14px}
+.bt.pvp .bt-t{flex:0 1 auto}
+.bt.pvp small{color:var(--mute);font-weight:700}
+.bt.pvp svg{flex:none;width:30px;height:30px;color:var(--accent2)}
 .bt.pvp:disabled{cursor:default}
 .bt.pvp:disabled:not(.locked){opacity:.6}
-/* the drawing of an opponent (ui/foes.js): in the list in the place of the number, elsewhere on a small tile like it */
+.bt.pvp.locked{box-shadow:0 3px 8px var(--sh)}
+.bt.pvp.locked b,.bt.pvp.locked svg{color:var(--mute)}
+.bt.pvp.locked svg{width:24px;height:24px}
+/* the drawing of an opponent (ui/foes.js); at the end of a battle, a boss's on a small gold tile */
 .foe-art{display:block;width:30px;height:30px}
-.foe-art .cut{fill:#b97a0c}
-.bt.boss.locked .foe-art{color:#fff}
 .foe-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;background:linear-gradient(160deg,#ffe680,#e0a92a);box-shadow:0 3px 8px rgba(224,169,42,.3)}
 .foe-ic .foe-art{width:24px;height:24px}
-.bt.boss.locked{box-shadow:0 3px 8px var(--sh)}
-/* no taller than the bar for the layout: the pack comes out of it */
-.bt-mark{flex:none;position:relative;width:38px;height:42px;display:grid;place-items:center;align-content:center;color:var(--mute);transform:var(--up)}
-.bt-mark .pack{--pw:36px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent2) 30%,transparent)}
+.bt-mark{flex:none;display:grid;place-items:center;min-width:26px}
+.bt-mark .pack{--pw:34px;box-shadow:0 5px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+.big .bt-mark .pack{--pw:54px}
 .bt-mark.pk .pack{animation:bob 3.25s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-2px) rotate(1.5deg)}}
-.bt-mark.lock svg{width:22px;height:22px}
-.bt-mark.ok svg{width:28px;height:28px;padding:5px;border-radius:50%;color:#fff;background:linear-gradient(180deg,#5fe0a0,var(--good));box-shadow:0 3px 8px rgba(34,178,106,.3)}
-/* today's boss pack taken: the grey pack; under it the bar's colour, or the bar's edge would be seen through it */
-.bt-mark.wait::before{content:"";grid-area:1/1;width:36px;aspect-ratio:5/7;border-radius:12%/9%;background:var(--card)}
-.bt-mark.wait .pack{grid-area:1/1;filter:grayscale(1);opacity:.4;box-shadow:none}
+@keyframes bob{0%,100%{transform:translateY(2px) rotate(7deg)}50%{transform:translateY(-3px) rotate(10deg)}}
+.bt-mark.lock svg{width:20px;height:20px}
+.bt-mark.ok svg{width:26px;height:26px;padding:5px;border-radius:50%;color:#fff;background:var(--accent2)}
+/* today's boss pack taken: the grey pack */
+.bt-mark.wait .pack{filter:grayscale(1);opacity:.5;box-shadow:none;transform:rotate(7deg)}
 .dk-noedit .dk-pick{padding-right:14px}
 
 /* ---- deck editor ---- */

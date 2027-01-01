@@ -11,7 +11,7 @@ import { t } from '../i18n.js';
 import { packHTML, ICONS } from './card.js';
 import { svg, plus } from './icons.js';
 import * as deck from './deck.js';
-import { foeArt } from './foes.js';
+import { foeArt, foeSign } from './foes.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 import * as cats from './catalysts.js';
@@ -40,17 +40,11 @@ function decksHTML(d) {
   return `<section class="duel-decks soft"><h2>${t('duel.decks')}</h2><div class="dk-list">${list.join('')}</div></section>`;
 }
 
-/** A row of the tab, for a battle and for "Sfida un amico": the slanted bar with its tile on the left and its mark on the
- *  right, both a little taller than the bar (duel.css .bt). small: a line under the name, only where there is something to do first. */
-const barHTML = ({ cls = '', attrs = '', tile, name, small = '', mark = '' }) => `<button class="bt${cls}"${attrs}>
-<span class="bt-n"><span>${tile}</span></span><span class="bt-t"><b>${name}</b>${small ? `<small>${small}</small>` : ''}</span>${mark}</button>`;
-
-/** "Sfida un amico": locked until the first battle is won (the reason inside the button), then ready, or resuming. */
+/** "Sfida un amico", a slanted button of the cards' colour: locked until the first battle is won (the reason inside the button),
+ *  then ready, or resuming. small: a line under the name, only where there is something to do first. */
 function pvpHTML(d) {
-  const btn = (small, { on = false, lock = false } = {}) => barHTML({
-    cls: ` pvp${lock ? ' locked' : ''}`, attrs: on ? ' data-pvp' : ' disabled', tile: FRIENDS, name: t('duel.pvp'), small,
-    mark: lock ? `<span class="bt-mark lock">${LOCK}</span>` : '',
-  });
+  const btn = (small, { on = false, lock = false } = {}) => `<button class="bt pvp${lock ? ' locked' : ''}"${on ? ' data-pvp' : ' disabled'}>
+<span class="bt-up">${lock ? LOCK : FRIENDS}<span class="bt-t"><b>${t('duel.pvp')}</b>${small ? `<small>${small}</small>` : ''}</span></span></button>`;
   if (!d.won) return btn(t('duel.pvpLocked'), { lock: true });
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game, byId)) return btn(t('duel.pvpNoDeck'));
@@ -69,20 +63,24 @@ function markHTML(r) {
 
 function battlesHTML(d) {
   const day = today();
+  // A banner with the opponent's sign behind its name. The hardest unlocked battle is the big one (.big): its pack is the next to win,
+  // or it is the boss. The ones with no more packs are pale (.won).
+  const top = Math.min(d.won, BOSS);
   const row = i => {
-    const en = enemyOf(i, day), r = rewardState(d, i, day), lock = r === 'locked';
-    return barHTML({
-      cls: `${i === BOSS ? ' boss' : ''}${lock ? ' locked' : ''}`, attrs: ` data-b="${i}"${lock ? ' aria-disabled="true"' : ''}`,
-      tile: foeArt(en.id) || i + 1, name: enemyName(en), mark: markHTML(r),
-    });
+    const en = enemyOf(i, day), r = rewardState(d, i, day), lock = r === 'locked', boss = i === BOSS, big = i === top;
+    const cls = [boss && 'boss', lock && 'locked', big && 'big', r === 'none' && 'won'].filter(Boolean).map(c => ' ' + c).join('');
+    const prize = r === 'first' || r === 'daily';
+    // The big boss has its sign large behind: not a second time in the place of the number.
+    const num = boss ? (big ? '' : foeArt(en.id)) : i + 1;
+    return `<button class="bt${cls}" data-b="${i}"${lock ? ' aria-disabled="true"' : ''}><span class="bt-in">${foeSign(en.id)}${big && prize ? '<i></i>' : ''}</span>
+<span class="bt-up">${num ? `<span class="bt-n">${num}</span>` : ''}<span class="bt-t"><b>${enemyName(en)}</b>${big ? `<small>${t(boss ? 'duel.bossToday' : 'enemy.' + en.id + '.family')}</small>` : ''}</span>${markHTML(r)}</span></button>`;
   };
-  // The hardest unlocked battle on top (in the end the boss, without scrolling), then under a line the locked
-  // ones, from the next to unlock to the last.
+  // The hardest unlocked battle on top (in the end the boss, without scrolling), then the locked
+  // ones, grey, from the next to unlock to the last.
   const all = Array.from({ length: BATTLES }, (_, i) => i);
   const open = all.filter(i => rewardState(d, i, day) !== 'locked').reverse();
   const locked = all.filter(i => rewardState(d, i, day) === 'locked');
-  const sep = open.length && locked.length ? '<hr class="bt-sep">' : '';
-  return `<h2 class="duel-h">${t('duel.battles')}</h2><div class="bt-list">${open.map(row).join('')}${sep}${locked.map(row).join('')}</div>`;
+  return `<h2 class="duel-h">${t('duel.battles')}</h2><div class="bt-list">${[...open, ...locked].map(row).join('')}</div>`;
 }
 
 export function render() {
