@@ -151,6 +151,14 @@ dalle tracce; **le idee sono da provare**. Sistemata una voce, si toglie da qui.
 | **Aprire la Collezione** (`collezione-apri`) | blocco di circa 90 ms, poi le carte arrivano per mezzo secondo | l'impaginazione delle prime 6 carte, poi le altre 3 sullo schermo, poi una riga per fotogramma. Dividere le prime ha quasi dimezzato il blocco (da 147 ms) ma costa il 12% di lavoro in più in tutto | |
 | **Scorrere il carosello**, e tenere una carta in mano (`carosello-scorri`, `carosello-trascina`) | nessun blocco lungo, ma il thread principale è occupato per circa due terzi del tempo e ci sono 23 passaggi grafici per fotogramma (in battaglia 2–7) | soprattutto disegno e stile, a ogni fotogramma | **provarlo sul telefono**: è la scena in cui la scheda grafica conta di più. Togliere il riflesso, la trasparenza delle vicine, la sfocatura dietro o l'ombra della molecola cambia poco (provati uno alla volta: al massimo il 5% del lavoro) |
 | **La prima carta giocata in attacco** (`battaglia-attacco-gioca`) | circa 100 ms di vuoto appena parte il volo, solo la prima volta | la scheda grafica prepara gli effetti del pannello della statistica (gradiente, ombra, rilievo, testo inclinato: ognuno un po'); dal secondo attacco il vuoto non c'è più | nessuna: disegnarne uno prima, fermo e quasi trasparente, non cambia niente |
+| **Aprire la tab Sfida** (`tracker-sfida`) | alla prima apertura circa 140 ms di vuoto (83 prima del 1° gennaio 2027 sera), con quasi gli stessi fotogrammi persi in tutto | la scheda grafica: le barre e le molecole dei mazzi e il simbolo di "Sfida un amico", ognuno un po' | disegnare le molecole intarsiate come immagini, come il vetro |
 
 Al limite (blocchi tra 50 e 90 ms): entrare in battaglia, creare una carta con la polvere, filtrare la collezione e l'editor, la bustina che esplode,
 "Apri 10", le carte che volano nei mazzi.
+
+## Il vetro come immagine
+
+Il vetro del pallino della media, della spunta e dell'esagono della potenza sono quattro immagini trasparenti (`icons/glass/`: disco ed esagono, tema
+chiaro e scuro, 4 pixel per px), messe sopra il colore pieno: vanno bene con qualsiasi colore. Le sfumature da cui sono nate sono nel commit `ec2453f`
+(`.basepill` in `css/base.css`, `.dk-pw` in `css/duel.css`). Per rifarle: disegnare la forma con le sfumature, senza ombra esterna e senza numero, una volta con il
+colore nero su fondo nero e una con il bianco su fondo bianco, a 4×. Per ogni pixel l'opacità è `1 - (bianco - nero) / 255` e il colore è `nero / opacità`.
