@@ -117,7 +117,7 @@ function readCats(side) {
 /** On the field a card shows what the catalysts make of the statistic played, as it did in the pile: `val` = read(). */
 function changeStat(slot, id, k, { v, was }) {
   const el = v !== was && slot.querySelector(`.front .st-${k}:not(.now)`);
-  if (el) el.outerHTML = statSquare(k, v, look(id).est?.includes(k), pointsHTML(v - was, true), ' now');
+  if (el) el.outerHTML = statSquare(k, v, look(id).est?.includes(k), pointsHTML(v - was), ' now');
 }
 
 // The catalysts at work for the whole turn (hand.js lasting): they stay lit from its start until the next one.
@@ -454,6 +454,8 @@ function commit() {
 /** The insides of a card of the pile (by key): its shadow and the card, its statistics as buttons. */
 const pileCard = k => `<span class="pl-sh"></span>${marked(cardHTML(look(keyId(k)), { mode: 'flat', stats: statButtons(k) }), keyId(k))}`;
 
+// The line over a statistic that a rule forbids now: 85% of the diagonal, its ends round.
+const BARRED = '<svg class="pl-no" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 2.6 21.4 21.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 /** The statistics of a card of the pile (by key) as buttons: the same square as on the card, each in its button;
  *  those that cannot be played are disabled (at 0, as in the normal mode: options() of battle.js, which leaves Cancro
  *  to a card all at 0). With the catalysts, one that a rule forbids is crossed out, and one worth another value than
@@ -463,7 +465,8 @@ function statButtons(key) {
   const c = look(keyId(key)), can = playable(b, 'p', c, look), all = options(c);
   return STATS.map(s => {
     const v = c.stats[s.id] || 0, est = c.est?.includes(s.id), ok = can.includes(s.id), w = ok ? valueOf(b, 'p', c, s.id) : v;
-    return `<button class="pl-s${!ok && all.includes(s.id) ? ' no' : ''}" data-card="${key}" data-stat="${s.id}"${ok ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${w}">${w === v ? statSquare(s.id, v, est) : statSquare(s.id, v, est, '', ' was') + statSquare(s.id, w, est, pointsHTML(w - v), ' now')}</button>`;
+    const barred = !ok && all.includes(s.id);
+    return `<button class="pl-s" data-card="${key}" data-stat="${s.id}"${ok ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${w}">${w === v ? statSquare(s.id, v, est) : statSquare(s.id, v, est, '', ' was') + statSquare(s.id, w, est, pointsHTML(w - v), ' now')}${barred ? BARRED : ''}</button>`;
   }).join('');
 }
 

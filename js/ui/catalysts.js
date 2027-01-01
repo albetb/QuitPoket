@@ -85,10 +85,11 @@ export function changeHTML(v, was) {
   return `<i class="chg ${k}" role="img" aria-label="${esc(t('cats.onCard', { n: was }))}"><svg viewBox="${12 - WIDE / 2} 0 ${w} 24" style="aspect-ratio:${w}/24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${arrows}</svg></i>`;
 }
 
-/** On a statistic of a card in the battle (field: a smaller one, in its slot): a "+" for each point the catalysts add to it now, or a "-" for each they take: the sign alone, its disc is in fight.css (.pl-w). */
-const point = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+/** On a statistic of a card in the battle: a "+" for each point the catalysts add to it now, or a "-" for each they take: a disc a little
+ *  raised, its shadow, the light along its top edge and the sign. */
+const point = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.8" r="15" fill="url(#art-ptsh)"/><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M0 12a12 12 0 0 1 24 0a12 10.4 0 0 0-24 0z" fill="#fff" opacity=".42"/><path d="${d}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>`;
 const POINT = { up: point('M12 6.4v11.2M6.4 12h11.2'), down: point('M6.4 12h11.2') };
-export const pointsHTML = (d, field = false) => { const k = d > 0 ? 'up' : 'down'; return `<span class="pl-w ${k}${Math.abs(d) > 2 ? ' many' : ''}${field ? ' field' : ''}">${POINT[k].repeat(Math.abs(d))}</span>`; };
+export const pointsHTML = d => { const k = d > 0 ? 'up' : 'down'; return `<span class="pl-w ${k}${Math.abs(d) > 2 ? ' many' : ''}">${POINT[k].repeat(Math.abs(d))}</span>`; };
 
 /* ---- the list ---- */
 /**

@@ -189,24 +189,17 @@
    square of that value (.now) and on its corner a "+" or a "-" for each point. In flight (.plain)
    they go with the glass, and the square is the printed one again (.was), but for the one chosen, that keeps it in the
    slot too (fight.js changeStat). */
-.pl-s.no::after{content:"";inset:0;border-radius:2.6cqw;box-shadow:none;background:linear-gradient(to top right,transparent calc(50% - .75cqw),var(--mute) calc(50% - .65cqw),var(--mute) calc(50% + .65cqw),transparent calc(50% + .75cqw)),color-mix(in srgb,var(--card) 78%,transparent)}
+.pl-no{position:absolute;inset:0;width:100%;height:100%;border-radius:2.6cqw;color:var(--mute);background:color-mix(in srgb,var(--card) 78%,transparent)}
+.pl-c.plain .pl-no{opacity:0}
 .pl-s>.was,.pl-c.plain .pl-s:not(.on)>.now{display:none}
 .pl-c.plain .pl-s:not(.on)>.was{display:block}
-.pl-w{--pt:max(12px,6cqw);position:absolute;z-index:1;top:min(-5px,-2.2cqw);right:min(-5px,-1.4cqw);display:flex;gap:1px;color:var(--good)}
+/* a "+" or a "-" for each point: always as large for the card, in the pile, in the hand, in flight and in the slot, or they changed size as it
+   landed. All of it is one drawing (catalysts.js point), the shadow too: made of a box and its sign, each was rounded to the pixels by itself */
+.pl-w{--pt:6cqw;position:absolute;z-index:1;top:-2.2cqw;right:-1.6cqw;display:flex;gap:.35cqw;color:var(--good)}
 .pl-w.down{color:var(--bad)}
-/* a disc a little raised, as the tiny cards of a deck. Box shadows and no filter: painted once, with the card. An even number of whole pixels:
-   with fractions the disc was rounded to the pixels and its sign was not, so it was off the middle */
-.pl-w{--px:var(--pt)}
-@supports (width:round(1px,1px)){.pl-w{--px:round(var(--pt),2px)}}
-.pl-w>svg{flex:none;display:block;width:var(--px);height:var(--px);border-radius:50%;background:currentColor;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(4,32,48,.3),0 2px 4px rgba(4,32,48,.3)}
+.pl-w>svg{flex:none;display:block;overflow:visible;width:var(--pt);height:var(--pt)}
 /* three or more: smaller, or they would cover the statistic beside */
-.pl-w.many{--pt:max(8px,4.3cqw);gap:.2cqw}
-.pl-w.field{--pt:9.5cqw;top:-3cqw;right:-2.6cqw}
-.pl-w.field.many{--pt:5.6cqw}
-/* they grow as the card lands, or is turned: smaller in flight, with the card of the pile */
-.ft-slot .pl-w.field{transform-origin:100% 0;animation:points .2s ease-out both}
-@keyframes points{from{transform:scale(.65)}}
-@media(prefers-reduced-motion:reduce){.ft-slot .pl-w.field{animation:none}}
+.pl-w.many{--pt:4.3cqw;gap:.2cqw}
 /* a statistic chosen: nothing else can be tapped; the cards then leave the pile for the flights' layer (fight.js):
    the chosen one flies into the slot, the others slide down off the screen */
 .pl.go{pointer-events:none}
