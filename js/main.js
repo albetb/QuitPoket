@@ -68,7 +68,7 @@ function route() {
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
   if (v === 'album') album.render(); // its grid is not kept up to date while hidden
-  if (v === 'sfida') { duel.render(); if (state.setup.done && !resetToDo()) duel.enter(); }
+  if (v === 'sfida') { duel.fresh(); duel.render(); if (state.setup.done && !resetToDo()) duel.enter(); }
   for (const a of document.querySelectorAll('.tabs a')) {
     if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }

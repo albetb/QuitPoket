@@ -25,9 +25,10 @@ const POINT_IC = rarGem(0);
 /** A deck's name: the one given, else "Mazzo N". */
 const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
-/** The deck's cards, tiny: the colour and the symbol of their rarity (the secret one its own); an empty place for each one missing. */
+/** The deck's cards, tiny: the colour and the symbol of their rarity (the secret one its own); an empty place for each one missing.
+ *  In the banner of the Sfida tab they can be turned over and moved (minis.js). */
 const minis = cards => `<span class="mc">${Array.from({ length: DECK_SIZE }, (_, i) => cards[i]
-  ? `<i style="--rc:${tinyColor(cards[i])}">${rarGem(cards[i].rarity, cards[i].ver)}</i>` : '<i class="no"></i>').join('')}</span>`;
+  ? `<i data-c="${cards[i].id}" style="--rc:${tinyColor(cards[i])}">${rarGem(cards[i].rarity, cards[i].ver)}</i>` : '<i class="no"></i>').join('')}</span>`;
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
  *  deck editor, larger: clear glass, a picture over the plain hexagon (duel.css .dk-pw::before, the same shape as SIX); three digits

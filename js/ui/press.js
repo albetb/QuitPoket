@@ -24,6 +24,9 @@ const PRESSED = 'button,a.pkrow,label.switch';
  *  or already chosen (.dx.on: a deck's tab, one with the banner under it). */
 const LEFT = '.dx.on,.tile,.bigpack,.ft-tap,.ft-back,.ct-veil,.locked,.sb.pick,.sb.foe:not(.ask),:disabled,[aria-disabled=true]';
 
+/** Inside a button, what has its own motion: the tiny cards of the chosen deck's banner (minis.js). */
+const OWN = '.dx-box .mc>[data-c]';
+
 /** What is drawn as one with a button, and gets smaller with it, around the same point: the tab of the chosen deck, over its banner. */
 const joined = el => el.matches('.dx-box') ? el.parentElement.querySelector('.dx.on') : null;
 
@@ -72,7 +75,7 @@ export function initPress() {
     last = null;
     if (!e.isPrimary || e.button > 0 || still()) return;
     const btn = e.target.closest?.(PRESSED);
-    if (!btn || btn.matches(LEFT) || btn.closest('.pl.go')) return;
+    if (!btn || e.target.closest(OWN) || btn.matches(LEFT) || btn.closest('.pl.go')) return;
     const el = btn, twin = joined(el);
     const css = getComputedStyle(el), rect = el.getBoundingClientRect(), at = twin?.getBoundingClientRect();
     const from = { scale: scaleFor(el.offsetWidth, el.offsetHeight) };

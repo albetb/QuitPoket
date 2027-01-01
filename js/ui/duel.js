@@ -11,6 +11,7 @@ import { t } from '../i18n.js';
 import { packHTML, ICONS } from './card.js';
 import { svg, plus } from './icons.js';
 import * as deck from './deck.js';
+import { makeMinis } from './minis.js';
 import { foeArt, foeSign, FRIENDS } from './foes.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
@@ -70,6 +71,10 @@ function battlesHTML(d) {
   const locked = all.filter(i => rewardState(d, i, day) === 'locked');
   return `<h2 class="duel-h">${t('duel.battles')}</h2><div class="bt-list">${[...open, ...locked].map(row).join('')}</div>`;
 }
+
+let minis = null; // the chosen deck's tiny cards, to play with (minis.js)
+/** The tab is opened: the tiny cards moved or turned the last time are as the deck has them. */
+export const fresh = () => minis?.reset();
 
 export function render() {
   const g = state.game;
@@ -157,6 +162,7 @@ function go() {
   const g = state.game, d = duel(), ids = d.decks[d.sel];
   if (!ids || !validDeck(g, ids, byId)) return;
   $('preDlg').close();
+  fresh();
   // The first battle is the tutorial, until it has been played to the end once.
   const i = chosen;
   fight.start({ index: i, enemy: foe, deck: ids, cats: battleCatalysts(g), tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
@@ -173,13 +179,15 @@ export function init(cat, { goPacks }) {
   byId = cardIndex(cat);
   fight.init(cat, { goPacks });
   deck.init(cat);
+  minis = makeMinis($('duelMain'), byId); // before the clicks below: it takes those on the tiny cards
   pvp.init(cat, { onClose: render });
   cats.init();
   $('duelMain').addEventListener('click', e => {
-    if (e.target.closest('[data-pvp]')) return pvp.open();
+    if (e.target.closest('[data-pvp]')) { fresh(); return pvp.open(); }
     const sel = e.target.closest('[data-sel]');
     if (sel) return pickDeck(+sel.dataset.sel);
     const ed = e.target.closest('[data-edit]');
+    if (ed) fresh();
     if (ed) return deck.openDeck(ed.dataset.edit === 'new' ? null : +ed.dataset.edit);
     const b = e.target.closest('[data-b]');
     if (b) openPre(+b.dataset.b);

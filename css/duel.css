@@ -75,15 +75,27 @@
 .mc{display:flex;position:relative}
 .mc>i{flex:none;display:grid;place-items:center;aspect-ratio:5/7;border-radius:22%/15.7%;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 78%,#fff),var(--rc) 55%);box-shadow:0 1px 2px rgba(4,32,48,.24),0 7px 10px -1px rgba(4,32,48,.5),inset 0 1px 0 rgba(255,255,255,.4)}
 .mc>.no{background:none;border:1.5px dashed color-mix(in srgb,currentColor 50%,transparent);box-shadow:none}
-.mc .rgem{background:#fff;opacity:.9}
-.mc .rm-star{filter:none}
-.mc .rm-star path{fill:#fff;stroke:#fff}
+.mc>i>.rgem{background:#fff;opacity:.9}
+.mc>i>.rm-star{filter:none}
+.mc>i>.rm-star path{fill:#fff;stroke:#fff}
 /* the secret card's star, smaller than on its card: the next tiny card would cover it */
 .dx-box .mc{--rm:10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;width:100%}
 .dx-box.now .mc>i{animation:dxdeal .36s cubic-bezier(.2,1.2,.5,1) backwards}
 .dx-box.now .mc>i:nth-child(n+3){animation-delay:.04s}
 .dx-box.now .mc>i:nth-child(n+5){animation-delay:.08s}
 .dx-box.now .mc>i:nth-child(n+7){animation-delay:.12s}
+/* to play with in the Sfida tab (minis.js): each takes the touches up to halfway to the next one, so that none falls in the gap and opens the
+   editor. Turned over (.open): the real card in its place, as round as the tiny one, without the sheen and its own large shadow */
+button.dx-box .mc>[data-c]{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button.dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5px}
+.mc.mv>[data-c]{will-change:transform}
+.mc-real{display:none;position:absolute;inset:0;font-style:normal}
+.mc>.open{background:none}
+.mc>.open>*{display:none}
+.mc>.open>.mc-real{display:block}
+.mc-real .front{border-radius:22%/15.7%;box-shadow:none}
+.mc-real .c-in{border-radius:19cqw}
+.mc-real .front .c-in::after{display:none}
 @keyframes dxdeal{from{transform:translate(-22px,8px) rotate(-14deg);opacity:0}}
 /* one line: smaller as the name gets longer (--len; .58: a letter's mean width; --side: what is beside it) */
 .dk-name{--max:17px;--side:0px;display:block;min-width:0;max-width:100%;font-weight:900;font-size:clamp(11px,calc((100cqw - var(--side))/var(--len,1)/.58),var(--max));line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

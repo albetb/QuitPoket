@@ -235,6 +235,12 @@ export const SCENES = [
     play: async (app, p) => { await app.tap(p); await app.wait(900); await app.drag([{ x: 195, y: 650 }, { x: 195, y: 300 }], 240); await app.wait(500); },
     after: () => document.getElementById('catDlg').open && document.getElementById('catGrid').scrollTop > 50,
   },
+  {
+    id: 'mazzo-gioca', what: 'Nel riquadro del mazzo: girare una carta piccola e trascinarla lungo la fila', hash: '#sfida', files: [...DUEL, 'js/ui/minis.js', 'js/ui/drag.js'],
+    ready: app => app.at('.dx-box .mc>i:nth-child(2)'),
+    play: async (app, p) => { await app.tap(p); await app.wait(700); await app.drag([p, by(p, 160, -12), by(p, 60, 10), by(p, 200, 0)], 1200); await app.wait(700); },
+    after: () => document.querySelector('.dx-box .mc>.open') === document.querySelector('.dx-box .mc').children[6] && !document.querySelector('.mc.mv'),
+  },
   /* ---- a battle ---- */
   {
     id: 'battaglia-foglio', what: 'Aprire il foglio prima di una battaglia, con i catalizzatori', hash: '#sfida', files: DUEL,
