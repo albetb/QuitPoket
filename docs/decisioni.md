@@ -14,6 +14,7 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - **Distribuzione**: PWA statica su GitHub Pages, si aggiorna da sola a ogni push su `main`. Niente artefatto Claude.
   Il service worker chiede prima la rete e usa la copia salvata solo offline: così la nuova versione arriva alla
   prima apertura. Partire dalla copia salvata sarebbe più veloce, ma ogni aggiornamento richiederebbe due aperture.
+  Il carattere (Nunito) è nell'app, in `fonts/` (dal 1/1/2027; prima da Google Fonts): nessun telefono contatta altri siti e c'è anche offline.
   Un'APK forse in futuro (la struttura senza build si può impacchettare con Capacitor).
 - **Dati**: solo nel `localStorage` del telefono, nessun backend. Protezione: export/import JSON nelle impostazioni
   (con dentro anche tema, colore e lingua; importando un backup in un'altra lingua l'app si ricarica in quella), e dopo il
@@ -269,7 +270,7 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
     una riga a parte. Possono uscire dalla prima bustina.
   - **Simbolo**: due simboli della rarità vicini (due stelle a 4 punte, due stelle), ovunque appaia la rarità. Tra i rombi
     dei mazzi (Sfida) no: un simbolo solo, quello della rarità, perché in battaglia valgono come le normali (31/12/2026).
-  - **Escono solo dalle bustine**: non si creano con la polvere. I doppioni si contano a parte e valgono il doppio (128 e 512).
+  - **Escono dalle bustine**; con la polvere si creano solo a collezione finita (vedi "Polvere"). I doppioni si contano a parte e valgono il doppio (128 e 512).
   - **Non sbloccano** la carta normale (che si può ancora trovare o creare), ma si giocano anche senza averla.
   - **Non contano per l'album**: conto, barra e "N/111" sono solo delle normali. Nel riquadro in alto, solo se ne hai almeno
     una, due carte piccolissime (chiare o scure come il tema) e quante ne hai di diverse, senza totale.
@@ -284,9 +285,9 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
   (in inglese "Secret Legendary", in spagnolo "Legendaria secreta").
   - **Probabilità**: 0,2% alla 5ª carta e 0,05% alla 4ª: 1 bustina su 400.
   - **Nessun indizio prima di trovarla**: né posto vuoto, né contatore, né voce, né testo. L'unica eccezione è la sua riga
-    nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo; lo stesso le righe delle neon, ognuna quando ne hai una di quella rarità.
+    nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo, o quando si può creare; lo stesso le righe delle neon, ognuna quando ne hai una di quella rarità.
   - **Simbolo**: tre stelle vicine ovunque appaia la rarità; tra i rombi dei mazzi una sola, come la normale.
-  - Per il resto vale quello delle neon: stesse statistiche della normale, fuori dai conti dell'album, non si crea, non
+  - Per il resto vale quello delle neon: stesse statistiche della normale, fuori dai conti dell'album, si crea solo quando hai tutte le neon (vedi "Polvere"), non
     sblocca la normale, in un mazzo una sola delle tre versioni, l'altro giocatore la vede. Un doppione vale 1024, il doppio di una
     Leggendaria neon (scelta nostra, `SECRET_DUST`).
   - **Contatore**: nel riquadro in alto, a destra delle neon e fatto allo stesso modo: una carta piccolissima e il numero.
@@ -308,7 +309,17 @@ Una volta sola, perché statistiche, rarità, probabilità, mazzi e catalizzator
 - In futuro, con più collezioni, ogni riquadro si potrà premere per chiudere e aprire la sua collezione.
 - Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
-  la polvere di 5 doppioni (1280), la metà. Le carte neon non si creano; un loro doppione vale il doppio (128, 512). Neanche la segreta (1024).
+  la polvere di 5 doppioni (1280), la metà. Un doppione neon vale il doppio (128, 512), uno della segreta 1024.
+- **Neon e segreta con la polvere, a collezione finita** (1/1/2027, `js/sale.js`). Vale per ogni espansione da sola: le sue carte, i suoi
+  catalizzatori, la sua polvere.
+  - **Neon**: quando hai tutte le carte normali dell'espansione e hai comprato tutti i suoi catalizzatori. Il pulsante sta sopra la carta
+    normale, se non hai la sua neon. **Segreta**: quando hai anche tutte le neon. Il pulsante sta sopra la neon della stessa carta (nel set 1 la nicotina).
+  - **Costo**: la stessa regola delle normali, con i loro doppioni: Epica neon 1280, Leggendaria neon 2560, segreta 5120.
+  - **Prima non si dice niente**, neanche un indizio. Allo sblocco delle neon un popup lo dice, una volta per espansione (`game.saleSeen`).
+    Nella tabella della polvere le righe e i costi di neon e segreta compaiono solo quando si possono creare (prima, se ne hai una, un trattino).
+  - La segreta resta una sorpresa: il pulsante e la schermata di creazione dicono "???", finché non si gira la carta.
+  - Creata una neon o la segreta, il dettaglio si sposta su quella carta.
+  - Simulazione: collezione e catalizzatori finiti in circa 300 bustine, tutte le neon in circa 590 (circa 1700 senza crearle).
 
 ## Statistiche
 

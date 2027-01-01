@@ -34,6 +34,7 @@
 //   alt,                 // {id: copies owned} of the cards' other versions (cards.js VERSIONS: alternative, secret); missing in older games
 //   seen,                // {cardId: ms obtained} cards obtained and not yet looked at, until the day ends
 //   dry,                 // packs opened since the last Legendary card (cards.js); a new game starts from WELCOME_DRY
+//   saleSeen,            // {collection: true}: told that its alternative cards can be made (sale.js); missing until then
 //   reset,               // the last reset of the collection it had (RESET); missing = from before, see reset.js
 //   lastSeenEarned,      // `earned` the last time the packs tab was shown
 //   week, minBase,       // Sunday bonus: last Sunday handled, lowest average reached (see weekly.js)

@@ -1,4 +1,8 @@
 /* Theme, surfaces, buttons, sheets and navigation shared by every view. */
+/* Nunito (SIL Open Font License, fonts/LICENSE-Nunito.txt), in the app and not from Google Fonts: no phone calls Google, and
+   it is there offline. One variable file, every weight from 500 to 900, Latin letters only: the others (α, the small
+   figures of the formulas) are of the system font. Another file needs another name: sw.js keeps this one. */
+@font-face{font-family:Nunito;font-style:normal;font-weight:500 900;font-display:swap;src:url(../fonts/nunito.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:58px;--banh:100px;
   /* The packs' green (packs, card backs, the pack counters): its own colours, they do not follow the accent */
   --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;

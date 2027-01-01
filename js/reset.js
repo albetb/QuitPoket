@@ -34,6 +34,7 @@ export function resetGame(g) {
   g.opened = g.xOpened = 0;
   Object.assign(g, { coll: {}, alt: {}, seen: {}, dust: {} });
   delete g.topGiven;     // the welcome Legendary card of before
+  delete g.saleSeen;     // the alternative cards on sale (sale.js): to be earned, and told, again
   delete g.duel;
   // The explanations already read stay read, but the deck's: the points are new.
   delete seen.deck;

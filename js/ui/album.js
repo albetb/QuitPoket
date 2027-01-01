@@ -2,6 +2,7 @@
 import { state } from '../store.js';
 import { $, esc } from '../util.js';
 import { craftCost, ownedCount, versionCount, copies, codeOf, inAlbum, dustIn, setOf, ALT, SECRET } from '../cards.js';
+import { offerOn } from '../sale.js';
 import { craft, markSeen } from '../actions.js';
 import { MAX_DUST, CATALYSTS_ON } from '../appsettings.js';
 import { t } from '../i18n.js';
@@ -201,7 +202,7 @@ function renderCard() {
     const card = flipped && s[k].querySelector('.tcard');
     if (card) { fitBack(card); card.classList.add('flipped'); }
   });
-  const c = open, n = copies(g, c.id), cost = craftCost(c.rarity);
+  const c = open, n = copies(g, c.id);
   // The card's number in the whole collection, not its place among the filtered cards; another version is not one of
   // the album's: only its own (75B).
   const pos = ` · ${c.ver ? codeOf(c) : `${catalog.indexOf(c) + 1}/${catalog.length}`}`;
@@ -209,18 +210,24 @@ function renderCard() {
     ? `${n > 1 ? t('album.copies', { n }) + ' · ' : ''}${t('album.tapFlip')}${pos}`
     : t('album.notFound') + pos;
   $('cvInfo').hidden = !n;
-  const b = $('cvCraft');
-  b.classList.toggle('off', !!n);
-  b.tabIndex = n ? -1 : 0;
-  if (!n) {
+  // Over a missing card the button makes it; over one you have, its next version, once the collection is finished (sale.js).
+  const b = $('cvCraft'), o = offerOn(g, catalog, c);
+  b.classList.toggle('off', !o);
+  b.tabIndex = o ? 0 : -1;
+  if (o) {
     // The dust as everywhere else: its symbol and the number, in its colour (no word, so no singular and plural);
     // in words only for who does not see it.
-    const poor = dustIn(g, setOf(c)) < cost, key = poor ? 'craft.need' : 'craft.button', html = t(key, { cost: dustChip(cost) });
+    const cost = costOf(o), poor = dustIn(g, setOf(o)) < cost, key = (poor ? 'need' : 'button') + KIND[o.ver || 0], html = t('craft.' + key, { cost: dustChip(cost) });
     b.disabled = poor;
     if (b.innerHTML !== html) b.innerHTML = html;
-    b.setAttribute('aria-label', t(key + 'Label', { cost }));
+    b.setAttribute('aria-label', t('craft.' + key + 'Label', { cost }));
   }
 }
+
+// The texts of the button, by version; the secret card stays a secret until it is turned: no name, no number.
+const KIND = ['', 'Alt', 'Unknown'];
+const costOf = c => craftCost(c.rarity, c.ver);
+const numOf = c => c.ver === SECRET ? '???' : c.ver ? codeOf(c) : pad3(c.id);
 
 /** An amount of dust in a button: its symbol and the number, in dust's colour, in the line of the text. */
 const dustChip = n => `<span class="dchip" aria-hidden="true">${ICONS.dust}${n}</span>`;
@@ -229,15 +236,16 @@ const dustChip = n => `<span class="dchip" aria-hidden="true">${ICONS.dust}${n}<
 // Its own stage (not redrawn by render()): the confirmation with the dust, then the card to turn (reveal.js).
 // The card of the confirmation floats over its shadow like the one to turn (reveal.js liftHTML): made, it is the card
 // to turn (deal() 'here'), moving to its new place.
-let forging = null, dealt = null;
+// made: another version just made, to be shown in the detail under this screen.
+let forging = null, dealt = null, made = null;
 const forgeGlow = c => glowIn($('forgeDlg'))(c);
 
 function forgeAsk(c) {
-  const have = dustIn(state.game, setOf(c)), cost = craftCost(c.rarity);
+  const have = dustIn(state.game, setOf(c)), cost = costOf(c);
   if (have < cost) return;
   forging = c;
-  $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: pad3(c.id) })}</div>
-${liftHTML(cardHTML(c, { mode: 'deal' }))}
+  $('forgeStage').innerHTML = `<div class="step">${t('craft.title', { num: numOf(c) })}</div>
+${liftHTML(cardHTML(c, { mode: 'deal', attrs: 'aria-hidden="true"' }))}
 <div class="cost">${costHTML(have, cost)}</div>
 <div class="row"><button class="btn" data-act="cancel">${t('common.cancel')}</button><button class="btn forge" data-act="craft">${t('craft.do')}</button></div>`;
   forgeGlow();
@@ -247,20 +255,35 @@ ${liftHTML(cardHTML(c, { mode: 'deal' }))}
 
 function forgeDo() {
   const c = forging;
-  if (!c || !craft(c)) return $('forgeDlg').close();
+  if (!c || !craft(c, catalog)) return $('forgeDlg').close();
   markSeen(c.id);
-  dealt = deal($('forgeStage'), c, { step: t('craft.card', { num: pad3(c.id) }), glow: forgeGlow, from: 'here' });
+  if (c.ver) made = c;
+  dealt = deal($('forgeStage'), c, { step: t('craft.card', { num: numOf(c) }), glow: forgeGlow, from: 'here' });
 }
+
+/** Another version just made has no place in the row of the detail, which is as it was when opened: the row is built again,
+ *  on that card, while this screen still covers it. */
+function showMade() {
+  const id = made?.id;
+  made = null;
+  if (!id || !open) return;
+  const now = visible(), i = now.findIndex(c => c.id === id);
+  if (i < 0) return; // hidden by the filters
+  deck = now;
+  buildTrack(i);
+  row.go(i, false);
+}
+function forgeEnd() { showMade(); $('forgeDlg').close(); }
 
 function forgeTap() {
   const turned = dealt?.tap({ tag: ['new', t('reveal.new')], hint: t('reveal.tapClose'), label: t('common.close') });
   if (turned) return;
   // Taken: it leaves to the right, as in a pack, then the screen closes.
   const spot = $('forgeStage').querySelector(':scope>.rv-spot:not(.rv-gone)');
-  if (!spot || still()) return $('forgeDlg').close();
+  if (!spot || still()) return forgeEnd();
   spot.classList.add('rv-gone');
   spot.inert = true;
-  leave(spot, 1, () => $('forgeDlg').close());
+  leave(spot, 1, forgeEnd);
 }
 
 export function init(cat) {
@@ -306,14 +329,14 @@ export function init(cat) {
     e.preventDefault();
     row.go(cur + (e.key === 'ArrowRight' ? 1 : -1), true);
   });
-  $('cvCraft').addEventListener('click', () => { if (open) forgeAsk(open); });
+  $('cvCraft').addEventListener('click', () => { const o = open && offerOn(state.game, catalog, open); if (o) forgeAsk(o); });
   $('forgeStage').addEventListener('click', e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'cancel') return $('forgeDlg').close();
     if (act === 'craft') return forgeDo();
     if (e.target.closest('[data-deal]')) forgeTap();
   });
-  $('forgeDlg').addEventListener('close', () => { forging = null; dealt?.cancel(); dealt = null; forgeGlow(); });
+  $('forgeDlg').addEventListener('close', () => { showMade(); forging = null; dealt?.cancel(); dealt = null; forgeGlow(); });
   $('cvClose').addEventListener('click', () => dlg.close());
   // Statistics and sources: built once when opened (static per card, so the 30 s re-render doesn't touch it).
   const info = $('infoDlg');

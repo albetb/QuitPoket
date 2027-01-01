@@ -12,6 +12,7 @@ import * as weekly from './ui/weekly.js';
 import * as holiday from './ui/holiday.js';
 import * as event from './ui/event.js';
 import * as reset from './ui/reset.js';
+import * as sale from './ui/sale.js';
 import * as duel from './ui/duel.js';
 import * as odds from './ui/odds.js';
 import * as sheet from './ui/sheet.js';
@@ -92,6 +93,7 @@ function route() {
 /**
  * The reset of the collection, once; the holiday gift, then the Sunday (the notice of the bonus given without a choice, or the choice), then the special event, when there are: one at a time, never over another
  * pop-up, a pack being opened or the start screen. The event waits for the other two (and, in actions.js, for the end of the first run).
+ * Last, the alternative cards that can now be made (sale.js).
  */
 function showWeek() {
   const canShow = () => !document.querySelector('dialog[open]:not([data-closing])') && !(current === 'pacchetti' && packs.opening());
@@ -100,6 +102,7 @@ function showWeek() {
     holiday.maybeShow(canShow);
     weekly.maybeShow(canShow);
     event.maybeShow(() => canShow() && !holidayToday() && !weekOffer() && !weekNews());
+    sale.maybeShow(canShow);
   });
 }
 
@@ -160,8 +163,10 @@ async function boot() {
   reset.init({ onDone: gotPacks });
   holiday.init({ onPacks: gotPacks });
   event.init({ onPacks: gotPacks });
-  // A pop-up closed without packs (raising the average, a gift of dust only): the next one now, not in 30 s.
-  for (const id of ['holDlg', 'weekDlg', 'weekAutoDlg', 'evDlg']) $(id).addEventListener('close', () => setTimeout(showWeek));
+  sale.init(catalog, { onAlbum: () => { location.hash = '#collezione'; } });
+  // A pop-up closed without packs (raising the average, a gift of dust only): the next one now, not in 30 s. The same
+  // where the last card of a collection is made or its last catalyst bought.
+  for (const id of ['holDlg', 'weekDlg', 'weekAutoDlg', 'evDlg', 'cardDlg', 'catDlg', 'deckDlg']) $(id).addEventListener('close', () => setTimeout(showWeek));
   // A backup from before the reset has just been loaded.
   $('setDlg').addEventListener('close', () => { if (resetToDo()) setTimeout(showWeek); });
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && !d.dataset.locked) d.close(); });

@@ -102,8 +102,7 @@
 })();
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/tracker.css">
 <link rel="stylesheet" href="css/card.css">
@@ -124,6 +123,7 @@
 <link rel="modulepreload" href="js/secret.js">
 <link rel="modulepreload" href="js/weekly.js">
 <link rel="modulepreload" href="js/reset.js">
+<link rel="modulepreload" href="js/sale.js">
 <link rel="modulepreload" href="js/holidays.js">
 <link rel="modulepreload" href="js/events.js">
 <link rel="modulepreload" href="js/actions.js">
@@ -146,6 +146,7 @@
 <link rel="modulepreload" href="js/ui/settings.js">
 <link rel="modulepreload" href="js/ui/weekly.js">
 <link rel="modulepreload" href="js/ui/reset.js">
+<link rel="modulepreload" href="js/ui/sale.js">
 <link rel="modulepreload" href="js/ui/holiday.js">
 <link rel="modulepreload" href="js/ui/event.js">
 <link rel="modulepreload" href="js/ui/duel.js">
@@ -446,6 +447,15 @@
   <small class="wk-note" id="resetNote" data-i18n="reset.note"></small>
   <p class="rs-err" id="resetErr" role="alert" hidden data-i18n="reset.error"></p>
   <button class="btn pri" id="resetOk" data-i18n="reset.ok"></button>
+ </div>
+</dialog>
+
+<dialog id="saleDlg" class="pop" aria-labelledby="saleT">
+ <div class="popin">
+  <div class="popicon"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#art-t-pack"/><g transform="translate(32 32) scale(2.1) translate(-12.6 -12)" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round" filter="url(#art-gsh)"><path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></g></svg></div>
+  <h3 id="saleT" data-i18n="sale.title"></h3>
+  <p data-i18n="sale.text"></p>
+  <button class="btn pri" id="saleOk" autofocus data-i18n="sale.ok"></button>
  </div>
 </dialog>
 

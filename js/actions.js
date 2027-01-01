@@ -7,7 +7,8 @@ import { resetDue, packsBack, nothingToReset, skipReset, resetGame } from './res
 import { settleWeeks, choose, autoKeep } from './weekly.js';
 import { holidayGift, claimHoliday } from './holidays.js';
 import { eventToday, claimEvent } from './events.js';
-import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew, copies, withVersions, EPIC, LEGEND } from './cards.js';
+import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew, copies, withVersions, setOf, EPIC, LEGEND } from './cards.js';
+import { saleLevel, markSale } from './sale.js';
 import { duelOf, fitDecks as cutDecks, saveDeck as storeDeck, deleteDeck as dropDeck, buyCatalyst as payCatalyst, winBattle as recordWin } from './duel.js';
 import { dayOf } from './util.js';
 
@@ -208,11 +209,15 @@ function openOne(catalog) {
   return res;
 }
 
-export function craft(card) {
-  const ok = craftCard(state.game, card);
+/** Make a card with dust: a missing one, or another version once its collection allows it (sale.js). */
+export function craft(card, catalog) {
+  const ok = craftCard(state.game, card, card.ver ? saleLevel(state.game, catalog, setOf(card)) : 0);
   if (ok) update();
   return ok;
 }
+
+/** The pop-up of the alternative cards of collection `set` has been shown. */
+export function saleSeen(set) { markSale(state.game, set); commit(); }
 
 /** The packs tab has been looked at: no automatic jump to it until a new pack arrives. */
 export function packsSeen() {

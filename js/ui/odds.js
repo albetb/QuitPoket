@@ -2,6 +2,7 @@
 // Collezione). Every number is read from appsettings.js, so the texts follow the config.
 import { PITY } from '../appsettings.js';
 import { CARDS_PER_PACK, pullGroups, craftCost, dustOf, dustRows } from '../cards.js';
+import { saleLevel } from '../sale.js';
 import { state } from '../store.js';
 import { t, lang } from '../i18n.js';
 import { $ } from '../util.js';
@@ -25,9 +26,11 @@ function ratesHTML() {
 }
 
 function dustHTML(catalog) {
-  // An alternative card comes after its rarity: its duplicate gives more, and it is not for sale. Then the secret card.
-  // Each only once found: before, only the pull rates say that they are there.
-  const rows = dustRows(state.game, catalog).map(([r, ver]) => `<tr><td>${named(r, ver)}</td><td>${dustOf({ rarity: r, ver })}</td><td>${ver ? '–' : craftCost(r)}</td></tr>`).join('');
+  // An alternative card comes after its rarity: its duplicate gives more. Then the secret card. Each
+  // only once found or once it can be made (sale.js), and only then with its cost: before, only the pull rates say that
+  // they are there.
+  const sale = saleLevel(state.game, catalog);
+  const rows = dustRows(state.game, catalog, sale).map(([r, ver]) => `<tr><td>${named(r, ver)}</td><td>${dustOf({ rarity: r, ver })}</td><td>${ver > sale ? '–' : craftCost(r, ver)}</td></tr>`).join('');
   return `<p>${t('dust.text')}</p>${table(['dust.rarity', 'dust.dupe', 'dust.cost'], rows)}`;
 }
 

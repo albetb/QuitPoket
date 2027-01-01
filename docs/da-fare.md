@@ -405,7 +405,7 @@ Nel menu dei filtri mostrare, accanto a ogni voce, quante carte la rispettano. D
 Versione alternativa ("reverse") di Epiche e Leggendarie: stesse statistiche, aspetto diverso.
 - **Probabilità (da cambiare, deciso il 31/12):** Epica neon 4% e Leggendaria neon 1% alla 5ª carta, un quarto alla 4ª (1% e 0,25%; l'Epica neon era 5% e 1,25%). ✅ Nell'app con R1. Non vale più la regola "un quinto delle normali". Tabella completa in R1.
 - **Possono uscire anche nelle prime 5 bustine** di un nuovo giocatore.
-- **Non si comprano** con la polvere: escono solo dalle bustine. (L'appunto diceva "costa il doppio": superato.)
+- **Non si comprano** con la polvere: escono solo dalle bustine. (L'appunto diceva "costa il doppio": superato.) ✅ Dal 1/1/2027 si creano, ma solo a espansione finita: vedi "Polvere" in [decisioni.md](decisioni.md).
 - **Doppioni** contati a parte; danno il **doppio** della polvere (Epica 128, Leggendaria 512).
 - **Non sbloccano** la carta normale, ma si possono giocare anche senza averla. In un mazzo ci sta **una sola** delle due versioni.
 - **Contatori separati:** per l'album contano solo le normali. Delle alternative si mostra solo quante ne hai, senza totale.
@@ -585,7 +585,7 @@ Ricerca, da confermare con un professionista per la parte legale:
 - **GDPR:** cosa cambia se l'app registra un dato sulla salute. Oggi i dati restano solo sul telefono, senza server.
 - **Salute:** se può essere classificata come app di salute o dispositivo medico, e quali frasi evitare.
 - **Store:** come pubblicare una PWA, costi, età consigliata, regole sulle probabilità.
-- **Già visto nel codice:** i caratteri vengono caricati da Google Fonts, quindi ogni telefono contatta Google. Conviene includerli nell'app: aiuta con la privacy e funziona anche offline.
+- ✅ **Caratteri (fatto il 1/1/2027):** Nunito è incluso nell'app (`fonts/`), non più caricato da Google Fonts: nessun telefono contatta Google e funziona anche offline.
 
 </details>
 

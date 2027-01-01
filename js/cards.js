@@ -125,7 +125,8 @@ export function expireNew(g, now = Date.now()) {
   return changed;
 }
 
-export const craftCost = r => RARITIES[r].dust * (r === LEGEND ? LEGEND_CRAFT_DUPES : CRAFT_DUPES);
+/** What a card of rarity r costs, in version `ver`: always as many of its own duplicates. */
+export const craftCost = (r, ver = 0) => dustOf({ rarity: r, ver }) * (r === LEGEND ? LEGEND_CRAFT_DUPES : CRAFT_DUPES);
 
 /**
  * The catalogue (Italian texts). With lang other than Italian, the texts of data/sostanze.<lang>.json are laid over
@@ -189,19 +190,20 @@ export function addToCollection(g, cards) {
   });
 }
 
-/** Buy a missing card with the dust of its collection. Returns false if not possible (never another version: those come only from packs). */
-export function craft(g, card) {
-  if (card.ver) return false;
-  const cost = craftCost(card.rarity);
-  if (g.coll[card.id] || dustIn(g, setOf(card)) < cost) return false;
+/** Buy a missing card with the dust of its collection. Returns false if not possible. sale: the highest version that can
+ *  be made in its collection (sale.js saleLevel); 0 = only the normal cards. */
+export function craft(g, card, sale = 0) {
+  const ver = card.ver || 0, cost = craftCost(card.rarity, ver);
+  if (ver > sale || copies(g, card.id) || dustIn(g, setOf(card)) < cost) return false;
   addDust(g, -cost, setOf(card));
-  g.coll[card.id] = 1;
+  (ver ? g.alt ??= {} : g.coll)[card.id] = 1;
   return true;
 }
 
 export const ownedCount = (g, catalog) => catalog.filter(c => g.coll[c.id]).length;
-/** The rows of the dust table, [rarity, version]: another version of a rarity only once the player has a card of it. */
-export const dustRows = (g, catalog) => RARITIES.flatMap((_, r) => VERSIONS.map((_, ver) => [r, ver])
-  .filter(([, ver]) => !ver || otherVersions(catalog).some(c => c.rarity === r && c.ver === ver && copies(g, c.id))));
+/** The rows of the dust table, [rarity, version]: another version of a rarity only once the player has a card of it, or
+ *  can make it (sale: as for craft()). */
+export const dustRows = (g, catalog, sale = 0) => RARITIES.flatMap((_, r) => VERSIONS.map((_, ver) => [r, ver])
+  .filter(([, ver]) => !ver || otherVersions(catalog).some(c => c.rarity === r && c.ver === ver && (ver <= sale || copies(g, c.id)))));
 /** How many different cards of version `ver` the player has. */
 export const versionCount = (g, catalog, ver = ALT) => otherVersions(catalog).filter(c => c.ver === ver && copies(g, c.id)).length;

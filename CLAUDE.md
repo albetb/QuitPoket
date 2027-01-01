@@ -64,6 +64,8 @@ Aspetto e nome si scelgono in un punto solo, `LOOKS` in `ui/card.js` (classe `.v
 I dati della segreta (molecola, CAS, fonti) stanno in `js/secret.js` e i suoi testi nei locales (`secret.80.*`), non in
 `data/`. Prima di trovarla nessuna schermata ne deve parlare, tranne la riga delle probabilità: liste e tabelle passano da
 `inAlbum()` e `dustRows()`, e un test controlla anche i testi.
+**Neon e segreta con la polvere (`sale.js`, puro)**: si creano solo a espansione finita, ognuna per sé (`saleLevel(g, catalog, set)`); cosa
+vende il pulsante sopra una carta lo dice `offerOn()`. Il popup dello sblocco è in `ui/sale.js`.
 La carta da girare (in una bustina e nella creazione con la polvere) è una sola: `deal()` in `js/ui/reveal.js`
 (carta coperta, carica della Leggendaria, giro, nome, etichetta); `ui/packs.js` e `ui/album.js` decidono solo i testi.
 Quello che esplode (la bustina, dal punto toccato; il retro della Leggendaria) è in `js/ui/burst.js`: crepe e schegge dalla stessa geometria pura.

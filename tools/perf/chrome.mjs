@@ -24,7 +24,8 @@ export function findChrome() {
 const FLAGS = [
   '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--disable-background-networking', '--disable-component-update', '--disable-sync', '--mute-audio',
-  // Nothing from the network: the app's web font would come at a different moment in every run (the system font is used).
+  // Nothing from the network: only the app, from its local server (a version from before 1/1/2027, with its font from Google,
+  // is drawn with the system font).
   '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
   // A page in a window that is not looked at is drawn as one that is.
   '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling',
