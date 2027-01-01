@@ -86,7 +86,7 @@
 .dk .mc>i{--cw:20px;width:var(--cw);margin-right:calc((100% - var(--cw))/7 - var(--cw));box-shadow:-1.5px 0 3px rgba(4,32,48,.3),0 3px 5px rgba(4,32,48,.26),inset 0 1px 0 rgba(255,255,255,.4)}
 .dk .mc>i:last-child{margin-right:0}
 .dk-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dk .dx-ct{--cz:36px;height:30px;margin-right:-6px}
+.dk .dx-ct{--cz:32px;height:30px;margin-right:-6px}
 .dk-pw{position:relative;flex:none;width:30px;height:35px;display:grid;place-items:center;filter:drop-shadow(0 1px 1px rgba(4,32,48,.26)) drop-shadow(0 4px 4px rgba(4,32,48,.38))}
 .dk-pw svg{position:absolute;inset:0;width:100%;height:100%}
 .dk-pw path:first-child{fill:color-mix(in srgb,var(--rc) 45%,#fff)}
@@ -305,7 +305,7 @@
 .pp-body b{font-weight:900;font-size:16px;line-height:1.2}
 /* the pack to win, floating as on the battle's banner (.bt-mark.pk) */
 .pp-body .pack{--pw:34px;flex:none;box-shadow:0 5px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);animation:bob 3.25s ease-in-out infinite}
-@media(max-width:350px){.dk{padding-inline:14px}.dk .mc{--rm:6px}.dk .mc>i{--cw:17px}.dk .dx-ct{--cz:28px}.dk-row{gap:5px}}
+@media(max-width:350px){.dk{padding-inline:14px}.dk .mc{--rm:6px}.dk .mc>i{--cw:17px}.dk .dx-ct{--cz:25px}.dk-row{gap:5px}}
 @media(max-width:375px){.pp-body{gap:8px}.pp-body .pack{--pw:30px}}
 .pp-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line)}
 .pp-ic svg{width:16px;height:16px;stroke-width:2.6}
