@@ -28,6 +28,9 @@ const PACKS = ['css/packs.css', 'js/ui/packs.js', 'js/ui/drag.js', 'js/ui/burst.
 
 const by = (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy });
 const MID = { x: 195, y: 520 };
+// Catalysts for the player too: some bought, three in the deck used.
+const CATS = ['filtro', 'latenza', 'soglia', 'inalazione'];
+const withCats = s => Object.assign(s.game.duel, { cats: CATS, deckCats: [CATS.slice(0, 3), [], []] });
 
 /* ---- the collection's detail ---- */
 /** Open the detail of card `id` and wait until the sheet is up and the cards near it are drawn. */
@@ -225,7 +228,28 @@ export const SCENES = [
     play: async (app, p) => { await app.tap(p); await app.wait(600); await app.tap(p); await app.wait(900); },
     after: () => document.querySelectorAll('#dkGrid .tile:not([hidden])').length > 100,
   },
+  {
+    id: 'mazzo-catalizzatori', what: 'Aprire l\'elenco dei catalizzatori dall\'editor e scorrerlo', hash: '#sfida', files: EDITOR,
+    edit: s => { withCats(s); s.game.duel.seen.cats = true; },
+    ready: async app => { await editor(app); return app.at('#deckDlg .ct-slot'); },
+    play: async (app, p) => { await app.tap(p); await app.wait(900); await app.drag([{ x: 195, y: 650 }, { x: 195, y: 300 }], 240); await app.wait(500); },
+    after: () => document.getElementById('catDlg').open && document.getElementById('catGrid').scrollTop > 50,
+  },
   /* ---- a battle ---- */
+  {
+    id: 'battaglia-foglio', what: 'Aprire il foglio prima di una battaglia, con i catalizzatori', hash: '#sfida', files: DUEL,
+    edit: withCats,
+    ready: async app => { await app.run(() => document.querySelector('[data-b="8"]').scrollIntoView({ block: 'center' })); await app.wait(600); return app.at('[data-b="8"]'); },
+    play: async (app, p) => { await app.tap(p); await app.wait(1100); },
+    after: () => !!document.querySelector('#preDlg[open] [data-act="go"]') && document.querySelectorAll('#preBody li').length === 3,
+  },
+  {
+    id: 'battaglia-catalizzatori', what: 'In battaglia: leggere i catalizzatori dell\'avversario e chiuderli', hash: '#sfida', files: FIGHT,
+    edit: withCats,
+    ready: async app => { await attack(app); return app.at('.ft-cats[data-side="e"]'); },
+    play: async (app, p) => { await app.tap(p); await app.wait(1000); await app.tap(MID); await app.wait(700); },
+    after: () => document.getElementById('ftPop').hidden,
+  },
   {
     id: 'battaglia-apri', what: 'Entrare in battaglia: la schermata si apre e la pila sale', hash: '#sfida', files: FIGHT,
     ready: app => battle(app),

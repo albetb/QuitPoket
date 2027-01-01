@@ -61,6 +61,11 @@ paths:
   `--sx`/`--sy` in `base.css`), e nascondi con `visibility` sul contenitore invece che con regole sui discendenti.
   Lo stesso vale per le proprietà ereditate, anche quelle messe da un attributo: `inert` su un dialog ricalcola tutti i
   suoi elementi (per questo `sheet.js` blocca i tocchi con `deaf()`).
+- **`:has()` con dentro `[hidden]`** (`:has(.btn[hidden])`): a ogni `hidden` messo o tolto in qualunque punto dell'app Chrome
+  ricontrolla gli antenati. Una sola regola nell'elenco dei catalizzatori raddoppiava gli elementi ristilizzati nel tracker e
+  nell'apertura del mazzo, e quasi triplicava quelli di ogni ridisegno. Meglio una classe messa dal JS (un test lo controlla).
+- **Spegnere il riflesso delle carte sotto il velo dei catalizzatori in battaglia** non conviene (provato): meno passaggi grafici
+  (da 7 a 3 per fotogramma), ma le carte si ridisegnano e il lavoro sale del 27%, quello della scheda grafica del 42%.
 - **Un'animazione legata allo scorrimento (`animation-timeline: scroll()`) costa anche dove non scorre niente**: le sfumature ai bordi
   dei pannelli, su ogni dialog, facevano perdere una decina di fotogrammi a ogni tocco che tiene occupato il thread principale. Stanno
   solo sui dialog che scorrono: la classe `.scrolls` la mette `sheet.js` con un `ResizeObserver`, che legge le misure a impaginazione fatta.

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { measure } from '../tools/perf/trace.mjs';
 import { METRICS, median, above, compare, unclear, newOnMain } from '../tools/perf/compare.mjs';
@@ -225,4 +225,11 @@ test('perf scenes: every module and style of the interface is measured by a scen
   const all = [...readdirSync(new URL('js/ui/', root)).map(f => 'js/ui/' + f), ...readdirSync(new URL('css/', root)).map(f => 'css/' + f)];
   const known = new Set([...ALWAYS, ...UNMEASURED, ...SCENES.flatMap(s => s.files)]);
   assert.deepEqual(all.filter(f => !known.has(f)), [], 'aggiungilo ai file di una scena, o a UNMEASURED (tools/perf/scenes.mjs)');
+});
+
+test('perf css: no :has() looks at [hidden]: every hidden set or taken off, anywhere, would restyle the page', () => {
+  const css = new URL('../css/', import.meta.url);
+  for (const f of readdirSync(css).filter(f => f.endsWith('.css'))) {
+    assert.doesNotMatch(readFileSync(new URL(f, css), 'utf8').replace(/\/\*[^]*?\*\//g, ''), /:has\([^{]*\[hidden\]/, f);
+  }
 });
