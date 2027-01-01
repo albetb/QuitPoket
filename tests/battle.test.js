@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import { rng, shuffle, options, winOdds } from '../js/battle.js';
 import { ENEMIES, BOSSES, BOSS, bossOf, enemyOf } from '../js/enemies.js';
 import { STAT_MAX } from '../js/cards.js';
-import { DECK_SIZE, DECK_POINTS, BOSS_POINTS } from '../js/appsettings.js';
-import { deckPower, deckCost } from '../js/duel.js';
+import { DECK_SIZE, DECK_POINTS, BOSS_POINTS, POWER_TIERS } from '../js/appsettings.js';
+import { deckPower, deckCost, powerTier } from '../js/duel.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url), 'utf8'));
 const byId = id => catalog.find(c => c.id === id);
@@ -52,9 +52,8 @@ test('enemies: every deck has 8 different real cards, within the points, each bo
   for (const bo of BOSSES) assert.ok(bo.cards.some(id => byId(id).rarity === 4), bo.id);
   // The strategy goes by the place (how hard the battles are is checked in hand.test.js, with the simulator).
   assert.deepEqual(ENEMIES.map(en => en.ai), ['rand', 'rand', 'rand', 'high', 'high', 'high', 'smart', 'smart', 'smart']);
-  // The power is only a sum: with the points the bosses are no longer the most powerful decks (La Nube is), so only
-  // their difficulty is checked, in hand.test.js.
-  assert.ok(BOSSES.every(bo => deckPower(bo.cards, byId) > 0));
+  // The power is only a sum (how hard they are is checked in hand.test.js), but it is what the player sees: every boss has the gold one.
+  for (const bo of BOSSES) assert.equal(powerTier(deckPower(bo.cards, byId)), POWER_TIERS.length, bo.id);
 });
 
 test('enemies: the boss changes every day, in turn, the same for everyone on that date', () => {

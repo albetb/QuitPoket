@@ -35,14 +35,16 @@ export const ENEMIES = [
 ];
 
 // The last battle: one boss a day, in turn. Each keeps its story: Don Ciminiera the gases you breathe (carbon
-// monoxide, acrolein, benzene, hydrazine, ammonia), Baronessa Nicotina the three tobacco alkaloids (nicotine, anabasine, nornicotine),
-// Lord Posacenere the heavy ash (cadmium, lead, polonium, selenium) and what burns with it, the Count the slow poisons (arsenic, lead,
+// monoxide, acrolein, benzene, hydrazine, ammonia, hydrogen cyanide), Baronessa Nicotina the three tobacco alkaloids (nicotine, anabasine,
+// nornicotine) and what is said to help them (ammonia, acetaldehyde),
+// Lord Posacenere the heavy ash (cadmium, lead, polonium, selenium) and what burns with it (formaldehyde), the Count the slow poisons (arsenic, lead,
 // mercury, cyanide), the coins of the treasure (nickel, cobalt) and the mould of the cell (aflatoxin, coumarin).
+// Each is in the gold tier of the power (POWER_TIERS) and was picked against the catalysts that beat the bosses most (docs/catalizzatori.md).
 export const BOSSES = [
-  { id: 'chimney', ai: 'smart', cards: [33, 7, 21, 63, 14, 83, 69, 57], cats: ['combustione', 'inalazione', 'filtro'] },
-  { id: 'nicotine', ai: 'smart', cards: [80, 15, 93, 29, 64, 13, 10, 104], cats: ['assuefazione', 'latenza', 'inalazione'] },
-  { id: 'ashtray', ai: 'smart', cards: [31, 70, 21, 29, 81, 96, 102, 34], cats: ['filtro', 'residuo', 'combustione'] },
-  { id: 'count', ai: 'smart', cards: [17, 70, 72, 79, 10, 39, 38, 64], cats: ['bioaccumulo', 'latenza', 'residuo'] },
+  { id: 'chimney', ai: 'smart', cards: [33, 7, 21, 63, 14, 83, 69, 64], cats: ['combustione', 'inalazione', 'filtro'] },
+  { id: 'nicotine', ai: 'smart', cards: [80, 15, 93, 29, 64, 14, 33, 1], cats: ['assuefazione', 'latenza', 'inalazione'] },
+  { id: 'ashtray', ai: 'smart', cards: [31, 70, 21, 56, 81, 96, 102, 34], cats: ['filtro', 'bioaccumulo', 'combustione'] },
+  { id: 'count', ai: 'smart', cards: [17, 70, 72, 79, 10, 39, 38, 64], cats: ['bioaccumulo', 'latenza', 'reazione'] },
 ];
 
 /** The catalysts an enemy plays with: none while the switch is off (on: for the tests). */

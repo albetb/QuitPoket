@@ -495,8 +495,8 @@ export const BATTLE_FX = {
   cloud: ['inalazione', 'soglia', 'latenza'],          // the smoke in the lungs, a little is enough, the harm comes later
   chimney: ['combustione', 'inalazione', 'filtro'],    // it burns from the first puff, breathes you in and has its own filter
   nicotine: ['assuefazione', 'latenza', 'inalazione'], // tolerance and latency, and you breathe her in: her deck has five statistics, yours one
-  ashtray: ['filtro', 'residuo', 'combustione'],       // the filter of the stub, the ash that is left, what burns
-  count: ['bioaccumulo', 'latenza', 'residuo'],        // the slow poison: it piles up, the harm comes later, and something is always left
+  ashtray: ['filtro', 'bioaccumulo', 'combustione'],   // the filter of the stub, the ash that piles up, what burns
+  count: ['bioaccumulo', 'latenza', 'reazione'],       // the slow poison: it piles up, the harm comes later, and one thing leads to another
 };
 
 /** The player's wins against enemy `e` (card ids) played by bot `ai` with effects `b`, the player having `a`: every

@@ -139,8 +139,8 @@ in [modalita-sfida.md](modalita-sfida.md#i-10-nemici)), e si capisce dal nome de
 | 9 | La Nube | **Inalazione + Dose soglia + Latenza** | il fumo nei polmoni: difende con +1, i suoi 1-2 valgono 3, e il danno arriva dopo |
 | B | Don Ciminiera | **Combustione + Inalazione + Filtro** | brucia dalla prima boccata (+1 nei primi 5 turni), ti respira dentro e ha il suo filtro |
 | B | Baronessa Nicotina | **Assuefazione + Latenza + Inalazione** | assuefazione e latenza, e la respiri: in difesa i suoi Polmoni hanno +1. Il suo mazzo gioca cinque statistiche diverse, il tuo una sola, e la regola vale per tutti e due |
-| B | Lord Posacenere | **Filtro + Residuo + Combustione** | il filtro del mozzicone, la cenere che resta (il primo piatto perso gli ridà la carta) e quello che brucia (+1 nei primi 5 turni) |
-| B | Conte di Montecicco | **Bioaccumulo + Latenza + Residuo** | il veleno lento: si accumula, il danno arriva dopo e qualcosa resta sempre |
+| B | Lord Posacenere | **Filtro + Bioaccumulo + Combustione** | il filtro del mozzicone, la cenere che si accumula (+1 negli ultimi 5 turni) e quello che brucia (+1 nei primi 5) |
+| B | Conte di Montecicco | **Bioaccumulo + Latenza + Reazione a catena** | il veleno lento: si accumula, il danno arriva dopo e una cosa tira l'altra, come nella vendetta del romanzo |
 
 **Quanto spostano** (vittorie del giocatore, mazzi da 16 punti; "tutti e due" = anche lui ne ha tre: Bioaccumulo + Filtro
 + Residuo). "3 mazzi" sono quelli di `tools/sim-hand.mjs`, "16 mazzi" quelli di `DECKS`, tutti e due con il giocatore
@@ -153,17 +153,19 @@ veloce (±1); "ragiona" sono i 16 mazzi con i giocatori che ragionano (±4).
 | 7 | Fabbrica | 52,1 | 43,1 | 62,7 | 77,2 | 82,8 | 90,8 |
 | 8 | Metalli | 44,9 | 33,1 | 65,9 | 67,8 | 78,2 | 73,0 |
 | 9 | Nube | 41,5 | 32,3 | 54,1 | 60,2 | 69,3 | 77,0 |
-| B | Ciminiera | 12,2 | 4,9 | 24,5 | 51,0 | 49,6 | 48,0 |
-| B | Nicotina | 16,9 | 6,8 | 30,9 | 46,5 | 50,9 | 46,1 |
-| B | Posacenere | 18,8 | 7,6 | 34,5 | 48,7 | 57,4 | 48,0 |
-| B | Conte | 16,3 | 1,3 | 9,7 | 51,6 | 45,1 | 46,3 |
+| B | Ciminiera | 10,1 | 3,3 | 16,2 | 44,0 | 42,5 | 41,3 |
+| B | Nicotina | 3,7 | 1,1 | 5,0 | 35,5 | 28,1 | 38,5 |
+| B | Posacenere | 13,1 | 1,6 | 14,1 | 39,7 | 42,3 | 38,0 |
+| B | Conte | 16,5 | 0,8 | 4,6 | 51,8 | 40,8 | 42,6 |
 
 - **La difficoltà sale fino ai boss** in tutte le colonne, con Metalli e Nube quasi pari per chi ragiona.
-- **I boss rifatti l'1/1/2027** provando tutte le combinazioni con ogni mazzo. Contro un giocatore che ragiona e non ha catalizzatori (±3-4)
-  ora vincono tutti circa uguale: il giocatore è a Ciminiera 25%, Nicotina 27%, Posacenere 22%, Conte 25% (prima 25, 41, 30 e 39).
+- **I boss rifatti due volte l'1/1/2027.** La prima solo nei catalizzatori. La seconda perché cedevano a chi sa combinarli (Bioaccumulo con Reazione a
+  catena, Residuo o Equilibrio: fino a 7 vittorie su 10) e perché due non avevano la potenza oro: cambiati i mazzi di Ciminiera, Nicotina e Posacenere e un catalizzatore di
+  Posacenere e Conte. Contro chi ragiona, il giocatore senza catalizzatori è a Ciminiera 20%, Nicotina 23%, Posacenere 17%, Conte 18% (prima 25, 27,
+  22 e 25); con Bioaccumulo + Reazione a catena + Equilibrio a 48, 34, 33 e 36% (prima 52, 46, 49 e 59). Errore ±3-4, ±5 per la Nicotina.
 - **Scartate per i boss**: *Dose soglia*, che al computer dà al massimo 1 punto circa (anche alla Fabbrica e alla Nube, dove resta perché è a tema);
   *Filtro + Dose soglia + Latenza* per Posacenere, che si sovrappongono: togliendone uno non cambia niente; *Ormesi* per il Conte, che non
-  lo aiuta. Le terne più forti per il Conte (Bioaccumulo + Combustione + Reazione a catena: 11%) lo mettono troppo sopra gli altri boss.
+  lo aiuta; *Residuo* per Posacenere e per il Conte, che contro chi sa combinare i suoi rendeva meno di Bioaccumulo e di Reazione a catena. Le terne più forti per il Conte (Bioaccumulo + Combustione + Reazione a catena: 11%) lo mettono troppo sopra gli altri boss.
 - **Scartata per la Nube, Respiro**: le toglie i turni di fila e la rende più facile (61% invece di 42%).
 - **Un giocatore con Latenza batte quasi sempre la Famiglia N e il Gruppo 1**, che attaccano quasi solo con il Cancro:
   è il modo giusto di usarla.

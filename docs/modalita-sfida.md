@@ -53,7 +53,7 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
     `duel.js`, `duel.v = 2`); quelli oltre i punti perdono le carte più care, a parità l'ultima della lista (`fitDecks`,
     chiamata da `main.js` quando il catalogo è arrivato, `duel.v = 3`). Un mazzo di meno di 8 carte non entra in battaglia e
     si ricompone nell'editor, come quando un mazzo non c'è (il foglio prima della battaglia dice "Crea mazzo").
-  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Nella scelta del mazzo è il numero sotto la molecola; nel riquadro del mazzo prima della battaglia è in un piccolo esagono, più grande nell'editor (a destra della pill di carte e punti), dove cambia mentre scegli le carte. Con 16 punti va fino a 56; i nemici da 14 a 45, i boss da 42 a 52. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro da 46, cioè di 10 in 10 a partire dalla potenza di un mazzo di 8 buone Comuni. Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
+  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Nella scelta del mazzo è il numero sotto la molecola; nel riquadro del mazzo prima della battaglia è in un piccolo esagono, più grande nell'editor (a destra della pill di carte e punti), dove cambia mentre scegli le carte. Con 16 punti va fino a 56; i nemici da 14 a 45, i boss da 47 a 52. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro da 46, cioè di 10 in 10 a partire dalla potenza di un mazzo di 8 buone Comuni. Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
   - **Scelta del mazzo nella tab** (`pickerHTML` in `js/ui/deck.js`): un ritratto dritto per mazzo (alto com'è, inclinato lo era troppo), con la molecola e la potenza, e sotto, unito a quello in uso, il suo banner con nome, catalizzatori e le otto carte (il colore e il simbolo della rarità; un posto tratteggiato per ogni carta che manca). Toccare un ritratto sceglie il mazzo, toccare il banner apre l'editor.
     - **La molecola** è quella della carta più rara; tra carte della stessa rarità, la prima che hai scelto nell'editor (`byRarity` in `duel.js`: i mazzi sono salvati nell'ordine in cui tocchi le carte).
     - I posti liberi sono un solo riquadro tratteggiato "Nuovo mazzo", largo quanto i posti che restano (con un posto solo c'è solo il più); senza mazzi è largo quanto la riga.
@@ -126,7 +126,7 @@ La strategia cresce con la posizione della battaglia, non con il nemico (dettagl
 
 ### I 10 nemici
 
-In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (14, 31, 16, 30, 24, 33, 34, 45, 34; i boss 42–52): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
+In ordine di **difficoltà vera**, dalla simulazione (`node tools/sim-hand.mjs`; un test lo controlla): la percentuale di vittorie del giocatore scende da una battaglia all'altra. Non in ordine di potenza (14, 31, 16, 30, 24, 33, 34, 45, 34; i boss 47–52, tutti nella fascia oro: un test lo controlla): la potenza è una somma e non sa quali statistiche sono rare. I progressi sono solo quante battaglie hai vinto, quindi riordinarle lascia sbloccate le stesse n.
 
 Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa classe chimica o stessa origine): giocando si impara anche da dove vengono. I nomi sono nei testi (`locales/it.js`, `en.js`, `es.js`), i mazzi in `js/enemies.js`.
 
@@ -141,26 +141,27 @@ Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa c
 | 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Acetato di vinile, Acrilammide, Nitrobenzene, Cresoli, Ossido di etilene, Etilbenzene, Glicole dietilenico | 2/1/4/1/0 | 12 | 52% |
 | 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco, con due nitrosammine del concime nitrico | Cromo, Cobalto, Berillio, Polonio-210, Uranio-238, Uranio-235, NSAR, NPYR | 2/1/1/3/1 | 16 | 45% |
 | 9 | **La Nube** | i gas e i vapori del fumo | Acido cianidrico, Isoprene, Idrazina, 2-Nitropropano, Ammoniaca, Formaldeide, Nitrometano, Furano | 4/0/1/2/1 | 12 | 42% |
-| 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | — | 16–20 | 12–19% |
+| 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | — | 19–20 | 4–16% |
 
 Vittorie: media dei tre mazzi del giocatore di `tools/sim-hand.mjs` (solo Comuni e Non comuni, fino alle Rare, il
 meglio del gioco, tutti entro i 16 punti), 10.000 partite per battaglia, errore ±1%. Con i 16 mazzi veri di
 `tools/sim-catalysts.mjs` (`battles`, giocatori che sanno giocare) le prime sei battaglie sono quasi regalate
-(95–100%) e la discesa comincia dalla 7ª: 77%, 68%, 60%, boss 47–52%. Con i giocatori che ragionano (±4): 82%, 73%,
-74%, boss 38–66%. Le tabelle complete sono in
+(95–100%) e la discesa comincia dalla 7ª: 77%, 68%, 60%, boss 36–52%. Con i giocatori che ragionano (±4): 82%, 73%,
+74%. Le tabelle complete sono in
 [catalizzatori.md](catalizzatori.md#catalizzatori-degli-avversari).
 
 **Il boss del giorno**: quattro boss diversi, ognuno con il suo nome e il suo mazzo. Nella lista delle battaglie la decima mostra il nome del boss di oggi. Ogni nome ha un titolo nobiliare diverso, così si capisce che sono quattro versioni dello stesso scontro finale.
 
 | Boss | Perché il nome | EN / ES | Mazzo (C/NC/R/E/L, punti) | Vittorie |
 |---|---|---|---|---|
-| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Monossido di carbonio, Acroleina (L), Benzene, Idrazina (E), Ammoniaca (R), 2-Nitropropano, Isoprene, Furano — 3/0/1/2/2, 16 | 12% |
-| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina, e con gli altri due alcaloidi del tabacco | Baroness Nicotine / Baronesa Nicotina | Nicotina (L), Anabasina, Nornicotina, 1,3-Butadiene, Acido cianidrico, 2-Naftilammina (E), Aflatossina B1, o-Toluidina — 0/2/2/3/1, 19 | 17% |
-| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Cadmio (L), Piombo, Benzene, 1,3-Butadiene (E), Nitrobenzene, Selenio (R), Polonio-210 (NC), Catecolo — 1/1/2/3/1, 18 | 19% |
+| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Monossido di carbonio, Acroleina (L), Benzene, Idrazina (E), Ammoniaca (R), 2-Nitropropano, Isoprene, Acido cianidrico (E) — 2/0/1/3/2, 19 | 10% |
+| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina, con gli altri due alcaloidi del tabacco e con l'Ammoniaca e l'Acetaldeide, spesso collegate al suo effetto | Baroness Nicotine / Baronesa Nicotina | Nicotina (L), Anabasina, Nornicotina, 1,3-Butadiene, Acido cianidrico (E), Ammoniaca, Acetaldeide (R), Monossido di carbonio (L) — 0/2/2/2/2, 20 | 4% |
+| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Cadmio, Formaldeide (L), Piombo, Benzene (E), Nitrobenzene, Selenio (R), Polonio-210 (NC), Catecolo — 1/1/2/2/2, 19 | 13% |
 | **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio, Acido cianidrico), le monete del tesoro (Nichel, Cobalto), la muffa della cella (Aflatossina B1 e la Cumarina del fieno ammuffito) | Count of Monte Cigristo / Conde de Montecolilla | Arsenico (L), Piombo, Mercurio, Nichel, Acido cianidrico (E), Aflatossina B1, Cobalto (R), Cumarina — 1/0/2/4/1, 20 | 16% |
 
 I boss sono i più duri di tutti su tutti e due i panel di mazzi del giocatore, ma non sempre i mazzi di **potenza**
-più alta (i Metalli superano due boss): la potenza è una somma. Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
+più alta: la potenza è una somma. Dall'1/1/2027 però stanno tutti nella fascia oro (da 46), perché l'esagono è quello che si vede: prima Ciminiera (42) e
+Nicotina (43) erano viola, quasi come i Metalli (45). Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
 
 **Il disegno**: ogni boss ha il suo copricapo, una forma semplice che si riconosce dal contorno (`js/ui/foes.js`): Don Ciminiera un fedora, Baronessa Nicotina un diadema con le perle, Lord Posacenere una bombetta, il Conte un cilindro; nella lista sta al posto del 10 (da sbloccato, grande sullo sfondo), e nel tabellone di fine partita, grande e tenue sullo sfondo, dalla sua parte. In battaglia non c'è. Gli altri avversari hanno un simbolo della loro famiglia sullo sfondo della lista e, in rosso (l'oro è solo dei boss), del tabellone di fine partita, e tengono il numero: fiamma (Griglia), colata che gocciola (Catrame; una goccia sola sembrava acqua), boccetta con lo spruzzo (Profumieri), caramella (Aldeidi, dagli zuccheri bruciati), molecola con l'azoto al centro (Famiglia N), segnale di pericolo (Gruppo 1), fabbrica, incudine (Metalli), nuvola di fumo (Nube). Tutti i disegni sono una forma piatta di un colore solo, ad angoli morbidi; i dettagli sono buchi o stacchi, non un secondo colore, perché dietro c'è una sfumatura. Quello che li fa riconoscere sta al centro: nella lista sopra e sotto sono tagliati.
 
