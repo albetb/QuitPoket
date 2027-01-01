@@ -689,11 +689,11 @@ function onArrive(key) {
 }
 
 /* ---- the statistic bars ---- */
-// One bar: icon, name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar. was: the
+// One bar: the sign (large, cut off by the shape), name, and (on your bars) the bar and the value of your card. v = null on the enemy's bar. was: the
 // value on the card, if the catalysts changed it: its arrows are before the bar, so that the bar and the value stay in place.
-const barHTML = (k, v, i, cls = '', was = v) => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}><span class="sb-in">${ICONS[k]}<span class="sb-name">${statName(k)}</span>${v === null ? '' : `${changeHTML(v, was)}<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
+const barHTML = (k, v, i, cls = '', was = v) => `<button class="sb ${cls}" data-stat="${k}" style="--i:${i}"${cls.includes('pick') ? ' tabindex="-1"' : ''}>${ICONS[k]}<span class="sb-in"><span class="sb-name">${statName(k)}</span>${v === null ? '' : `${changeHTML(v, was)}<b class="sbar v${v}" style="--v:${v / STAT_MAX}"></b><b class="sb-v">${v}</b>`}</span></button>`;
 /** The name of a statistic in its bar, smaller if it does not fit (a narrow phone, a long name and its arrows): the
- *  value's bar has already got as short as it can (fight.css). To call as soon as the bar is in the page. */
+ *  value's bar never gets shorter (fight.css). To call as soon as the bar is in the page. */
 function fitName(bars) {
   const el = bars.querySelector('.sb-name'), w = el.clientWidth, full = el.scrollWidth;
   if (full > w) el.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(el).fontSize) * w / full * 10) / 10 - .2) + 'px';

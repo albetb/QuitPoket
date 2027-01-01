@@ -41,3 +41,8 @@ const draw = d => `<svg class="foe-art" viewBox="0 0 64 64" fill="currentColor" 
 export const foeSign = id => draw(ART[id] || SIGNS[id]);
 /** The drawing of boss `id`, or '' for the others (its name is always beside it: hidden from screen readers). */
 export const foeArt = id => ART[id] ? draw(ART[id]) : '';
+
+// Two people, one behind the other: full shapes, as the signs above ("Sfida un amico", ui/duel.js, and its end). The one behind is paler, and the line of
+// the colour behind it (--card) around the one in front keeps them apart.
+export const FRIENDS = '<svg viewBox="0 2.5 64 64" fill="currentColor" aria-hidden="true"><g opacity=".5"><circle cx="43" cy="20" r="9"/><path d="M24.5 54C24.5 41 32.6 33 43 33S61.5 41 61.5 54a4 4 0 0 1-4 4H28.5a4 4 0 0 1-4-4z"/></g>'
+  + '<g stroke="var(--card)" stroke-width="7" stroke-linejoin="round" paint-order="stroke"><circle cx="23" cy="21.5" r="10.5"/><path d="M2 54C2 43.4 11.2 36.5 23 36.5S44 43.4 44 54a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/></g></svg>';

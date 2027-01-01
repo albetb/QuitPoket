@@ -21,18 +21,17 @@
 @media(max-width:399px){.album-head{column-gap:10px}.album-head .num{font-size:26px}.album-head .num small{font-size:14px}.al-row{gap:14px}.al-alt{gap:13px;font-size:20px}.al-alt i{width:16px;height:22.4px}.al-alt b{margin-left:8px}}
 @media(max-width:374px){.album-head .num{font-size:23px}.album-head .num small{font-size:12.5px}.al-row{gap:12px}.al-alt{gap:11px;font-size:18px}.al-alt i{width:14px;height:19.6px}.al-alt b{margin-left:7px}.album-head .dust{font-size:18px;gap:4px}}
 @media(max-width:350px){.album-head{padding-inline:14px;column-gap:7px}.album-head .num{font-size:20px}.album-head .num small{font-size:11px}.al-row{gap:11px}.al-alt{gap:10px;font-size:16px}.al-alt i{width:12px;height:16.8px}.al-alt b{margin-left:6px}.album-head .dust{font-size:16px}.album-head .dust svg{width:18px;height:18px}}
-/* the catalysts: how many you have; it opens the list where they are bought (ui/catalysts.js). The shape of a statistic's
-   banner in a battle (fight.css .sb), without its motion: slanted, 5px in on each side for its corners. It fills with the
-   accent, from its edge on, as far as the dust spent of what they all cost (--p, 0-1): all of it when you have them all. */
-.al-cats{position:relative;display:block;width:calc(100% - 10px);height:46px;margin:0 5px 12px;padding:0;border-radius:12px;overflow:hidden;transform:skewX(-12deg);background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink)}
-.al-cats::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(180deg,var(--accent-hi),var(--accent2))}
-.ac-in{display:flex;align-items:center;gap:10px;height:100%;padding:0 18px 0 26px;transform:skewX(12deg);font-size:16px}
-.ac-in svg{flex:none;width:24px;height:24px;color:var(--accent2)}
-.ac-in b{flex:1;font-weight:900;text-align:left}
-.ac-fill{position:absolute;inset:0;background:linear-gradient(90deg,var(--accent2),var(--accent-hi));color:#fff;clip-path:inset(0 calc((100% - 12px)*(1 - var(--p))) 0 0)}
-.ac-fill :is(svg,.al-cn small){color:#fff}
+/* the catalysts: how many you have; it opens the list where they are bought (ui/catalysts.js). A slanted banner as theirs (duel.css .cb),
+   5px in on each side for its corners, with the flask large and cut off. From its edge on the accent is stronger, as far as the dust
+   spent of what they all cost (--p, 0-1), and fades out: all of it when you have them all. The words are always --ink,
+   dark on light and light on dark, wherever the colour gets to. */
+.al-cats{--lean:-7deg;position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:52px;margin:0 4px 12px;padding:0 84px 0 17px;border-radius:14px;overflow:hidden;transform:skewX(var(--lean));background:color-mix(in srgb,var(--accent) 8%,var(--card));box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink)}
+.al-cats>:is(b,.al-cn){transform:skewX(calc(var(--lean)*-1))}
+.al-cats b{flex:1;font-weight:900;font-size:17px;text-align:left}
+.al-cats>svg{position:absolute;z-index:-1;right:10px;top:50%;width:66px;height:66px;color:light-dark(var(--accent2),var(--accent-hi));opacity:.38;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.ac-fill{position:absolute;z-index:-1;inset:0;--f:light-dark(color-mix(in srgb,var(--accent) 42%,transparent),color-mix(in srgb,var(--accent) 62%,transparent));background:linear-gradient(90deg,var(--f) calc(var(--p)*116% - 16%),transparent calc(var(--p)*116%))}
 .al-cn{font-weight:900;font-size:20px}
-.al-cn small{font-size:14px;font-weight:800;color:var(--mute)}
+.al-cn small{font-size:14px;font-weight:800}
 /* The dust: its symbol and the number, in its colour (red at the limit); a button (odds.js), 44px tall to the finger */
 .dust{position:relative;padding:0;display:flex;align-items:center;gap:6px;font:900 20px Nunito,sans-serif;color:var(--dust)}
 .dust::after{content:"";position:absolute;inset:-8px -10px}

@@ -415,8 +415,12 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   scelto forma e statistica, e da lì non può più cambiarle (così non sbircia la mano).
 - Una battaglia lasciata a metà (chiusa o ricaricata) non si salva: conta come persa, senza conseguenze.
 - **Fine battaglia**: tabellone (carte di tutti e due, barra, turni) e riquadro del premio; senza premio, "Già preso"
-  (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova.
+  (boss: con "torna domani"; le altre: senza spiegazione). Sconfitta: solo Battaglie e Riprova. I riquadri sono inclinati,
+  interi nello schermo, ed entrano scivolando dai lati (1/1/2027; provato e scartato: lasciarne un lato fuori dal bordo).
   Dettagli in [modalita-sfida.md](modalita-sfida.md#fine-partita).
+- **La statistica scelta** (1/1/2027): un pannello inclinato del colore delle carte, con il simbolo grande intarsiato e il colore di chi
+  l'ha scelta che sfuma dal suo lato; niente strisce di colore che si interrompono. Quelli dell'altro pendono al contrario dei tuoi. Tra
+  due telefoni le cinque statistiche da toccare sono pulsanti tutti rossi, senza valore (direbbe la carta).
 - **Le carte in battaglia** (`js/ui/flight.js`): la tua entra da sinistra e quella dell'altro da destra, inclinate in 3D,
   vanno un po' oltre il loro posto e si assestano; sul campo galleggiano sopra un'ombra staccata. Dopo
   il risultato volano nel mazzo di chi vince (o nel piatto) lungo un arco, con la testa della carta nella direzione
@@ -565,6 +569,8 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Colore d'accento**: turchese di partenza (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; il turchese
   non deve somigliare a nessun colore di rarità (per questo la Rara è blu). Gli altri
   8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
+- **Riquadri inclinati** (1/1/2027): solo per battaglie, mazzi e catalizzatori, in qualunque schermata si trovino. Nient'altro nell'app si
+  inclina, così quella forma vuol dire sempre "battaglia".
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
   sola icona (impostazioni, probabilità, annulla, frecce del calendario, esci dalla battaglia, "i"
   del dettaglio) sono tutti uguali: `.icon` in `base.css`, stessa ombra e luce di `.btn`, icona nel colore del testo;

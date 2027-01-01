@@ -38,15 +38,13 @@ const FLASK = svg('<path d="M9 3.5h6M10 3.5v6L4.9 17.8a1.8 1.8 0 0 0 1.5 2.7h11.
 const PLUS = plus(2.4);
 
 export const symbol = (id, w = 2.1) => svg(SYMBOLS[id] || '', w);
-const tile = id => `<span class="ct-i">${symbol(id)}</span>`;
 const names = ids => esc(ids.map(catalystName).join(', '));
 
-/** Inside the button of the collection that opens the list: how many you have bought, of all. Twice, one over the other: in
- *  the accent, cut where the dust spent on them gets to (album.css .ac-fill), and plain under it, so that the words read on both. */
+/** Inside the button of the collection that opens the list: how many you have bought, of all, and the flask, large and cut off. Its
+ *  colour gets stronger as far as the dust spent on them, of what they all cost (album.css .ac-fill). */
 export function countHTML() {
   const { n, of, spent } = catalystShare(state.game);
-  const row = `${FLASK}<b>${t('cats.title')}</b><span class="al-cn">${n}<small> / ${of}</small></span>`;
-  return `<span class="ac-in">${row}</span><span class="ac-fill" style="--p:${+spent.toFixed(4)}" aria-hidden="true"><span class="ac-in">${row}</span></span>`;
+  return `<span class="ac-fill" style="--p:${+spent.toFixed(4)}"></span><b>${t('cats.title')}</b><span class="al-cn">${n}<small> / ${of}</small></span>${FLASK}`;
 }
 
 /** The three places of a deck, small, on its card. */
@@ -71,7 +69,8 @@ const foeText = id => catalystOf(id).rule ? catalystText(id) : t('cats.foe.' + i
 
 /** To read, before a battle, in it, and from the other phone's QR: a slanted banner for each (duel.css .cb), all as
  *  high, with its name, what it does and its symbol, large and cut off. foe: the opponent's, in red. Once on the page: fitBanners(). */
-export const listHTML = (ids, foe = false) => `<ul class="cb-set ${foe ? 'e' : 'p'}" aria-label="${esc(t(foe ? 'cats.theirs' : 'cats.yours'))}">${ids.map((id, i) => `<li class="cb" style="--i:${i}"><span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(foe ? foeText(id) : catalystText(id))}</small></span>${symbol(id)}</li>`).join('')}</ul>`;
+export const listHTML = (ids, foe = false) => `<ul class="cb-set ${foe ? 'e' : 'p'}" aria-label="${esc(t(foe ? 'cats.theirs' : 'cats.yours'))}">${ids.map((id, i) => `<li class="cb" style="--i:${i}">${bannerHTML(id, foe)}</li>`).join('')}</ul>`;
+const bannerHTML = (id, foe = false) => `<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(foe ? foeText(id) : catalystText(id))}</small></span>${symbol(id)}`;
 export const fitBanners = el => twoLines([...el.querySelectorAll('.cb small')]);
 
 /** Beside a value the catalysts changed: an arrow for each point, up or down from the card's own (nothing if it is the
@@ -176,11 +175,11 @@ function set(ids) {
 function ask(id) {
   asked = id;
   const c = catalystOf(id);
-  $('catBuyI').innerHTML = tile(id);
+  $('catBuyI').innerHTML = `<div class="cb">${bannerHTML(id)}</div>`;
   $('catBuyT').textContent = t('cats.buyTitle', { name: catalystName(id) });
-  $('catBuyP').textContent = catalystText(id);
   $('catCost').innerHTML = costHTML(dustIn(state.game, c.set), c.price);
   $('catBuyDlg').showModal();
+  fitBanners($('catBuyI'));
 }
 
 export function init() {

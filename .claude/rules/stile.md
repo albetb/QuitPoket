@@ -32,6 +32,9 @@ paths:
   colore da `--rc`. Un posto nuovo usa quelle funzioni e imposta solo `--rm`; dentro una carta `rarMark(r, { own:
   false })`, perché il colore lo dà già la carta.
 
+- **I riquadri inclinati sono solo per battaglie, mazzi e catalizzatori** (`skewX`; `.bt`, `.dx`, `.dk`, `.cb`, `.ct-slot`, `.cg-t`, `.al-cats`, `.sb`, `.ec`): niente altro nell'app
+  si inclina. Restano dritti anche lì i pulsanti `.btn`, i popup e i testi da leggere (tutorial, QR).
+
 ## Verifica dell'interfaccia
 
 I test Node coprono solo la logica. Per l'interfaccia serve un browser: Chrome headless pilotato via DevTools Protocol

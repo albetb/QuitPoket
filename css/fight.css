@@ -241,51 +241,46 @@
 .ft-slot .c-stats::after{opacity:0;transition:opacity .3s}
 [data-hit] .c-stats::after{opacity:1}
 
-/* statistic bars: slanted, sliding in one after the other from the side, each one a step (--step) further left */
-.ft-bars{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:2px 6px 0 0}
-.sb{--sk:-12deg;--step:12px;position:relative;width:min(92%,380px);min-height:46px;margin-right:calc(var(--i) * var(--step));border-radius:12px;overflow:hidden;transform:skewX(var(--sk));background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);animation:sbin .38s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.3,1.15) both;transition:transform .25s,background .25s,box-shadow .25s}
-.sb::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(180deg,var(--accent-hi),var(--accent2))}
-.sb-in{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 26px;transform:skewX(calc(var(--sk) * -1));font-weight:900;font-size:16px}
-.sb-in svg{flex:none;width:24px;height:24px;color:var(--accent2)}
+/* statistic bars, slanted as the panels of the end: yours lean one way (--sk) and slide in from the right, the other's the other way
+   and from the left. The statistic's sign is large and cut off by the shape, put straight again by --up. */
+.ft-bars{--sk:-8deg;--up:skewX(8deg);--from:1;--c1:var(--accent);--c2:var(--accent2);display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 0 0}
+.ft-bars.foe{--sk:8deg;--up:skewX(-8deg);--from:-1;--c1:#f0685f;--c2:var(--bad)}
+.sb{position:relative;width:calc(100% - 20px);max-width:420px;min-height:60px;border-radius:16px;overflow:hidden;transform:skewX(var(--sk));color:var(--ink);animation:sbin .42s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.3,1.12) backwards}
+@keyframes sbin{from{transform:translateX(calc(var(--from) * (50vw + 50% + 24px))) skewX(var(--sk))}}
+.sb>svg{position:absolute;left:10px;top:50%;height:136%;aspect-ratio:1;stroke-width:2;color:var(--c2);opacity:.34;transform:translateY(-50%) var(--up) rotate(-8deg)}
+.sb-in{position:relative;display:flex;align-items:center;gap:8px;min-height:inherit;padding:0 20px 0 92px;transform:var(--up);font-weight:900;font-size:18px}
 /* no ellipsis: it would come for a fraction of a pixel, that fitName() cannot see */
 .sb-name{flex:1 1 auto;text-align:left;white-space:nowrap;overflow:hidden}
 /* how high the value is: five steps in the colour of the value, as on the card, the missing ones light. No border and no
    lines: the steps are cut apart by a mask, and the banner is seen between them. The pattern is one gap wider than the
-   bar, so the one after the last step falls outside it. Beside a long name and its arrows it gets shorter, then the name
-   smaller (fitName() in fight.js) */
-.sb .sbar{--gap:2px;--one:calc((100% + var(--gap))/5);flex:0 1000 58px;min-width:30px;height:10px;background:#dfe5ec;
+   bar, so the one after the last step falls outside it. Always as long: beside a long name and its arrows it is the name that
+   gets smaller (fitName() in fight.js) */
+.sb .sbar{--gap:3px;--one:calc((100% + var(--gap))/5);flex:none;width:62px;height:12px;background:light-dark(#dfe5ec,#3a4656);
   -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(var(--one) - var(--gap)),transparent 0 var(--one));
   mask:repeating-linear-gradient(90deg,#000 0 calc(var(--one) - var(--gap)),transparent 0 var(--one))}
 .sb .sbar::after{content:none}
-.sb .chg{height:16px;margin-left:0;color:var(--accent2)}
-@media(max-width:389px){.sb .sb-in{gap:7px}}
-.sb-v{min-width:20px;text-align:right;font:900 24px Nunito,sans-serif}
-/* the chosen bar goes back to the place of the first one before growing: the lower ones, further
-   left, would go past the edge of the screen */
-.sb.pick{--px:calc(var(--i) * var(--step) - 10px);--go:-1;background:linear-gradient(90deg,var(--accent2),var(--accent-hi));color:#fff;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px color-mix(in srgb,var(--accent2) 45%,transparent)}
-.sb:is(.pick,.ask)::before{background:#fff}
-.sb:is(.pick,.ask) svg{color:#fff}
-@keyframes sbin{from{transform:translateX(115%) skewX(var(--sk));opacity:0}}
-/* the enemy's choice: one red bar from the other side */
-.ft-bars.foe{align-items:flex-start;padding:2px 0 0 6px}
-.sb.foe{--sk:12deg;margin-right:0;animation-name:sbinl;cursor:default}
-.sb.foe::before{left:auto;right:0}
-.sb.foe .sb-in{padding:0 26px 0 16px}
-/* between two phones, all the statistics, to tap the one the other says: red too, they are its choice */
-.sb.foe.ask{margin-left:calc(var(--i) * var(--step));cursor:pointer;color:#fff}
+.sb .chg{height:16px;margin-left:0;color:var(--c2)}
+.sb-v{min-width:26px;text-align:right;font:italic 900 36px/1 Nunito,sans-serif;color:light-dark(color-mix(in srgb,var(--c2) 84%,#000),color-mix(in srgb,var(--c2) 55%,#fff))}
+/* narrow screens: shorter, the same for every statistic */
+@media (max-width:374px){.sb .sbar{width:54px}.sb .sb-in{gap:6px;padding-right:17px}}
+@media (max-width:340px){.sb .sbar{--gap:2px;width:44px}.sb>svg{left:3px}.sb .sb-in{padding-left:68px;gap:5px;padding-right:14px}}
+/* the statistic chosen: of the card's colour, tinted from the side of who chose it */
+.sb.pick{cursor:default;box-shadow:0 8px 20px var(--sh),inset 0 1px 0 var(--hi);background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 46%,var(--card)),var(--card) 62%)}
+.sb.foe.pick{background:linear-gradient(270deg,color-mix(in srgb,var(--c1) 40%,var(--card)),var(--card) 66%)}
+/* between two phones, all the statistics, to tap the one the other says: buttons, full of its colour */
+.sb.ask{cursor:pointer;color:#fff;border-radius:11px;background:linear-gradient(100deg,var(--c1),color-mix(in srgb,var(--c2) 84%,#5a0f2a) 82%);box-shadow:0 5px 12px color-mix(in srgb,var(--c2) 30%,transparent),inset 0 1.5px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.22);transition:opacity .25s,box-shadow .25s}
+.sb.ask>svg{left:13px;height:max(148%,50px);color:#fff;opacity:.36}
+.sb.ask .sb-in{padding-left:88px;font-size:17px}
 /* the one tapped, until the card turns: it can still be changed */
-.sb.foe.ask.on{box-shadow:inset 0 0 0 3px #fff,0 10px 26px rgba(229,83,75,.4)}
+.sb.ask.on{box-shadow:inset 0 0 0 3px #fff,0 8px 20px color-mix(in srgb,var(--c2) 40%,transparent)}
 .ft-bars:has(.on) .ask:not(.on){opacity:.5}
-.sb.foe:is(.pick,.ask){background:linear-gradient(90deg,#ff8a80,var(--bad))}
-.sb.foe.pick{--px:10px;--go:1;transform:skewX(var(--sk)) translateX(var(--px)) scale(1.05);box-shadow:0 10px 26px rgba(229,83,75,.4)}
-@keyframes sbinl{from{transform:translateX(-115%) skewX(var(--sk));opacity:0}}
-/* once the result is shown the chosen bar dashes off, a step back and then away (--go: yours left, the enemy's right) */
+/* once the result is shown the chosen bar dashes off, a step back and then away (yours to the left, the enemy's to the right: away from --from) */
 .ft-bars.leave{pointer-events:none;z-index:1}
 .ft-bars.leave .sb.pick{animation:sbgo .4s forwards}
 @keyframes sbgo{
   0%{animation-timing-function:ease-out}
-  30%{transform:skewX(var(--sk)) translateX(calc(var(--px) - var(--go) * 16px)) scale(1.08);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
-  100%{transform:skewX(calc(var(--sk) * 1.8)) translateX(calc(var(--px) + var(--go) * 130vw)) scale(1.05)}}
+  30%{transform:translateX(calc(var(--from) * 16px)) skewX(var(--sk));animation-timing-function:cubic-bezier(.6,0,.9,.4)}
+  100%{transform:translateX(calc(var(--from) * -130vw)) skewX(calc(var(--sk) * 2))}}
 .ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:16px;color:var(--mute);animation:popin .25s ease-out}
 /* the breathing on the text inside, not on the hint: two animations of opacity on one element (popin and breathe) are
    not run by the compositor, and the breathing redrew the battle at every frame on the main thread */
@@ -327,65 +322,77 @@
 .end-p{margin:-2px 0 0;max-width:330px;color:var(--mute);font-weight:700;line-height:1.35}
 .end-p b{color:var(--ink);font-weight:900}
 .end-note{margin:0;color:var(--mute);font-weight:700}
-/* scoreboard: you and the foe, a bar split by the cards each holds, the turns */
-.es,.ep{width:100%;max-width:360px;border-radius:22px;background:var(--card);box-shadow:0 10px 26px var(--sh),inset 0 1px 0 var(--hi)}
-.es{position:relative;isolation:isolate;overflow:hidden;padding:14px 18px 12px}
-/* a boss's drawing behind its side of the scoreboard, as in its banner (duel.css .bt): in the middle of the room between
-   "VS" (17px: half of it) and the edge, so that each has the same margin on both sides */
-.es>.foe-art{position:absolute;z-index:-1;left:calc(50% + 17px);right:0;top:50%;margin:0 auto;width:calc((50% - 17px)*.78);height:auto;aspect-ratio:1;color:light-dark(#e0a92a,#a8874a);opacity:.25;transform:translateY(-50%) rotate(-10deg)}
+/* The panels of the end: slanted, as the battles' banners, they slide in one after the other (--d), from the left or from the right
+   (.r). The shape (.ec-s) is a layer of its own, so what is in it stays straight; the drawings are cut off by it (--up). */
+.ec{--k:-8deg;--up:skewX(8deg);--from:-1;position:relative;width:100%;max-width:430px;text-align:left;animation:endin .55s var(--d) cubic-bezier(.2,.9,.3,1.12) backwards}
+.ec.r{--from:1}
+@keyframes endin{from{transform:translateX(calc(var(--from) * (50vw + 50% + 24px)))}}
+.ec-s{position:absolute;inset:0;border-radius:20px;overflow:hidden;transform:skewX(var(--k));background:var(--card);box-shadow:0 10px 24px var(--sh),inset 0 1px 0 var(--hi)}
+.ec>:not(.ec-s){position:relative}
+.ec-s svg{position:absolute;top:50%}
+/* scoreboard: you and the foe, a bar split by the cards each holds, the turns; the winner's colour comes from its side */
+.es{padding:16px 30px 14px}
+.win .es .ec-s{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 46%,var(--card)),var(--card) 58%)}
+.es.lost .ec-s{background:linear-gradient(270deg,color-mix(in srgb,var(--bad) 30%,var(--card)),var(--card) 58%)}
+/* a boss's drawing, large, behind its side */
+.es .foe-art{right:16px;width:132px;height:132px;color:light-dark(#e0a92a,#c39a50);opacity:.26;transform:translateY(-50%) var(--up) rotate(-10deg)}
 /* "VS" leans right (italic) and the letters sit above the middle of their line: the padding and the 1px of the clock
    set them by eye (measured on the pixels) */
 .es-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2px 8px}
 /* two rows of one grid: the numbers with "VS" centred on them, and under them the two names, each with the room of the
    whole row (the other's name is long, yours is short: it keeps clear of it, and wraps only if it still does not fit) */
 .es-side{display:contents}
-.es-side b{grid-area:1/1;justify-self:start;font:900 40px/1 Nunito,sans-serif;letter-spacing:-1px}
+.es-side b{grid-area:1/1;justify-self:start;font:900 46px/1 Nunito,sans-serif;letter-spacing:-1px}
 .es-side.foe b{grid-area:1/3;justify-self:end}
-.es-side span{grid-area:2/1/auto/-1;align-self:start;justify-self:start;font-size:12.5px;line-height:1.3;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.es-side span{grid-area:2/1/auto/-1;align-self:start;justify-self:start;font-size:12.5px;line-height:1.3;font-weight:800;color:color-mix(in srgb,var(--ink) 72%,var(--mute));text-transform:uppercase;letter-spacing:.6px}
 .es-side.foe span{justify-self:end;margin-left:48px;min-width:0;text-align:right;overflow-wrap:anywhere}
-.win .es-side:not(.foe) b{color:var(--accent)}
+.win .es-side:not(.foe) b{color:var(--accent2)}
 .lose .es-side.foe b{color:var(--bad)}
 .win .es-side.foe b,.lose .es-side:not(.foe) b{color:var(--mute);opacity:.6}
 .es-vs{grid-area:1/2;position:relative;top:-.5px;display:grid;place-items:center;width:34px;height:34px;padding:1px 3.5px 0 0;border-radius:50%;background:var(--inset);font:900 italic 13px Nunito,sans-serif;color:var(--mute)}
-.es-bar{display:flex;gap:3px;height:8px;margin-top:12px;border-radius:99px;overflow:hidden;background:var(--inset)}
-.es-bar i{border-radius:99px}
+.es-bar{display:flex;gap:3px;height:10px;margin-top:12px;border-radius:99px;overflow:hidden;background:var(--inset)}
+.es-bar i{border-radius:99px;transform-origin:left;animation:endbar .5s calc(var(--d) + .4s) cubic-bezier(.3,.7,.3,1) backwards}
+.es-bar .e{transform-origin:right}
+@keyframes endbar{from{transform:scaleX(0)}}
 .es-bar .p{background:linear-gradient(90deg,var(--accent2),var(--accent-hi))}
 .es-bar .e{background:linear-gradient(90deg,#ff8a80,var(--bad))}
 .es-turns{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--mute)}
 .es-turns svg{width:15px;height:15px;translate:0 -1px}
-/* the prize: the pack and three lines; taken = no pack this time (grey, with a check) */
-/* The pack is larger than the box and lies over it, with its shadow on it. */
-.ep{position:relative;padding:14px 18px;margin:12px 0 8px;min-height:104px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;text-align:left;box-shadow:0 10px 26px var(--sh)}
-.ep:not(.taken){background:linear-gradient(105deg,color-mix(in srgb,var(--pack-b) 26%,var(--card)),color-mix(in srgb,var(--pack-a) 9%,var(--card)) 45%,var(--card) 75%)}
-.ep-pack{position:relative;width:88px;margin:-28px 0 -20px}
+/* the prize: the pack and three lines; taken = no pack this time (grey, with a check). The pack is larger than the panel, lies
+   over it and comes in just after it; standing still, it never covers the words (the padding on the left). */
+.ep{--pk:92px;--gap:42px;display:flex;flex-direction:column;justify-content:center;min-height:112px;margin:14px 0 8px;padding:16px 22px 16px calc(var(--pk) + var(--gap))}
+.ep:not(.taken) .ec-s{background:linear-gradient(270deg,color-mix(in srgb,var(--pack-b) 48%,var(--card)),color-mix(in srgb,var(--pack-a) 14%,var(--card)) 65%,var(--card))}
+.ec>.ep-pack{position:absolute;left:16px;top:50%;width:var(--pk);margin-top:calc(var(--pk) * -.7);animation:endpk .7s calc(var(--d) + .12s) cubic-bezier(.2,.85,.3,1.15) backwards}
+@keyframes endpk{from{transform:translateX(calc(50vw + 230px)) rotate(24deg)}}
 .ep-pack::before{content:"";position:absolute;inset:8% -2% -6% 8%;border-radius:12%/9%;rotate:-6deg;background:light-dark(rgba(10,70,80,.38),rgba(0,0,0,.6));filter:blur(8px)}
-.ep-pack .pack{--pw:88px;transform:rotate(-6deg);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
-.taken .ep-pack::before{inset:0;background:var(--card);filter:none}
-.taken .ep-pack .pack{filter:grayscale(1);opacity:.4;box-shadow:none}
+.ep-pack .pack{--pw:var(--pk);transform:rotate(-6deg);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.08)}
+.taken .ep-pack::before{content:none}
+.taken .ep-pack .pack{filter:grayscale(1) contrast(.55);box-shadow:none}
 .ep-ok{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#fff}
 .ep-ok svg{width:17px;height:17px;stroke-width:3}
-.ep>div:last-child{margin-left:3px}
-.ep-k{font-size:12px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#e0a92a}
-.ep-v{font:900 26px/1.1 Nunito,sans-serif;color:var(--good);margin-top:2px}
+.ep-k{font-size:12px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:light-dark(#96690a,#e9bd55)}
+.ep-v{font:900 28px/1.1 Nunito,sans-serif;color:light-dark(#0c7d4d,#4fdc9b);margin-top:2px}
 .ep-s{font-size:13.5px;font-weight:700;color:var(--mute);margin-top:3px;line-height:1.3}
 .taken .ep-k{color:var(--mute)}
 .taken .ep-v{color:var(--ink);font-size:22px}
-/* a new battle unlocked */
-.eu{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 40%,transparent)}
-.eu-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
-.eu-ic svg{width:18px;height:18px}
-.eu-t{font-size:14px;font-weight:700;color:var(--mute);text-align:left;line-height:1.2}
-.eu-t b{display:block;color:var(--ink);font-weight:900;font-size:15px}
-.end-btns{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+/* a new battle unlocked and, between two phones, the line that there are no prizes: of the accent, the sign cut off on the right */
+.eu{padding:11px 30px;color:#fff;font-size:14px;font-weight:700;line-height:1.25}
+.eu .ec-s{background:linear-gradient(100deg,color-mix(in srgb,var(--accent2) 88%,#000),color-mix(in srgb,var(--accent2) 72%,#000))}
+.eu .ec-s svg{right:20px;width:74px;height:74px;opacity:.3;transform:translateY(-50%) var(--up) rotate(8deg)}
+.eu b{display:block;font-weight:900;font-size:18px}
+.eu.pvp{min-height:76px;display:flex;align-items:center;padding-right:112px;font-size:15px;font-weight:800;line-height:1.3}
+.eu.pvp .ec-s svg{--card:transparent;right:14px;width:92px;height:92px;transform:translateY(-50%) var(--up)}
+.end-btns{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;margin-top:8px;animation:endup .35s var(--d) ease-out backwards}
+@keyframes endup{from{transform:translateY(24px);opacity:0}}
 .end-btns .row{margin-top:0}
 .end-btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .end-btns .btn svg{width:20px;height:20px;flex:none}
 .end-wide{width:100%}
 /* narrow screens: "+1 bustina!" stays on one line */
-@media (max-width:374px){.ep{gap:14px}.ep-v{font-size:21px;white-space:nowrap}}
+@media (max-width:374px){.ep{--pk:80px;--gap:38px;padding-right:16px}.ep-v{font-size:22px;white-space:nowrap}.es,.eu{padding-inline:24px}}
 /* short screens: tighter */
 @media (max-height:640px){
-  .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:32px}.es{padding:10px 16px}.ep{padding:10px 14px;min-height:84px}.ep-pack{width:68px;margin:-22px 0 -16px}.ep-pack .pack{--pw:68px}
+  .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:34px}.es{padding-block:10px}.es-bar{margin-top:8px}.ep{--pk:68px;min-height:84px;margin:8px 0 4px;padding-block:10px}.eu{padding-block:8px}.eu.pvp{min-height:60px}
 }
 /* z-index: in front of everything of the end (the title, the prize and the foe's score make their own layers) */
 .confetti{position:absolute;z-index:2;inset:-40px -18px 0;overflow:hidden;pointer-events:none}
@@ -394,12 +401,12 @@
 
 /* Short screens: smaller bars, so the cards keep some room. */
 @media (max-height:700px){
-  .sb,.sb-in{min-height:40px}.sb-in{font-size:15px}.ft-bars{gap:6px}
+  .sb{min-height:48px}.sb-in{font-size:16px;padding-left:78px}.sb-v{font-size:30px}.ft-bars{gap:6px}
   .ft-slot{width:min(100%,calc((100dvh - 430px) * 5 / 7))}
   .ft-cards{margin-top:10px}
   .ft{gap:6px}.ft-msg{margin-top:10px}
 }
-@media (prefers-reduced-motion:reduce){.confetti{display:none}.ft-float,.ft-shade{animation:none}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}.ec,.ec>.ep-pack,.es-bar i,.end-btns{animation:none}.ft-float,.ft-shade{animation:none}}
 /* between two phones: the mark of a card in hand (ui/marks.js, MARK_D), outlined in a round badge. On your cards at the
    end of the family's line (in the pile each card shows it under the one in front); in the hand, and on the field in
    defence, small, in the corner of the molecule; on the other's hand, face down, in the middle of the back, to tap when the other says it */
@@ -431,13 +438,15 @@
 /* in defence all five statistics are always there: they get lower where the screen (or a message of two lines) leaves
    them less room */
 .fh{flex:none}
-.ft-bars:has(.ask){flex:0 1 auto;min-height:0}
-.sb.ask{--step:8px;flex:0 1 46px;min-height:28px}
+.ft-bars:has(.ask){flex:0 1 auto;min-height:0;gap:6px}
+.sb.ask{flex:0 1 48px;min-height:28px}
 .sb.ask .sb-in{height:100%;min-height:0}
 .ft-bars.after .sb{animation-delay:calc(.16s + var(--i) * 70ms)}
 @media (max-height:700px){.fh{margin:8px 0}.fh-c{width:62px}.fh-c .mk{width:38px;height:38px}.fh:only-child{margin-bottom:40px}}
 @media (max-height:620px){.fh{margin:14px 0 6px}.fh-c{width:50px}.fh-c .mk{width:32px;height:32px}.fh-c.on{transform:none}}
 /* ...and in defence (no words over them) the cards are smaller from the start, for the five bars under them */
+@media (min-height:701px) and (max-height:800px){.fh:has(+.ft-bars .ask) .fh-c{width:70px}}
+@media (max-height:600px){.sb.ask{min-height:26px}}
 @media (max-height:700px){.ft-bars:has(.ask){gap:4px}.fh:has(+.ft-bars .ask){margin:4px 0 2px}
   .fh:not(:has(.fh-t)) .fh-c{width:44px}.fh:not(:has(.fh-t)) .mk{width:30px;height:30px}}
 @media (prefers-reduced-motion:reduce){.fh-c{animation:none}}
