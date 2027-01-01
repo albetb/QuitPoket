@@ -4,9 +4,8 @@
 .hero{position:relative;padding:10px 16px 1.7px}
 /* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
 /* In the average box, on the label's line at its right: the label shrinks to leave it room (fitTop in tracker.js). */
-/* A disc of glass, as the tick of a battle won (base.css, its colours). As large as the tick, a little more than its line (24px), which it does not make
-   taller. text-box: only the digits' own height, in the very middle. */
-.basepill{--f:var(--rc);flex:none;box-sizing:border-box;width:26px;height:26px;margin:-1px 0;padding:0;display:grid;place-items:center;border-radius:50%;font:900 12.5px/1 Nunito,sans-serif}
+/* A disc of glass, as the tick of a battle won (base.css, its colours). As tall as its line (24px). text-box: only the digits' own height, in the very middle. */
+.basepill{--f:var(--rc);flex:none;box-sizing:border-box;width:24px;height:24px;padding:0;display:grid;place-items:center;border-radius:50%;font:900 12px/1 Nunito,sans-serif}
 .basepill[hidden]{display:none}
 .basepill>span{display:block;text-box:trim-both cap alphabetic}
 /* a number that starts with 1: Nunito leaves more room on the left of it (measured .4px) */
