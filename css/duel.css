@@ -78,7 +78,7 @@
 /* one line: smaller as the name gets longer (--len; .58: a letter's mean width; --side: what is beside it) */
 .dk-name{--max:17px;--side:0px;display:block;min-width:0;max-width:100%;font-weight:900;font-size:clamp(11px,calc((100cqw - var(--side))/var(--len,1)/.58),var(--max));line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the small card of a deck, slanted too: its name, its cards, its power and its catalysts */
-.dk{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;height:130px;padding:11px 16px 14px;border-radius:16px;transform:var(--skew);color:var(--ink);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
+.dk{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;height:122px;padding:10px 16px 12px;border-radius:16px;transform:var(--skew);color:var(--ink);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi);text-align:left}
 .dk>*{transform:var(--up)}
 .dk.on{color:#fff;background:linear-gradient(100deg,var(--accent),color-mix(in srgb,var(--accent2) 86%,#0b3a55));box-shadow:0 8px 18px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
 .dk .mc{--rm:7px}
@@ -297,7 +297,7 @@
 #preBody h3{text-transform:none;margin-top:4px;font-size:26px}
 .pre-fam{text-align:center;color:var(--mute);font-weight:700;margin:4px 0 14px}
 .pre-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 8px 20px}
-.pre-prize{justify-content:flex-start;gap:8px}
+.pre-prize{justify-content:flex-start;gap:4px}
 .pre-prize.off{color:var(--mute)}
 .pp-body{flex:1;display:flex;align-items:center;gap:10px}
 .pp-tag{font-size:12px;line-height:1.2;font-weight:900;text-transform:uppercase;letter-spacing:.4px}
