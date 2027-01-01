@@ -21,7 +21,7 @@ import { rollPack } from '../js/cards.js';
 import { DECK_SIZE, HAND_SIZE, HAND_TURNS, DECK_POINTS } from '../js/appsettings.js';
 
 const HARD_TURNS = HAND_TURNS * 4; // as in js/hand.js
-const COST = [1, 2, 3, 4, 5], POINTS = DECK_POINTS;
+const COST = [0, 1, 2, 3, 4], POINTS = DECK_POINTS;
 const MAX = 5;
 const K = ['cancer', 'lungs', 'heart', 'repro', 'addict'], [CANCER, LUNGS, HEART, REPRO, ADDICT] = [0, 1, 2, 3, 4];
 
@@ -34,27 +34,27 @@ const byId = new Map(cards.map(c => [c.id, c]));
 const cost = ids => ids.reduce((n, id) => n + COST[byId.get(id).r], 0);
 
 /* ---- decks ---- */
-// Made by "decks" (again on 31/12/2026, with the statistics and the rarities of R11, and again for 24 points) and
+// Made by "decks" (again on 31/12/2026, with the statistics and the rarities of R11, and again for the points of now) and
 // kept here, so that the tests do not depend on the search. best: the strongest found with every
 // card; have<N>: the strongest with the cards of a player who has opened N boosters; fair: put together by eye (a
 // random mix of rarities, good cards of each).
 const DECKS = {
-  best1: [31, 33, 56, 80, 20, 45, 65, 90], // 4-0-0-0-4, 24 points, wins  61.9%
-  best2: [7, 33, 56, 80, 12, 39, 101, 106], // 4-0-0-0-4, 24 points, wins  56.7%
-  best3: [31, 33, 80, 28, 19, 75, 82, 106], // 3-1-0-1-3, 24 points, wins  60.8%
-  best4: [31, 56, 80, 28, 74, 65, 69, 87], // 3-1-0-1-3, 24 points, wins  57.4%
-  best5: [31, 33, 80, 28, 27, 24, 45, 50], // 3-1-0-1-3, 24 points, wins  56.8%
-  best6: [31, 56, 80, 43, 110, 75, 90, 101], // 3-0-2-0-3, 24 points, wins  56.2%
-  have30a: [36, 28, 10, 27, 46, 66, 96, 99], // 0-5-1-1-1, 22 points, wins  32.4%
-  have30b: [31, 11, 100, 111, 16, 30, 85, 42], // 1-3-2-1-1, 22 points, wins  40.9%
-  have60a: [56, 25, 43, 100, 111, 85, 24, 106], // 2-1-3-1-1, 22 points, wins  41.6%
-  have60b: [7, 31, 28, 14, 43, 96, 39, 59], // 2-1-2-1-2, 24 points, wins  56.1%
-  have120a: [31, 25, 28, 111, 5, 46, 66, 67], // 0-4-1-2-1, 24 points, wins  47.3%
-  have120b: [56, 25, 43, 44, 30, 46, 96, 82], // 1-3-2-1-1, 22 points, wins  38.0%
-  fair1: [31, 35, 64, 70, 94, 47, 83, 90], // 2-1-1-3-1, 24 points, wins  51.6%
-  fair2: [80, 28, 70, 43, 94, 23, 57, 60], // 2-1-2-2-1, 23 points, wins  36.0%
-  fair3: [17, 31, 28, 44, 94, 96, 75, 90], // 2-1-2-1-2, 24 points, wins  49.3%
-  fair4: [7, 17, 31, 38, 40, 96, 83, 101], // 2-2-1-0-3, 24 points, wins  54.0%
+  best1: [31, 33, 56, 80, 20, 45, 65, 90], // 4-0-0-0-4, 16 points, wins  61.9%
+  best2: [7, 33, 56, 80, 12, 39, 101, 106], // 4-0-0-0-4, 16 points, wins  56.7%
+  best3: [31, 33, 80, 28, 19, 75, 82, 106], // 3-1-0-1-3, 16 points, wins  60.8%
+  best4: [31, 56, 80, 28, 74, 65, 69, 87], // 3-1-0-1-3, 16 points, wins  57.4%
+  best5: [31, 33, 80, 28, 27, 24, 45, 50], // 3-1-0-1-3, 16 points, wins  56.8%
+  best6: [31, 56, 80, 43, 110, 75, 90, 101], // 3-0-2-0-3, 16 points, wins  56.2%
+  have30a: [36, 28, 10, 27, 46, 66, 96, 99], // 0-5-1-1-1, 14 points, wins  32.4%
+  have30b: [31, 11, 100, 111, 16, 30, 85, 42], // 1-3-2-1-1, 14 points, wins  40.9%
+  have60a: [56, 25, 43, 100, 111, 85, 24, 106], // 2-1-3-1-1, 14 points, wins  41.6%
+  have60b: [7, 31, 28, 14, 43, 96, 39, 59], // 2-1-2-1-2, 16 points, wins  56.1%
+  have120a: [31, 25, 28, 111, 5, 46, 66, 67], // 0-4-1-2-1, 16 points, wins  47.3%
+  have120b: [56, 25, 43, 44, 30, 46, 96, 82], // 1-3-2-1-1, 14 points, wins  38.0%
+  fair1: [31, 35, 64, 70, 94, 47, 83, 90], // 2-1-1-3-1, 16 points, wins  51.6%
+  fair2: [80, 28, 70, 43, 94, 23, 57, 60], // 2-1-2-2-1, 15 points, wins  36.0%
+  fair3: [17, 31, 28, 44, 94, 96, 75, 90], // 2-1-2-1-2, 16 points, wins  49.3%
+  fair4: [7, 17, 31, 38, 40, 96, 83, 101], // 2-2-1-0-3, 16 points, wins  54.0%
 };
 
 /* ---- the game ---- */
@@ -746,7 +746,7 @@ if (!isMainThread) {
   const n = +opt.n || 51200, t0 = Date.now();
   if (mode === 'foes') {
     // Looks for each enemy's deck inside its family (tools/sim-hand.mjs FAMILIES), within the points, against the 16
-    // decks of DECKS: --target=72 the wins to aim at, --points=26 for the bosses, --fx=a+b+c the player's catalysts,
+    // decks of DECKS: --target=72 the wins to aim at, --points=18 for the bosses, --fx=a+b+c the player's catalysts,
     // --cat=1 the enemy's own ones (BATTLE_FX). Prints the ten decks closest to the target.
     const { FAMILIES, CORE, decksOf } = await import('./sim-hand.mjs');
     const { ENEMIES, BOSSES } = await import('../js/enemies.js');

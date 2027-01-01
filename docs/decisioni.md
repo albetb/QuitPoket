@@ -346,17 +346,23 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   [variante-mano.md](variante-mano.md)): mazzo di **8 carte** diverse della collezione, fino a 4 mazzi salvati, mazzi
   mescolati, 3 carte in mano, si sceglie la carta anche in difesa, massimo 20 turni (poi vince chi ha più carte, mazzo
   e mano; a pari carte lo spareggio: vince il turno dopo). A ogni pareggio le carte vanno nel piatto e attacca l'altro.
-- **Punti del mazzo**: ogni carta costa i punti della sua rarità (Comune 1, Non comune 2, Rara 3,
-  Epica 4, Leggendaria 5; una versione alternativa o la segreta costano come la carta normale) e un mazzo di 8 carte
-  non può superare **24 punti** (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
+- **Punti del mazzo**: le **Comuni sono gratis**, le altre carte costano i punti della loro rarità (Non comune 1, Rara 2,
+  Epica 3, Leggendaria 4; una versione alternativa o la segreta costano come la carta normale) e un mazzo di 8 carte
+  non può superare **16 punti** (`RARITY_COST` e `DECK_POINTS` in `appsettings.js`: si cambiano o si tolgono lì). Così
   le Comuni servono: sono loro che permettono di portare le carte forti. Ci stanno al massimo quattro Leggendarie
-  (20 punti più 4 Comuni).
+  (16 punti, più 4 Comuni).
+  - **Perché le Comuni sono gratis** (1/1/2027): prima ogni carta costava un punto in più e il limite era 24 (boss 30). Con 8 carte
+    per mazzo è la stessa regola (provate tutte le 495 combinazioni di rarità), ma i conti sono più facili: una Comune ci sta sempre, e
+    i punti che si leggono sono proprio quelli che restano da spendere (prima con 20/24 e quattro Leggendarie ci stavano solo Comuni).
   - **Una carta che non ci sta non si può mettere**: nell'editor è spenta e scolorita, e toccandola lampeggia la
     pillola (come succede con il mazzo pieno). Niente stato "mazzo che sfora": nell'app non c'è nessun
     messaggio sui mazzi oltre il limite.
+  - **La spunta dell'editor** mostra solo le carte del mazzo e quelle che ci stanno ancora: scegliendo o togliendo una carta le
+    altre spariscono o tornano da sole, e la riga della carta toccata resta ferma finché c'è da scorrere. A mazzo pieno resta solo il mazzo.
+    Senza la spunta (è così quando si apre l'editor) ci sono tutte, con quelle che non ci stanno spente. Scartato: nasconderle sempre.
   - **Una pillola sola** in alto nell'editor, con i due numeri: le carte, con il simbolo delle
-    due carte della tab Collezione, e i punti, con **un rombo della Comune preso da `rarGem()`**, lo stesso simbolo
-    che portano le carte, così un punto si legge come una rarità. Il limite ("/8", "/24") è scritto più piccolo
+    due carte della tab Collezione, e i punti, con **un rombo grigio preso da `rarGem()`**, la stessa forma
+    che portano le carte (scartato verde: a mazzo pieno sembrava completo anche quello). Il limite ("/8", "/16") è scritto più piccolo
     accanto al numero, che resta largo come il limite perché nulla si muova mentre scegli; a posti pieni il primo
     numero diventa verde, a punti finiti il secondo prende il colore d'accento. Scartate: due pillole separate (più
     larghe e con due limiti ripetuti per esteso), una sola carta come simbolo (si leggeva meno).
@@ -364,7 +370,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
     `duel.js`, segnata con `duel.v = 3`): si tolgono le carte più care (a parità l'ultima della lista) finché il mazzo
     rientra. Un mazzo di meno di 8 carte non entra in battaglia (`validDeck`) e si ricompone nell'editor.
   - Il limite vale anche **tra due telefoni**: un QR con un mazzo oltre i punti viene rifiutato con il suo messaggio.
-  - **Avversari**: i 9 nemici stanno nei 24 punti come il giocatore, i boss arrivano a **30** (`BOSS_POINTS`), altrimenti
+  - **Avversari**: i 9 nemici stanno nei 16 punti come il giocatore, i boss arrivano a **22** (`BOSS_POINTS`), altrimenti
     il Conte non terrebbe insieme i veleni, le monete e la muffa. I mazzi sono in [modalita-sfida.md](modalita-sfida.md).
 - **Catalizzatori**: fino a 3 per mazzo, comprati una volta con la polvere della loro collezione e usabili in più
   mazzi. Sono 15: 9 effetti solo per te e 6 regole che valgono per tutti e due. Nell'app non si dice quali sono regole e quali
@@ -379,7 +385,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   La barretta è a cinque tacche, del colore del valore come sulla carta, su un fondo bianco che la stacca dal rosso.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono accanto ai rombi (e nell'editor),
   colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
-  da 46. Con 24 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
+  da 46. Con 16 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di
   un mazzo di 8 buone Comuni (16).
   Prima della battaglia, in alto a destra, quella del nemico (calcolata dal suo mazzo).
 - L'attaccante sceglie solo tra le statistiche sopra 0 della sua carta (le carte tutte a zero: solo Cancro).
@@ -578,7 +584,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   accanto a "Chiudi" che apre dal basso un pannello, alto quanto il contenuto, con le sole statistiche maggiori di 0
   (valore, barra, classificazioni ufficiali spiegate a parole), le note del foglio e i link alle fonti (FDA, IARC, ECHA/CLP, PubChem).
 - **Filtri della collezione**: una sola riga di tre pulsanti (`ui/filters.js`): la spunta **Ottenute**, tonda (solo le
-  carte che hai; "Nel mazzo" nell'editor del mazzo), **Rarità** ed **Effetti** (le statistiche). Rarità ed Effetti
+  carte che hai; nell'editor del mazzo quelle del mazzo e quelle che ci stanno ancora), **Rarità** ed **Effetti** (le statistiche). Rarità ed Effetti
   aprono sotto di sé un menu, largo quanto il nome più lungo (a destra lo stesso margine che c'è a sinistra dei simboli), con
   simbolo e nome di ogni voce; una voce scelta ha tutta la riga in un riquadro della tinta d'accento con un bordo
   sottile, un rettangolo ad angoli arrotondati e non una pillola (niente cerchio, nome d'accento o spunta); niente voce "Tutte" (senza

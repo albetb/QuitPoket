@@ -2,7 +2,7 @@
 // (js/hand.js) and the computer on both sides. Used to pick the enemies' 8-card decks and their order.
 //   node tools/sim-hand.mjs                 the battles as they are in js/enemies.js (--n=<games a deck>)
 //   node tools/sim-hand.mjs pick            looks for each enemy's deck in its family, within the points
-//     --only=grill,tar  only these enemies   --points=24 (the bosses)   --n=<games of the first pass>  --top=<decks shown>
+//     --only=grill,tar  only these enemies   --points=22 (the bosses)   --n=<games of the first pass>  --top=<decks shown>
 // (Its "cuts" mode, which tried every way to drop 2 cards from the decks of 10, went with them: see git history.)
 // The player's decks: the best 8 cards within DECK_POINTS (R6) of the Commons and Uncommons, up to the Rares, and of
 // the whole game; "best" = the most score in all (the catalogue's own score), picked exactly, not by eye.

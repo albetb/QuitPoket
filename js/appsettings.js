@@ -68,15 +68,17 @@ export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
 export const DECK_SIZE = 8;         // cards in a deck, the player's and every enemy's (10 before the "Mano di 3")
 export const MAX_DECKS = 4;         // decks the player can save
 // What a card costs in a deck, by rarity (0 Common … 4 Legendary), and the points a deck of DECK_SIZE cards may spend:
-// so the strongest cards need the weak ones to be played at all (R6; 24, it was 20 for a day: too few for rare decks). An alternative version costs as the normal card.
-// To take the limit away, set DECK_POINTS to DECK_SIZE * RARITY_COST.at(-1) (40): every deck then fits.
-export const RARITY_COST = [1, 2, 3, 4, 5];
-export const DECK_POINTS = 24;
+// so the strongest cards need the weak ones to be played at all (R6). A Common is free, so it always fits, and the points
+// left are all there to be spent (until 1/1/2027 every card cost one more and the limit was 24: the same decks fit).
+// An alternative version costs as the normal card.
+// To take the limit away, set DECK_POINTS to DECK_SIZE * RARITY_COST.at(-1) (32): every deck then fits.
+export const RARITY_COST = [0, 1, 2, 3, 4];
+export const DECK_POINTS = 16;
 // The enemies' decks keep to the same points; only the bosses of the last battle may spend a few more, or the Count
 // could not hold its poisons, its coins and its mould together (js/enemies.js; a test checks both limits).
-export const BOSS_POINTS = 30;
+export const BOSS_POINTS = 22;
 // A deck's power (the sum of its cards' statistics) takes a rarity's colour: from this power on, the next one up.
-// With 24 points the strongest deck of 8 is worth 56, so the tiers go by 10 from the power of a deck of 8 good Commons
+// With 16 points the strongest deck of 8 is worth 56, so the tiers go by 10 from the power of a deck of 8 good Commons
 // (16, green): green 16, blue 26, purple 36, gold 46. The enemies go from 14 to 45 and the bosses from 42 to 52.
 export const POWER_TIERS = [16, 26, 36, 46];
 export const DECK_NAME_MAX = 14;    // characters in a deck name (it must fit on the small deck card)

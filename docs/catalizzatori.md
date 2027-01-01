@@ -67,7 +67,7 @@ Dalle prove (indicative: fatte con altri mazzi e con Assuefazione che contava tu
 
 ## I 9 effetti (solo per te)
 
-Vittorie: un solo effetto contro nessun effetto, con due giocatori che ragionano e mazzi da 24 punti (errore ±1,5). Senza effetti: 50%.
+Vittorie: un solo effetto contro nessun effetto, con due giocatori che ragionano e mazzi da 16 punti (errore ±1,5). Senza effetti: 50%.
 
 | Nome (it / en / es) | Testo nell'app | Vittorie | Prezzo | Da capire |
 |---|---|---|---|---|
@@ -142,7 +142,7 @@ in [modalita-sfida.md](modalita-sfida.md#i-10-nemici)), e si capisce dal nome de
 | B | Lord Posacenere | **Filtro + Dose soglia + Latenza** | la cenere filtra, ne basta poca e il danno arriva dopo |
 | B | Conte di Montecicco | **Bioaccumulo + Ormesi + Dose soglia** | il veleno lento: si accumula, un 1 batte un 5 (la vendetta a piccole dosi) e una dose minima basta |
 
-**Quanto spostano** (vittorie del giocatore, mazzi da 24 punti; "tutti e due" = anche lui ne ha tre: Bioaccumulo + Filtro
+**Quanto spostano** (vittorie del giocatore, mazzi da 16 punti; "tutti e due" = anche lui ne ha tre: Bioaccumulo + Filtro
 + Residuo). "3 mazzi" sono quelli di `tools/sim-hand.mjs`, "16 mazzi" quelli di `DECKS`, tutti e due con il giocatore
 veloce (±1); "ragiona" sono i 16 mazzi con i giocatori che ragionano (±4).
 
@@ -175,7 +175,7 @@ Da non riproporre così come sono (percentuale: da soli contro nessun effetto, g
 
 `node tools/sim-catalysts.mjs` (i comandi sono in cima al file) usa carte, mescolamento e numeri veri.
 
-- **Mazzi:** 16, tutti entro 24 punti: 6 molto forti cercati al computer, 6 fatti con le carte di chi ha aperto 30, 60 o 120
+- **Mazzi:** 16, tutti entro 16 punti: 6 molto forti cercati al computer, 6 fatti con le carte di chi ha aperto 30, 60 o 120
   bustine, 4 scelti a occhio. Ogni mazzo contro ogni altro e contro se stesso, ognuno attacca per primo metà delle volte.
 - **Giocatore veloce:** quello "smart" dell'app, che legge i valori con gli effetti di tutti e due e sa quanto vale un pareggio.
 - **Giocatore che ragiona:** per ogni mossa possibile gioca 8 prove di 4 turni, con le carte che non vede rimescolate, e tiene

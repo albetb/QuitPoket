@@ -42,18 +42,18 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
 ### Decisioni prese
 
 - **Mazzo di 8 carte** (`DECK_SIZE`), uguale per tutti e due. I mazzi si preparano **prima della partita**, con le carte della propria collezione, e se ne possono **salvare fino a 4**.
-  - **Punti del mazzo**: ogni carta costa i punti della sua rarità (`RARITY_COST`: Comune 1, Non
-    comune 2, Rara 3, Epica 4, Leggendaria 5; le versioni costano come la carta normale) e il mazzo non può superare
-    `DECK_POINTS` = **24 punti**. Un mazzo di sole Comuni costa 8, uno di sole Rare
-    24; quattro Leggendarie più quattro Comuni fanno esattamente 24, cinque Leggendarie non ci stanno. Nell'editor i punti usati stanno in una
-    pillola accanto al numero di carte (17/24) e le carte che non ci stanno più sono spente e scolorite: **non si
-    possono mettere**, e toccandole lampeggia la pillola dei punti, come con il mazzo pieno. Nel conto resta sempre
-    almeno un punto per ogni posto libero, così un mazzo iniziato non diventa mai impossibile da finire.
+  - **Punti del mazzo**: le Comuni sono gratis, le altre carte costano i punti della loro rarità (`RARITY_COST`: Non
+    comune 1, Rara 2, Epica 3, Leggendaria 4; le versioni costano come la carta normale) e il mazzo non può superare
+    `DECK_POINTS` = **16 punti**. Un mazzo di sole Comuni costa 0, uno di sole Rare
+    16; quattro Leggendarie più quattro Comuni fanno esattamente 16, cinque Leggendarie non ci stanno. Nell'editor i punti usati stanno in una
+    pillola accanto al numero di carte (9/16) e le carte che non ci stanno più sono spente e scolorite: **non si
+    possono mettere**, e toccandole lampeggia la pillola dei punti, come con il mazzo pieno. Una
+    Comune ci sta sempre, finché c'è posto. La **spunta** mostra solo le carte del mazzo e quelle che ci stanno ancora (a mazzo pieno, solo il mazzo).
   - **Mazzi salvati con regole vecchie**: si sistemano una volta sola. Quelli da 10 carte perdono le ultime 2 (`duelOf` in
     `duel.js`, `duel.v = 2`); quelli oltre i punti perdono le carte più care, a parità l'ultima della lista (`fitDecks`,
     chiamata da `main.js` quando il catalogo è arrivato, `duel.v = 3`). Un mazzo di meno di 8 carte non entra in battaglia e
     si ricompone nell'editor, come quando un mazzo non c'è (il foglio prima della battaglia dice "Crea mazzo").
-  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Con 24 punti va fino a 56; i nemici da 14 a 45, i boss da 42 a 52. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro da 46, cioè di 10 in 10 a partire dalla potenza di un mazzo di 8 buone Comuni. Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
+  - **Potenza del mazzo**: la somma di tutte le statistiche delle sue 8 carte (`deckPower` in `duel.js`). Si vede in un piccolo esagono accanto ai rombi delle rarità, nel riquadro del mazzo (lista, prima della battaglia, sfida tra due telefoni), e più grande nell'editor, dove cambia mentre scegli le carte. Con 16 punti va fino a 56; i nemici da 14 a 45, i boss da 42 a 52. L'esagono e il numero prendono il **colore di una rarità** secondo la fascia (`POWER_TIERS` in `appsettings.js`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro da 46, cioè di 10 in 10 a partire dalla potenza di un mazzo di 8 buone Comuni. Prima della battaglia, in alto a destra, c'è lo stesso esagono con la **potenza del nemico**, calcolata dal suo mazzo (`deckPower(en.cards)`, mai scritta a mano: se i mazzi o i boss cambiano, il numero segue).
   - Nella lista dei mazzi, con **esattamente 2 mazzi** "Nuovo mazzo" è un pulsante basso largo quanto la riga; con 1 o 3 mazzi è un riquadro tratteggiato come gli altri; senza mazzi è lo stesso riquadro, alto come un mazzo e largo quanto la riga.
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
@@ -65,7 +65,7 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
 - Alla fine dei 20 turni le carte nel **piatto non contano** per nessuno.
 - **Lingue diverse**: due telefoni in lingue diverse possono sfidarsi. Il QR contiene solo numeri e ognuno vede le carte nella propria lingua.
 - **Statistiche giocabili: le 5 della carta** (cancro, polmoni, cuore, riproduzione, dipendenza), senza il totale, e solo quelle sopra 0 (le carte tutte a zero: solo Cancro, con valore 0).
-- **Mazzo a punti**: 8 carte diverse della propria collezione, senza limiti di rarità ma entro i 24 punti (sopra).
+- **Mazzo a punti**: 8 carte diverse della propria collezione, senza limiti di rarità ma entro i 16 punti (sopra).
 - **Mazzi mescolati** a inizio partita (tra due telefoni con il seme comune): nessuno sa quale carta esce.
 - **Nessuna ricompensa nella sfida tra due giocatori**: è solo per divertimento (niente polvere né bustine, così non si può giocare contro se stessi con due telefoni per accumularli). I premi ci sono solo contro il computer (vedi sotto).
 - La sfida tra due giocatori è **bloccata finché non si vince la prima battaglia contro il computer** (vedi "Sblocco").
@@ -97,7 +97,7 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
 ### Mazzi dei nemici
 
 - **Mazzi fissi, scelti da noi** (in `js/enemies.js`, non generati), uno per battaglia, di difficoltà crescente. La prima ha solo carte deboli, così si vince con le carte delle bustine di benvenuto.
-- **Punti**: i 9 nemici stanno nei **24 punti** del giocatore, i boss arrivano a **30** (`BOSS_POINTS`). I mazzi si cercano con il simulatore (`node tools/sim-hand.mjs pick`, che prova tutti i mazzi della famiglia entro i punti).
+- **Punti**: i 9 nemici stanno nei **16 punti** del giocatore, i boss arrivano a **22** (`BOSS_POINTS`). I mazzi si cercano con il simulatore (`node tools/sim-hand.mjs pick`, che prova tutti i mazzi della famiglia entro i punti).
 - **Battaglia finale: quattro mazzi** di difficoltà più o meno uguale, con **1 o 2 Leggendarie** e accanto carte deboli che le fanno entrare. Deve restare difficile da battere.
 - Ogni giorno la battaglia finale usa **uno dei quattro boss, a turno**: Don Ciminiera, poi Baronessa Nicotina, poi Lord Posacenere, poi il Conte di Montecicco, e di nuovo da capo. Così il giorno dopo c'è **sempre un boss diverso**.
   - Il boss dipende **solo dal giorno** (che finisce alle 4 di notte): tutti quelli che giocano nello stesso giorno trovano lo stesso boss, e ricaricare l'app o perdere e rigiocare non lo cambia.
@@ -105,7 +105,7 @@ Stesse regole della sfida tra due giocatori (mazzo di 8, mano di 3, 20 turni, pi
   - Il premio del giorno dipende **dalla data, non dal boss** (`duel.daily`): aggiungere un boss cambia chi si incontra oggi, ma la bustina non si prende due volte e non si perde.
   - **A cavallo delle 4 di notte**: si combatte il boss mostrato nel foglio aperto o già in battaglia; quello nuovo arriva riaprendo il foglio (anche con Riprova). La bustina conta per il giorno in cui si vince.
 - Le Leggendarie sono 8 in tutto: i quattro mazzi finali ne condividono qualcuna, ed è normale (il computer non le "possiede").
-- Un test controlla che ogni mazzo abbia 8 carte diverse ed esistenti, che stia nei punti (24 i nemici, 30 i boss) e che ogni boss abbia almeno una Leggendaria.
+- Un test controlla che ogni mazzo abbia 8 carte diverse ed esistenti, che stia nei punti (16 i nemici, 22 i boss) e che ogni boss abbia almeno una Leggendaria.
 
 ### Il computer
 
@@ -124,19 +124,19 @@ Ogni nemico è una **famiglia di sostanze** che stanno davvero insieme (stessa c
 
 | # | Nemico | Famiglia | Carte | C/NC/R/E/L | Punti | Vittorie |
 |---|---|---|---|---|---|---|
-| 1 | **La Griglia** | ammine che si formano anche cuocendo la carne alla brace | IQ, Glu-P-2, Trp-P-1, Trp-P-2, A-α-C, MeA-α-C, Acetammide, Acido caffeico | 7/1/0/0/0 | 9 | 100% |
-| 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Dibenzo[a,i]pirene, Naftalene | 0/5/3/0/0 | 19 | 97% |
-| 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 0/8/0/0/0 | 16 | 100% |
-| 4 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Crotonaldeide, Furfurale, 2,3-Pentandione, Furano, Acetoina | 2/2/3/0/1 | 20 | 81% |
-| 5 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 2/3/3/0/0 | 17 | 67% |
-| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | Benzene, Diossine, o-Toluidina, Aflatossina B1, Stirene, Polonio-210, Catecolo, Chinolina | 2/2/2/2/0 | 20 | 66% |
-| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Acetato di vinile, Acrilammide, Nitrobenzene, Cresoli, Ossido di etilene, Etilbenzene, Glicole dietilenico | 2/1/4/1/0 | 20 | 52% |
-| 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco, con due nitrosammine del concime nitrico | Cromo, Cobalto, Berillio, Polonio-210, Uranio-238, Uranio-235, NSAR, NPYR | 2/1/1/3/1 | 24 | 45% |
-| 9 | **La Nube** | i gas e i vapori del fumo | Acido cianidrico, Isoprene, Idrazina, 2-Nitropropano, Ammoniaca, Formaldeide, Nitrometano, Furano | 4/0/1/2/1 | 20 | 42% |
-| 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | — | 24–28 | 12–19% |
+| 1 | **La Griglia** | ammine che si formano anche cuocendo la carne alla brace | IQ, Glu-P-2, Trp-P-1, Trp-P-2, A-α-C, MeA-α-C, Acetammide, Acido caffeico | 7/1/0/0/0 | 1 | 100% |
+| 2 | **Il Catrame** | idrocarburi policiclici aromatici | Benz[a]antracene, Benzo[b]fluorantene, Benzo[k]fluorantene, Crisene, Dibenz[a,h]antracene, Dibenzo[a,l]pirene, Dibenzo[a,i]pirene, Naftalene | 0/5/3/0/0 | 11 | 97% |
+| 3 | **I Profumieri** | aromi e solventi dal profumo dolce | Acetato di isobutile, di metile, di benzile, Acido acetico, Acetoina, Acetone, Glicerolo, Glicole propilenico | 0/8/0/0/0 | 8 | 100% |
+| 4 | **Le Aldeidi** | si formano bruciando gli zuccheri del tabacco | Formaldeide, Acetaldeide, Propionaldeide, Crotonaldeide, Furfurale, 2,3-Pentandione, Furano, Acetoina | 2/2/3/0/1 | 12 | 81% |
+| 5 | **La Famiglia N** | nitrosammine, le più tipiche del tabacco | NDMA, NDEA, NDELA, NMOR, NPYR, NSAR, NNK, NNN | 2/3/3/0/0 | 9 | 67% |
+| 6 | **Il Gruppo 1** | cancerogeni certi (IARC gruppo 1) e quasi certi | Benzene, Diossine, o-Toluidina, Aflatossina B1, Stirene, Polonio-210, Catecolo, Chinolina | 2/2/2/2/0 | 12 | 66% |
+| 7 | **La Fabbrica** | solventi e materie plastiche | Toluene, Acetato di vinile, Acrilammide, Nitrobenzene, Cresoli, Ossido di etilene, Etilbenzene, Glicole dietilenico | 2/1/4/1/0 | 12 | 52% |
+| 8 | **I Metalli Pesanti** | metalli assorbiti dalla pianta del tabacco, con due nitrosammine del concime nitrico | Cromo, Cobalto, Berillio, Polonio-210, Uranio-238, Uranio-235, NSAR, NPYR | 2/1/1/3/1 | 16 | 45% |
+| 9 | **La Nube** | i gas e i vapori del fumo | Acido cianidrico, Isoprene, Idrazina, 2-Nitropropano, Ammoniaca, Formaldeide, Nitrometano, Furano | 4/0/1/2/1 | 12 | 42% |
+| 10 | **Il boss del giorno** | il meglio di tutto: quattro boss, uno al giorno | vedi sotto | — | 16–20 | 12–19% |
 
 Vittorie: media dei tre mazzi del giocatore di `tools/sim-hand.mjs` (solo Comuni e Non comuni, fino alle Rare, il
-meglio del gioco, tutti entro i 24 punti), 10.000 partite per battaglia, errore ±1%. Con i 16 mazzi veri di
+meglio del gioco, tutti entro i 16 punti), 10.000 partite per battaglia, errore ±1%. Con i 16 mazzi veri di
 `tools/sim-catalysts.mjs` (`battles`, giocatori che sanno giocare) le prime sei battaglie sono quasi regalate
 (95–100%) e la discesa comincia dalla 7ª: 77%, 68%, 60%, boss 47–52%. Con i giocatori che ragionano (±4): 82%, 73%,
 74%, boss 38–66%. Le tabelle complete sono in
@@ -146,10 +146,10 @@ meglio del gioco, tutti entro i 24 punti), 10.000 partite per battaglia, errore 
 
 | Boss | Perché il nome | EN / ES | Mazzo (C/NC/R/E/L, punti) | Vittorie |
 |---|---|---|---|---|
-| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Monossido di carbonio, Acroleina (L), Benzene, Idrazina (E), Ammoniaca (R), 2-Nitropropano, Isoprene, Furano — 3/0/1/2/2, 24 | 12% |
-| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina, e con gli altri due alcaloidi del tabacco | Baroness Nicotine / Baronesa Nicotina | Nicotina (L), Anabasina, Nornicotina, 1,3-Butadiene, Acido cianidrico, 2-Naftilammina (E), Aflatossina B1, o-Toluidina — 0/2/2/3/1, 27 | 17% |
-| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Cadmio (L), Piombo, Benzene, 1,3-Butadiene (E), Nitrobenzene, Selenio (R), Polonio-210 (NC), Catecolo — 1/1/2/3/1, 26 | 19% |
-| **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio, Acido cianidrico), le monete del tesoro (Nichel, Cobalto), la muffa della cella (Aflatossina B1 e la Cumarina del fieno ammuffito) | Count of Monte Cigristo / Conde de Montecolilla | Arsenico (L), Piombo, Mercurio, Nichel, Acido cianidrico (E), Aflatossina B1, Cobalto (R), Cumarina — 1/0/2/4/1, 28 | 16% |
+| **Don Ciminiera** | "fumare come una ciminiera"; ha i gas del fumo | Don Chimney / Don Chimenea | Monossido di carbonio, Acroleina (L), Benzene, Idrazina (E), Ammoniaca (R), 2-Nitropropano, Isoprene, Furano — 3/0/1/2/2, 16 | 12% |
+| **Baronessa Nicotina** | l'unico dei quattro con la Nicotina, e con gli altri due alcaloidi del tabacco | Baroness Nicotine / Baronesa Nicotina | Nicotina (L), Anabasina, Nornicotina, 1,3-Butadiene, Acido cianidrico, 2-Naftilammina (E), Aflatossina B1, o-Toluidina — 0/2/2/3/1, 19 | 17% |
+| **Lord Posacenere** | il più "pesante": Cadmio, Piombo, Benzene | Lord Ashtray / Lord Cenicero | Cadmio (L), Piombo, Benzene, 1,3-Butadiene (E), Nitrobenzene, Selenio (R), Polonio-210 (NC), Catecolo — 1/1/2/3/1, 18 | 19% |
+| **Conte di Montecicco** | il conte di Montecristo e una "cicca". Il mazzo racconta il romanzo: i veleni lenti della vendetta (Arsenico, Piombo, Mercurio, Acido cianidrico), le monete del tesoro (Nichel, Cobalto), la muffa della cella (Aflatossina B1 e la Cumarina del fieno ammuffito) | Count of Monte Cigristo / Conde de Montecolilla | Arsenico (L), Piombo, Mercurio, Nichel, Acido cianidrico (E), Aflatossina B1, Cobalto (R), Cumarina — 1/0/2/4/1, 20 | 16% |
 
 I boss sono i più duri di tutti su tutti e due i panel di mazzi del giocatore, ma non sempre i mazzi di **potenza**
 più alta (i Metalli superano due boss): la potenza è una somma. Nomi scartati: "Count of Monte Butto", "Count of Monte Cigsto" (in inglese "Cigristo" tiene dentro sia *cig* sia *Cristo*); "Conde de Montepitillo" ("colilla" è proprio la cicca).
@@ -178,7 +178,7 @@ dalla 5ª in poi): da tenere d'occhio provando. Quanto spostano i catalizzatori 
 Come per la tab Bustine, ogni spiegazione compare **una volta sola** (si segna nello stato che è stata vista).
 
 1. **Prima apertura della tab Sfida**: un pop-up spiega le battaglie e porta a creare il primo mazzo. Non parla del numero di carte: la tab si apre solo con 8 carte diverse (prima è disattivata), quindi chi la apre le ha già, e il contatore dell'editor mostra quante ne servono.
-2. **Prima apertura dell'editor del mazzo**: una breve spiegazione: stai scegliendo le carte che porti in battaglia; le carte che vinci valgono solo durante la partita e restano sempre tue; puoi salvare fino a 4 mazzi.
+2. **Prima apertura dell'editor del mazzo**: una breve spiegazione: stai scegliendo le carte che porti in battaglia; le carte che vinci valgono solo durante la partita e restano sempre tue; le Comuni sono gratis, le altre costano punti; cosa fa la spunta; puoi salvare fino a 4 mazzi.
 3. **Il tutorial è la prima battaglia** (la Griglia): i fumetti (`seen.learn`, testi `tut.*`) compaiono finché non la si gioca fino alla fine una volta:
    - prima del primo attacco: le 3 carte in mano e la pila (tocca una statistica, trascina per riordinare);
    - prima della prima difesa: la carta scoperta dell'avversario e i valori sopra le tue carte;
@@ -259,7 +259,7 @@ Mettere le statistiche nel QR, invece di un hash della versione del catalogo, ha
 #### Come è fatto
 
 - **Testo del QR**: `QP` seguito dai byte in **base45** (RFC 9285), che il QR salva in modalità alfanumerica. Byte: versione del protocollo (`PROTO` in `pvp.js`, ora 13 con i catalizzatori accesi, 11 senza; i catalizzatori aggiungono 3 byte prima del nome), nonce (4 byte), gli 8 numeri di carta, la loro versione (2 bit l'una: normale, neon o segreta), le 40 statistiche da 3 bit (15 byte), la lunghezza del nome e il nome in UTF-8. Con un nome corto sono circa 50 caratteri: un QR piccolo, che si legge in fretta. Se cambia il formato o una regola della partita (i due telefoni la ricalcolano dalle mosse), si alza `PROTO`: un telefono rifiuta il QR di un'altra versione con un messaggio ("aggiornate tutte e due"), e una partita salvata con un altro `proto` viene scartata (`playable` in `ui/pvp.js`).
-- **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), se il mazzo supera i **24 punti** (con lo stesso `PROTO` non può succedere: solo un QR manomesso), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
+- **Il QR si rifiuta** se non è dell'app, se è danneggiato, se ha una carta che il telefono non conosce (catalogo più nuovo: stesso messaggio della versione), se il mazzo supera i **16 punti** (con lo stesso `PROTO` non può succedere: solo un QR manomesso), o se è **il proprio** (stesso nonce, per esempio la foto del proprio schermo).
 - **Ognuno gioca dal proprio lato**: in `hand.js` il proprio mazzo è sempre `p`, quello dell'altro `e` (le regole sono simmetriche). Gli ID delle carte dell'altro sono spostati di 10000 (`FOE`: sopra gli ID di ogni versione, vedi `VERSION` in `cards.js`), così la stessa carta può stare in tutti e due i mazzi. La versione di ogni carta viaggia nel QR: l'altro la vede com'è, ed entra nel codice di controllo. Le carte dell'altro si disegnano dal proprio catalogo (nella propria lingua), con le statistiche del QR.
 - **La partita è la lista delle mosse**: lo stato si ricalcola da capo (`replay`, con `newHand`). Una mossa è `[forma di chi attacca, statistica, forma di chi difende]`, cioè quello che si dice a voce, uguale sui due telefoni (`playMove`, `cardOfMark`, `MARKS` in `pvp.js`). "Rifai il turno" e "Annulla ultimo turno" tolgono l'ultima mossa; la rivincita aumenta il numero della partita (nuovo seme) e cambia chi comincia.
 - **Salvataggio**: la partita in corso sta in `localStorage` (`qp-pvp`), fuori dallo stato e dal backup, e si cancella con gli altri dati. Dopo una ricarica, il pulsante "Sfida un amico" dice "Partita in corso" e la riprende. Uscire (X o "Esci") la cancella.

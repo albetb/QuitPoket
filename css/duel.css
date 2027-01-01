@@ -88,7 +88,7 @@
 #dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 19px Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
 .dk-ed .fbar{flex:none;margin:0 0 4px}
 /* One pill with the two numbers of the deck (R6): the cards, with the two cards of the Collezione tab, and the points,
-   with a Common's diamond (rarGem, the symbol the cards carry). Each number is as wide as its limit (an invisible copy
+   with a grey diamond (rarGem, the shape the cards carry). Each number is as wide as its limit (an invisible copy
    in the same cell), so nothing moves while you pick; the limit itself is small and quiet. */
 .dk-sum{--rm:11px;flex:none;display:inline-flex;align-items:center;gap:10px;padding:6px 13px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);font:900 16px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
 .dk-sum>span{display:inline-flex;align-items:center;gap:5px;transition:color .2s}

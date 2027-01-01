@@ -46,12 +46,15 @@ export const deckCost = (ids, byId) => ids.reduce((s, id) => s + (RARITY_COST[by
 /** A deck within the points: over DECK_POINTS it cannot go into battle (the editor says so, nothing is lost). */
 export const fitsPoints = (ids, byId) => deckCost(ids, byId) <= DECK_POINTS;
 
-/** What a deck needs: its cards' points plus one for each place still empty, since no card costs less. A deck can
- *  always be finished while this is within DECK_POINTS. */
-const needed = (ids, byId) => deckCost(ids, byId) + Math.max(0, DECK_SIZE - ids.length);
+/** The points this deck has left: what its next card may cost. At 0 the Commons, which are free, still fit. */
+export const roomFor = (ids, byId) => DECK_POINTS - deckCost(ids, byId);
 
-/** The points the next card of this deck may cost (a place is kept for each of the others): under 1 none fits. */
-export const roomFor = (ids, byId) => DECK_POINTS - needed(ids, byId) + 1;
+/** Whether a card fits the points left by the deck `ids`: (id) => true/false. A card already in it, or another version of
+ *  one (it takes its place, at the same cost), always does. The places are not looked at: a full deck has its own no. */
+export function fitting(ids, byId) {
+  const room = roomFor(ids, byId), mine = new Set(ids.map(baseId));
+  return id => mine.has(baseId(id)) || deckCost([id], byId) <= room;
+}
 
 /** DECK_SIZE different cards, all owned, each in one version only, within DECK_POINTS points. */
 export const validDeck = (g, ids, byId) =>
@@ -149,8 +152,7 @@ export function fitDecks(g, byId) {
   d.v = 3;
   d.decks = d.decks.map(ids => {
     const left = [...ids];
-    // Enough is taken out for the deck to be filled again with Commons: `needed`, not only the points of its cards.
-    while (needed(left, byId) > DECK_POINTS) {
+    while (!fitsPoints(left, byId)) {
       let out = 0;
       for (let i = 1; i < left.length; i++) if (deckCost([left[i]], byId) >= deckCost([left[out]], byId)) out = i;
       left.splice(out, 1);

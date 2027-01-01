@@ -34,7 +34,8 @@ export const protoOf = (on = CATALYSTS_ON) => on ? 13 : 11;
 export const PROTO = protoOf();          // the layout of the QR and the rules: a phone refuses a QR of another version
                                  // (5: decks of 8 cards; 6: the Mano di 3; 7: statistics 0-5; 8: the version of each
                                  // card; 9: the statistics and the rarities of R11, so two phones count the same;
-                                 // 10: a deck is worth at most DECK_POINTS points, R6; 11: 24 points instead of 20; 12: the
+                                 // 10: a deck is worth at most DECK_POINTS points, R6; 11: 24 points instead of 20 (16 since the Commons are free:
+                                 // the same decks, so no new version); 12: the
                                  // catalysts, N3; 13: Assuefazione counts the attacks in a row; to be
                                  // raised again whenever one of them changes, CATALYST_NUM included)
 export const FOE = 10000;        // added to the ids of the other's cards: over any version's (cards.js VERSION)

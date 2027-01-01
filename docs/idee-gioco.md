@@ -41,7 +41,7 @@ I numeri delle simulazioni tra set sono indicativi: fatti prima delle statistich
 
 ### Bilanciamento tra set
 
-- La bozza delle droghe è troppo forte: 7,7 punti medi per carta contro 3,6. Vince il 67% delle volte a parità di rarità. Da riprovare con il limite di 24 punti per mazzo, che frena la differenza tra i set.
+- La bozza delle droghe è troppo forte: 7,7 punti medi per carta contro 3,6. Vince il 67% delle volte a parità di rarità. Da riprovare con il limite di 16 punti per mazzo, che frena la differenza tra i set.
 - La Dipendenza più comune è un pregio: oggi ce l'hanno 4 carte su 111, quindi attaccare con la Dipendenza batte quasi sempre. Con le droghe anche un 1 in Dipendenza, che oggi batterebbe il 96% delle carte, scende a circa il 64%.
 - Le carte Cancro del set 1 diventano la risposta naturale ai mazzi di droghe.
 - **[Proposta]** 3 o 4 carte davvero più forti per set, le altre al livello del set 1. Carte forti ma specializzate.
@@ -75,9 +75,9 @@ I numeri delle simulazioni tra set sono indicativi: fatti prima delle statistich
 
 ## 3. Mazzo a punti: idee in più
 
-Il limite di 24 punti è in [decisioni.md](decisioni.md#sfida). Qui le idee collegate:
+Il limite di 16 punti è in [decisioni.md](decisioni.md#sfida). Qui le idee collegate:
 
-- **[Proposta]** Sfide speciali con un limite diverso, per esempio un boss da battere con soli 12 punti: lì le Comuni diventano protagoniste. L'idea viene da un noto gioco di carte, dove chi organizza sceglie il tetto.
+- **[Proposta]** Sfide speciali con un limite diverso, per esempio un boss da battere con soli 4 punti: lì le Comuni diventano protagoniste. L'idea viene da un noto gioco di carte, dove chi organizza sceglie il tetto.
 - Se il costo per rarità non bastasse, il passo successivo è un costo per singola carta, come fanno altri giochi di carte: più preciso, ma è un numero in più da imparare e da mantenere.
 - **[Aperto]** Sentire su Reddit (r/gamedesign) se le carte economiche sono una scelta interessante o solo un riempitivo.
 

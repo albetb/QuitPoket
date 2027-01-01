@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { leftUnit, HOUR } from '../js/util.js';
 import assert from 'node:assert/strict';
-import { deckPower, deckCost, fitsPoints, roomFor, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts, catalystShare } from '../js/duel.js';
+import { deckPower, deckCost, fitsPoints, roomFor, fitting, fitDecks, powerTier, duelOf, cleanName, ownedIds, deckable, validDeck, saveDeck, deleteDeck, battleDeck, isOpen, rewardState, winBattle, allWon, ownedCatalysts, buyCatalyst, deckCatalysts, battleCatalysts, catalystShare } from '../js/duel.js';
 import { CATALYSTS } from '../js/catalysts.js';
 import { BATTLES, BOSS } from '../js/enemies.js';
 import { MAX_DECKS, BATTLE_PACKS, DECK_SIZE, DECK_POINTS } from '../js/appsettings.js';
@@ -107,17 +107,29 @@ test('duel: a deck\'s power is the sum of all the statistics of its cards', () =
 test('duel: a deck costs the points of its cards\' rarities and cannot go over the limit', () => {
   rarity = {};
   const g = game();
-  assert.equal(deckCost(ten(), by), DECK_SIZE);                  // eight Commons
-  assert.equal(roomFor(ten(), by), DECK_POINTS - DECK_SIZE + 1);   // the deck is full: only what it has left
-  assert.equal(roomFor(ten().slice(0, 6), by), DECK_POINTS - 6 - 2 + 1); // two places to fill after the next card
+  assert.equal(deckCost(ten(), by), 0);                          // eight Commons: free
+  assert.equal(roomFor(ten(), by), DECK_POINTS);
   assert.equal(deckCost([1, 99], () => undefined), 0);           // a card the catalogue does not know counts 0
-  rar([1, 2, 3, 4], 4);                                          // four Legendary: 20 + 4 Commons = 24, just inside
-  assert.equal(deckCost(ten(), by), 4 * 5 + 4);
+  rar([1, 2, 3, 4], 4);                                          // four Legendary and 4 Commons: 16, just inside
+  assert.equal(deckCost(ten(), by), 16);
+  assert.equal(roomFor(ten(), by), 0);
   assert.ok(fitsPoints(ten(), by) && validDeck(g, ten(), by));
   rar([5], 1);                                                   // one more point: over
-  assert.equal(deckCost(ten(), by), 25);
+  assert.equal(deckCost(ten(), by), 17);
   assert.ok(!fitsPoints(ten(), by) && !validDeck(g, ten(), by));
   assert.equal(saveDeck(g, null, ten(), by), -1);                // it cannot be saved either
+  rarity = {};
+});
+
+test('duel: the cards that fit the points left: a Common always, a card of the deck and its versions too', () => {
+  rarity = {};
+  rar([1, 2, 3, 20], 4); rar([4, 21], 3); rar([22], 1);
+  const some = (ids, ...of) => of.filter(fitting(ids, by));
+  assert.deepEqual(some([], 9, 20, 21, 22), [9, 20, 21, 22]);
+  assert.deepEqual(some([1, 2, 3], 9, 20, 21, 22), [9, 20, 21, 22]);     // 4 points left: a Legendary just fits
+  assert.deepEqual(some([1, 2, 3, 22], 9, 20, 21, 22), [9, 21, 22]);     // 3 left
+  assert.deepEqual(some([1, 2, 3, 4], 9, 20, 21, 22, 1), [9, 22, 1]);    // 1 left; 1 is in the deck
+  assert.deepEqual(some([1, 2, 3, 20], 9, 21, 22, 1, 1001), [9, 1, 1001]); // none left: another version of 1 takes its place
   rarity = {};
 });
 
@@ -126,18 +138,18 @@ test('duel: a deck saved before the points loses its dearest cards, once', () =>
   const g = game(), d = duelOf(g);
   // A game saved before R6: four decks, two of them over the limit.
   d.v = 2;
-  rar([1, 2, 3, 4], 4);                                          // 1-4 Legendary (5), the others Common (1)
-  rar([5, 6], 2);                                                // 5 and 6 Rare (3)
+  rar([1, 2, 3, 4], 4);                                          // 1-4 Legendary (4), the others Common (0)
+  rar([5, 6], 2);                                                // 5 and 6 Rare (2)
   d.decks = [ten(9), ten(), [4, 3, 2, 1, 9, 10, 11, 5], [5, 6, 7, 8, 9, 10, 11, 12]];
   d.names = ['A', 'B', 'C', 'D'];
   assert.ok(fitDecks(g, by));
   // Eight Commons: nothing to do. The others: the dearest cards go, the last of the list among equals.
   assert.deepEqual(d.decks[0], ten(9));
-  assert.deepEqual(d.decks[1], [1, 2, 3, 5, 6, 7, 8]);           // 28: 4 (the last Legendary one) goes
-  assert.deepEqual(d.decks[2], [4, 3, 2, 9, 10, 11, 5]);         // 26: here too, wherever it is
-  assert.deepEqual(d.decks[3], [5, 6, 7, 8, 9, 10, 11, 12]);     // 12 points: it was already fine
-  // Every deck fits, and there is still a point for each place to fill again.
-  for (const ids of d.decks) assert.ok(fitsPoints(ids, by) && roomFor(ids, by) >= 1, ids.join());
+  assert.deepEqual(d.decks[1], [1, 2, 3, 5, 6, 7, 8]);           // 20: 4 (the last Legendary one) goes
+  assert.deepEqual(d.decks[2], [4, 3, 2, 9, 10, 11, 5]);         // 18: here too, wherever it is
+  assert.deepEqual(d.decks[3], [5, 6, 7, 8, 9, 10, 11, 12]);     // 4 points: it was already fine
+  // Every deck fits, and can be filled again with Commons, which are free.
+  for (const ids of d.decks) assert.ok(fitsPoints(ids, by), ids.join());
   assert.deepEqual(d.names, ['A', 'B', 'C', 'D']);               // the names stay, and so does the rest
   assert.equal(d.v, 3);
   // A deck of fewer than 8 cards is not played until its owner fills it again, and the cards are all still there.

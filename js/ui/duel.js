@@ -4,7 +4,7 @@ import { state } from '../store.js';
 import { $, dayOf, esc, nextDayStart, HOUR, leftUnit } from '../util.js';
 import { RARITIES, baseId, cardIndex } from '../cards.js';
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, DECK_POINTS, RARITY_COST, CATALYSTS_ON } from '../appsettings.js';
-import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, deckCost, roomFor, deckCatalysts, battleCatalysts } from '../duel.js';
+import { ownedIds, deckable, validDeck, rewardState, cleanName, battleDeck, deckPower, powerTier, deckCost, fitting, deckCatalysts, battleCatalysts } from '../duel.js';
 import { BATTLES, BOSS, enemyOf, catalystsOf } from '../enemies.js';
 import { duel, saveDeck, deleteDeck, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -25,7 +25,7 @@ const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 const CARDS = svg('<rect x="3.6" y="5.5" width="10" height="14" rx="2.2" transform="rotate(-12 8.6 12.5)"/><rect x="10.4" y="5" width="10" height="14" rx="2.2" transform="rotate(8 15.4 12)"/>');
 const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
 // The two signs of the pill of the editor: the cards of the deck (two full cards, as the Collezione tab's icon) and
-// one point (a Common's diamond, from rarGem: the same symbol the cards carry, so a point reads as a rarity).
+// one point (a grey diamond, from rarGem: the shape the cards carry, in no colour that says "done").
 const DECK_IC = `<svg class="dks-i" viewBox="1 2 22 20" aria-hidden="true"><mask id="dksCut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><rect x="9.7" y="4.25" width="11" height="15.5" rx="2.3" transform="rotate(9 15.2 12)" fill="#000" stroke="#000" stroke-width="4.6"/></mask><g mask="url(#dksCut)"><rect x="3.1" y="4.75" width="11" height="15.5" rx="2.3" transform="rotate(-14 8.6 12.5)" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></g><rect x="9.7" y="4.25" width="11" height="15.5" rx="2.3" transform="rotate(9 15.2 12)" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg>`;
 const POINT_IC = rarGem(0);
 
@@ -134,7 +134,8 @@ export function enter() {
 
 /* ---- deck editor ---- */
 // The deck being edited: its index (null = new), the cards picked, its catalysts, its name ('' = the default) and the filters
-// (filters.js, as in the collection; the tick, "Nel mazzo", keeps the picked cards).
+// (filters.js, as in the collection; the tick keeps the cards of the deck and those that can still go in it: with the
+// deck full, the deck alone).
 let editing = null, pick = new Set(), wcats = [], wname = '', gridKey = '', bar = null;
 // When the editor opened: the second tap of a quick double tap on "Nuovo mazzo" lands on the card under it.
 let openedAt = 0;
@@ -163,7 +164,7 @@ function openDeck(i) {
   if (gk !== gridKey) {
     gridKey = gk;
     const cards = owned.map(byId).filter(Boolean).sort((a, b) => b.rarity - a.rarity || b.score - a.score || baseId(a.id) - baseId(b.id) || a.id - b.id);
-    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-label="${esc(cardName(c))}"></button>`).join('');
+    $('dkGrid').innerHTML = cards.map(c => `<button class="tile" data-id="${c.id}" aria-label="${esc(cardName(c))}"></button>`).join('') + `<p class="empty" role="status" hidden>${t('album.empty')}</p>`;
   }
   const all = allTiles();
   all.forEach((b, k) => {
@@ -172,6 +173,7 @@ function openDeck(i) {
     b.classList.remove('now', 'late'); // left by a filter (showTiles)
     b.classList.toggle('wait', k >= FIRST);
   });
+  $('dkGrid').querySelector('.empty').hidden = true;
   cardsIn.fill(all.slice(0, FIRST));
   deckState();
   $('deckDlg').showModal();
@@ -212,9 +214,12 @@ function renameEnd() {
   showName();
 }
 
-/** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). */
-function filter() {
-  showTiles($('dkGrid'), allTiles(), b => bar.match(byId(+b.dataset.id)), true);
+/** Show only the cards the filters let through (the grid is not rebuilt: the picks stay). tapped: the tile of a card just
+ *  picked or taken out (with the tick on, others come or go with the points left): its row stays under the finger. */
+function filter(tapped = null) {
+  const grid = $('dkGrid'), tiles = allTiles();
+  showTiles(grid, tiles, b => bar.match(byId(+b.dataset.id)), true, tapped);
+  grid.querySelector('.empty').hidden = tiles.some(b => !b.hidden);
   shade();
   cardsIn.now();
 }
@@ -223,21 +228,17 @@ function filter() {
  *  down, in the accent's glow) nor under a tile still waiting for its card. */
 const shade = () => shadeGrid($('dkGrid'), b => b.getAttribute('aria-pressed') !== 'true' && !b.classList.contains('wait'));
 
-/** What a card costs in the deck (RARITY_COST of its rarity; an unknown card costs 0). */
-const cardCost = id => RARITY_COST[byId(id)?.rarity] ?? 0;
+/** Whether a card fits the points left (duel.js fitting), as of the last deckState(). */
+let fits = () => true;
+/** What the tick keeps: the deck and, while it has places, the cards that can still go in it. */
+const usable = c => pick.has(c.id) || (pick.size < DECK_SIZE && fits(c.id));
 
-/** The points a card may still cost to go into the deck (duel.js roomFor: a point is kept for each of the other empty
- *  places, so a deck started can always be finished). Below 1 nothing else fits. */
-const roomLeft = () => roomFor([...pick], byId);
-
-/** Grey out the cards that do not fit in the points left: a card already picked, or another version of one (it takes
- *  its place, at the same cost), always fits; with the deck full the grid is dimmed by `full` instead.
+/** Grey out the cards that do not fit in the points left; with the deck full the grid is dimmed by `full` instead.
  *  The class goes on the tile and is changed only where it has to (prestazioni.md). */
 function marksOver() {
-  const room = roomLeft(), mine = new Set([...pick].map(baseId)), full = pick.size >= DECK_SIZE;
+  const full = pick.size >= DECK_SIZE;
   for (const b of allTiles()) {
-    const id = +b.dataset.id;
-    const over = !full && !mine.has(baseId(id)) && cardCost(id) > room;
+    const over = !full && !fits(+b.dataset.id);
     if (b.classList.contains('over') === over) continue;
     b.classList.toggle('over', over);
     if (over) b.setAttribute('aria-disabled', 'true');
@@ -246,6 +247,7 @@ function marksOver() {
 }
 
 function deckState() {
+  fits = fitting([...pick], byId);
   const full = pick.size >= DECK_SIZE, used = deckCost([...pick], byId);
   // The two numbers of the deck in one pill: the cards and the points. Every number keeps the width of its limit (an
   // invisible copy in the same cell), so nothing moves while you pick.
@@ -280,11 +282,11 @@ function toggleCard(b) {
     pick.add(id);
     $('dkGrid').querySelector(`[data-id="${twin}"]`)?.setAttribute('aria-pressed', false);
   } else if (pick.size >= DECK_SIZE) return bump();
-  else if (cardCost(id) > roomLeft()) return bump('points');
+  else if (!fits(id)) return bump('points');
   else pick.add(id);
   b.setAttribute('aria-pressed', pick.has(id));
   deckState();
-  shade();
+  filter(b); // with the tick on, the cards that can go in have changed
   bar.refresh(); // the tick counts the picked cards (a card picked from the keyboard, the menu open)
 }
 
@@ -383,14 +385,14 @@ export function init(cat, { goPacks }) {
   $('redoGo').addEventListener('click', () => { $('redoDlg').close(); openPre(0); });
   $('redoLater').addEventListener('click', () => $('redoDlg').close());
   $('redoDlg').addEventListener('close', () => duelSeen('redo'));
-  $('deckIntroPts').textContent = t('deck.introPoints', { n: DECK_POINTS });
+  $('deckIntroPts').textContent = t('deck.introPoints', { n: DECK_POINTS, max: RARITY_COST.at(-1) });
   $('deckIntroOk').addEventListener('click', () => $('deckIntroDlg').close());
   $('deckIntroDlg').addEventListener('close', () => duelSeen('deck'));
   // deck editor
   $('dkGrid').addEventListener('click', e => { if (performance.now() - openedAt < SETTLE) return; const b = e.target.closest('[data-id]:not(.wait)'); if (b) toggleCard(b); });
   $('dkGrid').addEventListener('scroll', () => { if (cardsIn.due() && $('dkGrid').scrollTop > 0) cardsIn.now(); }, { passive: true });
   cardsIn = filler($('dkGrid'), { make: b => `${cardHTML(byId(+b.dataset.id), { mode: 'flat' })}<span class="dk-check">${ICONS.owned}</span>`, done: () => { watchShine($('dkGrid')); shade(); }, own: true });
-  bar = filterBar($('dkBar'), { tick: t('deck.inDeck'), cards: () => allTiles().map(b => byId(+b.dataset.id)), ticked: c => pick.has(c.id), change: filter });
+  bar = filterBar($('dkBar'), { tick: t('deck.usable'), cards: () => allTiles().map(b => byId(+b.dataset.id)), ticked: usable, change: () => filter() });
   $('deckDlg').addEventListener('close', () => bar.close());
   // A place of the catalysts opens their list; what is chosen there is the editor's until the deck is saved.
   $('dkCats').addEventListener('click', e => {

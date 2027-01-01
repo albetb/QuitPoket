@@ -242,7 +242,7 @@ test('pvp: with the switch off the QR is the one from before them, catalysts or 
   assert.deepEqual([PROTO, protoOf(false), protoOf(true)], [protoOf(CATALYSTS_ON), 11, 13]);
   const [a] = offers(CA, [], false);
   assert.deepEqual(a, { nonce: 10, name: 'Metalli', cards: a.cards });
-  // The same characters as before N3 (but the version, 11: 24 points).
+  // The same characters as before N3 (but the version, 11: the points of the deck).
   assert.equal(encode(a, false), 'QPQH1000-B1D+0UU36:6X74V10OQ0LB0HWGARHV92MU4I60O-07$CAECXVD');
   assert.deepEqual(newMatch(a, a, false).proto, 11);
 });

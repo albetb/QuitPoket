@@ -1,4 +1,4 @@
-// The filter bar of the collection and of the deck editor: one row with the tick ("Ottenute" / "Nel mazzo") and the
+// The filter bar of the collection and of the deck editor: one row with the tick ("Ottenute" / in the deck, the cards that fit) and the
 // Rarità and Effetti menus. In a menu the choices add up (Comune or Rara; Cancro or Cuore), the three filters
 // combine; nothing chosen = no filter. A menu stays open while you pick, and closes with a tap on its button, on
 // another button of the bar (which also does its own work) or outside the bar (that tap only closes it). A button
@@ -24,6 +24,9 @@ export function onScreen(count, row, top, height) {
   return [from * 3, Math.min(count, (from + Math.ceil(height / row) + 1) * 3)];
 }
 
+/** How many rows down (up: negative) a tile goes when the tiles shown, three to a row, are no longer `was` but `now`. */
+export const rowsMoved = (was, now, tile) => Math.floor(now.indexOf(tile) / 3) - Math.floor(was.indexOf(tile) / 3);
+
 /** Whether a card passes the filters f ({ on, rar: Set, stat: Set }); ticked: it is one the tick keeps. */
 export const passes = (f, c, ticked) => (!f.on || ticked) && (!f.rar.size || f.rar.has(c.rarity)) &&
   (!f.stat.size || [...f.stat].some(s => (c.stats[s] || 0) > 0));
@@ -42,9 +45,10 @@ const filling = new WeakMap(); // grid → { row: its last row height, id: of th
  * Show only the tiles that pass, with the cards on the screen first: they are drawn at once (.now, album.css), the
  * others wait (.late) and get drawn from the next frame, two rows at a time, going down and then from above. Left to
  * content-visibility:auto alone, the browser drew three times the cards on the screen, and showed them empty for a
- * frame. `own`: the grid scrolls in its own box (the deck's), not with the page.
+ * frame. `own`: the grid scrolls in its own box (the deck's), not with the page. `keep` (only with `own`): a tile, shown
+ * before and after, whose row stays where it is on the screen: the grid scrolls by the rows come or gone above it.
  */
-export function showTiles(grid, tiles, pass, own = false) {
+export function showTiles(grid, tiles, pass, own = false, keep = null) {
   const on = tiles.map(pass);
   if (tiles.every((b, i) => b.hidden === !on[i])) return;
   const st = filling.get(grid) || { row: 0, id: 0 };
@@ -52,10 +56,12 @@ export function showTiles(grid, tiles, pass, own = false) {
   // Everything is read before anything is written.
   const one = tiles.find(b => !b.hidden), y = grid.getBoundingClientRect().top;
   if (one?.offsetHeight) st.row = one.offsetHeight + (parseFloat(getComputedStyle(grid).rowGap) || 0);
-  const shown = tiles.filter((b, i) => on[i]);
-  const [a, z] = st.row ? onScreen(shown.length, st.row, own ? grid.scrollTop : -y, own ? grid.clientHeight : innerHeight - Math.max(0, y)) : [0, shown.length];
+  const shown = tiles.filter((b, i) => on[i]), moved = keep ? rowsMoved(tiles.filter(b => !b.hidden), shown, keep) * st.row : 0;
+  const top = own ? grid.scrollTop + moved : -y;
+  const [a, z] = st.row ? onScreen(shown.length, st.row, top, own ? grid.clientHeight : innerHeight - Math.max(0, y)) : [0, shown.length];
   tiles.forEach((b, i) => { b.hidden = !on[i]; if (!on[i]) b.classList.remove('now', 'late'); });
   shown.forEach((b, i) => { const now = i >= a && i < z; b.classList.toggle('now', now); b.classList.toggle('late', !now); });
+  if (moved) grid.scrollTop = top;
   const wait = [...shown.slice(z), ...shown.slice(0, a).reverse()], id = ++st.id;
   const step = () => {
     if (st.id !== id) return; // another filter since

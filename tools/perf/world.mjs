@@ -7,7 +7,7 @@ const HOUR = 3600000;
 const key = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 
 // Cards by number (data/sostanze.json): a deck as heavy to draw as they come (three Legendaries: relief, sheen, large
-// molecules) and worth exactly the 20 points of R6, used in the battles. The second deck of the player below is left
+// molecules) and worth 12 points, used in the battles. The second deck of the player below is left
 // over the points on purpose, as a deck saved before them.
 export const DECK = [31, 80, 7, 57, 34, 82, 69, 101];
 // Not in the collection: one Epic to craft (the last of the catalogue's), and a few more.

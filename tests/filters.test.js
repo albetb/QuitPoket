@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterCounts, onScreen, passes } from '../js/ui/filters.js';
+import { filterCounts, onScreen, passes, rowsMoved } from '../js/ui/filters.js';
 import { RARITIES, STATS } from '../js/cards.js';
 
 test('filters: the tiles on the screen, from the top of the grid', () => {
@@ -14,6 +14,14 @@ test('filters: a scrolled grid starts from its row, and goes back when the rows 
   assert.deepEqual(onScreen(111, 100, 1050, 400), [30, 45]);
   assert.deepEqual(onScreen(30, 100, 3000, 400), [18, 30]);
   assert.deepEqual(onScreen(6, 100, 3000, 400), [0, 6]);
+});
+
+test('filters: how many rows a tile goes up or down when others come or go above it', () => {
+  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  assert.equal(rowsMoved(all, [4, 5, 6, 7, 8, 9], 8), -1);
+  assert.equal(rowsMoved([8, 9], all, 8), 2);
+  assert.equal(rowsMoved(all, all.slice(0, 8), 8), 0);   // gone below it
+  assert.equal(rowsMoved(all, all.slice(1), 9), 0);      // the same row, one place to the side
 });
 
 const [a, b, c] = STATS.map(s => s.id);

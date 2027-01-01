@@ -20,7 +20,7 @@ import { CATALYSTS_ON } from './appsettings.js';
 // dearest cards: the Aldeidi lost Ammoniaca and Diacetile (the deck is now only carbonyls of burnt sugar); the Gruppo 1
 // holds five certain carcinogens and three cheap ones (styrene, catechol, quinoline); the Metalli hold
 // six metals, and the other two places go to the nitrosamines of the nitrate fertiliser, from the same soil; the bosses
-// keep two Legendary cards at most, with weak cards to pay for them. From the Fabbrica on, picked again for 24 points
+// keep two Legendary cards at most, with weak cards to pay for them. From the Fabbrica on, picked again for the 16 points of now
 // (`node tools/sim-catalysts.mjs foes`: the wins of 16 good decks, then of the three of sim-hand).
 export const ENEMIES = [
   { id: 'grill', ai: 'rand', cards: [66, 60, 106, 107, 18, 71, 2, 32] },
