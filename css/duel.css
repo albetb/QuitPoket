@@ -13,16 +13,23 @@
 .dx-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-columns:repeat(4,round(down,(100% - 24px)/4,1px));justify-content:space-between;gap:8px;align-items:end}
 .dx{position:relative;height:86px;margin-bottom:7px;border-radius:var(--dxr);color:var(--accent2);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .dx-in{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-/* the molecule in one colour, its lines a little heavier, large and cut off behind the number, as the signs of the battles (.bt) */
+/* the molecule in one colour, its lines a little heavier, large and cut off behind the bars and the number, as the signs of the battles (.bt) */
 .dx-in svg{position:absolute;right:-16px;top:50%;width:84px;aspect-ratio:1;opacity:.3;transform:translateY(-50%) rotate(-10deg)}
 .dx-in svg :is(path,rect){stroke-width:3.2}
 .dx-in svg rect{fill:none!important}
 .dx-in svg text{fill:currentColor}
 /* a little to the left: the digits lean, and their ink sits that much to the right */
-.dx b{position:absolute;inset:0 2px 0 -2px;height:fit-content;margin:auto;text-align:center;font:italic 900 32px/1 Nunito,sans-serif;text-box:trim-both cap alphabetic;color:var(--ink)}
+/* what the deck is made of (ui/deck.js sharesHTML): a bar for each statistic, in the middle of its height, all with the same room between them and at the
+   edges. --w: their width; the shortest is a circle, and each step makes them longer. */
+.dx-in{container-type:inline-size}
+.dx-st{--w:12.6cqw;position:absolute;inset:9px 0 37px;display:flex;align-items:center;justify-content:space-evenly}
+.dx-st>span{width:var(--w);height:calc(var(--w) + (var(--n) - 1)*7px);border-radius:99px;background:currentColor}
+.dx-st>.no{height:4px;opacity:.3}
+.dx b{position:absolute;inset:auto 1.5px 10px -1.5px;text-align:center;font:italic 900 22px/1 Nunito,sans-serif;text-box:trim-both cap alphabetic;color:var(--ink)}
 .dx.on{height:100px;margin-bottom:-1px;padding-bottom:1px;border-radius:var(--dxr) var(--dxr) 0 0;color:#fff;background:linear-gradient(var(--accent),var(--top) 90%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
 .dx.on .dx-in svg{right:-18px;width:96px;opacity:.34}
-.dx.on b{font-size:38px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.14)}
+.dx.on .dx-st{inset:11px 0 44px}
+.dx.on b{bottom:11px;font-size:25px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.14)}
 /* where it meets the banner, the corners inside are round too */
 .dx.on::before,.dx.on::after{content:"";position:absolute;bottom:1px;width:7px;height:7px;background:radial-gradient(circle at 0 0,transparent 6.6px,var(--top) 7.1px)}
 .dx.on::before{right:calc(100% - 1px)}

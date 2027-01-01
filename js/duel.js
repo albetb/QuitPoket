@@ -16,7 +16,7 @@
 // The functions of the catalysts take the switch as their last parameter, for the tests: the app leaves the default.
 import { DECK_SIZE, MAX_DECKS, BATTLE_PACKS, DECK_NAME_MAX, MAX_EXTRA, POWER_TIERS, RARITY_COST, DECK_POINTS, CATALYSTS_ON, CATALYST_SLOTS } from './appsettings.js';
 import { BATTLES, BOSS } from './enemies.js';
-import { baseId, copies, dustIn, addDust, FIRST_SET } from './cards.js';
+import { STATS, STAT_MAX, baseId, copies, dustIn, addDust, FIRST_SET } from './cards.js';
 import { CATALYSTS, catalystOf } from './catalysts.js';
 import { nextKey } from './util.js';
 
@@ -66,6 +66,16 @@ export const byRarity = (ids, byId) => ids.map(byId).filter(Boolean).sort((a, b)
 
 /** A deck's power: the sum of every statistic of its cards (byId: id -> card; unknown ids count 0). */
 export const deckPower = (ids, byId) => ids.reduce((s, id) => s + Object.values(byId(id)?.stats || {}).reduce((a, v) => a + v, 0), 0);
+
+/** What a deck is made of: for each statistic (in the order of STATS) its share of the power, from 0 (none) to STAT_MAX, a step every 10%
+ *  (the last: over 40%). */
+export function deckShares(ids, byId) {
+  const all = deckPower(ids, byId);
+  return STATS.map(({ id }) => {
+    const sum = ids.reduce((s, c) => s + (byId(c)?.stats[id] || 0), 0);
+    return sum && Math.min(STAT_MAX, Math.ceil(sum * 10 / all));
+  });
+}
 
 /** The rarity (0 = Common … 4 = Legendary) whose colour a deck of this power takes. */
 export const powerTier = n => POWER_TIERS.filter(min => n >= min).length;
