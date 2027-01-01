@@ -23,7 +23,7 @@ import { t } from '../i18n.js';
 import { cardHTML, cover, ICONS, statName, statSquare } from './card.js';
 import { X, UNDO } from './icons.js';
 import { glowIn } from './reveal.js';
-import { still } from './drag.js';
+import { still, holdPacks } from './drag.js';
 import { fly, deal, hop, pulse, turnShade, intoSlot } from './flight.js';
 import { aim, restRect, screen } from './sun.js';
 import { makeHand } from './hand.js';
@@ -935,6 +935,7 @@ function end() {
   clearTable();
   $('fight').classList.remove('hand', 'pile', 'cats');
   $('fight').innerHTML = html;
+  holdPacks($('fight'));
   buzz(won ? [40, 60, 80, 60, 120] : 40);
 }
 

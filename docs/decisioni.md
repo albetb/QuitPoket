@@ -391,6 +391,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   La stessa scelta è in cima alla schermata del QR, senza matita né "Nuovo mazzo": lì si sceglie soltanto.
   I catalizzatori del mazzo sono intarsiati accanto al nome (e, nel riquadro piccolo prima della battaglia, accanto alla potenza), grandi e tenui come i simboli delle battaglie; i posti vuoti non si segnano. Scartati: i quadratini bianchi, anche più grandi, e i simboli più grandi dietro il nome, che con un nome lungo lo disturbavano.
   Le carte nel banner si girano e si spostano con il dito (2/1/2027), solo per bellezza: l'ordine non conta e non si salva. Girata si vede la carta vera, non il dorso.
+  Anche le bustine in premio (lista delle battaglie, foglio prima della battaglia, vittoria) si trascinano come quella da aprire e tornano a posto: quelle già prese, grigie, no.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono nel riquadro del mazzo e nell'editor (nella scelta del mazzo è solo il numero),
   pieno e in rilievo come le cartine del mazzo, con il numero bianco, colorato come una rarità per fasce (`POWER_TIERS`): grigio fino a 15, verde da 16, blu da 26, viola da 36, oro
   da 46. Con 16 punti il mazzo più forte possibile vale 56, quindi le fasce salgono di 10 a partire dalla potenza di

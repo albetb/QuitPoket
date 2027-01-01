@@ -12,6 +12,7 @@ import { svg, plus } from './icons.js';
 import { moleculeSVG } from './molecule.js';
 import { filterBar, showTiles, filler, firstTiles, firstHalf } from './filters.js';
 import { shadeGrid, screen } from './sun.js';
+import { still } from './drag.js';
 import * as cats from './catalysts.js';
 
 let byId = () => null;
@@ -50,7 +51,7 @@ export function pickerHTML(d, { edit = true } = {}) {
   const n = d.decks.length, left = MAX_DECKS - n, on = d.decks[d.sel] ? d.sel : 0;
   const face = (ids, i) => {
     const power = deckPower(ids, byId), top = byRarity(ids, byId)[0];
-    return `<button class="dx${i === on ? ' on' : ''}" data-sel="${i}" aria-pressed="${i === on}" aria-label="${esc(deckName(d, i))}, ${t('deck.power', { n: power })}"><span class="dx-in">${top ? moleculeSVG(top.mol, 'currentColor') : ''}${barsHTML(ids)}${i === on ? '<i></i>' : ''}</span><b>${power}</b></button>`;
+    return `<button class="dx${i === on ? ' on' : ''}" data-sel="${i}" aria-pressed="${i === on}" aria-label="${esc(deckName(d, i))}, ${t('deck.power', { n: power })}"><span class="dx-in">${top ? moleculeSVG(top.mol, 'currentColor') : ''}${barsHTML(ids)}</span><b>${power}</b></button>`;
   };
   // With one place left there is no room for the words.
   const add = edit && left ? `<button class="dx new" data-edit="new" style="--n:${left}"${left > 1 ? '' : ` aria-label="${t('duel.newDeck')}"`}><span>${plus(2.6)}${left > 1 ? t('duel.newDeck') : ''}</span></button>` : '';
@@ -58,20 +59,37 @@ export function pickerHTML(d, { edit = true } = {}) {
   if (!n) return row;
   const name = deckName(d, on), side = on === 0 ? ' first' : on === MAX_DECKS - 1 ? ' last' : '';
   const tag = edit ? 'button' : 'div', cat = CATALYSTS_ON ? deckCatalysts(state.game, on) : [];
-  return `${row}<${tag} class="dx-box${side}"${edit ? ` data-edit="${on}"` : ''}><span class="dx-in"><i></i></span><span class="dx-h" style="--cats:${cat.length}">${nameHTML(name)}${cats.inlayHTML(cat)}${edit ? `<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span>` : ''}</span>${minis(byRarity(d.decks[on], byId))}</${tag}>`;
+  return `${row}<${tag} class="dx-box${side}"${edit ? ` data-edit="${on}"` : ''}><span class="dx-h" style="--cats:${cat.length}">${nameHTML(name)}${cats.inlayHTML(cat)}${edit ? `<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span>` : ''}</span>${minis(byRarity(d.decks[on], byId))}</${tag}>`;
 }
 
-/** Another deck was chosen, and the picker in `root` drawn again: its cards are dealt and the light passes once (.now, only on
- *  the page: a redraw does not play them again). The light is one band over the banner and the portrait joined to it: each draws
- *  its own piece, from the banner's edge (--x) and as wide as it is for the banner (--w); so do the two corners between them (--f: the tab's width). */
+/** The outline of the chosen deck's tab and of the banner under it, as one shape: w, h the whole size, top the banner's upper side, the tab
+ *  from x, f wide. Round outside (r), and inside where they meet (c), except on the side where the tab is flush with the banner. */
+export function joinedPath({ w, h, top, x, f }, r = 16, c = 8) {
+  const e = x + f, arc = (q, way, px, py) => `A${q} ${q} 0 0 ${way} ${px} ${py}`;
+  const right = e > w - 1 ? '' : `V${top - c}${arc(c, 0, e + c, top)}H${w - r}${arc(r, 1, w, top + r)}`;
+  const left = x < 1 ? '' : `V${top + r}${arc(r, 1, r, top)}H${x - c}${arc(c, 0, x, top - c)}`;
+  return `M${x} ${r}${arc(r, 1, x + r, 0)}H${e - r}${arc(r, 1, e, r)}${right}V${h - r}${arc(r, 1, w - r, h)}H${r}${arc(r, 1, 0, h - r)}${left}Z`;
+}
+
+/** Another deck was chosen, and the picker in `root` drawn again: its cards are dealt, the bars of its tab bounce and the light passes once
+ *  over tab and banner (only on the page: a redraw does not play them again). */
 export function dealDeck(root) {
   const box = root.querySelector('.dx-box'), face = root.querySelector('.dx.on');
   if (!box || !face) return;
-  face.style.setProperty('--x', `${face.offsetLeft}px`);
-  face.style.setProperty('--w', `${box.offsetWidth}px`);
-  face.style.setProperty('--f', `${face.offsetWidth}px`);
+  if (!still()) {
+    // To a fraction of a pixel: rounded, a line of the banner was left without light.
+    const b = box.getBoundingClientRect(), t = face.getBoundingClientRect(), top = b.top - t.top, w = b.width, h = b.bottom - t.top + .5; // and half a pixel under it (.dx-li)
+    const light = document.createElement('span');
+    light.className = 'dx-li';
+    light.style.cssText = `height:${h}px;clip-path:path("${joinedPath({ w, h, top, x: t.left - b.left, f: t.width })}")`;
+    light.innerHTML = '<i></i>';
+    light.addEventListener('animationend', () => light.remove());
+    face.classList.add('now');
+    box.prepend(light); // first, so that the name and the cards are over it
+  }
   box.classList.add('now');
-  face.classList.add('now');
+  // All over: taken off, or they would play again when the tab is hidden and shown.
+  setTimeout(() => { for (const el of [box, face]) el.classList.remove('now'); }, 900);
 }
 
 /** The small card of deck i: its name, its cards, its power and its catalysts, in the accent as the

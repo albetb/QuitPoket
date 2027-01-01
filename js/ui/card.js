@@ -218,6 +218,8 @@ export const missingHTML = (c, rarity = false) => rarity
 
 export const packHTML = (label = '') =>
   `<div class="pack">${ICONS.hex}${label ? `<span class="band">${label}</span>` : ''}</div>`;
+/** A pack to win, to be carried with the finger (drag.js holdPacks()). shade: with a shadow of its own under it, that parts from it as it rises. */
+export const heldPackHTML = (shade = false) => `<span class="pk-hold">${shade ? '<i class="pk-under"></i>' : ''}<span class="pk-lean">${packHTML()}</span></span>`;
 
 /* ---- parallax of the Epic and Legendary molecule (card.css) ---- */
 // A plane at height z over a card turned by θ is seen moved by z·tan θ on the card: the molecule (--mol-z) and the

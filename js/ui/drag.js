@@ -113,10 +113,11 @@ export const RISE = 1.8;
 /**
  * Make `el` something to hold. `tilt`: the element inside it that leans in 3D (its own transform); `shade`: its
  * shadow (translate and opacity: away from the sun where the thing is, sun.js, from its height at rest, the shade's
- * --z, it falls further and fades as it rises; `sun`: the sun's y, as for ray(); `rise`: as RISE). onSettle: when it is back home after a drag. While it is held or going
+ * --z, it falls further and fades as it rises; `sun`: the sun's y, as for ray(); `rise`: as RISE; `raise`: for a shadow the CSS
+ * already puts in its place, the px the thing goes up, and only that moves it). onSettle: when it is back home after a drag. While it is held or going
  * home, el has the class "held". Returns { active() }: true while held or going home (a redraw must not replace it then).
  */
-export function grab(el, { tilt = null, shade = null, sun, rise = RISE, onSettle } = {}) {
+export function grab(el, { tilt = null, shade = null, sun, rise = RISE, raise = 0, onSettle } = {}) {
   let st = rest(), down = null, holding = false, raf = 0, last = 0, home = null, lever = { x: 0, y: 0 }, off = null, finger = null;
   let z = 0, S = null; // the shade's height at rest and the screen, read when it is taken
   const t = still() ? { ...TUNE, maxTilt: 0, lean: 0, swing: 0, lift: 0, damping: 1 } : TUNE;
@@ -128,7 +129,7 @@ export function grab(el, { tilt = null, shade = null, sun, rise = RISE, onSettle
     el.style.scale = st.s.toFixed(4);
     if (tilt) tilt.style.transform = `perspective(700px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg)`;
     if (shade) {
-      const h = z * (1 + rise * st.lift), r = ray({ x: home.x + st.x, y: home.y + st.y }, S.w, S.h, sun);
+      const h = raise ? raise * st.lift : z * (1 + rise * st.lift), r = ray({ x: home.x + st.x, y: home.y + st.y }, S.w, S.h, sun);
       shade.style.translate = `${(r.x * h).toFixed(2)}px ${(r.y * h).toFixed(2)}px`;
       shade.style.opacity = (1 - .45 * st.lift).toFixed(3);
     }
@@ -171,10 +172,10 @@ export function grab(el, { tilt = null, shade = null, sun, rise = RISE, onSettle
     down = null;
     if (!holding) return;
     holding = false;
-    // The click that follows a drag is not a tap.
-    const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
-    el.addEventListener('click', eat, { capture: true, once: true });
-    setTimeout(() => el.removeEventListener('click', eat, { capture: true }), 400);
+    // The click that follows a drag is not a tap: on the thing, nor on the button it is in (the finger went faster than it).
+    const eat = ev => { if (el.contains(ev.target) || ev.target.contains?.(el)) { ev.stopPropagation(); ev.preventDefault(); } };
+    addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', eat, { capture: true }), 400);
   };
   el.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button > 0 || down) return;
@@ -185,4 +186,10 @@ export function grab(el, { tilt = null, shade = null, sun, rise = RISE, onSettle
     addEventListener('pointercancel', up);
   });
   return { active: () => holding || !!raf };
+}
+
+/** The packs to win in `root` (card.js heldPackHTML) can be taken and carried, as the one to open in Pacchetti. Call it each time they are
+ *  drawn. A tap is still of what they are in (a battle's button). */
+export function holdPacks(root) {
+  for (const el of root.querySelectorAll('.pk-hold')) grab(el, { tilt: el.querySelector('.pk-lean'), shade: el.querySelector('.pk-under'), raise: 150 });
 }

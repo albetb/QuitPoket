@@ -2,7 +2,7 @@
 // HTML: the battle is recorded, and the buttons listened to, in fight.js.
 import { esc } from '../util.js';
 import { t } from '../i18n.js';
-import { packHTML, ICONS } from './card.js';
+import { packHTML, heldPackHTML, ICONS } from './card.js';
 import { svg } from './icons.js';
 import { still } from './drag.js';
 import { foeArt, foeSign, FRIENDS } from './foes.js';
@@ -29,7 +29,7 @@ const panel = (cls, d, body, art = '') => `<div class="ec ${cls}" style="--d:${d
 
 /** The prize: the pack and three lines; 'taken' when the win gave none (the pack grey, with a check). */
 const prizeHTML = (cls, kicker, value, hint = '') => panel('r ep ' + cls, .5, `<div><div class="ep-k">${kicker}</div><div class="ep-v">${value}</div>${hint ? `<div class="ep-s">${hint}</div>` : ''}</div>
-<div class="ep-pack">${packHTML()}${cls ? `<span class="ep-ok">${ICONS.owned}</span>` : ''}</div>`);
+<div class="ep-pack">${cls ? `${packHTML()}<span class="ep-ok">${ICONS.owned}</span>` : heldPackHTML(true)}</div>`);
 
 /** Between two phones: no prize; the rematch needs no new QR: both tap it, and the other player starts. */
 const pvpEnd = () => ({

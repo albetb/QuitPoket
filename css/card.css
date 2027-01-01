@@ -11,6 +11,12 @@
 
 /* ---- a card floating over its shadow: on a battle's field (fight.css .ft-float) and out of a pack (packs.css .rv-float) ----
    Its pose a quarter of the way is LANDED (sun.js), where a card flown there lands. */
+/* a pack to win, to be carried (heldPackHTML, drag.js): it follows the finger with its own translate/rotate/scale, .pk-lean leans in 3D, the
+   pack goes on floating inside. Held, it is over everything around it */
+.pk-hold{position:relative;flex:none;display:block;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pk-lean{display:block}
+.pk-hold.held{z-index:3;cursor:grabbing}
+.pk-hold.held>.pk-lean{will-change:transform}
 @keyframes ftfloat{0%,100%{transform:perspective(900px) translateY(0) rotateX(1.8deg) rotateY(-2.5deg) rotate(-.35deg)}50%{transform:perspective(900px) translateY(-4px) rotateX(-1.8deg) rotateY(2.5deg) rotate(.35deg)}}
 @keyframes ftshade{50%{transform:translate(calc(var(--sx) * var(--z) * .3px),calc(var(--sy) * var(--z) * .3px)) scale(.965)}}
 

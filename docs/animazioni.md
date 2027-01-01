@@ -131,10 +131,11 @@ che costa o che può andare a scatti; *da provare* = mai vista su un telefono ve
 
 | Animazione | Dove | Come | Stato |
 |---|---|---|---|
-| Bustina premio che ondeggia sulle battaglie che devono ancora darla (di solito una, in cima) e nel riquadro del premio prima della battaglia | `duel.css` `.bt-mark.pk .pack`, `.pp-body .pack` (`bob`) | CSS infinito, transform | ok |
+| Bustina premio che ondeggia sulle battaglie che devono ancora darla (di solito una, in cima) e nel riquadro del premio prima della battaglia | `duel.css` `.bt-mark.pk .pack`, `.pp-body .pack` (`bob`) | CSS infinito, transform; si trascina come la bustina da aprire (sotto, "Trascinare") | ok |
 | Riflesso che passa sulla battaglia da giocare, solo se ha una bustina da dare | `duel.css` `.bt-in i` (`btsweep`) | CSS infinito, transform, 4,2 s (fermo per più di metà), ritagliato da `.bt-in` | da provare |
-| Mazzo scelto nella tab Sfida: le sue carte arrivano e un riflesso passa una volta sul banner | `duel.css` `.dx-box.now` (`dxdeal`, `dxsweep`); la classe la mette `pickDeck()` in `ui/duel.js` sulla pagina, non nell'HTML: un ridisegno non le fa ripartire. Il riflesso è una banda sola su banner e ritratto: ognuno ne disegna il suo pezzo (`--x`, `--w`), se no si tagliava dove si uniscono; è inclinata di 10° come le battaglie sotto, e va a velocità costante (rallentando sembrava fermarsi sul bordo destro) | CSS, transform e opacity, 0,5 s le carte e 0,9 s il riflesso | da provare |
+| Mazzo scelto nella tab Sfida: le sue carte arrivano e un riflesso passa una volta sul banner | `duel.css` `.dx-box.now` (`dxdeal`, `dxsweep`); li avvia `dealDeck()` in `ui/deck.js` sulla pagina, non nell'HTML: un ridisegno non li fa ripartire. Il riflesso è un elemento solo (`.dx-li`), ritagliato nella forma di ritratto e banner insieme (`joinedPath()`), e sparisce quando ha finito; a pezzi, quelli dei due angoli interni (uno sfondo che si muove, fuori dal compositor) potevano restare indietro. È inclinato di 10° come le battaglie sotto, e va a velocità costante (rallentando sembrava fermarsi sul bordo destro) | CSS, transform e opacity, 0,5 s le carte e 0,8 s il riflesso | da provare |
 | Carte piccole nel riquadro del mazzo, da girare e trascinare (solo per bellezza) | `minis.js`, `drag.js` (`held`) | `requestAnimationFrame`: un solo transform per carta (posto, inclinazione, giro), su un livello suo solo finché qualcosa si muove (`.mv`). Da ferme le carte sono rimesse in ordine nella pagina, senza transform. La carta vera si crea al primo giro, senza riflesso | ok |
+| Barrette del mazzo appena scelto: si accorciano fino a un cerchio e tornano alte con un rimbalzo, una dopo l'altra | `duel.css` `.dx.now` (`dxbar`), classe messa da `dealDeck()` | CSS, `height` e `scale`, 0,7 s in tutto; l'altezza vera perché `scaleY` schiacciava le punte rotonde (cinque elementi piccoli in un riquadro a posizione assoluta) | ok |
 | Pillola del mazzo che lampeggia (carte o punti finiti) | `duel.css` `.dk-sum.bump` (`dkBump`), `bump()` in `deck.js` | CSS a classe, transform + **`filter` + `box-shadow`** | ok (elemento piccolo, classe tolta a fine animazione) |
 | Carte scelte nell'editor del mazzo | `duel.css` `.dkgrid .tile>.tcard` | transizione di transform; le carte non scelte si scuriscono subito, senza dissolvenza (su circa 100 carte ricalcolerebbe lo stile della griglia a ogni fotogramma) | ok |
 | Mazzo selezionato | `duel.css` `.dk` | transizione di `box-shadow` | ok (piccolo) |
@@ -203,7 +204,7 @@ Carte, bustine e molecola Leggendaria (non l'interfaccia) hanno l'ombra proietta
 
 ## Trascinare
 
-Bustina (`packs.js`), carosello della collezione (`rail.js`), mano e pila della battaglia (`ui/hand.js`, `ui/pile.js`, vedi
+Bustina (`packs.js`), bustine in premio nella Sfida (lista delle battaglie, foglio prima della battaglia, vittoria: `heldPackHTML()` in `card.js`, `holdPacks()` in `drag.js`; un tocco senza trascinare resta del pulsante che c'è sotto), carosello della collezione (`rail.js`), mano e pila della battaglia (`ui/hand.js`, `ui/pile.js`, vedi
 [variante-mano.md](variante-mano.md#muovere-le-carte)) usano lo stesso motore, `drag.js`; i valori sono in `TUNE`.
 
 - **Segue il dito con un ritardo morbido**: a ogni fotogramma copre una frazione della distanza, calcolata dalla durata del

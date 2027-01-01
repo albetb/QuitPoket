@@ -8,10 +8,11 @@ import { deckable, validDeck, rewardState, battleDeck, deckPower, battleCatalyst
 import { BATTLES, BOSS, enemyOf, catalystsOf } from '../enemies.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
-import { packHTML, ICONS } from './card.js';
+import { packHTML, heldPackHTML, ICONS } from './card.js';
 import { svg, plus } from './icons.js';
 import * as deck from './deck.js';
 import { makeMinis } from './minis.js';
+import { holdPacks } from './drag.js';
 import { foeArt, foeSign, FRIENDS } from './foes.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
@@ -43,7 +44,7 @@ function pvpHTML(d) {
 /** The mark on the right of a battle: pack still to win, done, locked, or today's boss pack already taken. */
 function markHTML(r) {
   if (r === 'locked') return `<span class="bt-mark lock" title="${t('duel.locked')}">${LOCK}</span>`;
-  if (r === 'first' || r === 'daily') return `<span class="bt-mark pk" title="${t('duel.reward', { n: BATTLE_PACKS })}">${packHTML()}</span>`;
+  if (r === 'first' || r === 'daily') return `<span class="bt-mark pk" title="${t('duel.reward', { n: BATTLE_PACKS })}">${heldPackHTML()}</span>`;
   if (r === 'none') return `<span class="bt-mark ok" title="${t('duel.won')}">${ICONS.owned}</span>`;
   // 'done': the grey pack; the hours left (rounded up) are in the title.
   const now = Date.now(), h = Math.ceil((nextDayStart(now) - now) / HOUR);
@@ -88,7 +89,9 @@ export function render() {
   // The tab is locked until there are enough cards for a deck (locked()): here there always are.
   const out = `<h2 class="duel-h">${t('duel.decks')}</h2>${deck.pickerHTML(d)}${pvpHTML(d)}` + battlesHTML(d);
   // Redrawn every 30 s (the boss timer): only touch the page when something changed.
-  if (out !== html) $('duelMain').innerHTML = html = out;
+  if (out === html) return;
+  $('duelMain').innerHTML = html = out;
+  holdPacks($('duelMain'));
 }
 
 /** The tab was opened: the first time, explain it. Whoever had won the first battle with the old rules, the first
@@ -134,6 +137,7 @@ function openPre(i) {
 ${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${ready ? deck.deckCard(d, d.sel) : noDeckCard()}${prizeCard(r, i === BOSS)}</div>
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
+  holdPacks($('preBody'));
   fitTitle();
   cats.fitBanners($('preBody'));
   // The time left is updated every 30 s while the sheet is open (no need to be exact); when the day changes the pack is there again: the sheet is redrawn.
@@ -153,7 +157,7 @@ function prizeCard(r, boss) {
   const prize = r === 'first' || r === 'daily';
   // The boss's first win is also its pack of the day: it reads as daily, like every day after.
   const tag = boss && r === 'first' ? 'daily' : r;
-  const icon = prize ? packHTML() : `<span class="pp-ic">${r === 'done' ? CLOCK : ICONS.owned}</span>`;
+  const icon = prize ? heldPackHTML() : `<span class="pp-ic">${r === 'done' ? CLOCK : ICONS.owned}</span>`;
   const main = prize ? t('pre.prize.packs', { n: BATTLE_PACKS }) : r === 'done' ? leftText() : t('pre.prize.' + r);
   return `<div class="dk pre-prize ${prize ? 'win' : 'off'}"><span class="dk-name">${t('pre.prize')}</span><span class="pp-body">${icon}<b${r === 'done' ? ' class="pp-left"' : ''}>${main}</b></span>${r === 'none' ? '' : `<span class="pp-tag">${t('pre.prize.tag.' + tag)}</span>`}</div>`;
 }
