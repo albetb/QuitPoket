@@ -448,7 +448,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **I pannelli dal basso si chiudono trascinando la maniglia in giù**: il pannello segue il dito e lo sfondo
   sfocato si schiarisce man mano, fino a sparire; lasciato oltre il 30% della sua altezza (o con un gesto veloce)
   si chiude, altrimenti torna su. Solo dalla maniglia (il contenuto scorre), e non nelle impostazioni del primo avvio.
-- **Un pannello dal basso troppo alto per lo schermo sfuma in alto e in basso**, solo se scorre e solo dal lato dove c'è
+- **Un pannello dal basso o un popup troppo alto per lo schermo sfuma in alto e in basso**, solo se scorre e solo dal lato dove c'è
   altro da vedere: in cima non sfuma sopra, in fondo non sfuma sotto.
 - Come in un'app nativa, **tenendo premuto non si seleziona il testo** (né si apre il menu di iOS); nei campi da
   compilare invece sì.
