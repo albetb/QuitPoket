@@ -384,7 +384,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   barretta, così il numero non si sposta; se il nome non ci sta si accorcia la barretta, poi si rimpicciolisce il nome).
   La barretta è a cinque tacche, del colore del valore come sulla carta, su un fondo bianco che la stacca dal rosso.
 - **Scelta del mazzo** (1/1/2027): come la scelta del personaggio in un gioco, nello stile degli striscioni. Un ritratto per mazzo (la molecola
-  della carta più rara, la prima scelta se sono più d'una) e il banner di quello in uso, uniti in una forma sola. Il riquadro bianco
+  della carta più rara, la prima scelta se sono più d'una) e il banner di quello in uso, uniti in una forma sola. Nel ritratto il numero della potenza è grande al centro e la molecola è intarsiata dietro (prima erano una sopra l'altro, piccoli). Il riquadro bianco
   intorno e la scritta "In uso" non ci sono più: il mazzo in uso è quello pieno, del colore d'accento. Le carte del mazzo sono piccole carte
   colorate, senza bordo bianco e con l'ombra, come staccate dal banner. Scartate la griglia inclinata e gli striscioni uno sotto l'altro (con
   4 mazzi lunghi, e troppo simili alle battaglie). È dritta: alta com'è, l'inclinazione degli altri riquadri era troppa.

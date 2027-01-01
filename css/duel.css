@@ -13,18 +13,16 @@
 .dx-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-columns:repeat(4,round(down,(100% - 24px)/4,1px));justify-content:space-between;gap:8px;align-items:end}
 .dx{position:relative;height:86px;margin-bottom:7px;border-radius:var(--dxr);color:var(--accent2);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .dx-in{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-/* the molecule in one colour, its lines a little heavier: it is small (1.5%: a molecule is drawn that much over the middle, an element on
-   its tile is not) */
-.dx svg{position:absolute;left:50%;top:9px;width:min(50px,80%);aspect-ratio:1;transform:translate(-50%,1.5%)}
-.dx svg:has(rect){transform:translateX(-50%)}
+/* the molecule in one colour, its lines a little heavier, large and cut off behind the number, as the signs of the battles (.bt) */
+.dx-in svg{position:absolute;right:-16px;top:50%;width:84px;aspect-ratio:1;opacity:.3;transform:translateY(-50%) rotate(-10deg)}
 .dx-in svg :is(path,rect){stroke-width:3.2}
 .dx-in svg rect{fill:none!important}
 .dx-in svg text{fill:currentColor}
-/* 1.5px to the left: the digits lean, and their ink sits that much to the right (measured on the pixels) */
-.dx b{position:absolute;inset:auto 1.5px 10px -1.5px;text-align:center;font:italic 900 19px/1 Nunito,sans-serif;text-box:trim-both cap alphabetic;color:var(--ink)}
+/* a little to the left: the digits lean, and their ink sits that much to the right */
+.dx b{position:absolute;inset:0 2px 0 -2px;height:fit-content;margin:auto;text-align:center;font:italic 900 32px/1 Nunito,sans-serif;text-box:trim-both cap alphabetic;color:var(--ink)}
 .dx.on{height:100px;margin-bottom:-1px;padding-bottom:1px;border-radius:var(--dxr) var(--dxr) 0 0;color:#fff;background:linear-gradient(var(--accent),var(--top) 90%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
-.dx.on svg{top:11px;width:min(57px,80%)}
-.dx.on b{bottom:11px;font-size:22px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.14)}
+.dx.on .dx-in svg{right:-18px;width:96px;opacity:.34}
+.dx.on b{font-size:38px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.14)}
 /* where it meets the banner, the corners inside are round too */
 .dx.on::before,.dx.on::after{content:"";position:absolute;bottom:1px;width:7px;height:7px;background:radial-gradient(circle at 0 0,transparent 6.6px,var(--top) 7.1px)}
 .dx.on::before{right:calc(100% - 1px)}
@@ -32,7 +30,7 @@
 .dx.on:first-child::before,.dx.on:nth-child(4)::after{display:none}
 .dx.new{grid-column:span var(--n);background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--accent2) 45%,var(--line))}
 .dx.new>span{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;font-size:15px;line-height:1.2}
-.dx.new svg{position:static;width:24px;transform:none}
+.dx.new svg{width:24px}
 .dx-row.none{margin-bottom:24px}
 .dx-row.none .dx{height:104px;margin:0}
 .dx-box{position:relative;display:flex;flex-direction:column;gap:16px;width:100%;margin:0 0 24px;padding:15px 17px 17px;border-radius:var(--dxr);color:#fff;text-align:left;background:linear-gradient(var(--top),color-mix(in srgb,var(--accent2) 86%,#0b3a55));box-shadow:0 10px 22px color-mix(in srgb,var(--accent2) 34%,transparent)}
