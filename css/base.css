@@ -40,7 +40,7 @@
 @property --vt-bot{syntax:'<length>';inherits:false;initial-value:0px}
 /* Rarity colours (Comune … Leggendaria): defined only here; RARITIES in cards.js points to them. They are not the
    interface colours: --r2 has the value of --good, but each changes on its own; --r3 (blue) must not look like --accent. */
-:root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#3b82f6;--r4:#8b5cf6;--r5:#e0a92a}
+:root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#3b82f6;--unique:#f59a14;--r4:#8b5cf6;--r5:#e0a92a}
 /* The light of the secret card, a Legendary (card.css .v-mirror; its discovery, reveal.js): lilac, then ice and rose. */
 :root{--mirror:#a08fff;--mirror2:#7fdcff;--mirror3:#ff9fd6}
 /* the dust's colour (as the Epic's, but not a rarity: changed apart) */
@@ -117,6 +117,7 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 .rmark{--rm:11px;display:inline-flex;align-items:center;gap:calc(var(--rm) * .4)}
 .rmark>i,.rgem{flex:none;display:block;width:var(--rm);height:var(--rm);transform:rotate(45deg);border-radius:calc(var(--rm) * .22);background:var(--rc)}
 .rm-star{flex:none;display:block;width:calc(var(--rm) * 1.58);height:calc(var(--rm) * 1.58);margin:calc(var(--rm) * -.29);filter:drop-shadow(0 calc(var(--rm) * .15) calc(var(--rm) * .2) color-mix(in srgb,var(--rc) 55%,transparent))}
+.rm-six{--rc:var(--unique);width:calc(var(--rm) * 2.13);height:calc(var(--rm) * 2.13);margin:calc(var(--rm) * -.565)} /* the secret card's, larger, its centre in the same place */
 .bonus td.grp{font-weight:900;vertical-align:middle}
 /* pull rates: each group is one row, its rarities stacked in lines of the same height; the marks start at the
    left of a box as wide as the widest (4 gems), centred in the column, the star centred on the first gem */

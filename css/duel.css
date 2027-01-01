@@ -75,6 +75,8 @@
 .mc .rgem{background:#fff;opacity:.9}
 .mc .rm-star{filter:none}
 .mc .rm-star path{fill:#fff;stroke:#fff}
+/* the secret card's star, smaller than on its card: the next tiny card would cover it */
+.mc .rm-six{width:calc(var(--rm) * 1.74);height:calc(var(--rm) * 1.74);margin:calc(var(--rm) * -.37)}
 .dx-box .mc{--rm:10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;width:100%}
 .dx-box.now .mc>i{animation:dxdeal .36s cubic-bezier(.2,1.2,.5,1) backwards}
 .dx-box.now .mc>i:nth-child(n+3){animation-delay:.04s}

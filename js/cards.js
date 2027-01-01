@@ -26,7 +26,7 @@ const secretOf = c => SECRETS[c.id] && { ...SECRETS[c.id], ...Object.fromEntries
 export const VERSIONS = [
   { code: '', marks: 1, dust: 1, of: () => null },
   { code: 'B', marks: 2, dust: ALT_DUST, of: c => c.rarity >= EPIC ? {} : null },
-  { code: 'R', marks: 3, dust: SECRET_DUST, of: secretOf },
+  { code: 'R', marks: 1, dust: SECRET_DUST, of: secretOf },
 ];
 /** The card's number in the catalogue, whatever its version; the version of an id. */
 export const baseId = id => id % VERSION;

@@ -281,7 +281,7 @@ Una volta sola, per chi aveva iniziato con le statistiche, le rarità e i mazzi 
   - **Probabilità**: 0,2% alla 5ª carta e 0,05% alla 4ª: 1 bustina su 400.
   - **Nessun indizio prima di trovarla**: né posto vuoto, né contatore, né voce, né testo. L'unica eccezione è la sua riga
     nella tabella delle probabilità, che non dice quale carta sia. La riga nella tabella della polvere compare solo dopo, o quando si può creare; lo stesso le righe delle neon, ognuna quando ne hai una di quella rarità.
-  - **Simbolo**: tre stelle vicine ovunque appaia la rarità; tra i rombi dei mazzi una sola, come la normale.
+  - **Simbolo**: una stella sola a sei punte, piena, quasi un esagono, arancione dorata (`--unique` in `base.css`), più grande delle altre; anche tra le cartine dei mazzi, su fondo dello stesso arancione, per far vedere che la si ha. Scartati: tre stelle da Leggendaria, e le punte più marcate (era la stella di David).
   - Per il resto vale quello delle neon: stesse statistiche della normale, fuori dai conti dell'album, si crea solo quando hai tutte le neon (vedi "Polvere"), non
     sblocca la normale, in un mazzo una sola delle tre versioni, l'altro giocatore la vede. Un doppione vale 1024, il doppio di una
     Leggendaria neon (scelta nostra, `SECRET_DUST`).
@@ -540,7 +540,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   rimettere in `anteprime/N1-stili-scartati/` (`anteprime/` non va in git).
 - **Carta segreta, stile specchio** (`.v-mirror` in `card.css`): l'unica con questo effetto. Nel tema chiaro è di madreperla, con la molecola indaco; in quello scuro: nel riquadro c'è
   **solo la sua molecola**, bianca e al centro come in ogni carta: il disegno della nicotina, girato. Fondo blu notte, cornice
-  iridescente, d'oro solo le tre stelle. Da dietro la molecola partono due onde di luce, una specchio dell'altra.
+  iridescente, d'oro arancio solo la stella. Da dietro la molecola partono due onde di luce, una specchio dell'altra.
   Statistiche, nome e formula stanno dove sono su ogni carta.
   - **La scoperta** comincia come una Leggendaria qualsiasi, in oro; dal secondo battito la luce nelle crepe cambia colore
     (`--mirror`, `--mirror2`, `--mirror3`), poi raggi in tre colori che girano nei due versi. Atterrata, mostra il

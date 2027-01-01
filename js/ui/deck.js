@@ -7,7 +7,7 @@ import { DECK_SIZE, MAX_DECKS, DECK_NAME_MAX, DECK_POINTS, RARITY_COST, CATALYST
 import { ownedIds, validDeck, cleanName, deckPower, deckBars, byRarity, powerTier, deckCost, fitting, deckCatalysts } from '../duel.js';
 import { duel, saveDeck, deleteDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, ICONS, watchShine, rarGem, cardName } from './card.js';
+import { cardHTML, ICONS, watchShine, rarGem, tinyColor, cardName } from './card.js';
 import { svg, plus } from './icons.js';
 import { moleculeSVG } from './molecule.js';
 import { filterBar, showTiles, filler, firstTiles, firstHalf } from './filters.js';
@@ -25,9 +25,9 @@ const POINT_IC = rarGem(0);
 /** A deck's name: the one given, else "Mazzo N". */
 const deckName = (d, i) => d.names[i] || t('duel.deckN', { n: i + 1 });
 
-/** The deck's cards, tiny: the colour and the symbol of their rarity; an empty place for each one missing. */
+/** The deck's cards, tiny: the colour and the symbol of their rarity (the secret one its own); an empty place for each one missing. */
 const minis = cards => `<span class="mc">${Array.from({ length: DECK_SIZE }, (_, i) => cards[i]
-  ? `<i style="--rc:${RARITIES[cards[i].rarity].color}">${rarGem(cards[i].rarity)}</i>` : '<i class="no"></i>').join('')}</span>`;
+  ? `<i style="--rc:${tinyColor(cards[i])}">${rarGem(cards[i].rarity, cards[i].ver)}</i>` : '<i class="no"></i>').join('')}</span>`;
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
  *  deck editor, larger: full, with a light along the top edge (the face, FACE, starts a little lower) and a shadow, as the tiny cards; three digits

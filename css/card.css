@@ -214,7 +214,6 @@
 .v-mirror .c-art text{fill:light-dark(#2f6fe0,#8fd0ff)}
 .v-mirror .c-form{opacity:.85}
 .v-mirror .c-fam{color:light-dark(#5a55b8,#c5cbff)}
-.v-mirror .rm-star>path:first-child{--on:light-dark(var(--rc),color-mix(in srgb,var(--rc) 78%,#fff));fill:var(--on);stroke:var(--on)}
 /* Just turned (reveal.js lightUp()): it looks like the common nicotine, the drawing of the normal card; then a light flares
    behind it (.c-flash) and it turns over into its own. The letters are always read the right way round: they
    turn back when the molecule is edge on. Transform and opacity only. */

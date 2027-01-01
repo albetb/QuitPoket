@@ -25,20 +25,23 @@ export const ICONS = {
 // One diamond per level up to the Rare; the Epic is a single star with four points and the Legendary (top level) one
 // with five, both rounded and with a light facet. Its colour is --rc:
 // a card sets it already, elsewhere the symbol sets it on itself. Another version of a card (cards.js VERSIONS) has the
-// same symbol, more than once side by side: two for the alternative one, three for the secret one.
+// same symbol twice, side by side; the secret one has a star of its own, of its own colour (star6).
 const star = (attrs = '') => `<svg class="rm-star" viewBox="0 0 24 24" aria-hidden="true"${attrs}><path d="M12 3.8 14.47 9.4 20.56 10.02 15.99 14.1 17.29 20.08 12 17 6.71 20.08 8.01 14.1 3.44 10.02 9.53 9.4Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 3.8 9.53 9.4 3.44 10.02 8.01 14.1 6.71 20.08 12 17Z" fill="#fff" opacity=".28"/></svg>`;
 // Deep hollows between its points: at 10px it must not pass for the five-pointed one.
 const star4 = (attrs = '') => `<svg class="rm-star" viewBox="0 0 24 24" aria-hidden="true"${attrs}><path d="M12 2.6 14.7 9.3 21.4 12 14.7 14.7 12 21.4 9.3 14.7 2.6 12 9.3 9.3Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="2" stroke-linejoin="round"/><path d="M12 2.6 9.3 9.3 2.6 12 9.3 14.7 12 21.4Z" fill="#fff" opacity=".28"/></svg>`;
+// Full, nearly a hexagon: with deeper hollows it was the star of David.
+const star6 = () => `<svg class="rm-star rm-six" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7 15.25 6.36 20.05 7.35 18.51 12 20.05 16.65 15.25 17.64 12 21.3 8.75 17.64 3.95 16.65 5.49 12 3.95 7.35 8.74 6.36Z" fill="var(--rc)" stroke="var(--rc)" stroke-width="3.4" stroke-linejoin="round"/><path d="M12 2.7 8.74 6.36 3.95 7.35 5.49 12 3.95 16.65 8.75 17.64 12 21.3Z" fill="#fff" opacity=".28"/></svg>`;
 const rc = r => ` style="--rc:${RARITIES[r].color}"`;
 
 /** The whole symbol of rarity r, in version `ver`, in its box (.rmark). cls: classes added (the place's size, --rm). own:
  *  false inside a card, which gives the colour already (one inline style less on every card of a grid). */
 export const rarMark = (r, { ver = 0, cls = '', own = true } = {}) =>
-  `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${(r === LEGEND ? star() : r === EPIC ? star4() : '<i></i>'.repeat(r + 1)).repeat(VERSIONS[ver].marks)}</span>`;
+  `<span class="rmark${cls ? ' ' + cls : ''}"${own ? rc(r) : ''}>${(LOOKS[ver]?.mark ? LOOKS[ver].mark() : r === LEGEND ? star() : r === EPIC ? star4() : '<i></i>'.repeat(r + 1)).repeat(VERSIONS[ver].marks)}</span>`;
 
 /** One piece of the symbol: a diamond in the rarity's colour, or the star of the Epic or of the Legendary. For the
- *  filters and the deck's gems (one per card, the same in any version: in a battle they are worth the same). */
-export const rarGem = r => r < EPIC ? `<i class="rgem"${rc(r)}></i>` : (r === LEGEND ? star : star4)(rc(r));
+ *  filters and the deck's gems (one per card, the same in any version, as they are worth the same in a battle: only the secret one has its
+ *  own star there too, to show that you have it). */
+export const rarGem = (r, ver = 0) => LOOKS[ver]?.mark ? LOOKS[ver].mark() : r < EPIC ? `<i class="rgem"${rc(r)}></i>` : (r === LEGEND ? star : star4)(rc(r));
 
 /** The number of a card, three digits. */
 export const pad3 = n => String(n).padStart(3, '0');
@@ -49,7 +52,8 @@ export const pad3 = n => String(n).padStart(3, '0');
 // drawing, as the theme is. Other looks tried for the alternative cards, with their styles and names, ready to be put here
 // instead: anteprime/N1-stili-scartati.
 // on: the rarities that have it. light: the colour of the light around it once turned (reveal.js), if not the rarity's.
-const LOOKS = [null, { id: 'neon', on: [EPIC, LEGEND] }, { id: 'mirror', on: [LEGEND], light: 'var(--mirror)' }];
+// mark: its own symbol, in the place of the rarity's. color: of its tiny card in a deck, if not the rarity's.
+const LOOKS = [null, { id: 'neon', on: [EPIC, LEGEND] }, { id: 'mirror', on: [LEGEND], light: 'var(--mirror)', mark: star6, color: 'var(--unique)' }];
 
 /** A card in version `ver` of each rarity that has it, tiny: only its colours (album.css, .al-alt). */
 export const miniHTML = ver => LOOKS[ver].on.map(r => `<i class="r-${r} v-${LOOKS[ver].id}"${rc(r)}></i>`).join('');
@@ -59,6 +63,8 @@ export const rarityName = (r, ver = 0) => {
   const name = t('rarity.' + RARITIES[r].id);
   return ver ? t('look.' + LOOKS[ver].id, { rarity: name }) : name;
 };
+/** The colour of a card among the tiny ones of a deck (deck.js): its rarity's, unless its look has one of its own. */
+export const tinyColor = c => LOOKS[c.ver]?.color || RARITIES[c.rarity].color;
 /** The colour of the light around a card just turned (reveal.js): its rarity's, unless its look has one of its own. */
 export const lightOf = c => (c.ver && LOOKS[c.ver].light) || RARITIES[c.rarity].color;
 /** A card's name for a screen reader: a version other than the normal one says which. */
