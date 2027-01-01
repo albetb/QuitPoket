@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { packHTML, ICONS } from './card.js';
 import { svg } from './icons.js';
 import { still } from './drag.js';
-import { foeArt, FRIENDS } from './foes.js';
+import { foeArt, foeSign, FRIENDS } from './foes.js';
 
 const RETRY = svg('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>', 2.6);
 const CLOCK = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
@@ -64,9 +64,9 @@ export function endHTML({ over, name, p, e, pot, turns, pvp = false, foe = '', p
   return `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}
 <h2 class="end-t">${title}</h2>
 <p class="end-p">${text}</p>
-${panel(over === 'e' ? 'es lost' : 'es', .2, `<div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${e}</b><span>${name}</span></div></div>
+${panel(`es${over === 'e' ? ' lost' : ''}${foeArt(foe) && ' boss'}`, .2, `<div class="es-row"><div class="es-side"><b>${p}</b><span>${t('end.you')}</span></div><span class="es-vs">${t('end.vs')}</span><div class="es-side foe"><b>${e}</b><span>${name}</span></div></div>
 <div class="es-bar" aria-hidden="true">${endBar(p, e, pot)}</div>
-<div class="es-turns">${CLOCK}${t('end.turns', { n: turns })}</div>`, foeArt(foe))}
+<div class="es-turns">${CLOCK}${t('end.turns', { n: turns })}</div>`, foe && foeSign(foe))}
 ${prize}
 ${unlocked ? panel('eu', .8, `<div>${t('end.unlocked')}<b>${esc(unlocked)}</b></div>`, UNLOCK) : ''}
 <div class="end-btns" style="--d:${unlocked ? 1.05 : prize ? .8 : .5}s">${buttons}</div></div>`;

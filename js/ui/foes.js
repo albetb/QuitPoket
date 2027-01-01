@@ -1,5 +1,5 @@
-// The drawings of the opponents, in the colour of the text around them. The bosses: each its own headgear, in the battles' list and
-// behind the scoreboard at the end of a battle (fight.css .es). The other nine: a sign of their family, only in the list (duel.css .bt).
+// The drawings of the opponents, in the colour of the text around them. The bosses: each its own headgear. The other nine: a sign
+// of their family. Both in the battles' list (duel.css .bt) and behind the scoreboard at the end of a battle (fight.css .es).
 
 // One flat shape each, told apart by its outline, to be read at 24px too and cut off in the list: what tells it is in the middle.
 // 64x64, round corners, one colour. The details are holes (fill-rule evenodd) or gaps, never a second colour: behind there is a gradient.
@@ -37,7 +37,7 @@ const SIGNS = {
 
 const draw = d => `<svg class="foe-art" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${d}</svg>`;
 
-/** The drawing of any opponent, for the battles' list. */
+/** The drawing of any opponent. */
 export const foeSign = id => draw(ART[id] || SIGNS[id]);
 /** The drawing of boss `id`, or '' for the others (its name is always beside it: hidden from screen readers). */
 export const foeArt = id => ART[id] ? draw(ART[id]) : '';

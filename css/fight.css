@@ -334,8 +334,9 @@
 .es{padding:16px 30px 14px}
 .win .es .ec-s{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 46%,var(--card)),var(--card) 58%)}
 .es.lost .ec-s{background:linear-gradient(270deg,color-mix(in srgb,var(--bad) 30%,var(--card)),var(--card) 58%)}
-/* a boss's drawing, large, behind its side */
-.es .foe-art{right:16px;width:132px;height:132px;color:light-dark(#e0a92a,#c39a50);opacity:.26;transform:translateY(-50%) var(--up) rotate(-10deg)}
+/* the opponent's drawing, large, behind its side: in red, the colour of the other side; only a boss is gold */
+.es .foe-art{right:16px;width:132px;height:132px;color:var(--bad);opacity:.17;transform:translateY(-50%) var(--up) rotate(-10deg)}
+.es.boss .foe-art{color:light-dark(#e0a92a,#c39a50);opacity:.26}
 /* "VS" leans right (italic) and the letters sit above the middle of their line: the padding and the 1px of the clock
    set them by eye (measured on the pixels) */
 .es-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2px 8px}
