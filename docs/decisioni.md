@@ -200,13 +200,11 @@ e alzarla ammorbidirebbe le penalità. Per questo:
 - Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, alla fine della giornata, alle 4 di notte). È un'ora vera
   dell'orologio; se è prima delle 4 è quella della notte che chiude il giorno.
   Il popup già aperto resta e il regalo si può prendere; dopo quell'ora non ne compaiono di nuovi.
-- Nella lista: **"La sfida è aperta!"** (`friend-duel`), dal 24/12/2026 al 31/12/2026 compreso (fino alle
-  4 di notte), 1 bustina, per tutti: annuncia la sfida e invita a leggere il testo sullo schermo mentre si gioca.
 - Nella lista: **"Ecco i catalizzatori!"** (`catalysts-out`), dal 1/1/2027 al 3/1/2027 compreso (fino alle 4 di notte),
   200 polvere, per tutti: annuncia i catalizzatori e dà la polvere per comprare i primi.
 - Un evento passato si toglie dalla lista, insieme ai suoi testi, e il suo `id` va in `PAST_EVENTS` (`appsettings.js`):
   non si riusa mai, e un test lo controlla.
-- Eventi passati (tolti dall'app): `test-thanks` (22/12/2026), `update-sorry` (23/12/2026).
+- Eventi passati (tolti dall'app): `test-thanks` (22/12/2026), `update-sorry` (23/12/2026), `friend-duel` (24–31/12/2026).
 
 ## Benvenuto e primo avvio
 

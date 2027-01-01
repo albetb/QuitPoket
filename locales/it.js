@@ -132,8 +132,6 @@ export default {
   'holiday.halloween.title': 'Felice Halloween!',
   'holiday.halloween.text': 'Dolcetto o scherzetto? Dolcetto: {n} bustine extra. Le sostanze più spaventose restano nelle carte, non nei polmoni.',
   'event.ok': 'Grazie!',
-  'event.friend-duel.title': 'La sfida è aperta!',
-  'event.friend-duel.text': 'Ora puoi sfidare un amico. Mentre giocate, leggete il testo sullo schermo: vi dice cosa fare. Intanto, ecco un regalo.',
   'event.catalysts-out.title': 'Ecco i catalizzatori!',
   'event.catalysts-out.text': 'Sono arrivati i catalizzatori: mettili nei tuoi mazzi e cambiano come si gioca. Ecco un po’ di polvere per comprare i primi.',
   'event.gift.packs': { one: 'bustina', other: 'bustine' },

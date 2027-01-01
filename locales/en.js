@@ -132,8 +132,6 @@ export default {
   'holiday.halloween.title': 'Happy Halloween!',
   'holiday.halloween.text': 'Trick or treat? Treat: {n} extra boosters. The scariest substances stay on the cards, not in your lungs.',
   'event.ok': 'Thank you!',
-  'event.friend-duel.title': 'The challenge is open!',
-  'event.friend-duel.text': 'You can now challenge a friend. While you play, read the text on the screen: it tells you what to do. Meanwhile, here is a gift.',
   'event.catalysts-out.title': 'Catalysts are here!',
   'event.catalysts-out.text': 'Catalysts have arrived: add them to your decks and they change how you play. Here is some dust to buy your first ones.',
   'event.gift.packs': { one: 'booster', other: 'boosters' },

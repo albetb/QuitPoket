@@ -60,10 +60,9 @@ export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift 
 // Texts: 'event.<id>.title' and 'event.<id>.text' ({packs}, {dust}) in every locale.
 // A past event is taken out of the list (with its texts) and its id goes to PAST_EVENTS: never to be used again.
 export const EVENTS = [
-  { id: 'friend-duel', from: '2026-12-24', to: '2026-12-31', packs: 1 },
   { id: 'catalysts-out', from: '2027-01-01', to: '2027-01-03', dust: 200 },
 ];
-export const PAST_EVENTS = ['test-thanks', 'update-sorry'];
+export const PAST_EVENTS = ['test-thanks', 'update-sorry', 'friend-duel'];
 
 // ---- Battles (battle.js, duel.js, enemies.js; rules in docs/modalita-sfida.md) ----
 export const DECK_SIZE = 8;         // cards in a deck, the player's and every enemy's (10 before the "Mano di 3")

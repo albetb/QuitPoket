@@ -132,8 +132,6 @@ export default {
   'holiday.halloween.title': '¡Feliz Halloween!',
   'holiday.halloween.text': '¿Truco o trato? Trato: {n} sobres extra. Las sustancias más terroríficas se quedan en las cartas, no en tus pulmones.',
   'event.ok': '¡Gracias!',
-  'event.friend-duel.title': '¡El desafío está abierto!',
-  'event.friend-duel.text': 'Ahora puedes desafiar a un amigo. Mientras jugáis, leed el texto de la pantalla: os dice qué hacer. Mientras tanto, aquí tienes un regalo.',
   'event.catalysts-out.title': '¡Llegan los catalizadores!',
   'event.catalysts-out.text': 'Ya están aquí los catalizadores: ponlos en tus mazos y cambian la forma de jugar. Aquí tienes un poco de polvo para comprar los primeros.',
   'event.gift.packs': { one: 'sobre', other: 'sobres' },

@@ -217,7 +217,7 @@
 .ct-slot{--lean:-7deg;container-type:inline-size;position:relative;isolation:isolate;display:flex;align-items:center;height:50px;padding:0 9px 0 12px;border-radius:13px;overflow:hidden;transform:skewX(var(--lean));color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 9%,var(--card)),color-mix(in srgb,var(--accent) 34%,var(--card)));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .ct-slot>*{transform:skewX(calc(var(--lean)*-1))}
 .ct-slot>b{min-width:0;font:900 clamp(9px,calc(100cqw / var(--l)),14px)/1.12 Nunito,sans-serif;letter-spacing:-.2px;text-align:left;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
-.ct-slot>svg{position:absolute;z-index:-1;right:clamp(-14px,calc(100cqw - 124px),0px);top:50%;width:58px;height:58px;color:var(--accent2);opacity:.3;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.ct-slot>svg{position:absolute;z-index:-1;right:clamp(-10px,calc(100cqw - 120px),4px);top:50%;width:58px;height:58px;color:var(--accent2);opacity:.3;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
 .ct-slot.no{justify-content:center;gap:4px;padding:0 6px;background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--accent2) 45%,var(--line));color:var(--accent2)}
 .ct-slot.no>b{font-size:clamp(9px,calc((100cqw - 20px) / var(--l)),13px)}
 .ct-slot.no>svg{position:static;flex:none;width:16px;height:16px;color:inherit;opacity:1;transform:skewX(calc(var(--lean)*-1))}
@@ -238,15 +238,14 @@
    button, its button. The colour says what it is: strong in the deck (as in its places, .ct-slot), pale bought, none to buy. */
 .cg-t{--lean:-7deg;--c0:0%;--c1:14%;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;height:66px;padding:0 14px 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));background:linear-gradient(100deg,color-mix(in srgb,var(--accent) var(--c0),var(--card)),color-mix(in srgb,var(--accent) var(--c1),var(--card)));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .cg-t>*{transform:skewX(calc(var(--lean)*-1))}
-.cg-t>svg{position:absolute;z-index:-1;right:84px;top:50%;width:74px;height:74px;color:var(--accent2);opacity:.26;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.cg-t>svg{position:absolute;z-index:-1;right:88px;top:50%;width:74px;height:74px;color:var(--accent2);opacity:.26;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
 .cg-t.on{--c0:16%;--c1:42%}
 .cg-t.on>svg{opacity:.42}
 .cg-t.buy{--c1:0%}
 .cg-t.buy>svg{color:var(--mute);opacity:.17}
 .cg-t .ct-t{padding-right:44px}
-/* a button that is off is see-through: under it the row's own colour, not the symbol. With no button (bought, no deck) the symbol keeps clear of the word */
+/* a button that is off is see-through: under it the row's own colour, not the symbol. */
 .cg-b:has(:disabled){border-radius:99px;background:color-mix(in srgb,var(--accent) calc(var(--c1)*.85),var(--card))}
-.cg-t:has(.btn[hidden])>svg{right:100px}
 .ct-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
 .ct-t b{font-weight:900;font-size:16px;line-height:1.2}
 .ct-t small{color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
@@ -262,7 +261,7 @@
 .cg-b small:empty{display:none}
 #catBuyI{margin:4px 4px 6px}
 #catCost{margin-top:4px}
-@media (max-width:350px){.cg-t{gap:8px;padding:0 11px 0 14px}.cg-t .ct-t{padding-right:14px}.cg-t>svg{right:72px;width:64px;height:64px}.cg-t:has(.btn[hidden])>svg{right:84px}.cg-b{width:76px}.ct-head h3{font-size:22px}}
+@media (max-width:350px){.cg-t{gap:8px;padding:0 11px 0 14px}.cg-t .ct-t{padding-right:14px}.cg-t>svg{right:76px;width:64px;height:64px}.cg-b{width:76px}.ct-head h3{font-size:22px}}
 /* to read (ui/catalysts.js listHTML): a slanted banner for each, all as high whatever they say (two lines: fitBanners). Whose they are: the
    accent is yours, the red the opponent's (--o, --od its dark), pale on the banner, stronger towards the symbol, large and cut off as in the battles' list (.bt): the words stop before it. In a battle the opponent's are mirrored (fight.css .ct-pop). */
 .cb-set{--lean:-7deg;--side:row;--tilt:100deg;--o:var(--accent);--od:var(--accent2)}
