@@ -20,7 +20,10 @@ let catalog = [], byId = () => null, html = '';
 
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
 const CARDS = svg('<rect x="3.6" y="5.5" width="10" height="14" rx="2.2" transform="rotate(-12 8.6 12.5)"/><rect x="10.4" y="5" width="10" height="14" rx="2.2" transform="rotate(8 15.4 12)"/>');
-const FRIENDS = svg('<circle cx="8.5" cy="8" r="3.6"/><path d="M2.2 19.5c0-3.6 2.8-6 6.3-6s6.3 2.4 6.3 6"/><path d="M15.3 4.7a3.6 3.6 0 0 1 0 6.6M18 14.1c2.3.8 3.8 2.8 3.8 5.4"/>', 2.4);
+// Two people, one behind the other: full shapes, as the signs of the opponents (foes.js). The one behind is paler, and the line of
+// the button's own colour around the one in front keeps them apart.
+const FRIENDS = '<svg viewBox="0 2.5 64 64" fill="currentColor" aria-hidden="true"><g opacity=".5"><circle cx="43" cy="20" r="9"/><path d="M24.5 54C24.5 41 32.6 33 43 33S61.5 41 61.5 54a4 4 0 0 1-4 4H28.5a4 4 0 0 1-4-4z"/></g>'
+  + '<g stroke="var(--card)" stroke-width="7" stroke-linejoin="round" paint-order="stroke"><circle cx="23" cy="21.5" r="10.5"/><path d="M2 54C2 43.4 11.2 36.5 23 36.5S44 43.4 44 54a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/></g></svg>';
 const CLOCK = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
 
 const enemyName = en => t('enemy.' + en.id);

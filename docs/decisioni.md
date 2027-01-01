@@ -396,7 +396,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   aperto le bustine di benvenuto. Toccarla non fa niente e non mostra avvisi: si capisce da sé.
 - **Lista delle battaglie** (1/1/2027): striscioni inclinati, ognuno con il numero grande e il simbolo dell'avversario dietro al
   nome. **Un solo colore per tutte**, l'accento (scartato un colore per avversario: troppi), e **l'oro solo per il boss**, spento
-  finché è bloccato. Piena la battaglia che deve ancora dare la bustina, più tenui le vinte, grigie le bloccate. Quella da giocare è
+  finché è bloccato: chiaro con il testo scuro nel tema chiaro, più scuro con il testo crema in quello scuro. Piena la battaglia che deve ancora dare la bustina, più tenui le vinte, grigie le bloccate. Quella da giocare è
   la più grande, in cima, ed è l'unica che si muove. "Sfida un amico" è del colore delle schede, per non confonderla con una
   battaglia. Scartate le barre bianche sottili: vuote e tutte uguali.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia (la Griglia: i

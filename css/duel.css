@@ -52,10 +52,11 @@
 .bt-in{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .bt-in .foe-art{position:absolute;right:62px;top:50%;width:78px;height:78px;opacity:.28;transform:translateY(-50%) var(--up) rotate(-10deg)}
 .bt-up{position:relative;display:flex;align-items:center;gap:12px;min-height:inherit;padding:0 18px 0 16px;transform:var(--up)}
-.bt-n{flex:none;width:34px;text-align:center;font:italic 900 32px/1 Nunito,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.14)}
+/* text-box: the digits and the capitals of the name, not their lines, in the middle of the button (without it they were 1px high) */
+.bt-n{flex:none;width:34px;text-align:center;font:italic 900 32px/1 Nunito,sans-serif;text-box:trim-both cap alphabetic;text-shadow:0 2px 0 rgba(0,0,0,.14)}
 .bt-n .foe-art{width:28px;height:28px;margin:auto}
-.bt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:5px 0;text-shadow:0 1px 2px rgba(0,0,0,.22)}
-.bt-t b{font-weight:900;font-size:18px;line-height:1.1}
+.bt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px 0;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+.bt-t b{font-weight:900;font-size:18px;line-height:1.1;text-box:trim-both cap alphabetic}
 .bt-t small{font-weight:800;font-size:13px;line-height:1.2}
 .bt.big{min-height:98px;margin-bottom:8px;border-radius:18px;box-shadow:0 10px 24px color-mix(in srgb,var(--b) 42%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
 .bt.big .bt-in .foe-art{width:130px;height:130px;right:64px;opacity:.3}
@@ -65,20 +66,24 @@
 @keyframes btsweep{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(420%)}}
 .bt.won{--a:color-mix(in srgb,var(--accent) 15%,var(--card));--b:color-mix(in srgb,var(--accent) 30%,var(--card));color:var(--accent2);box-shadow:0 4px 10px var(--sh),inset 0 1.5px 0 var(--hi)}
 .bt.won b{color:var(--ink)}
-.bt.boss{--a:#ffdc69;--b:#dd9d1d;color:#4b3205}
+/* the boss: a bright gold with dark text on the light theme, a deeper one with cream text on the dark (the bright one glared there) */
+.bt.boss{--a:light-dark(#ffeaa0,#cf9826);--b:light-dark(#f4c548,#8f5f13);color:light-dark(#5a3e08,#fff6dc)}
+.bt.boss.big{box-shadow:0 10px 24px color-mix(in srgb,var(--b) 42%,transparent),inset 0 2px 0 light-dark(rgba(255,255,255,.6),rgba(255,224,138,.4))}
 .bt.boss.big .bt-up{padding-left:24px}
 .bt.boss.big .bt-t b{font-size:22px}
-.bt.boss.big .bt-in .foe-art{right:74px;color:#fff;opacity:.55}
+.bt.boss.big .bt-in .foe-art{right:74px;color:light-dark(#fff,#dcb970);opacity:.7}
+.bt.boss .bt-in i{background:linear-gradient(90deg,transparent,light-dark(rgba(255,255,255,.55),rgba(255,214,120,.28)),transparent)}
 .bt.locked{--a:light-dark(#dfe6ee,#2a3543);--b:light-dark(#d0dae4,#222c39);color:light-dark(#8796a8,#7f8ea0);box-shadow:none}
 .bt.locked .bt-in .foe-art{opacity:.16}
 .bt.boss.locked{--a:color-mix(in srgb,#e0a92a 20%,var(--card));--b:color-mix(in srgb,#e0a92a 32%,var(--card));color:light-dark(#a88a45,#a08a55)}
 .bt:is(.won,.boss,.locked,.pvp) :is(.bt-n,.bt-t){text-shadow:none}
+.bt.boss.big .bt-t{text-shadow:0 1px 2px light-dark(transparent,rgba(0,0,0,.3))}
 /* "Sfida un amico": of the cards' colour, not to be taken for a battle */
 .bt.pvp{--a:var(--card);--b:var(--card);min-height:62px;margin-bottom:24px;border-radius:16px;color:var(--ink);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi)}
-.bt.pvp .bt-up{justify-content:center;gap:14px}
+.bt.pvp .bt-up{justify-content:center;gap:12px}
 .bt.pvp .bt-t{flex:0 1 auto}
 .bt.pvp small{color:var(--mute);font-weight:700}
-.bt.pvp svg{flex:none;width:30px;height:30px;color:var(--accent2)}
+.bt.pvp svg{flex:none;width:38px;height:38px;color:var(--accent2)}
 .bt.pvp:disabled{cursor:default}
 .bt.pvp:disabled:not(.locked){opacity:.6}
 .bt.pvp.locked{box-shadow:0 3px 8px var(--sh)}
