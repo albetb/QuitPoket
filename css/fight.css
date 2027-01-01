@@ -236,10 +236,14 @@
 .sb-in svg{flex:none;width:24px;height:24px;color:var(--accent2)}
 /* no ellipsis: it would come for a fraction of a pixel, that fitName() cannot see */
 .sb-name{flex:1 1 auto;text-align:left;white-space:nowrap;overflow:hidden}
-/* how high the value is: five notches in the colour of the value, as on the card, on a white plate that sets them off from
-   the red (or the accent) of the banner. Beside a long name and its arrows it gets shorter, then the name
+/* how high the value is: five steps in the colour of the value, as on the card, the missing ones light. No border and no
+   lines: the steps are cut apart by a mask, and the banner is seen between them. The pattern is one gap wider than the
+   bar, so the one after the last step falls outside it. Beside a long name and its arrows it gets shorter, then the name
    smaller (fitName() in fight.js) */
-.sb .sbar{flex:0 1000 58px;min-width:30px;height:12px;border:2px solid #fff;background:#dfe5ec;--card:#fff}
+.sb .sbar{--gap:2px;--one:calc((100% + var(--gap))/5);flex:0 1000 58px;min-width:30px;height:10px;background:#dfe5ec;
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(var(--one) - var(--gap)),transparent 0 var(--one));
+  mask:repeating-linear-gradient(90deg,#000 0 calc(var(--one) - var(--gap)),transparent 0 var(--one))}
+.sb .sbar::after{content:none}
 .sb .chg{height:16px;margin-left:0;color:var(--accent2)}
 @media(max-width:389px){.sb .sb-in{gap:7px}}
 .sb-v{min-width:20px;text-align:right;font:900 24px Nunito,sans-serif}
