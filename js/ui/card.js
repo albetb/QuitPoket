@@ -160,10 +160,11 @@ const statsRow = c => STATS.map(({ id }) => statSquare(id, c.stats[id] || 0, c.e
 /** Dust about to be spent: what you have, what it costs, what is left (a card to craft, a catalyst to buy). */
 export const costHTML = (have, cost) => `<div><span>${t('craft.have')}</span><b>${ICONS.dust}${have}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${ICONS.dust}${have - cost}</b></div>`;
 
-const UPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-/** A formula, with the mass number of an isotope (²³⁵U) in plain digits made small (card.css .mass): of the raised ones Nunito only has ¹²³, and
- *  the phone took the others from another font, smaller. */
-export const formulaHTML = s => esc(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, n => `<span class="mass">${[...n].map(x => UPS.indexOf(x)).join('')}</span>`);
+const UPS = '⁰¹²³⁴⁵⁶⁷⁸⁹', DOWNS = '₀₁₂₃₄₅₆₇₈₉';
+const small = (cls, all) => n => `<span class="${cls}">${[...n].map(x => all.indexOf(x)).join('')}</span>`;
+/** A formula (C₂H₅NO, ²³⁵U) with its small digits written as plain ones made small (card.css .f-up, .f-down): of the raised and lowered ones Nunito
+ *  only has ¹²³, and the phone took the others from another font. */
+export const formulaHTML = s => esc(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, small('f-up', UPS)).replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, small('f-down', DOWNS));
 
 /** Front: the molecule from the top, with the rarity in its upper corner and the formula in the lower one; name,
  *  family; statistics (`stats`: their HTML, if not the card's own bars: the buttons of a battle's pile). No serial

@@ -60,8 +60,10 @@
    it at the same place (album.css). */
 .c-art>.c-rar{position:absolute;top:3.4cqw;right:3.6cqw}
 .c-form{position:absolute;right:3.2cqw;bottom:2.6cqw;font:800 5.8cqw/1 Nunito,sans-serif;color:var(--ink);opacity:.62}
-/* an isotope's mass number (card.js formulaHTML): its top is level with the letter's */
-.mass{font-size:.62em;line-height:0;vertical-align:.44em}
+/* the small digits of a formula (card.js formulaHTML): an isotope's mass number, its top level with the letter's, and how many atoms, a little
+   under the line */
+.f-up,.f-down{font-size:.62em;line-height:0;vertical-align:.44em}
+.f-down{vertical-align:-.22em}
 /* Every name stays on one line and shrinks to fit it (84cqw of text space; --len, set by card.js). */
 .c-name{font:900 min(9.5cqw,calc(84cqw / (var(--len,10) * .6)))/1.1 Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-height:10.5cqw;display:flex;align-items:flex-end}
 .c-fam{font:900 5.6cqw/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5cqw;white-space:nowrap;color:color-mix(in srgb,var(--rc) 60%,var(--ink));min-height:5.6cqw;margin-top:-1cqw}
