@@ -501,10 +501,13 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   restano in quella bustina, che cala a ogni carta (aprendone 10 la pila è solo della bustina corrente, e la prossima
   sale dal basso con la sua). Da tastiera o con un lettore di schermo si rompe vicino al centro.
   **Per andare avanti si tocca un punto qualsiasi dello schermo**, non solo la carta (anche tenendo premuto). Nel
-  riepilogo contano solo i pulsanti, che per i primi 0,45 s non rispondono: arrivano dove il dito stava toccando.
+  riepilogo contano solo i pulsanti e le carte, che per i primi 0,45 s non rispondono: arrivano dove il dito stava toccando.
   Con la tastiera il focus segue le carte e arriva al pulsante principale del riepilogo; un tasto tenuto giù vale una volta sola.
   Riepilogo dopo l'apertura: 3 carte sopra e 2 sotto centrate. Con una bustina sola le carte arrivano in volo da sinistra, e
   l'ultima vista va da dov'è direttamente al suo posto.
+  **Nel riepilogo una carta toccata si ingrandisce** (2/1/2027; con una bustina e con dieci, dove sono troppo piccole per leggerle): si stacca dal suo posto, che resta vuoto, e vola al
+  centro mentre il resto si scurisce. Un tocco in un punto qualsiasi la rimanda al suo posto. Da grande si trascina e torna al centro, come in Collezione; non si gira, perché il tocco la chiude.
+  Spostare le carte tra i posti: non con dieci bustine (il dito scorre la lista, e ogni riga è una bustina); con una sola sarebbe un gioco in più, da decidere dopo aver provato l'ingrandimento.
   Con **almeno 10 bustine da aprire**, sotto la bustina c'è "Apri 10 bustine" (`OPEN_MANY`): la
   bustina diventa dieci, in file da 3, 4 e 3, che esplodono a catena, sempre più in fretta, e versano le carte in un mucchio al
   centro (circa 1,1 s), poi le 50 carte si girano di fila ("Bustina 2 di 10 · Carta

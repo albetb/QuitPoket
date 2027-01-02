@@ -273,7 +273,7 @@ function poseOf(spot) {
 }
 
 /** The light always running over a card, if any: the sheen of an Epic or a Legendary, the two waves of the secret one. */
-const sheenOf = card => card.getAnimations({ subtree: true }).filter(a => a.animationName === 'sheen' || a.animationName === 'wave');
+export const sheenOf = card => card.getAnimations({ subtree: true }).filter(a => a.animationName === 'sheen' || a.animationName === 'wave');
 
 /**
  * Replace what is on `stage` with the summary `html` (its cards: .summary .tile, the last one the card now on the stage).

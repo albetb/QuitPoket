@@ -24,7 +24,7 @@ const RAIL = [...ALBUM, 'js/ui/rail.js', 'js/ui/drag.js', 'js/ui/flight.js'];
 const DUEL = ['css/duel.css', 'js/ui/duel.js', 'js/ui/deck.js', 'js/ui/catalysts.js', 'js/duel.js', 'js/enemies.js'];
 const EDITOR = [...DUEL, 'css/album.css', 'css/packs.css', 'js/ui/filters.js'];
 const FIGHT = [...DUEL, 'css/fight.css', 'css/packs.css', 'js/ui/fight.js', 'js/ui/fightend.js', 'js/ui/foes.js', 'js/ui/flight.js', 'js/ui/drag.js', 'js/ui/hand.js', 'js/ui/pile.js', 'js/hand.js', 'js/battle.js', 'js/ui/reveal.js'];
-const PACKS = ['css/packs.css', 'js/ui/packs.js', 'js/ui/drag.js', 'js/ui/burst.js', 'js/ui/volley.js', 'js/ui/paint.js', 'js/ui/reveal.js', 'js/ui/flight.js', 'js/ui/roll.js', 'js/packs.js'];
+const PACKS = ['css/packs.css', 'js/ui/packs.js', 'js/ui/drag.js', 'js/ui/burst.js', 'js/ui/volley.js', 'js/ui/paint.js', 'js/ui/reveal.js', 'js/ui/flight.js', 'js/ui/roll.js', 'js/ui/zoom.js', 'js/packs.js'];
 
 const by = (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy });
 const MID = { x: 195, y: 520 };
@@ -382,6 +382,24 @@ export const SCENES = [
     ready: async app => { const c = await lastCard(app, '.pk-many', 50); await app.tap(c); await app.wait(2200); return c; },
     play: async (app, p) => { await app.tap(p); await app.wait(1600); },
     after: () => document.querySelectorAll('.sum-many .tcard').length === 50,
+  },
+  {
+    id: 'pacchetti-ingrandisci', what: 'Riepilogo: una carta si ingrandisce, si trascina e torna al suo posto', hash: '#pacchetti', files: PACKS,
+    edit: s => { s.game.dry = 99; }, // a Legendary, the heaviest to draw, as the last card
+    ready: async app => {
+      const c = await lastCard(app);
+      await app.tap(c); await app.wait(4000); // the Legendary's landing
+      await app.tap(c);
+      await app.until(() => document.querySelector('#stage .summary') && !document.querySelector('.homing'), 'il riepilogo non c\'è');
+      await app.wait(1000);
+      return app.at('#stage .tile:last-child');
+    },
+    play: async (app, p) => {
+      await app.tap(p); await app.wait(700);
+      await app.drag([by(MID, 40, -140), by(MID, -40, -60), by(MID, 60, -20)], 500); await app.wait(900);
+      await app.tap({ x: 20, y: 800 }); await app.wait(700);
+    },
+    after: () => !document.querySelector('#zoomDlg .tcard') && !document.querySelector('.away') && !!document.querySelector('#stage .summary'),
   },
   /* ---- the tracker ---- */
   {

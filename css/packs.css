@@ -132,6 +132,24 @@ body.opening .banner{cursor:pointer} /* it lies over it */
 .homing.drawn .tcard{visibility:visible;opacity:.01}
 .homing .front{box-shadow:none}
 .summary .tcard{--w:100%;animation:none}
+/* a card of it looked at large (ui/zoom.js): its place, empty, until it comes home */
+.summary .tile{touch-action:manipulation}
+.summary .tile.away::before{content:"";position:absolute;inset:0;border-radius:5.5%/3.93%;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.away .tcard{visibility:hidden}
+.away.drawn .tcard{visibility:visible;opacity:.01}
+.away .front{box-shadow:none}
+.summary .new-dot{transition:opacity .15s}.away .new-dot{opacity:0}
+/* ...and the large one, in the middle of the screen: .up once it is there, when it can be taken */
+dialog.zoom{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;box-shadow:none;background:none;overflow:hidden;touch-action:none;cursor:pointer}
+dialog.zoom[open]{animation:none}
+dialog.zoom::backdrop{backdrop-filter:none;background:light-dark(rgba(38,54,74,.55),rgba(0,0,0,.68))}
+.zm-fly{--w:min(80vw,340px,calc((100dvh - 96px) * 5 / 7));position:absolute;inset:0;margin:auto;width:var(--w);height:calc(var(--w) * 1.4);will-change:transform;pointer-events:none}
+.zm-fly.up{pointer-events:auto}
+.zm-card{position:relative;display:block;width:100%;padding:0;touch-action:none;will-change:translate,rotate,scale}
+.zm-card .cv-shade{position:absolute;inset:0}
+.zm-lean{display:block;position:relative;will-change:transform}
+.zm-lean .tcard{--w:100%}
+.zm-lean .tcard:not(.r-4) .front{box-shadow:none}
 .summary .new-dot{--bh:20px;font-size:10px;padding-inline:6px}
 .stage .row{width:100%}
 /* With 10 packs or more: the "Apri 10" button under the pack, which gets smaller to leave it room */

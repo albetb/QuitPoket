@@ -161,8 +161,8 @@ export function intoSlot(from, to, { size, high, light, w, h, n = 24 }) {
 
 /* ---- in the page ---- */
 
-const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-const tf = (x, y, r, s, rx = 0, ry = 0) =>
+export const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+export const tf = (x, y, r, s, rx = 0, ry = 0) =>
   `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)}) perspective(${PERSP}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
 
 /**

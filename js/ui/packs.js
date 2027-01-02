@@ -1,18 +1,19 @@
 // Packs: the timer row on the tracker, and the Pacchetti tab where packs are opened.
 import { state } from '../store.js';
-import { $, fmtDur, buzz } from '../util.js';
+import { $, fmtDur, buzz, esc } from '../util.js';
 import { pending, toOpen, hoursToNext, progress as share } from '../packs.js';
 import { MAX_PENDING, MAX_EXTRA, OPEN_MANY } from '../appsettings.js';
 import { CARDS_PER_PACK, EPIC, LEGEND } from '../cards.js';
 import { openPacks, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, packHTML, watchShine, ICONS } from './card.js';
+import { cardHTML, cardName, packHTML, watchShine, ICONS } from './card.js';
 import { deal, swap, gather, glowIn } from './reveal.js';
 import { explode, hitOf, prepare, layerOver } from './burst.js';
 import { volley, prepareVolley } from './volley.js';
 import { grab, still } from './drag.js';
 import { aim, SUN } from './sun.js';
 import { roll, stop } from './roll.js';
+import { enlarge, drop, init as initZoom } from './zoom.js';
 
 // The pack held rises less than the default (drag.js RISE): with 1.8 its shadow, larger than a card's, came off too far.
 const PACK_RISE = 1.1;
@@ -218,10 +219,12 @@ function holdTick() {
 }
 function stopHold() { clearTimeout(holdT); holdT = null; legend = false; rested = -1; }
 
-// Only the front: a summary's cards do not turn.
+// Only the front: a summary's cards do not turn. Tapped, a card is looked at large (zoom.js).
 function tile(r) {
-  return `<div class="tile">${r.isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${cardHTML(r.card, { mode: 'flat' })}</div>`;
+  return `<button class="tile" data-r="${res.indexOf(r)}" aria-label="${esc(cardName(r.card))}${r.isNew ? `, ${t('reveal.newBadge')}` : ''}">${r.isNew ? `<span class="new-dot">${t('reveal.newBadge')}</span>` : ''}${cardHTML(r.card, { mode: 'flat' })}</button>`;
 }
+/** A card of the summary still on its way to its place (alone, or with its row) cannot be taken. */
+const coming = el => el.classList.contains('homing') || [el, el.closest('.sum-pack')].some(e => e?.getAnimations().length);
 
 function summary() {
   done = true; glow(); navHidden();
@@ -274,7 +277,7 @@ function dealRows(list, cards) {
 const BUTTONS_MS = 450;
 let settledAt = 0;
 
-function finish() { stopHold(); keyed = false; res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }
+function finish() { drop(); stopHold(); keyed = false; res = null; dealt?.cancel(); dealt = null; navHidden(); render(); }
 
 /* While a pack is being opened the bottom navigation is hidden, so the user cannot change tab mid-reveal; the info
    button fades out for the whole opening, summary included, and comes back with the idle pack. */
@@ -287,8 +290,9 @@ const navHidden = () => {
 export function init(cat, { goAlbum }) {
   catalog = cat;
   onTimerJump(showJump);
+  initZoom();
   // While a pack is being opened the whole screen is the card: a tap anywhere goes on, a finger held anywhere deals the
-  // cards by itself. Only the summary has buttons, and there only they count.
+  // cards by itself. Only the summary has buttons, and there only they and its cards count.
   document.addEventListener('click', e => {
     if (Date.now() < swallow || e.target.closest?.('dialog')) return;
     const act = stage().contains(e.target) ? e.target.closest('[data-act]')?.dataset.act : null, key = e.detail === 0;
@@ -299,6 +303,8 @@ export function init(cat, { goAlbum }) {
       if (act === 'album') goAlbum(); else if (key) stage().querySelector('#bigPack')?.focus({ preventScroll: true });
       return;
     }
+    const el = done && e.target.closest?.('#stage .summary .tile[data-r]');
+    if (el) { if (Date.now() >= settledAt && !coming(el)) enlarge(el, res[el.dataset.r].card, key); return; }
     const pack = e.target.closest?.('#bigPack');
     if (pack && !res) { keyed = key; return unpack(1, hitOf(e, pack.querySelector('.pack'))); }
     if (opening() && dealt) { keyed = key; tapCard(); }
