@@ -2,10 +2,10 @@
 
   python tools/logos.py          needs fontTools; the font (free, OFL) is taken from Google Fonts the first time, into the temporary folder
 
-Set 1, "Ombre di Cenere": Trade Winds, white as ash, and the wind takes it away from the right. Every flake in the air comes from a bite in the
-edge of a letter: the same piece, smaller the farther it has gone. The bites are only on the edges, so the letters stay readable.
+Set 1, "Ombre di Cenere": Trade Winds in the colours of its packs, from white through mint and green to light blue, its edges cut like a gem's: each
+piece of an edge is lit or in shade by where it faces. A thin dark outline keeps it off the green of the pack.
 """
-import math, os, random, re, sys, tempfile, urllib.request
+import math, os, re, sys, tempfile, urllib.request
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 
@@ -72,85 +72,54 @@ def thin(p, eps):
     return thin(p[:i + 1], eps)[:-1] + thin(p[i:], eps) if far > eps else [p[0], p[-1]]
 def points(c):
     return [tuple((1 - t) ** 2 * p[k] + 2 * t * (1 - t) * q[k] + t * t * r[k] for k in (0, 1)) for p, q, r in c for t in (0, .25, .5, .75)]
-def d_of(polys, eps=0):
-    """Closed shapes as one path, each point written from the one before: shorter."""
-    out = ''
-    for p in polys:
-        if eps: h = len(p) // 2; p = thin(p[:h + 1], eps)[:-1] + thin(p[h:] + p[:1], eps)[:-1]
-        x, y = round(p[0][0], 1), round(p[0][1], 1); out += f'M{n1(x)} {n1(y)}l'; steps = []
-        for u, v in p[1:]:
-            dx, dy = round(u - x, 1), round(v - y, 1); x += dx; y += dy; steps.append(f'{n1(dx)} {n1(dy)}')
-        out += ' '.join(steps).replace(' -', '-') + 'z'
+def outline(c, eps=.12):
+    """A contour as a closed line of few points."""
+    p = points(c); h = len(p) // 2
+    return thin(p[:h + 1], eps)[:-1] + thin(p[h:] + p[:1], eps)[:-1]
+def trace(p):
+    """A line as path data, each point written from the one before: shorter."""
+    x, y = round(p[0][0], 1), round(p[0][1], 1); out = f'M{n1(x)} {n1(y)}l'; steps = []
+    for u, v in p[1:]:
+        dx, dy = round(u - x, 1), round(v - y, 1); x += dx; y += dy; steps.append(f'{n1(dx)} {n1(dy)}')
+    return out + ' '.join(steps).replace(' -', '-')
+
+COLOURS = ((0, '#ffffff'), (.3, '#d4ffdf'), (.58, '#6ff0ae'), (.82, '#25d3b8'), (1, '#14a9c8'))  # of a line of letters, from the top down
+EDGES = ('#0c7f9c', '#1aa6b6', None, None, '#ecfff4', '#ffffff')                                      # from the edges in shade to the lit ones
+DARK = '#04303f'
+
+def edges(shapes):
+    """The sides of the letters, one path for each of EDGES: the light comes from above, a little from the left."""
+    area = lambda p: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))
+    way = 1 if area(max(shapes, key=lambda p: abs(area(p)))) > 0 else -1  # which way round the outer contours go
+    out = [''] * len(EDGES)
+    for p in shapes:
+        run, last = [], None
+        for a, b in zip(p, p[1:] + p[:1]):
+            lit = way * ((a[1] - b[1]) * .45 + (b[0] - a[0]) * .9) / (math.dist(a, b) or 1) / math.hypot(.45, .9)
+            i = min(len(EDGES) - 1, int((lit + 1) / 2 * len(EDGES)))
+            if i != last:
+                if run: out[last] += trace(run)
+                run, last = [a], i
+            run.append(b)
+        out[last] += trace(run)
     return out
 
-def torn(cs, rnd, count, start, size, far, up, right, line):
-    """Bites on the edges of the letters, denser toward the right and where the wind (up and to the right) leaves them, and the flakes they
-    became, where they are in the open air. start: the share of the width where it begins; size: of a bite; far: how far the last ones go; up, right: no
-    farther than; line: width of the letters' outline."""
-    x0, y0, x1, y1 = box(cs); shapes = [points(c) for c in cs]; edge = []
-    for sh in shapes:
-        for p, q in zip(sh, sh[1:] + sh[:1]):
-            l = math.dist(p, q)
-            if l < .05: continue
-            nx, ny = (p[1] - q[1]) / l, (q[0] - p[0]) / l  # away from the letter (y goes down)
-            s = ((p[0] - x0) / (x1 - x0) - start) / (1 - start)
-            if s > 0: edge.append((l * s ** 1.6 * max(.06, .15 + nx * .8 - ny * .6), p, s))
-    def splinter(r):
-        """A sharp piece, longer than wide."""
-        n = rnd.choice((3, 4, 4, 5)); a = sorted(rnd.uniform(0, 6.28) if n > 4 else k * 6.283 / n + rnd.uniform(-.55, .55) for k in range(n))
-        return [(r * rnd.uniform(.75, 1.15) * 1.45 * math.cos(t), r * rnd.uniform(.6, 1) * .85 * math.sin(t)) for t in a]
-    turned = lambda sh, x, y, k, a: [(x + k * (u * math.cos(a) - v * math.sin(a)), y + k * (u * math.sin(a) + v * math.cos(a))) for u, v in sh]
-    def inside(x, y):
-        odd = False
-        for sh in shapes:
-            for (ax, ay), (bx, by) in zip(sh, sh[1:] + sh[:1]):
-                if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax: odd = not odd
-        return odd
-    near = [p for sh in shapes for p in sh]
-    bites, air, spots = [], [], []
-    for _ in range(count * 6):
-        if len(spots) >= count: break
-        _, (x, y), s = rnd.choices(edge, [e[0] for e in edge])[0]
-        r = size * (.45 + .75 * rnd.random() ** 1.5) * (.55 + .6 * s)
-        if any(math.dist((x, y), (u, v)) < (r + w) * 1.05 for u, v, w in spots): continue
-        spots.append((x, y, r)); sh = splinter(r); bites.append(turned(sh, x, y, 1.15, rnd.uniform(-.9, .1)))
-        for _ in range(3):
-            go = far * (.1 + .9 * rnd.random() ** 1.3) * (.4 + .6 * s); k = 1.1 - .65 * go / far
-            fx, fy = x + go * .82, y - go * (.3 + .4 * go / far) + rnd.uniform(-4, 4)
-            if fy < up or fx > right or any(math.dist((fx, fy), a[:2]) < (r * k + a[2]) * 1.6 for a in air): continue
-            if min(math.dist((fx, fy), p) for p in near) < line / 2 + r * k * 1.1 or inside(fx, fy): continue
-            air.append((fx, fy, r * k, turned(sh, fx, fy, k, rnd.uniform(-1, .3)))); break
-    # the outline too gives way, at the far right only; then the finer ash, thinner the farther it is
-    holes, out = [], [(p, s, w) for w, p, s in edge if s > .72]
-    for _ in range(count * 8):
-        if len(holes) >= count // 3: break
-        (x, y), s, w = rnd.choices(out, [o[2] for o in out])[0]; a = rnd.uniform(-1.25, .45)
-        x, y, r = x + (line / 2 + .6) * math.cos(a), y + (line / 2 + .6) * math.sin(a), line * rnd.uniform(.22, .5)
-        if inside(x, y) or min(math.dist((x, y), p) for p in near) < line / 2 - .8 or any(math.dist((x, y), h[:2]) < (r + h[2]) * 1.15 for h in holes): continue
-        holes.append((x, y, r, turned(splinter(r), x, y, 1, a + 1.57)))
-    for _ in range(count * 40):
-        if len(air) >= count * 1.5: break
-        _, (x, y), s = rnd.choices(edge, [e[0] for e in edge])[0]; go = far * rnd.random() ** .8 * (.5 + .6 * s)
-        r = size * rnd.uniform(.16, .5) * (1.15 - .5 * go / far); fx, fy = x + go * .85, y - go * (.25 + .5 * go / far) + rnd.uniform(-5, 5)
-        if fy < up or fx > right or any(math.dist((fx, fy), a[:2]) < (r + a[2]) * 1.5 + .8 for a in air): continue
-        if min(math.dist((fx, fy), p) for p in near) < line / 2 + r or inside(fx, fy): continue
-        air.append((fx, fy, r, turned(splinter(r), fx, fy, 1, rnd.uniform(-1, .2))))
-    return d_of(bites), d_of([h[3] for h in holes]), d_of([a[3] for a in air])
-
-def ash(cs, *, seed, row, line, deep, light, **wind):
-    """The drawing. row: on one line; line: width of the dark outline; deep: how far down it goes, as a thickness; light: of the lit upper edge."""
-    x0, y0, x1, y1 = box(cs); m = line / 2 + 1
+def gem(lines, *, row, line, deep, rim):
+    """The drawing of one or two lines of letters, each with the whole run of the colours. row: on one line; line: width of the dark outline; deep: how
+    far down it goes, as a thickness; rim: width of the cut edges."""
+    cs = sum(lines, []); _, y0, _, y1 = box(cs); m = line / 2 + 1; n = range(len(lines))
     # every logo on a sheet of the same size, so that the page keeps its place before it has come: the letters in the middle on two lines, on the left on one
-    top = -(ROW - y1 - deep - m) if row else (y1 + deep - H) / 2 - 8; left = -m if row else -18; wide, high = SHEET, ROW if row else H
-    bites, holes, air = torn(cs, random.Random(seed), line=line, up=top + 3, right=left + wide - 4, **wind)
-    full = f'M{n1(left)} {n1(top)}h{wide}v{high}h-{wide}z'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n1(left)} {n1(top)} {wide} {high}" width="{wide}" height="{high}"><defs><path id="l" d="{d_of([points(c) for c in cs], .12)}"/><path id="a" d="{air}"/>'
-        f'<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="{n1(y0)}" x2="0" y2="{n1(y1)}"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eef5f6"/><stop offset="1" stop-color="#b9d0d6"/></linearGradient>'
-        f'<clipPath id="c"><use href="#l"/></clipPath>'
-        + ''.join(f'<mask id="{i}" maskUnits="userSpaceOnUse" x="{n1(left)}" y="{n1(top)}" width="{wide}" height="{high}"><path d="{full}" fill="#fff"/><path d="{d}"/></mask>' for i, d in (('m', bites), ('o', holes))) + f'</defs>'
-        f'<g mask="url(#o)" fill="#06303d" stroke="#06303d" stroke-width="{line}" stroke-linejoin="round"><use href="#l" y="{deep}"/><use href="#l" y="{n1(deep / 2)}"/><use href="#l"/></g>'
-        f'<g mask="url(#m)"><use href="#l" fill="url(#g)"/><g clip-path="url(#c)"><use href="#l" fill="none" stroke="#7fa3ad" stroke-width="{light}" y="{n1(-light * .55)}"/><use href="#l" fill="none" stroke="#fff" stroke-width="{light}" y="{n1(light * .55)}"/></g></g>'
-        f'<use href="#a" y="{n1(deep * .4)}" fill="#06303d" stroke="#06303d" stroke-width="{n1(line * .13)}" stroke-linejoin="round"/><use href="#a" fill="#f6fbfb"/></svg>\n')
+    top = -(ROW - y1 - deep - m) if row else (y1 + deep + y0 - H) / 2; left = -m if row else (W - SHEET) / 2; high = ROW if row else H
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n1(left)} {n1(top)} {SHEET} {high}" width="{SHEET}" height="{high}"><defs>'
+    for i, l in enumerate(lines):
+        ys = sorted(p[1] for c in l for p in points(c)); a, b = ys[int(len(ys) * .03)], ys[int(len(ys) * .97)]  # the letters' bodies, not their tails
+        svg += (f'<path id="l{i}" d="{''.join(trace(outline(c)) + 'z' for c in l)}"/><linearGradient id="g{i}" gradientUnits="userSpaceOnUse" x1="0" y1="{n1(a)}" x2="0" y2="{n1(b)}">'
+            + ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in COLOURS) + '</linearGradient>')
+    both = ''.join(f'<use href="#l{i}"/>' for i in n); steps = max(1, round(deep / 1.5))
+    svg += f'<g id="l">{both}</g><clipPath id="c">{both}</clipPath></defs><g fill="{DARK}" stroke="{DARK}" stroke-width="{n1(line)}" stroke-linejoin="round">'
+    svg += ''.join(f'<use href="#l" y="{n1(deep * i / steps)}"/>' for i in range(steps, -1, -1)) + '</g>' + ''.join(f'<use href="#l{i}" fill="url(#g{i})"/>' for i in n)
+    svg += f'<g clip-path="url(#c)" fill="none" stroke-width="{n1(rim * 2)}" stroke-linejoin="round" stroke-linecap="round">'
+    return svg + ''.join(f'<path d="{d}" stroke="{c}"/>' for c, d in zip(EDGES, edges([outline(c) for c in cs])) if c and d) + '</g></svg>\n'
 
 def stack(font, one, two, track=3, bow=.17, gap=7, tall=1.12):
     """Two lines as wide as each other, taller toward the sides, straight where they meet; the shorter one no more than a third larger."""
@@ -161,7 +130,7 @@ def stack(font, one, two, track=3, bow=.17, gap=7, tall=1.12):
     for cs, w, up in ((a, wa, True), (b, wb, False)):
         cs = fit(cs, w, tall); h = box(cs)[3]; dx = (W - w) / 2
         grow = lambda x: 1 + bow * (2 * x / W - 1) ** 2
-        out += move(cs, (lambda x, v: (x + dx, h - (h - v) * grow(x + dx))) if up else (lambda x, v, y=y: (x + dx, y + v * grow(x + dx))))
+        out.append(move(cs, (lambda x, v: (x + dx, h - (h - v) * grow(x + dx))) if up else (lambda x, v, y=y: (x + dx, y + v * grow(x + dx)))))
         y += h + gap
     return out
 
@@ -172,7 +141,6 @@ if __name__ == '__main__':
     for lang, one, small, two in (('it', 'OMBRE', 'DI', 'CENERE'), ('en', 'ASHEN', '', 'SHADOWS'), ('es', 'SOMBRAS', 'DE', 'CENIZA')):
         pair = stack(wind, big(one) + ([(' ', .3), (small, .5)] if small else []), big(two))
         row = fit(write(wind, big(one, 1.12) + [(' ', .55)] + ([(small, .62), (' ', .55)] if small else [(' ', .45)]) + big(two, 1.12), 4), W)
-        for name, art in ((f'1-{lang}', ash(pair, row=False, seed=5, line=10, deep=4, light=2.4, count=54, start=.34, size=5.6, far=78)),
-                          (f'1-{lang}-line', ash(row, row=True, seed=9, line=7.5, deep=2, light=1.3, count=22, start=.5, size=3, far=32))):
+        for name, art in ((f'1-{lang}', gem(pair, row=False, line=7.5, deep=4, rim=2.2)), (f'1-{lang}-line', gem([row], row=True, line=4.1, deep=2.2, rim=1.2))):
             with open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf8', newline='\n') as f: f.write(art)
             print(name, len(art))

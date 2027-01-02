@@ -168,7 +168,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
    to 1px high) */
 .dk-pw b{position:relative;font:900 var(--t2)/1 Nunito,sans-serif;color:#fff;text-shadow:var(--white-sh);text-box:trim-both cap alphabetic}
 .dk-pw.w3 b{font-size:var(--t1)}
-#dkPower{flex:none;display:flex}
+#dkPower{flex:none;display:flex;margin:0 2px}
 /* (44px, not 45: with an even height the digits can be in the very middle) */
 .dk-pw.big{width:38px;height:44px}
 .dk-pw.big b{font-size:var(--t4)}
