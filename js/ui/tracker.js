@@ -57,6 +57,7 @@ function renderPill() {
   p.innerHTML = `<span>${m}</span>`;
   p.setAttribute('aria-label', t('tracker.basePillLabel', { n: m }));
   p.style.setProperty('--rc', tierColor(m));
+  p.classList.toggle('gold', m === 0);
   p.classList.toggle('one', String(m)[0] === '1');
 }
 

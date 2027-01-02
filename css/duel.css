@@ -184,6 +184,8 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .bt.big{--a:light-dark(var(--accent),color-mix(in srgb,var(--accent2) 92%,#0b3a55));--b:light-dark(color-mix(in srgb,var(--accent2) 86%,#0b3a55),color-mix(in srgb,var(--accent2) 62%,#0b3a55));min-height:98px;margin-bottom:8px;border-radius:18px;box-shadow:0 10px 24px color-mix(in srgb,var(--b) 42%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
 .bt.big .bt-in .foe-art{width:130px;height:130px;right:64px;color:light-dark(#fff,color-mix(in srgb,#fff 57%,var(--b)));opacity:.3}
 .bt.big .bt-n{width:44px;font-size:var(--t8)}
+/* White on the light accents (aqua, leaf) is read by its shadow, as the days of the Tracker: a thin edge of the card's own dark colour and a shadow under it. */
+.bt.big .bt-t{text-shadow:0 0 2px color-mix(in srgb,var(--b) 55%,transparent),0 1px 2px color-mix(in srgb,var(--b) 40%,rgba(0,20,35,.75))}
 .bt.big .bt-t b{font-size:var(--t5)}
 .bt-in i{position:absolute;inset:-10% auto -10% 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-120%);animation:btsweep 4.2s ease-in-out infinite}
 @keyframes btsweep{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(420%)}}
@@ -194,7 +196,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .bt.boss.big{box-shadow:0 10px 24px color-mix(in srgb,var(--b) 42%,transparent),inset 0 2px 0 light-dark(rgba(255,255,255,.6),rgba(255,224,138,.4))}
 .bt.boss.big .bt-up{padding-left:24px}
 .bt.boss.big .bt-t b{font-size:var(--t5)}
-.bt.boss.big .bt-in .foe-art{right:74px;color:light-dark(#fff,#dcb970);opacity:.7}
+.bt.boss.big .bt-in .foe-art{right:74px;color:light-dark(#fff,color-mix(in srgb,#dcb970 57%,var(--b)));opacity:.7}
 .bt.boss .bt-in i{background:linear-gradient(90deg,transparent,light-dark(rgba(255,255,255,.55),rgba(255,214,120,.28)),transparent)}
 .bt.locked{--a:light-dark(#dfe6ee,#2a3543);--b:light-dark(#d0dae4,#222c39);color:light-dark(#8796a8,#7f8ea0);box-shadow:none}
 .bt.locked .bt-in .foe-art{opacity:.16}
@@ -205,7 +207,8 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .bt:is(.won,.boss,.locked,.pvp) :is(.bt-n,.bt-t){text-shadow:none}
 /* on a narrow phone the names stay on one line, in English and Spanish too */
 @media(max-width:350px){.bt-t b{font-size:var(--t3)}.bt-t small{font-size:var(--t1)}}
-.bt.boss.big .bt-t{text-shadow:0 1px 2px light-dark(transparent,rgba(0,0,0,.3))}
+/* a light one under the dark text, which a strong one would only dirty; the cream text stands on a strong one, as the other big battles' */
+.bt.boss.big .bt-t{text-shadow:0 0 2px light-dark(transparent,rgba(120,70,0,.5)),0 1px 2px light-dark(rgba(120,70,0,.4),rgba(80,45,0,.75))}
 /* "Sfida un amico": of the cards' colour, not to be taken for a battle; its sign is cut off behind, as theirs */
 .bt.pvp{--a:var(--card);--b:var(--card);min-height:62px;margin-bottom:24px;border-radius:16px;color:var(--ink);box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi)}
 .bt.pvp .bt-up{padding-left:20px}

@@ -51,8 +51,5 @@ Ricerca, da confermare con un professionista per la parte legale:
 ### S9. Descrizioni delle sostanze
 Farle rileggere (`data/sostanze.tsv`).
 
-### S10. Studio dell'estetica (2/1/2027) 👁
-Lo stile va bene e si tiene: colori dosati, ognuno con un significato. Leggibilità, linguette dei mazzi, mazzo chiaro, colori del Tracker e dimensioni dei testi sono fatti (la riga piccola della battaglia da giocare, nel tema chiaro, si legge ancora poco: 2,2). Il verde delle Non comuni resta com'è; la fascia segue il colore scelto.
-
 ### Forse in futuro
 Sincronizzazione tra dispositivi, APK.

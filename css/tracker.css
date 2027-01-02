@@ -4,8 +4,11 @@
 .hero{position:relative;padding:10px 16px 1.7px}
 /* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
 /* In the average box, on the label's line at its right: the label shrinks to leave it room (fitTop in tracker.js). */
-/* A raised disc, as the tick of a battle won (base.css), a third see-through; the number keeps a little shadow, to be read on the paler colour. As tall as its line (26px). text-box: only the digits' own height, in the very middle. */
-.basepill{--f:var(--rc);--o:66%;text-shadow:0 1px 1.5px color-mix(in srgb,var(--rc) 60%,#06121e);flex:none;box-sizing:border-box;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;font:900 var(--t2)/1 Nunito,sans-serif}
+/* A flat disc, quiet as the rest of the page: a pale tint of the rarity, and the number in its colour, darker on the light theme and lighter on the
+   dark one. The Legendary is the one that shines (.gold), with a dark number on both themes: as pale as the others its gold would be beige. 1px larger than its line (26px) on every side. text-box: only the digits' own height, in the very middle. */
+.basepill{--r1:light-dark(#66758a,#b4c0cd);--r2:light-dark(#178a50,#4fd493);--r3:light-dark(#2f6fe0,#82b1ff);--r4:light-dark(#7544e6,#b79bff);--r5:light-dark(#925700,#553300);
+  color:var(--rc);background:color-mix(in srgb,var(--rc) 17%,var(--card));flex:none;box-sizing:border-box;width:28px;height:28px;margin:-1px;padding:0;display:grid;place-items:center;border-radius:50%;font:900 var(--t2)/1 Nunito,sans-serif}
+.basepill.gold{background:linear-gradient(160deg,light-dark(#ffefb0,#f7d574),light-dark(#ffd04a,#dda52e))}
 .basepill[hidden]{display:none}
 .basepill>span{display:block;text-box:trim-both cap alphabetic}
 /* a number that starts with 1: Nunito leaves more room on the left of it (measured .4px) */
@@ -91,7 +94,8 @@ main.wrap>:last-child{margin-bottom:0}
 .day{aspect-ratio:1;border-radius:12px;background:var(--inset);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;color:var(--mute)}
 .day .d{font-size:var(--t1);line-height:1;opacity:.9;font-weight:700}
 .day .c{font:900 clamp(14px,4.4vw,19px)/1 Nunito,sans-serif}
-.day.on{color:var(--day-ink);box-shadow:0 3px 8px var(--sh),inset 0 2px 0 rgba(255,255,255,.3)}
+/* White on yellow and lime is read by its shadow: a thin dark edge close to the number and a softer one under it. */
+.day.on{color:#fff;box-shadow:0 3px 8px var(--sh),inset 0 2px 0 rgba(255,255,255,.3);text-shadow:0 0 1.5px rgba(50,30,10,.35),0 1px 2px rgba(50,30,10,.6)}
 .day.off{opacity:.5;pointer-events:none}
 /* Days of the months before and after, in the first and last rows: same colours, faded. */
 .day.out{opacity:.4}.day.out.on{opacity:.55}.day.out.off{opacity:.25}
