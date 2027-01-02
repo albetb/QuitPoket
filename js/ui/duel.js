@@ -141,8 +141,8 @@ function openPre(i) {
   // asks for a deck.
   const ready = d.decks[d.sel] && validDeck(state.game, d.decks[d.sel], byId);
   const power = deckPower(en.cards, byId), foeCats = catalystsOf(en);
-  // The enemy's power in the top right corner, coloured by the same tiers as the decks.
-  $('preBody').innerHTML = `<div class="grab"></div>${deck.powerHTML(power, { big: true, label: t('pre.foePower', { n: power }) }).replace('dk-pw', 'dk-pw pre-pw')}
+  // The enemy's sign inlaid in the top left corner, its power in the right one, coloured by the same tiers as the decks.
+  $('preBody').innerHTML = `<div class="grab"></div><span class="pre-in${i === BOSS ? ' boss' : ''}">${foeSign(en.id)}</span>${deck.powerHTML(power, { big: true, label: t('pre.foePower', { n: power }) }).replace('dk-pw', 'dk-pw pre-pw')}
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>

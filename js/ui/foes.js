@@ -4,14 +4,15 @@
 // One flat shape each, told apart by its outline, to be read at 24px too and cut off in the list: what tells it is in the middle.
 // 64x64, round corners, one colour. The details are holes (fill-rule evenodd) or gaps, never a second colour: behind there is a gradient.
 const ART = {
+  // Every hat in two or three full pieces, the brim a little apart from the crown, and the crown in the middle of it.
   // Don Ciminiera: a fedora, with its pinched crown
-  chimney: '<path stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" d="M17 34 19.6 19.5C21 12 24 9 27.2 9.9c1.9.5 2.9 1.8 4.8 1.8s2.9-1.3 4.8-1.8c3.2-.9 6.2 2.1 7.6 9.6L47 34c-4.7 1.4-9.7 2-15 2s-10.3-.6-15-2z"/><path d="M4.8 38.3C12 42.6 21 44.6 32 44.6s20-2 27.2-6.3c1.9-1.1 4.1.5 3.5 2.7C60.3 50.2 48.6 56 32 56S3.7 50.2 1.3 41c-.6-2.2 1.6-3.8 3.5-2.7z"/>',
-  // Baronessa Nicotina: a tiara with its pearls
-  nicotine: '<path stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" d="M13 41.5 9.5 27 19 33.5l2.5-13.5L28.5 30.5 32 17l3.5 13.5L42.5 20 45 33.5 54.5 27 51 41.5z"/><circle cx="7.5" cy="20.5" r="4"/><circle cx="20.5" cy="13" r="4"/><circle cx="32" cy="9" r="4.8"/><circle cx="43.5" cy="13" r="4"/><circle cx="56.5" cy="20.5" r="4"/><rect x="11" y="47.5" width="42" height="8.5" rx="4.2"/>',
-  // Lord Posacenere: a bowler, with its curled brim
-  ashtray: '<path stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" d="M15.3 35.5V29C15.3 18 22.3 10.8 32 10.8S48.7 18 48.7 29v6.5c-5.2 1.3-10.8 1.9-16.7 1.9s-11.5-.6-16.7-1.9z"/><path d="M4.5 37.5c1.8-1.7 4.3-1.3 5.7.7 1.5 2.2 3 3.6 5.8 4.4 4.8 1.4 10 2 16 2s11.2-.6 16-2c2.8-.8 4.3-2.2 5.8-4.4 1.4-2 3.9-2.4 5.7-.7 1.7 1.6 1.8 4 .8 6C57 50 48 54.5 32 54.5S7 50 3.7 43.5c-1-2-.9-4.4.8-6z"/>',
-  // the Count of Montecicco: a top hat
-  count: '<path stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" d="M15 10.5c-.2-1.3.7-2.3 2-2.3h30c1.3 0 2.2 1 2 2.3-1.1 8-2 16-2.4 25-4.6 1-9.5 1.5-14.6 1.5s-10-.5-14.6-1.5c-.4-9-1.3-17-2.4-25z"/><path d="M8 40.3c7.5 2.4 15.5 3.6 24 3.6s16.5-1.2 24-3.6c3-1 5.8 1.2 5.8 4.2 0 2.2-1.2 4-3.2 4.9C51.5 52.5 42.5 54.5 32 54.5S12.5 52.5 5.4 49.4c-2-.9-3.2-2.7-3.2-4.9 0-3 2.8-5.2 5.8-4.2z"/>',
+  chimney: '<path d="M16.6 32.5C17.3 24 18.6 17.5 20.6 12.6C22.2 8.7 25.4 7.8 28.5 9.4C30.9 10.6 33.1 10.6 35.5 9.4C38.6 7.8 41.8 8.7 43.4 12.6C45.4 17.5 46.7 24 47.4 32.5C42.6 34.3 37.5 35.2 32 35.2S21.4 34.3 16.6 32.5z"/><path d="M4.6 36.2C12.5 39.6 21.5 41 32 41S51.5 39.6 59.4 36.2C62.2 35 64 37.2 62.5 39.7C58 46.9 46.5 51.5 32 51.5S6 46.9 1.5 39.7C0 37.2 1.8 35 4.6 36.2z"/>',
+  // Baronessa Nicotina: a tiara with three points, over its arched band
+  nicotine: '<path stroke="currentColor" stroke-linejoin="round" stroke-width="3.6" d="M11.2 41.5L6.5 20C10.5 26 15.5 28 20.5 25.8C26 23.3 29.8 17.5 32 10.5C34.2 17.5 38 23.3 43.5 25.8C48.5 28 53.5 26 57.5 20L52.8 41.5C46.5 38.4 39.5 37 32 37S17.5 38.4 11.2 41.5z"/><path d="M11.5 48C17.5 45.4 24.5 44.2 32 44.2S46.5 45.4 52.5 48C56.5 49.7 54.4 55.9 50.1 54.4C44.6 52.3 38.5 51.4 32 51.4S19.4 52.3 13.9 54.4C9.6 55.9 7.5 49.7 11.5 48z"/>',
+  // Lord Posacenere: a top hat
+  ashtray: '<path d="M14.8 10.2C14.6 8.6 15.6 7.5 17.2 7.3C22 6.7 27 6.5 32 6.5S42 6.7 46.8 7.3C48.4 7.5 49.4 8.6 49.2 10.2C47.9 18 47.3 26 47.2 35C42.5 36.6 37.4 37.4 32 37.4S21.5 36.6 16.8 35C16.7 26 16.1 18 14.8 10.2z"/><path d="M7.6 39.5C14.5 42.1 22.5 43.2 32 43.2S49.5 42.1 56.4 39.5C59.4 38.4 62 40.2 61.4 43.2C60.2 49 48 53 32 53S3.8 49 2.6 43.2C2 40.2 4.6 38.4 7.6 39.5z"/>',
+  // the Count of Montecicco: a hat with a plume
+  count: '<path d="M18.5 33.4C17.7 21 22.8 14 32 14S46.3 21 45.5 33.4C41 34.9 36.7 35.4 32 35.4S23 34.9 18.5 33.4z"/><path d="M4.6 36.2C12.5 39.6 21.5 41 32 41S51.5 39.6 59.4 36.2C62.2 35 64 37.2 62.5 39.7C58 46.9 46.5 51.5 32 51.5S6 46.9 1.5 39.7C0 37.2 1.8 35 4.6 36.2z"/><path d="M48.6 32.6C46.2 23 46.6 11.5 53 6C56.6 2.9 61.6 3.6 63.4 7.6C63.9 9 63 10.2 61.6 10.3C59.8 10.5 59.4 12 59.6 14.4C60.2 22 56 29.3 48.6 32.6z"/>',
 };
 
 const SIGNS = {

@@ -172,7 +172,11 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .dk-pw.big b{font-size:var(--t4)}
 .dk-pw.big.w3 b{font-size:var(--t3)}
 /* the enemy's power, in the top right corner of the sheet before a battle */
-#preBody{position:relative}
+#preBody{position:relative;isolation:isolate}
+/* its sign, inlaid and cut off by the sheet's corner, behind the name: red, as its catalysts under it; the boss's gold, as in the list */
+.pre-in{position:absolute;z-index:-1;inset:0 0 auto;height:130px;overflow:hidden;border-radius:inherit;pointer-events:none;color:var(--bad);opacity:.24}
+.pre-in.boss{color:light-dark(#b97f10,#dcb970);opacity:.34}
+.pre-in .foe-art{position:absolute;left:-16px;top:8px;width:104px;height:104px;transform:rotate(-10deg)}
 .pre-pw{position:absolute;top:22px;right:18px}
 .pre-step,#preBody h3{padding:0 40px}
 #preBody h3{white-space:nowrap;overflow:hidden}
