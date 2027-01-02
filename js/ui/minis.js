@@ -1,12 +1,13 @@
-// The tiny cards in the banner of the chosen deck (Sfida tab, deck.js minis()), to play with: a tap turns one over and shows the real
-// card, small, and another tap turns it back; dragged, it follows the finger and the others make room for it, as in the hand of a battle
+// The tiny cards in the banner of the chosen deck (Sfida tab, deck.js minis()), to play with: a tap turns one over and shows a simplified
+// card (backHTML: its molecule and its statistics), and another tap turns it back; dragged, it follows the finger and the others make room for it, as in the hand of a battle
 // (hand.js); let go away from the row, it goes back to the place it was taken from. Only for fun: nothing is saved, and the cards are as
 // before when another deck is chosen (the banner is new) or the screen is left (reset()).
 //
 // How it moves: as the hand, every card closes on its place by a share of the way each frame, and the dragged one has drag.js's physics.
 // Only transforms, on layers that are there while something moves (.mv). Once all is still the cards are put in the new order in the
 // page and the transforms go, so that the row is a plain grid again (a phone turned, a narrower window).
-import { cardHTML } from './card.js';
+import { STATS, STAT_MAX } from '../cards.js';
+import { moleculeSVG } from './molecule.js';
 import { held, leverOf, TUNE, still, share, clamp, MOVE } from './drag.js';
 
 const CARD = '.dx-box .mc>i[data-c]';
@@ -16,6 +17,17 @@ const NEAR = .9;   // how far from the row, in card heights, it still is over it
 
 /** The place, of n, of a card whose left side is at x: `step` px from one place to the next. */
 export const placeAt = (x, step, n) => clamp(Math.round(x / step), 0, n - 1);
+
+/** The five statistics as bars, in the order of a card, the longer the more of it; a pale dot, none. One drawing, so that they are all as wide:
+ *  as boxes, each was rounded to the pixels of the screen on its own. */
+const W = 3.4, STEP = 5.4, UP = 1.7, BASE = W / 2 + UP * (STAT_MAX - 1);
+export const barsSVG = stats => `<svg class="mc-st" viewBox="0 0 ${STEP * (STATS.length - 1) + W} ${BASE + W / 2}" fill="none" stroke="currentColor" stroke-width="${W}" stroke-linecap="round">${STATS.map(({ id }, i) => {
+  const n = stats[id] || 0;
+  return `<path d="M${+(W / 2 + i * STEP).toFixed(1)} ${BASE}v${n > 1 ? +(-UP * (n - 1)).toFixed(1) : -.01}"${n ? '' : ' opacity=".35"'}/>`;
+}).join('')}</svg>`;
+
+/** A tiny card turned over: only an idea of the real one, as its text could not be read. Molecules of many atoms in a thinner line. */
+const backHTML = c => `<span class="mc-back v${c.ver || 0}${c.mol?.a.length > 9 ? ' fine' : ''}" aria-hidden="true">${moleculeSVG(c.mol, 'currentColor')}${barsSVG(c.stats)}</span>`;
 
 /** The cards of the banner in `root`, which stays while its content is redrawn. byId(id) -> the card. Returns { reset() }. */
 export function makeMinis(root, byId) {
@@ -113,7 +125,7 @@ export function makeMinis(root, byId) {
   /** The cards as the deck has them, face down. */
   function reset() {
     if (row?.mc.isConnected) {
-      for (const c of row.home) { c.el.classList.remove('open'); c.el.querySelector('.mc-real')?.remove(); }
+      for (const c of row.home) { c.el.classList.remove('open'); c.el.querySelector('.mc-back')?.remove(); }
       settle(row.home);
     }
     stop();
@@ -173,8 +185,8 @@ export function makeMinis(root, byId) {
     if (after) return;
     const c = rowOf(el).cards.find(x => x.el === el);
     if (!raf) for (const x of row.cards) x.x = x.i * row.step;
-    // The real card is made at the first turn.
-    if (!el.querySelector('.mc-real')) el.insertAdjacentHTML('beforeend', `<span class="mc-real" aria-hidden="true">${cardHTML(byId(+el.dataset.c), { mode: 'flat' })}</span>`);
+    // Its other side is made at the first turn.
+    if (!el.querySelector('.mc-back')) el.insertAdjacentHTML('beforeend', backHTML(byId(+el.dataset.c)));
     c.open = !c.open;
     run();
   }, true);

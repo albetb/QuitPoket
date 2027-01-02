@@ -272,15 +272,12 @@ html:has(body.lock),body.lock{overflow:hidden;overscroll-behavior:none;height:10
 body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
 @media (max-width:360px){.tabs{padding:0 6px env(safe-area-inset-bottom)}}
 .tabs .badge.dot{--bh:12px;width:12px;padding:0;font-size:0;top:9px;left:calc(50% + 11px)}
-/* A small disc of clear glass, tinted with --f: the tick of a battle won (duel.css .bt-mark.ok) and the average (tracker.css .basepill). The
-   same glass as the deck's hexagon (duel.css .dk-pw): a flat face, with a veil of light from the top left, which melts into a round edge with
-   the light on top and at the bottom, and a thin line around. The glass is a see-through picture over the plain colour (icons/glass, the same for
-   every colour, one for each theme): made of gradients it kept the graphics chip busy for 100ms the first time a battle was pressed.
-   How it was made, and how to make it again: docs/prestazioni.md. */
-.bt-mark.ok svg,.basepill{color:light-dark(color-mix(in srgb,var(--f) 56%,#06121e),color-mix(in srgb,var(--f) 18%,#fff));background:var(--glass-disc) center/100% 100% no-repeat var(--f);box-shadow:0 1px 1.5px color-mix(in srgb,var(--f) 45%,transparent),0 3px 5px light-dark(color-mix(in srgb,var(--f) 38%,transparent),rgba(0,0,0,.5))}
-:root{--glass-disc:url(../icons/glass/disc-light.webp);--glass-hex:url(../icons/glass/hex-light.webp)}
-:root[data-mode=dark]{--glass-disc:url(../icons/glass/disc-dark.webp);--glass-hex:url(../icons/glass/hex-dark.webp)}
-@media (prefers-color-scheme:dark){:root:not([data-mode=light]){--glass-disc:url(../icons/glass/disc-dark.webp);--glass-hex:url(../icons/glass/hex-dark.webp)}}
+/* A small raised disc in the colour --f, as the tiny cards of a deck (duel.css .mc): lit from the top left, a line of light on top, a dark shadow
+   under it, its sign white. The tick of a battle won (duel.css .bt-mark.ok) and the average (tracker.css .basepill), which is see-through: --o,
+   how much of the colour is there. The deck's power (duel.css .dk-pw) is the same, as a hexagon. */
+.bt-mark.ok svg,.basepill{--o:100%;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,color-mix(in srgb,var(--f) 78%,#fff) var(--o),transparent),color-mix(in srgb,var(--f) var(--o),transparent) 55%);box-shadow:0 1px 2px rgba(4,32,48,.24),0 4px 6px -1px rgba(4,32,48,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+/* on these the grey of the Common is darker, or the white number could not be read */
+.basepill,.dk-pw{--r1:#728093}
 /* Every badge (packs to open, "new" cards) is a plain dot of the accent: no ring, no shadow. Each place sets only its
    height (--bh), font size and side padding. The text is centred on its capitals and digits, not on the line of the
    font (which leaves them a little high): text-box where the browser has it, else a slightly taller line. */

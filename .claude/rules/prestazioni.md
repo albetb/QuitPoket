@@ -90,8 +90,8 @@ paths:
   canvas piccoli tenuti fuori dalla scheda grafica (`willReadFrequently`), nei momenti liberi (`ahead()` in `ui/paint.js`), e
   l'animazione muove immagini pronte. La luce sfumata si dipinge a 128 px e si ingrandisce. Si misura con una traccia
   (`CrGpuMain`, fotogrammi mostrati) su un **profilo nuovo** del browser: con uno già usato il primo avvio non si vede.
-- **Un effetto fatto di molte sfumature dentro un pulsante** (il vetro della spunta e dell'esagono della potenza) si ridisegna quando il pulsante si
-  schiaccia, e la prima volta la scheda grafica ne prepara i programmi: 99 ms invece di 38, 5 fotogrammi persi di fila. Per questo il vetro è
-  un'immagine trasparente sopra il colore pieno (`icons/glass`, `--glass-disc` e `--glass-hex` in `base.css`; come si rifà:
+- **Un effetto fatto di molte sfumature dentro un pulsante** (com'era il vetro della spunta e dell'esagono della potenza) si ridisegna quando il pulsante si
+  schiaccia, e la prima volta la scheda grafica ne prepara i programmi: 99 ms invece di 38, 5 fotogrammi persi di fila. Un effetto così va fatto come
+  immagine trasparente sopra il colore pieno (come si fa:
   [docs/prestazioni.md](../../docs/prestazioni.md)). Provati e scartati (2/1/2027): un livello suo (`will-change`) per ogni spunta, che sposta il costo sull'apertura
   della tab Sfida (vuoto da 83 a 283 ms); togliere da sole la sfocatura, la maschera o l'ombra, che non cambia niente.

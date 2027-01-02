@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeAt } from '../js/ui/minis.js';
+import { placeAt, barsSVG } from '../js/ui/minis.js';
 import { joinedPath } from '../js/ui/deck.js';
 
 test('tiny cards: the place a dragged card would take is the nearest, never out of the row', () => {
@@ -9,6 +9,14 @@ test('tiny cards: the place a dragged card would take is the nearest, never out 
   assert.equal(placeAt(21, 40, 8), 1);
   assert.equal(placeAt(-90, 40, 8), 0);
   assert.equal(placeAt(900, 40, 8), 7);
+});
+
+test('tiny cards turned over: five bars of one width, longer for more, a pale dot for none', () => {
+  const s = barsSVG({ cancer: 5, lungs: 1, heart: 0, repro: 3 }), ups = [...s.matchAll(/v(-[\d.]+)"/g)].map(m => +m[1]);
+  assert.equal(s.match(/<path/g).length, 5);
+  assert.equal(s.match(/stroke-width/g).length, 1);
+  assert.equal(s.match(/opacity/g).length, 2); // heart, and addict that is not there
+  assert.ok(ups[0] < ups[3] && ups[3] < ups[1]);
 });
 
 test('the light over the chosen deck: the shape of tab and banner, flush on the sides where the tab is', () => {
