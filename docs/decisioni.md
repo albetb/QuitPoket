@@ -47,17 +47,14 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 
 ## La giornata
 
-- **La giornata finisce alle 4 di notte** (`DAY_START_HOUR`): quello che succede tra mezzanotte e le 3:59 conta
-  per il giorno prima. Vale per tutto: contatore, calendario e grafici, addebiti del timer, media e risparmi, segno
-  "nuova" delle carte, boss del giorno, domenica, feste, eventi, "Conta a partire dal". Il nome del file di
-  backup invece ha la data del calendario.
-- **Aggiungendo un orario a un giorno**, le ore prima delle 4 sono la notte **dopo** quel giorno: le 02:00 del 10 si salvano
-  l'11 alle 02:00. Nell'elenco degli orari stanno in fondo. Di giorno, le 02:00 scritte in **oggi** sono
-  quelle di stanotte: la sigaretta va da sola a ieri e il foglio scorre su ieri, senza messaggi.
-  Non si aggiunge niente nel futuro.
+- **La giornata finisce a mezzanotte** (`DAY_START_HOUR` = 0), come nel calendario. Vale per tutto: contatore, calendario e grafici, addebiti del timer, media e risparmi, segno
+  "nuova" delle carte, boss del giorno, domenica, feste, eventi, "Conta a partire dal".
+- **Scartata** (31/12/2026 - 2/1/2027): la giornata che finiva alle 4 di notte. Non era intuitiva: dopo mezzanotte il giorno nuovo del
+  calendario era ancora bloccato e non si capiva perché.
+- Aggiungendo un orario a un giorno è un'ora di quella data. Non si aggiunge niente nel futuro.
 - Con l'ora legale una giornata dura 23 o 25 ore: si passa da un giorno all'altro con le date, mai contando 24 ore.
-- **I salvataggi con la giornata che finiva a mezzanotte** passano a questa regola una volta sola, alla prima apertura o
-  importando un vecchio backup (`moveDays`, segno `game.dayHour`): le sigarette tra mezzanotte e le 4 vanno al giorno prima
+- **I salvataggi con la giornata che finiva alle 4** passano a questa regola una volta sola, alla prima apertura o
+  importando un backup di quei giorni (`moveDays`, segno `game.dayHour`): le sigarette tra mezzanotte e le 4 tornano alla loro data
   portandosi dietro quello che avevano aggiunto al timer. Timer, bustine e premi non cambiano.
 
 ## Timer e bustine
@@ -104,7 +101,7 @@ e alzarla ammorbidirebbe le penalità. Per questo:
   in una pill nella casella "Media", sulla riga della scritta, a destra (solo il numero, es. "12"; la scritta "Media" si rimpicciolisce per farle spazio), tinta col colore della rarità della sua fascia:
   0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. È un dischetto di vetro chiaro con la faccia piatta e il bordo morbido, come la spunta delle battaglie vinte e il badge della potenza dei mazzi, che però è esagonale (forma solo sua): numero scuro sul tema chiaro, quasi bianco sullo scuro. Scartati: i colori pieni con il numero bianco (duri, e su grigio e oro si leggeva male), il vetro colorato, la lastra con il bordo netto, la goccia, la biglia e la cupola (bombata: accanto agli esagoni sembrava un altro vetro). Toccandola si apre la tabella delle bustine
   della domenica per ogni media: ogni riga ha sul lato sinistro un bordo spesso e arcuato del colore della sua fascia, e la riga della media attuale è tutta colorata.
-- **Ogni domenica** (dalle 4 di domenica alle 4 di lunedì) si apre una finestra che resta finché non si sceglie:
+- **Ogni domenica** (da mezzanotte a mezzanotte) si apre una finestra che resta finché non si sceglie:
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
     media e quello della media reale della settimana arrotondata per difetto (0,9 vale 0): chi dichiara 0 e ne
     fuma 3 al giorno prende il premio di 3. Vale anche per la domenica passata senza scelta.
@@ -120,7 +117,7 @@ e alzarla ammorbidirebbe le penalità. Per questo:
     propone di iniziare (o ricominciare) a fumare.
 - La settimana sono gli **ultimi 7 giorni, contati all'indietro dal momento in cui il popup appare** (alle 9 di
   domenica: dalle 9 della domenica prima), o dalla data "Conta a partire dal", se è dopo. Le sigarette di oggi contano
-  solo se registrate prima che il popup appaia; mentre è aperto i numeri non cambiano. Se il popup non è mai apparso, i 7 giorni finiscono alle 4 di notte
+  solo se registrate prima che il popup appaia; mentre è aperto i numeri non cambiano. Se il popup non è mai apparso, i 7 giorni finiscono a mezzanotte
   tra domenica e lunedì. I giorni senza registrazioni valgono zero. Serve aver iniziato almeno il giorno prima della domenica.
 - Premio piccolo per media: 0 → 6, 1–3 → 5, 4–10 → 4, 11–20 → 3, 21 e oltre → 2 (ogni colore della tabella ha un solo premio). Più la media è bassa, più bustine.
 - Il premio grande vale solo per una media **mai raggiunta prima**: chi alza e poi riabbassa prende il premio
@@ -134,7 +131,7 @@ e alzarla ammorbidirebbe le penalità. Per questo:
   stata sopra 0 (`game.maxBase`, la più alta mai avuta, partendo da quella dichiarata), altrimenti "Ricomincia a
   fumare" / "Vuoi ricominciare a fumare?"; sopra c'è l'etichetta "Sconsigliato" e il testo dice in modo oggettivo
   che non porta nessun beneficio. Mai rimprovero né senso di colpa.
-- Se il popup è **ancora aperto alle 4 di notte** tra domenica e lunedì, si chiude da solo e vale come "Resta": il premio
+- Se il popup è **ancora aperto a mezzanotte** tra domenica e lunedì, si chiude da solo e vale come "Resta": il premio
   piccolo mostrato arriva subito (al massimo dopo 30 secondi, o quando si riapre l'app) e l'app porta alla tab Bustine.
 - Se la domenica passa senza scelta e senza il popup aperto, il lunedì arriva da solo il premio piccolo. Più domeniche **di fila** senza
   scelta danno **un solo premio, il più grande** fra i loro (cambia con la settimana fumata), anche se l'app è stata
@@ -187,7 +184,7 @@ e alzarla ammorbidirebbe le penalità. Per questo:
 ## Eventi speciali
 
 - Un evento regala **bustine extra e/o polvere** a chi apre l'app tra il giorno `from` e il giorno `to` (compresi,
-  fino alla fine di `to`, cioè alle 4 di notte), **una volta per evento**. Gli eventi sono una lista in `appsettings.js` (`EVENTS`):
+  fino alla fine di `to`, cioè a mezzanotte), **una volta per evento**. Gli eventi sono una lista in `appsettings.js` (`EVENTS`):
   per crearne uno si aggiunge una riga con un `id` nuovo (mai riusarlo: segna l'evento come preso, `game.events`) e
   i due testi `event.<id>.title` e `event.<id>.text` nelle tre lingue.
 - Un evento può chiedere di aver fatto qualcosa nell'app (`need`, una condizione in `NEEDS` di `events.js`): il
@@ -197,10 +194,9 @@ e alzarla ammorbidirebbe le penalità. Per questo:
   non mostra messaggi, come le feste; con solo polvere resta dov'è.
 - Ordine: gli eventi non appaiono prima della fine del primo avvio (spiegazione della tab Bustine vista) e
   aspettano la festa e la scelta della domenica. Più eventi nello stesso giorno: uno alla volta, nell'ordine della lista.
-- Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, alla fine della giornata, alle 4 di notte). È un'ora vera
-  dell'orologio; se è prima delle 4 è quella della notte che chiude il giorno.
+- Un evento può avere `until` (`'HH:MM'`, ora locale): nell'ultimo giorno finisce a quell'ora (senza `until`, a mezzanotte).
   Il popup già aperto resta e il regalo si può prendere; dopo quell'ora non ne compaiono di nuovi.
-- Nella lista: **"Ecco i catalizzatori!"** (`catalysts-out`), dal 1/1/2027 al 3/1/2027 compreso (fino alle 4 di notte),
+- Nella lista: **"Ecco i catalizzatori!"** (`catalysts-out`), dal 1/1/2027 al 3/1/2027 compreso (fino a mezzanotte),
   200 polvere, per tutti: annuncia i catalizzatori e dà la polvere per comprare i primi.
 - Un evento passato si toglie dalla lista, insieme ai suoi testi, e il suo `id` va in `PAST_EVENTS` (`appsettings.js`):
   non si riusa mai, e un test lo controlla.

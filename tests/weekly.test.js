@@ -33,7 +33,7 @@ test('sunday bonus: the week is the 7 days up to the moment it appears, or since
   const at = am(SUN), smokes = [at - 7 * 24 * HOUR - 1, at - 7 * 24 * HOUR, at - 30 * HOUR, at - 1, at];
   const n = (from, to) => smokes.filter(t => t >= from && t < to).length;
   close(weekAvg(SUN, at, '2026-01-01', n), 3 / 7);        // last Sunday from 9 on, and today before 9
-  close(weekAvg(SUN, at, SAT, n), 1 / (29 / 24));         // started on Saturday, from 4: 29 hours
+  close(weekAvg(SUN, at, SAT, n), 2 / (33 / 24));         // started on Saturday: 33 hours
   assert.equal(weekAvg(SUN, at, SUN, () => 0), null);     // started on Sunday: no week yet
 });
 

@@ -32,10 +32,10 @@ valgano dal momento della registrazione e che le bustine ottenute non si perdano
 (ogni giorno è addebitato com'era alla sua fine). `stats.js` fornisce `dayCharge`/`dayVal` (un giorno non
 registrato vale zero; prima di "Conta a partire dal" è fuori dal conteggio).
 
-**La giornata finisce alle 4 di notte** (`DAY_START_HOUR`). In `util.js` un momento diventa un giorno con `dayOf(ms)`, che
-sposta; `dateKey(data)` scrive solo una data del calendario, che non si sposta. Inizio di un giorno: `dayStart`,
-`nextDayStart`; un'ora di un giorno: `momentOf` (le 02:00 sono la notte dopo). Mai conti con la mezzanotte o con 24 ore.
-I salvataggi di prima passano una volta sola da `moveDays` in `packs.js` (`game.dayHour`), senza toccare il timer.
+**La giornata finisce a mezzanotte** (`DAY_START_HOUR` = 0). In `util.js` un momento diventa un giorno con `dayOf(ms)`, che
+segue quell'ora; `dateKey(data)` scrive solo una data del calendario. Inizio di un giorno: `dayStart`,
+`nextDayStart`; un'ora di un giorno: `momentOf`. Mai conti con 24 ore (l'ora legale).
+I salvataggi di quando finiva alle 4 passano una volta sola da `moveDays` in `packs.js` (`game.dayHour`), senza toccare il timer.
 
 **Regali** (moduli puri; i loro popup, in ordine, sono in `showWeek()` di `main.js`):
 - domenica (`weekly.js`): la media (`cfg.base`) si sceglie solo al primo avvio e poi cambia solo con la scelta della

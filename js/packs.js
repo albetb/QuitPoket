@@ -21,7 +21,7 @@
 //
 // game = {
 //   v, start, last,      // version, game start and last tick (ms)
-//   dayHour,             // the hour the days of `charged` start at (DAY_START_HOUR); missing = midnight, see moveDays
+//   dayHour,             // the hour the days of `charged` start at (DAY_START_HOUR); missing = midnight; see moveDays
 //   prog,                // hours elapsed toward the next pack minus its penalty `pen` (can be negative)
 //   pen, debt,           // penalty hours on the current pack (<= MAX_EXTRA_H) / waiting for the next ones
 //   earned, opened,      // timer packs earned / opened since the start
@@ -111,10 +111,11 @@ function migrate(g, now, ctx) {
 }
 
 /**
- * Once per save: the days used to end at midnight, and the cigarettes smoked before DAY_START_HOUR pass to the day before.
+ * Once per save: for two days of its life the app had days that ended at 4 at night, and the cigarettes smoked between midnight
+ * and 4 go back to their own date (saves from before that had midnight already: nothing moves).
  * Each keeps what it had added to the timer, so nothing is charged or given back, and no other number of the game
  * changes. What was taken on a day (Sundays, holidays, events, the boss: duel.rewardState) keeps its day.
- * smokes: [{t}]; cfg: its `start` cannot be after today.
+ * smokes: [{t}]; cfg: its `start`, the first day counted, cannot be after today.
  */
 export function moveDays(g, smokes, now, ctx, cfg) {
   if (g.dayHour === DAY_START_HOUR) return;
@@ -123,12 +124,16 @@ export function moveDays(g, smokes, now, ctx, cfg) {
   // Days that were not charged and now would be (the game, or the counting, began at night): what was not paid stays free.
   const free = new Set();
   if (first < dayOf(g.start, was)) free.add(first);
+  // The same for a single cigarette: of a day before the first one counted, and now of one that counts.
+  const firstOf = h => { const k = dayOf(g.start, h); return cfg.start > k ? cfg.start : k; };
+  const began = firstOf(was), begins = firstOf();
+  const wasOut = t => dayOf(t, was) < began && dayOf(t) >= begins;
   if (cfg.start > today) { cfg.start = today; free.add(today); }
   const left = {}, days = {};
   for (const [k, c] of Object.entries(g.charged)) { left[k] = c.cig.slice(); days[k] = []; }
   for (const { t } of [...smokes].sort((a, b) => a.t - b.t)) {
     const h = left[dayOf(t, was)]?.shift(), k = dayOf(t);
-    if (h !== undefined || free.has(k)) (days[k] ??= []).push(h ?? 0);
+    if (h !== undefined || free.has(k) || wasOut(t)) (days[k] ??= []).push(h ?? 0);
   }
   // Charged for cigarettes deleted since (days before the start date): they stay where they were.
   for (const [k, cig] of Object.entries(left)) days[k].push(...cig);

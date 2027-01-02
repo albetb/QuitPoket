@@ -1,5 +1,5 @@
 // Special events. Pure, like holidays.js. An event (EVENTS in appsettings.js) gives a gift to whoever opens the app
-// between its days `from` and `to` (day keys, both included, local time: `to` lasts until DAY_START_HOUR), once per
+// between its days `from` and `to` (day keys, both included, local time: `to` lasts until midnight), once per
 // player (g.events[id] = the day it was taken), and only if its condition `need` (a name in NEEDS) holds.
 // Its texts are `event.<id>.title` and `event.<id>.text` in the locales. The gift is given by the pop-up's button.
 import { EVENTS, MAX_EXTRA } from './appsettings.js';

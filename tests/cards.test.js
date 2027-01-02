@@ -315,12 +315,12 @@ test('pullGroups: another version of a card has its own line, after its rarity',
   assert.deepEqual(pullGroups().at(-1).odds.map(([r, , v]) => [r, v]), [[1, 0], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [4, 2]]);
 });
 
-test('expireNew: cards obtained before today (from 4 at night) lose the new marker', () => {
+test('expireNew: cards obtained before today (from midnight) lose the new marker', () => {
   const at = (d, h) => new Date(2026, 0, d, h).getTime();
-  const g = { seen: { 1: at(10, 23), 2: at(11, 4), 3: 0 } };
-  assert.equal(expireNew(g, at(11, 3)), true);   // 3 at night: the cut is 4 of the 10th
+  const g = { seen: { 1: at(10, 23), 2: at(11, 0), 3: 0 } };
+  assert.equal(expireNew(g, at(10, 23)), true);   // before midnight: the cut is the start of the 10th
   assert.deepEqual(Object.keys(g.seen), ['1', '2']);
-  assert.equal(expireNew(g, at(11, 8)), true);   // 8 am: the cut is 4 of the 11th
+  assert.equal(expireNew(g, at(11, 0)), true);   // midnight: the cut is the start of the 11th
   assert.deepEqual(Object.keys(g.seen), ['2']);
   assert.equal(expireNew(g, at(11, 9)), false);
 });

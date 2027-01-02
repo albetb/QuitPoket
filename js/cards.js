@@ -115,7 +115,7 @@ export function pullGroups() {
 }
 
 /**
- * Drop the "new" marker from the cards obtained before today (which starts at DAY_START_HOUR).
+ * Drop the "new" marker from the cards obtained before today (which starts at midnight).
  * g.seen = {cardId: time obtained in ms}; 0, from older saves, counts as long ago. Returns true if it changed.
  */
 export function expireNew(g, now = Date.now()) {

@@ -2,7 +2,9 @@
 // (update it too). Technical constants (storage keys, GAME_VERSION, the service worker cache) stay in their modules.
 
 // ---- The day (util.js: dayOf, dayStart) ----
-export const DAY_START_HOUR = 4;  // a day goes from this hour to the same hour of the next: before it, it is still the day before
+// The hour a day starts at: 0, midnight. With another one, the hours before it would be of the day before (it was 4 from 31/12/2026 to 2/1/2027).
+// Changing it, the saves pass to the new days by themselves, once (packs.js moveDays).
+export const DAY_START_HOUR = 0;
 
 // ---- Pack timer (packs.js) ----
 export const BASE_H = 6;          // hours per pack without smoking (4 a day)
@@ -51,12 +53,11 @@ export const HOLIDAY_PACKS = 10;    // extra packs on Christmas, Easter, Ferrago
 export const HOLIDAY_LATE = 2;      // days after the holiday on which its gift can still be taken
 
 // ---- Special events (events.js) ----
-// Gifts for whoever opens the app between `from` and `to` (day keys, both included, each from DAY_START_HOUR to the next
-// day's; no `to` = one day), once each.
+// Gifts for whoever opens the app between `from` and `to` (day keys, both included, each from midnight to midnight;
+// no `to` = one day), once each.
 // id: never reused (it marks the event as taken). Gifts: packs (extra), dust (of the
 // collection `set`; no `set` = the first). need: a condition in events.NEEDS.
-// until: 'HH:MM' local time at which the event ends on its last day (no until = until the day ends, at DAY_START_HOUR; an
-// hour before that is of the night that ends the day).
+// until: 'HH:MM' local time at which the event ends on its last day (no until = until midnight).
 // Texts: 'event.<id>.title' and 'event.<id>.text' ({packs}, {dust}) in every locale.
 // A past event is taken out of the list (with its texts) and its id goes to PAST_EVENTS: never to be used again.
 export const EVENTS = [

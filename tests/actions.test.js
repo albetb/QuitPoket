@@ -51,9 +51,9 @@ test('sunday choice: on screen it does not change, and left there past its end i
     now += 3 * 3600000; update();
     assert.equal(weekOffer(), o);
     const extra = state.game.extra;
-    now = new Date(2026, 11, 28, 3, 59, 50).getTime(); update();
+    now = new Date(2026, 11, 27, 23, 59, 50).getTime(); update();
     assert.equal(weekOffer(), o);                      // still Sunday
-    now = new Date(2026, 11, 28, 4, 0, 10).getTime();
+    now = new Date(2026, 11, 28, 0, 0, 10).getTime();
     assert.equal(chooseWeek('down'), null);            // pressed just too late
     assert.equal(weekOffer(), null);
     assert.equal(state.game.extra, extra + o.keep);

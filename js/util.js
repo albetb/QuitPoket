@@ -13,8 +13,8 @@ export function leftUnit(ms) {
   return { n: Math.max(1, Math.floor(ms / 60000)), u: 'm' };
 }
 
-/* ---- Days. A day is a key 'YYYY-MM-DD' and goes from DAY_START_HOUR to DAY_START_HOUR of the next date: what happens
-   at 2 at night belongs to the day before. For a moment (ms) ask dayOf; dateKey only writes a calendar date as a key. ---- */
+/* ---- Days. A day is a key 'YYYY-MM-DD' and goes from DAY_START_HOUR (midnight) to the same hour of the next
+   date; what follows holds for another hour too, and dayOf reads the days of the saves made when it was 4. For a moment (ms) ask dayOf; dateKey only writes a calendar date as a key. ---- */
 
 /** The key of a calendar date (a Date taken as year, month and day: parse(), a cell of the calendar). Not for a moment: see dayOf. */
 export const dateKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -42,8 +42,8 @@ export const momentOf = (k, hm) => {
 };
 
 /**
- * The moment (ms) meant by 'HH:MM' typed in the sheet of day k, or null if it is still to come. By day, 02:00 typed in
- * today's sheet is the night just gone, which is the day before's.
+ * The moment (ms) meant by 'HH:MM' typed in the sheet of day k, or null if it is still to come. (With days that start
+ * later than midnight, an hour before that typed by day in today's sheet is the night just gone, the day before's.)
  */
 export const typedMoment = (k, hm, now) => {
   const at = momentOf(k, hm);

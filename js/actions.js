@@ -32,7 +32,7 @@ function sync(now = Date.now()) {
   if (!state.setup.done) return;
   // Version 1 had placeholder cards: start the collection over with the real ones.
   if (!state.game || state.game.v !== GAME_VERSION) state.game = newGame(now, ctx);
-  moveDays(state.game, state.smokes, now, ctx, state.cfg);   // saves from when the day ended at midnight
+  moveDays(state.game, state.smokes, now, ctx, state.cfg);   // saves from when the day ended at 4 at night
   state.cfg.base0 ??= state.cfg.base;   // the average declared at the start, for the savings
   state.game.maxBase ??= Math.max(state.cfg.base0, state.cfg.base);
   tick(state.game, now, ctx);

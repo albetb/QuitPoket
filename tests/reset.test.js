@@ -16,7 +16,7 @@ const CAT = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/s
 const now = Date.now(), start = now - 40 * 24 * HOUR;
 /** A game as the last version saved it, 40 days in. */
 const old = (more = {}) => ({
-  v: GAME_VERSION, dayHour: 4, start, last: now, prog: 2.5, pen: 1, debt: 3, earned: 90, opened: 88, lastSeenEarned: 89,
+  v: GAME_VERSION, dayHour: 0, start, last: now, prog: 2.5, pen: 1, debt: 3, earned: 90, opened: 88, lastSeenEarned: 89,
   extra: 7, xOpened: 30, charged: { [dayOf(now)]: { n: 0, cig: [] } }, dust: { 1: 640 }, coll: { 1: 3, 80: 1, 21: 2 }, alt: { 1001: 1, 1080: 1, 2080: 1 },
   seen: { 80: now }, topGiven: true, dry: 12, week: dateKey(new Date(now)), minBase: 8, maxBase: 12,
   skip: { day: '2026-12-20', packs: 4 }, autoPacks: 2, holiday: '2026-12-25', events: { 'friend-duel': '2026-12-24' },

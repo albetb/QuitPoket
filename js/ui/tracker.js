@@ -10,7 +10,7 @@ import { t, fmtDate } from '../i18n.js';
 import { roll, shownOf } from './roll.js';
 import { dayCarousel } from './days.js';
 
-/** The first of today's month: at 2 at night of the 1st, still that of the month before. */
+/** The first of today's month. */
 const thisMonth = () => { const d = parse(dayOf(Date.now())); d.setDate(1); return d; };
 let view = thisMonth();
 let sel = null;
@@ -150,7 +150,6 @@ function fillDay(el, k) {
   const today = dayOf(Date.now());
   el.hidden = k > today;
   if (el.hidden) return;
-  // In order of time: the hours after midnight, which end the day, are at the bottom.
   const from = dayStart(k), to = dayStart(nextKey(k)), list = state.smokes.filter(s => s.t >= from && s.t < to);
   title.textContent = k === today ? t('day.today') : fmtDate(parse(k), { weekday: 'long', day: 'numeric', month: 'long' });
   meta.textContent = t('day.count', { n: list.length, money: fmtMoney(list.length * perCig(k), state.cfg.currency) });
@@ -258,10 +257,9 @@ export function init() {
   window.addEventListener('focus', () => { if (time.dataset.tap === 'touch') time.blur(); });
   $('addBtn').addEventListener('click', () => {
     const v = $('addTime').value; if (!v) { $('addTime').focus(); return; }
-    const at = typedMoment(sel, v, Date.now());   // 02:00 is the night that ends the day shown
+    const at = typedMoment(sel, v, Date.now());
     if (at === null) { $('detMeta').textContent = t('day.future'); return; }
     addSmoke(at); $('addTime').value = nowHM();
-    if (dayOf(at) < sel) days.go(-1);   // last night's, typed in today: show the day it went to
   });
   $('prev').addEventListener('click', () => { view.setMonth(view.getMonth() - 1); render(); });
   $('next').addEventListener('click', () => { view.setMonth(view.getMonth() + 1); render(); });
