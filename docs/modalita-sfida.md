@@ -178,7 +178,7 @@ dalla 5ª in poi): da tenere d'occhio provando. Quanto spostano i catalizzatori 
 
 ### Il turno contro il computer
 
-- **In attacco**: le tue 3 carte sono una **pila**, una sopra l'altra; ogni statistica sopra 0 è un pulsante, e un tocco sceglie carta e statistica insieme. La carta vola nel tuo slot e il computer risponde.
+- **In attacco**: le tue 3 carte sono una **pila**, una sopra l'altra; ogni statistica sopra 0 è un pulsante, e un tocco sceglie carta e statistica insieme. La carta sbatte nel tuo slot e il computer risponde con la sua, scoperta: al suo colpo si vede il risultato.
 - **In difesa**: il computer gioca la sua carta scoperta e la sua statistica arriva come barra rossa; sopra ognuna delle tue 3 carte c'è il suo valore (verde se vince, grigio se pareggia, rosso se perde). Giochi una carta toccandola o trascinandola nello slot, e parte il confronto.
 - Dopo il confronto si tocca lo schermo per andare avanti: non c'è un pulsante "Avanti", tutto lo schermo lo è (tranne la X per uscire), con la scritta "Tocca per continuare". **Tenendo premuto** lo schermo, contro il computer, i turni vanno avanti da soli (ogni risultato resta a schermo un momento) e si fermano quando tocca al giocatore scegliere, a un fumetto del tutorial o alla fine; il tocco con cui si lascia non conta. Tra due telefoni no: ogni risultato va controllato a voce. Nessun testo lo spiega.
 - Niente "Rifai il turno" né codice di controllo: non servono, c'è un solo telefono.
@@ -317,7 +317,7 @@ Ogni telefono è in uno di due ruoli: **attacco** o **difesa**. Le forme si vedo
 ### Grafica
 
 - Deve essere curata: animazioni brevi e fluide, nello stile delle animazioni già presenti (apertura delle bustine, carica della Leggendaria).
-- Le carte entrano dai lati, galleggiano sopra la loro ombra e volano nel mazzo di chi vince: vedi [decisioni.md](decisioni.md#sfida) e `js/ui/flight.js`.
+- Le carte sbattono sul campo, galleggiano sopra la loro ombra e volano nel mazzo di chi vince: vedi [decisioni.md](decisioni.md#sfida) e `js/ui/flight.js`.
 - Come nella tab Bustine, la schermata di partita **non deve scorrere**: altezze in `dvh`, la carta si adatta allo spazio.
 
 ## Requisiti di determinismo

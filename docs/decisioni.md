@@ -442,15 +442,15 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **La statistica scelta** (1/1/2027): un pannello inclinato del colore delle carte, con il simbolo grande intarsiato e il colore di chi
   l'ha scelta che sfuma dal suo lato; niente strisce di colore che si interrompono. Quelli dell'altro pendono al contrario dei tuoi. Tra
   due telefoni le cinque statistiche da toccare sono pulsanti tutti rossi, senza valore (direbbe la carta).
-- **Le carte in battaglia** (`js/ui/flight.js`): la tua entra da sinistra e quella dell'altro da destra, inclinate in 3D,
-  vanno un po' oltre il loro posto e si assestano; sul campo galleggiano sopra un'ombra staccata. Dopo
+- **Le carte in battaglia** (`js/ui/flight.js`): sul campo galleggiano sopra un'ombra staccata. Dopo
   il risultato volano nel mazzo di chi vince (o nel piatto) lungo un arco mai identico (si sposta in media del 6%, al massimo del 15%), con la testa della carta nella direzione
   del volo, rimpicciolendo; le carte del piatto ci volano dopo, piccole e
   coperte. Ogni carta che arriva fa pulsare il riquadro e aggiunge 1 al numero. Il numero sul riquadro sono le carte
   nel mazzo (con la Mano di 3: mazzo più mano; la carta nello slot conta finché il turno non è finito).
   **La carta che giochi si sbatte sul tavolo** (2/1/2027), in attacco, in difesa e trascinandola: viene verso di te con il lato in alto
   alzato, poi cade sempre più veloce e quel lato schiaffa per ultimo; sotto si aprono un'onda e un po' di fumo, la carta dell'altro sobbalza,
-  il telefono vibra. Il colpo è più forte con la rarità (oro per la Leggendaria, viola per l'Epica, per le altre il colore dell'app) e ogni volta un po'
+  il telefono vibra. Anche **l'altro sbatte la sua**, dall'alto, come seduto di fronte a te. **Quando difende la gioca scoperta e il risultato si vede al colpo**
+  (prima entrava coperta e poi si girava: non aveva senso). La carta già sul campo sobbalza secondo le due rarità: più è rara, meno si muove; pari rarità, sempre uguale. Il colpo è più forte con la rarità (+10% le neon, +15% la segreta su una Leggendaria; onda oro per la Leggendaria, viola per l'Epica, per le altre il colore dell'app, rosso per l'altro) e ogni volta un po'
   diverso. Prima scivolava al suo posto rallentando, e non aveva peso. Scartati: l'onda con il bordo di un altro colore (sembrava una seconda carta),
   sfumata come una luce, e il fumo da solo.
   Le carte nuove entrano quando quelle in volo sono arrivate. Con "riduci animazioni" niente voli né galleggiamento.

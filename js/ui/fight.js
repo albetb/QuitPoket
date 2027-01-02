@@ -24,7 +24,7 @@ import { cardHTML, cover, ICONS, statName, statSquare } from './card.js';
 import { X, UNDO } from './icons.js';
 import { glowIn } from './reveal.js';
 import { still, holdPacks } from './drag.js';
-import { fly, deal, hop, pulse, turnShade, intoSlot, impact, vary } from './flight.js';
+import { fly, throwIn, hop, pulse, turnShade, intoSlot, impact, vary, forceOf } from './flight.js';
 import { aim, restRect, screen } from './sun.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
@@ -166,7 +166,7 @@ export function start(c) {
   hand = makeHand($('ftHand'), {
     size: HAND_SIZE, card: k => look(keyId(k)), face: k => marked(cardHTML(look(keyId(k)), { mode: 'flat' }), keyId(k)),
     target: () => $('ftMe').getBoundingClientRect(),
-    on: { play: onPlay, arrive: onArrive },
+    on: { play: onPlay },
   });
   nextTurn();
 }
@@ -210,9 +210,11 @@ const faceMarked = id => marked(faceUp(id), id);
  */
 const put = (slot, card, cls = '') => {
   const at = restRect(slot);
-  slot.innerHTML = slotHTML(card);
-  if (cls) slot.firstElementChild.classList.add(cls);
-  aim(slot.firstElementChild, at);
+  // All but what a card that has just hit the table set off there (flight.js impact()), still going.
+  for (const el of [...slot.children]) if (!el.matches('.ft-hit')) el.remove();
+  slot.insertAdjacentHTML('beforeend', slotHTML(card));
+  if (cls) slot.lastElementChild.classList.add(cls);
+  aim(slot.lastElementChild, at);
 };
 
 /** The statistic attacked (null: none) lights up a little on every card of the battle (fight.css [data-hit]). */
@@ -297,7 +299,7 @@ function foeMarks() {
     const id = cardOfMark(b, 'e', was[0]);
     move = { a: id, stat: was[1] };
     $('ftUndo').hidden = true;
-    foeCard(id, true);
+    foeCard(id);
     return defend();
   }
   phase = 'mark';
@@ -351,8 +353,7 @@ function tapMark(k) {
   buzz(20);
   phase = 'reveal';
   for (const el of $('ftAct').querySelectorAll('.fh-c')) el.classList.add(+el.dataset.mark === k ? 'on' : 'out');
-  foeCard(id);
-  later(850, () => reveal(move.stat));
+  foeDefends();
 }
 
 const askStat = () => { $('ftMsg').className = 'ft-msg'; $('ftMsg').textContent = t('pvp.defendStat', { name: cfg.foe }); };
@@ -405,7 +406,7 @@ function turnFoe() {
   const slot = $('ftFoe');
   slot.querySelector('.ft-float').innerHTML = marked(cardHTML(look(move.a), { mode: 'deal' }), move.a);
   changeStat(slot, move.a, move.stat, read('e', move.a, move.stat));
-  aim(slot.firstElementChild, restRect(slot));
+  aim(slot.querySelector('.ft-lift'), restRect(slot));
   void slot.querySelector('.tcard').offsetWidth;
   slot.classList.add('up');
   turnCard();
@@ -502,13 +503,11 @@ function pickPile(key, k) {
   buzz(8);
   const v = vary();
   const el = $('ftPile');
-  // First everything read (where the cards are, where the pile is in the battle, the chosen card's shadow height and
-  // its molecule's light), then everything written: reading after writing laid the battle out again for each card.
+  // First everything read (where the cards are, where the pile is in the battle, the chosen card's shadow height), then everything written: reading after writing laid the battle out again for each card.
   const cards = [...el.children].map(c => ({ el: c, r: c.getBoundingClientRect(), mine: c.dataset.k === key }));
   const where = { top: el.offsetTop + 'px', left: el.offsetLeft + 'px', width: el.offsetWidth + 'px', height: el.offsetHeight + 'px' };
-  const fl = cards.find(c => c.mine), sh = fl?.el.querySelector('.pl-sh'), mol = fl?.el.querySelector('.r-4 .c-art>svg');
-  const z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0, ms = mol && getComputedStyle(mol);
-  const sun0 = { x: ms ? parseFloat(ms.getPropertyValue('--sx')) || 0 : 0, y: ms ? parseFloat(ms.getPropertyValue('--sy')) || 0 : 0 };
+  const fl = cards.find(c => c.mine), sh = fl?.el.querySelector('.pl-sh');
+  const z0 = sh ? parseFloat(getComputedStyle(sh).getPropertyValue('--z')) || 0 : 0;
   // Nothing can be tapped any more. The buttons still look like buttons: their glass goes in flight (.plain), and the
   // other cards leave the screen with theirs.
   el.classList.add('go');
@@ -529,13 +528,12 @@ function pickPile(key, k) {
     const bars = $('ftAct').querySelector('.ft-bars');
     fitName(bars);
     if (!cfg.pvp) pin(bars);
-    const land = () => {
+    const land = () => $('ftHoleMe').classList.add('full');
+    const rest = () => {
       el.remove();
       put($('ftMe'), faceUp(id), 'landed');
       changeStat($('ftMe'), id, k, val);
-      hitTable(id, v);
-      hit(k); // the glass on the attacked statistic, on both cards (the other's shows it once face up)
-      $('ftHoleMe').classList.add('full');
+      hit(k); // the glass on the attacked statistic, on both cards (yours had it in flight)
       // Between two phones: say it aloud, then tap the mark the other says.
       if (cfg.pvp) {
         phase = 'mark';
@@ -546,10 +544,9 @@ function pickPile(key, k) {
         $('ftMe').insertAdjacentHTML('beforeend', `<button class="ft-back" data-act="repick" aria-label="${t('pvp.restat')}"></button>`);
         return;
       }
-      later(150, () => foeCard(move.d));
-      later(850, () => reveal(k));
+      later(60, foeDefends);
     };
-    if (still()) return land();
+    if (still()) { land(); return rest(); }
     const to = $('ftMe').getBoundingClientRect(), S = screen();
     for (const c of cards) {
       if (!c.mine) {
@@ -557,21 +554,17 @@ function pickPile(key, k) {
           { duration: PILE_OUT, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).onfinish = () => c.el.remove();
         continue;
       }
-      const mid = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }), size = to.width / c.r.width;
-      const way = intoSlot(mid(c.r), mid(to), { size, high: z0, light: sun0, w: S.w, h: S.h, v });
+      const mid = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }), at = mid(c.r), f = forceOf(look(id));
+      // Little to the side at first: it comes up from behind the others.
+      const way = intoSlot({ ...at, r: 0, rx: 0, ry: 0, s: 1, lift: 0, high: z0 }, { ...mid(to), s: to.width / c.r.width }, { o: at, w: S.w, h: S.h, ms: PILE_FLY * v.tempo, v, f, peak: .16, side: .04 });
       // Its shadow's blur is the slot's once the card is as small.
-      if (sh) sh.style.filter = `blur(${(7 / size).toFixed(1)}px)`;
-      sh?.animate(way.shade, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
-      mol?.animate(way.mol, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
-      // It lands when the animation ends, or at the latest a moment after its time (as fly() in flight.js); not in a
-      // battle closed meanwhile.
-      let done = false;
-      const mine = b, end = () => { if (done) return; done = true; c.el.remove(); if (b === mine) land(); };
-      c.el.animate(way.card, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' }).onfinish = end;
-      later(PILE_FLY + 250, end);
+      if (sh) sh.style.filter = `blur(${(7 * c.r.width / to.width).toFixed(1)}px)`;
+      const opts = { duration: way.ms, fill: 'forwards' }, anim = c.el.animate(way.card, opts);
+      sh?.animate(way.shade, opts);
+      thrown({ anim, hit: way.hit, ms: way.ms, v, f }, id, land, rest);
       // Halfway, where it goes fastest, the glass of its buttons goes (fight.css .plain): all the rest is the same as on the
       // card drawn in the slot.
-      later(PILE_FLY / 2, () => c.el.classList.add('plain'));
+      later(way.hit * .4, () => c.el.classList.add('plain'));
     }
   }
 }
@@ -621,30 +614,38 @@ function cpuHand() {
   later(650, () => {
     move = cpuAttack(b.hand.e, cfg.enemy.ai, rnd, odds, look, b);
     const { v, was } = read('e', move.a, move.stat);
-    foeCard(move.a, true);
+    foeCard(move.a);
     changeStat($('ftFoe'), move.a, move.stat, { v, was });
     $('ftMsg').classList.remove('wait');
     $('ftMsg').textContent = t('fight.chose', { name });
     const bars = redBar(move.stat, { v, was });
     pin(bars);
     bars.style.marginTop = '0'; // pinned where the margin put it
-    buzz(20);
     later(700, () => { hand.values(move.stat, against(move.stat, v)); hit(move.stat); coach(tipsFor('e'), chooseCard); });
   });
 }
 
-/** A card dealt into the other's slot, face up or down. */
-function dealFoe(card, up) {
-  put($('ftFoe'), card);
-  $('ftFoe').classList.toggle('up', up);
-  deal($('ftFoe'), 1);
-  // Its empty place goes once the card has slid in over it.
-  later(still() ? 0 : 600, () => $('ftHoleFoe').classList.add('full'));
+/** A card thrown into the other's slot (its HTML; `c`: the card, which says how hard it hits: not told face down, when it hits as a
+ *  Common). onHit: when it hits the table. */
+function dealFoe(card, c = { rarity: 0 }, onHit = () => {}) {
+  const slot = $('ftFoe'), mine = b;
+  put(slot, card, 'landed');
+  slot.classList.toggle('up', !!c.id);
+  const go = throwIn(slot, forceOf(c)), hits = () => { $('ftHoleFoe').classList.add('full'); onHit(); };
+  if (!go) return hits();
+  go.anim.onfinish = () => { if (b === mine) go.then(); };
+  later(go.hit * .48, () => impact(slot, { ...go, ms: go.hit, c, other: $('ftMe').querySelector('.ft-lift'), on: look(move.a) }));
+  later(go.hit, () => { buzz(20); hits(); });
 }
-/** The other's card: face up when it attacks, face down when it defends (turned at the comparison). */
-const foeCard = (id, up = false) => dealFoe(up ? faceMarked(id) : cardHTML(look(id), { mode: 'deal' }), up);
+/** The other's card face up. */
+const foeCard = (id, onHit) => dealFoe(faceMarked(id), look(id), onHit);
 /** The attacker's card, its mark tapped but not yet its statistic (between two phones). */
-const foeBack = () => dealFoe(backHTML(), false);
+const foeBack = () => dealFoe(backHTML());
+/** The other defends (move.d), once your card lies still: its card comes down face up, and as it hits the result is there. */
+function foeDefends() {
+  foeCard(move.d, () => reveal(move.stat));
+  changeStat($('ftFoe'), move.d, move.stat, read('e', move.d, move.stat));
+}
 
 /** The other's card, face down in its slot, turns. */
 function turnCard() {
@@ -654,33 +655,45 @@ function turnCard() {
   turnShade(card, slot.querySelector('.ft-shade'));
 }
 
-/** A card left the hand toward the slot (defence): the others slide down off the screen meanwhile. */
-function onPlay() {
+/** A card thrown into your slot, on its way (hand.js, pickPile): `onHit` as it hits the table, `onRest` when it lies still, to draw it
+ *  in the slot and go on: at the hit itself, or while something else moves, the page does as little as it can (drawn at the
+ *  hit, a Legendary stopped the screen for 130-170 ms on a phone). */
+function thrown({ anim, hit: ms, ms: all, v, f }, id, onHit, onRest) {
+  const mine = b;
+  let done = false;
+  // Made ahead, when the card hardly moves (at the top of its throw): a wait there is not seen.
+  later(ms * .48, () => impact($('ftMe'), { anim, ms, v, f, c: look(id), other: $('ftFoe').querySelector('.ft-lift'), on: look(move.a) })); // the card on the field already is the attacker's
+  later(ms, () => { buzz(26); onHit(); });
+  const end = () => { if (b === mine && !done) { done = true; onRest(); } };
+  // When the animation ends, or at the latest a moment after its time (as fly() in flight.js).
+  anim.onfinish = end;
+  setTimeout(end, all + 250);
+}
+
+/** A card left the hand toward the slot (defence): the others slide down off the screen meanwhile, and once it lies there the
+ *  result comes. */
+function onPlay(key, go) {
+  const id = keyId(key);
   hand.show(false);
   buzz(12);
   phase = 'fly';
-}
-
-/** Your card, just drawn in its slot, hits the table (v: the chance of its throw). */
-const hitTable = (id, v) => { impact($('ftMe'), v, look(id).rarity, $('ftFoe')); buzz(26); };
-
-/** It landed in the slot: drawn there, and the comparison starts. */
-function onArrive(key, v) {
-  handKeys = handKeys.filter(k => k !== key);
-  const id = keyId(key);
-  put($('ftMe'), faceMarked(id), 'landed');
-  changeStat($('ftMe'), id, move.stat, read('p', id, move.stat));
-  hitTable(id, v);
-  $('ftHoleMe').classList.add('full');
-  move.d = id;
-  phase = 'reveal';
-  // Between two phones: say its mark aloud; the result comes when the other has had time to tap it.
-  if (cfg.pvp) {
-    commit();
-    $('ftMsg').textContent = t('pvp.sayDef', { mark: markName(b.mark[id]) });
-    return later(1400, () => reveal(move.stat));
-  }
-  later(150, () => reveal(move.stat));
+  thrown(go, id, () => {
+    handKeys = handKeys.filter(k => k !== key);
+    $('ftHoleMe').classList.add('full');
+    move.d = id;
+    phase = 'reveal';
+    // Between two phones: say its mark aloud; the result comes when the other has had time to tap it.
+    if (cfg.pvp) {
+      commit();
+      $('ftMsg').textContent = t('pvp.sayDef', { mark: markName(b.mark[id]) });
+      later(1400, () => reveal(move.stat));
+    }
+  }, () => {
+    put($('ftMe'), faceMarked(id), 'landed');
+    changeStat($('ftMe'), id, move.stat, read('p', id, move.stat));
+    hand.drop(key);
+    if (!cfg.pvp) reveal(move.stat);
+  });
 }
 
 /* ---- the statistic bars ---- */
@@ -728,26 +741,19 @@ function reveal(k) {
   for (const to of res.plan.pot) inc[to]++;
   potOut = res.plan.pot.length;
   counts();
-  // That of who defends, still face down. By its id in the game: between two phones the other's cards have another one (pvp.js FOE), and with
-  // res.e.id, the catalogue's, the card was not found and the battle stopped here.
-  changeStat($('ftFoe'), res.att === 'p' ? move.d : move.a, k, { v: res.ev, was: res.ep });
-  // The other's card turns face up (only the one that defended: the attacker's is already).
-  if (!$('ftFoe').classList.contains('up')) turnCard();
-  later(480, () => {
-    $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k, res.pp));
-    $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k, res.ep));
-    lightCats(res.acted);
-    const w = res.win;
-    $('ftMe').classList.add(w === 'p' ? 'win' : w ? 'lose' : 'tie');
-    $('ftFoe').classList.add(w === 'e' ? 'win' : w ? 'lose' : 'tie');
-    // A tie passes the choice to the other side (hand.js): say who picks now.
-    $('ftMsg').textContent = w ? t(w === 'p' ? 'fight.win' : 'fight.lose')
-      : b.over ? t('fight.tie') : t(b.att === 'p' ? 'fight.tieYou' : 'fight.tieThem', { name: foeText() });
-    $('ftMsg').className = 'ft-msg ' + (w === 'p' ? 'good' : w === 'e' ? 'bad' : 'even');
-    glow(w === 'p' ? '#22b26a' : w === 'e' ? '#e5534b' : '');
-    buzz(w === 'p' ? [30, 50, 60] : w === 'e' ? 60 : 30);
-    later(200, () => coach(tipsAfter(res), showNext));
-  });
+  $('ftMe').insertAdjacentHTML('beforeend', valHTML(res.pv, k, res.pp));
+  $('ftFoe').insertAdjacentHTML('beforeend', valHTML(res.ev, k, res.ep));
+  lightCats(res.acted);
+  const w = res.win;
+  $('ftMe').classList.add(w === 'p' ? 'win' : w ? 'lose' : 'tie');
+  $('ftFoe').classList.add(w === 'e' ? 'win' : w ? 'lose' : 'tie');
+  // A tie passes the choice to the other side (hand.js): say who picks now.
+  $('ftMsg').textContent = w ? t(w === 'p' ? 'fight.win' : 'fight.lose')
+    : b.over ? t('fight.tie') : t(b.att === 'p' ? 'fight.tieYou' : 'fight.tieThem', { name: foeText() });
+  $('ftMsg').className = 'ft-msg ' + (w === 'p' ? 'good' : w === 'e' ? 'bad' : 'even');
+  glow(w === 'p' ? '#22b26a' : w === 'e' ? '#e5534b' : '');
+  buzz(w === 'p' ? [30, 50, 60] : w === 'e' ? 60 : 30);
+  later(200, () => coach(tipsAfter(res), showNext));
 }
 
 function showNext() {

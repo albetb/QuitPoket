@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { point, intoDeck, intoSlot, lob, samples, bezier, hiddenAt, beyond, PILE, pileAt, throwAt, throwWay, vary, swerve, EVEN, DOWN, FLAT } from '../js/ui/flight.js';
+import { point, intoDeck, intoSlot, lob, samples, bezier, hiddenAt, beyond, PILE, pileAt, throwAt, throwWay, vary, swerve, bounceAt, bounceMs, EVEN, DOWN, FLAT, FORCE, forceOf, spread, shock } from '../js/ui/flight.js';
 import { FIELD_Z, LANDED, grow, ray } from '../js/ui/sun.js';
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -79,27 +79,64 @@ test('flight: the pile of a pack: each card lower at its bottom edge by one step
   assert.ok(css.includes(`transform-origin:50% 100%;transform:translateY(calc(var(--l) * ${PILE.step}px)) scale(calc(1 - var(--l) * ${String(PILE.shrink).replace(/^0/, '')}))`));
 });
 
-test('flight: from the pile a card hits its slot low and straight on it, its shadow too', () => {
-  const from = { x: 195, y: 480 }, to = { x: 100, y: 250 }, W = 390, H = 844, size = .5, high = 40;
-  const way = intoSlot(from, to, { size, high, light: ray(from, W, H), w: W, h: H });
-  assert.deepEqual([way.card.length, way.shade.length, way.mol.length], [37, 37, 37]);
-  const nums = s => s.match(/-?[\d.]+(?=px|deg|\)|$)/g).map(Number);
-  // it starts where it is, as it is
-  assert.match(way.card[0].transform, /^translate\(-?0\.0px,-?0\.0px\) rotate\(-?0\.00deg\) .* scale\(1\.000\)$/);
-  // and ends on the slot, LANDED.up px up, smaller than it (low on the table: impact() then lets it up)
-  const [x, y, rz, , rx, ry, s] = nums(way.card.at(-1).transform);
-  assert.deepEqual([x, y, s], [to.x - from.x, to.y - from.y - LANDED.up, size * DOWN]);
-  for (const r of [rz, rx, ry]) assert.ok(near(r, 0));
-  // the shadow, in the card's own size, has closed in under it: from a share of the field's height
-  const l = ray(to, W, H), [sx, sy] = nums(way.shade.at(-1).translate);
-  assert.ok(near(sx, l.x * FIELD_Z * FLAT * (1 + LANDED.far) / (size * DOWN), .01) && near(sy, (l.y * FIELD_Z * FLAT * (1 + LANDED.far) + LANDED.up) / (size * DOWN), .01));
-  assert.ok(near(+way.shade.at(-1).scale, grow(FIELD_Z * FLAT) * (1 - LANDED.small), 1e-4));
-  // on the way its top edge is up, toward you, and its head toward where it goes
-  const [, , tilt, , top] = nums(way.card[18].transform);
-  assert.ok(tilt < 0 && top < -20);
-  // crooked as its chance says
-  const v = { ...EVEN, tilt: 3 }, last = intoSlot(from, to, { size, high, light: ray(from, W, H), w: W, h: H, v }).card.at(-1).transform;
-  assert.ok(near(nums(last)[2], 3));
+test('flight: a card thrown into its slot hits it low and crooked, bounces, and lies in the pose the slot starts from, its shadow too', () => {
+  const W = 390, H = 844, high = 40, v = { ...EVEN, tilt: 3 }, nums = s => s.match(/-?[\d.]+(?=px|deg|\)|$)/g).map(Number);
+  const pose = t => { const [x, y, r, , rx, ry, s] = nums(t); return { x, y, r, rx, ry, s }; };
+  // from the pile (larger than the slot) and from the hand (smaller, let go turned and lifted), thrown by you and by the other
+  for (const [from, to, more] of [
+    [{ x: 195, y: 480, r: 0, rx: 0, ry: 0, s: 1, lift: 0, high }, { x: 100, y: 250, s: .5 }, { side: .04, peak: .16 }],
+    [{ x: 260, y: 700, r: 9, rx: 4, ry: -6, s: 1.05, lift: 1, high }, { x: 100, y: 250, s: 1.4 }, {}],
+    [{ x: 300, y: -100, r: -6, rx: 0, ry: 0, s: 1.3, lift: 1, high }, { x: 280, y: 250, s: 1 }, { facing: -1 }],
+  ]) {
+    const way = intoSlot(from, to, { o: { x: 20, y: 30 }, w: W, h: H, ms: 420, v, f: 1, ...more }), hit = way.card.findIndex(k => near(k.offset, way.hit / way.ms));
+    assert.equal(way.card.length, way.shade.length);
+    assert.ok(hit > 30 && way.ms === 420 + bounceMs(1));
+    for (let i = 1; i < way.card.length; i++) assert.ok(way.card[i].offset > way.card[i - 1].offset);
+    assert.deepEqual([way.card[0].offset, way.card.at(-1).offset], [0, 1]);
+    // it starts where it is, as it is
+    const a = pose(way.card[0].transform), b = pose(way.card[hit].transform), z = pose(way.card.at(-1).transform);
+    assert.ok(near(a.x, from.x - 20) && near(a.y, from.y - 30) && near(a.s, from.s) && near(a.r, from.r) && near(a.rx, from.rx) && near(a.ry, from.ry));
+    // hits the slot low on the table, crooked as its chance says, flat
+    assert.ok(near(b.x, to.x - 20) && near(b.y, to.y - 30 - LANDED.up) && near(b.s, to.s * DOWN, 1e-3) && near(b.r, 3) && near(b.rx, 0) && near(b.ry, 0));
+    // and then lies straight on it, as large as it, LANDED.up px up
+    assert.ok(near(z.x, to.x - 20) && near(z.y, to.y - 30 - LANDED.up) && near(z.s, to.s, 1e-3) && near(z.r, 0) && near(z.rx, 0) && near(z.ry, 0));
+    // no jump from one frame to the next, the hit included
+    for (let i = 1; i < way.card.length; i++) { const p = pose(way.card[i - 1].transform), q = pose(way.card[i].transform); assert.ok(Math.abs(q.r - p.r) < 4 && Math.abs(q.rx - p.rx) < 9 && Math.abs(q.s / p.s - 1) < .09, `${i}`); }
+    // on the way the edge far from who throws it is up: yours the top one, the other's the bottom one
+    assert.ok(pose(way.card[Math.round(hit * .6)].transform).rx * (more.facing ?? 1) < -15);
+    // the shadow, in the card's own size, ends where the slot's is: from the field's height, a little further and smaller
+    const l = ray(to, W, H), [sx, sy] = nums(way.shade.at(-1).translate);
+    assert.ok(near(sx, l.x * FIELD_Z * (1 + LANDED.far) / to.s, .02) && near(sy, (l.y * FIELD_Z * (1 + LANDED.far) + LANDED.up) / to.s, .02));
+    assert.ok(near(+way.shade.at(-1).scale, grow(FIELD_Z) * (1 - LANDED.small), 1e-4));
+  }
+  // with less motion: straight there, no bounce
+  const way = intoSlot({ x: 260, y: 700, r: 2, rx: 0, ry: 0, s: 1, lift: 0, high }, { x: 100, y: 250, s: 1.4 }, { o: { x: 0, y: 0 }, w: W, h: H, ms: 200, v, plain: true });
+  assert.equal(way.ms, 200);
+  assert.ok(way.card.every(k => { const p = pose(k.transform); return !p.rx && !p.ry && p.r <= 2 && p.s <= 1.4001; }));
+});
+
+test('flight: the harder a card hits, the more it bounces; it starts as it lands and ends at rest', () => {
+  for (const f of FORCE) {
+    const a = bounceAt(0, f, 3), z = bounceAt(1, f, 3);
+    assert.ok(near(a.s, DOWN) && near(a.r, 3) && near(a.z, FLAT) && near(a.y, 0));
+    assert.ok(near(z.s, 1) && near(z.r, 0) && near(z.z, 1) && near(z.y, 0) && near(z.rx, 0) && near(z.ry, 0));
+  }
+  // the alternative versions a tenth more than their rarity, the secret card 15% more than a Legendary
+  assert.ok(near(forceOf({ rarity: 3, ver: 1 }), FORCE[3] * 1.1) && near(forceOf({ rarity: 4, ver: 2 }), FORCE[4] * 1.15) && forceOf({ rarity: 2 }) === FORCE[2]);
+  for (const [c, more] of [[{ rarity: 3, ver: 1 }, 1.1], [{ rarity: 4, ver: 1 }, 1.1], [{ rarity: 4, ver: 2 }, 1.15]]) {
+    const a = spread({ rarity: c.rarity }), b = spread(c);
+    for (const k of ['x', 'y', 'far', 'size']) assert.ok(near(b[k], a[k] * more));
+    assert.ok(b.dust > a.dust);
+  }
+  // the card on the field jumps the same with one of its own rarity, more the lighter it is and the better the one that falls
+  const all = [0, 1, 2, 3, 4].map(rarity => ({ rarity }));
+  for (const a of all) {
+    assert.equal(shock(a, a), 1);
+    for (const b of all) if (b.rarity > a.rarity) { assert.ok(shock(b, a) > 1 && shock(a, b) < 1); for (const c of all) assert.ok(shock(c, a) > shock(c, b)); }
+  }
+  assert.equal(shock(all[4], all[0]), 2);
+  const up = FORCE.map(f => bounceAt(.42, f, 3).s);
+  for (let i = 1; i < up.length; i++) assert.ok(up[i] > up[i - 1]);
 });
 
 test('flight: a card played goes up and then down, always on, and hits the table at its fastest', () => {

@@ -147,15 +147,15 @@ che costa o che può andare a scatti; *da provare* = mai vista su un telefono ve
 
 | Animazione | Dove | Come | Stato |
 |---|---|---|---|
-| Carte che entrano dai lati, inclinate in 3D | `flight.js` `deal()` | Web Animations, transform; ombra con `translate` + opacity | ok, da provare |
+| Carta dell'altro che cade dall'alto | `flight.js` `throwIn()`, `.ft-slot.air` in `fight.css` | Web Animations sulla carta già nello slot: vedi "La carta sbattuta sul tavolo" | ok, da provare |
 | Carte che galleggiano sul campo | `fight.css` `.ft-float`, `.ft-shade` (`ftfloat`, `ftshade` di `card.css`) | CSS infinito, transform 3D (4 px, 1,8–2,5°); l'ombra è un elemento sfocato (`filter: blur`) che si muove con transform | **controllare**: il blur dovrebbe essere disegnato una volta sola e poi solo spostato; verificare con "Paint flashing" |
-| Carta dell'avversario che salta mentre si gira | `flight.js` `hop()` | Web Animations, transform | ok |
+| Carta dell'altro che salta mentre si gira (solo in difesa tra due telefoni) | `flight.js` `hop()` | Web Animations, transform | ok |
 | Carta vincente in alto, perdente grigia | `fight.css` `.ft-slot.win/.lose` | transizione di transform e opacity dello slot; il grigio (`filter: grayscale`) è sulla faccia della carta e sul valore, non sullo slot: sopra la carta che ondeggia verrebbe riapplicato a ogni fotogramma | ok |
 | Valore della statistica che compare | `fight.css` `.ft-val` (`pop`) | CSS, `scale` + opacity | ok |
 | Carte che volano nel mazzo o nel piatto | `flight.js` `fly()` | Web Animations, 37 fotogrammi di transform 3D calcolati sulla curva (ogni volta un po' diversa, `swerve()`), copia della carta in un livello sopra il campo. La carta arriva girata e alta quanto il riquadro: perché gli angoli davanti non escano dall'altro lato, quando la punta è tutta dietro il riquadro (`hiddenAt`, negli ultimi istanti) una maschera fissa (`.fl-mask`) taglia quello che supera il centro del riquadro; parte circa 3 fotogrammi prima del necessario, perché sul telefono può arrivare in ritardo. La carta prosegue qualche pixel oltre il centro (`beyond`), così anche gli angoli dietro finiscono coperti. Non vale per il piatto, che è solo un numero (`hides`) | ok, da provare. **Controllare**: il primo fotogramma di una Leggendaria copiata (ha `isolation` e il riflesso) |
 | Carte del piatto che volano al vincitore | `flight.js` `fly(…, { kind: 'lob' })` | come sopra, dorsi piccoli | ok |
 | Carte della mano (difesa) e della pila (attacco) trascinate, riordinate, giocate | `hand.js`, `pile.js`, `drag.js` (`held`, `write`, `castShade`) | `requestAnimationFrame`: transform della carta, `translate` + opacity dell'ombra, ognuna su un livello suo già da ferma; il riflesso è in pausa finché qualcosa si muove (`.mv`). Una carta che va nello slot ci sbatte (sotto, "La carta sbattuta sul tavolo") | ok, da provare |
-| Carta giocata che colpisce il tavolo | `flight.js` `impact()`, `fight.css` `.ft-hit` | Web Animations: transform della carta, `translate` dell'ombra; sotto, un'onda (due dall'Epica in su) e 13-16 sbuffi, transform + opacity, tolti dopo 0,7 s; l'altra carta sobbalza con un'animazione che si somma (`composite: 'add'`) | da provare: il fotogramma del colpo, in cui la carta viene anche disegnata nello slot |
+| Carta giocata che colpisce il tavolo | `flight.js` `intoSlot()`, `impact()`, `fight.css` `.ft-hit` | Web Animations. Volo, colpo e rimbalzo sono **un'animazione sola** della carta già disegnata, data al browser al tocco. Intorno: un'onda (due dall'Epica in su) e 13-18 sbuffi, transform + opacity, tolti dopo 0,8 s; l'altra carta sobbalza | ok, da provare. Misurato (2/1/2027, processore 4 volte più lento): al colpo nessun fotogramma perso; prima, con la carta ridisegnata nello slot in quel momento, lo schermo restava fermo 130-170 ms |
 | Riquadro del mazzo che pulsa a ogni carta che arriva | `flight.js` `pulse()` | Web Animations, `scale` + `rotate` + **`filter: brightness`** | ok (piccolo) |
 | Vetro dei pulsanti della pila che sparisce in volo (resta solo quello scelto) | `fight.css` `.pl-c.plain`, `pickPile` in `fight.js` | nessuna: un solo fotogramma a metà del volo; niente cambia misura (con una dissolvenza ogni vetro prenderebbe un livello suo) | ok, da provare |
 | Carta ripresa dallo slot (attacco, sfida tra due telefoni) | `repick` in `fight.js` (`BACK_MS`) | Web Animations: la carta scende fuori dallo schermo (transform, 0,32 s) mentre la barra e le carte dell'altro si dissolvono (opacity), poi risale la pila | ok, da provare |
@@ -208,16 +208,25 @@ Carte, bustine e molecola Leggendaria (non l'interfaccia) hanno l'ombra proietta
 
 ## La carta sbattuta sul tavolo
 
-La carta che giochi (`throwAt`, `throwWay`, `intoSlot`, `impact` in `flight.js`; dalla mano `flight()`/`flyAt()` in `hand.js`).
+La carta che giochi (`throwAt`, `throwWay`, `intoSlot`, `impact` in `flight.js`; dalla mano `flight()` in `hand.js`).
 
 - **Su, poi giù**: per il 56% del tempo sale verso di te rallentando (il 60% della strada), poi cade accelerando fino al colpo. Con una
   curva sola che rallenta alla fine, com'era, la carta scivola e non pesa.
 - **Il lato in alto è alzato verso di te** (circa 25°, `rotateX` negativo) e scende per ultimo. Con il lato in basso alzato sembrava planare.
 - **Dalla pila** sale quasi dritta e si sposta di lato solo cadendo: così esce da dietro le altre carte e non dal bordo dello schermo.
-- **Il passaggio allo slot**: arriva bassa (`DOWN`, `FLAT`) e un po' storta; `impact()` parte da quella posa, e finisce dove
-  comincia l'oscillazione del campo (`LANDED` in `sun.js`, `.landed` in `fight.css`).
+- **Al colpo la pagina non fa niente**: arriva bassa (`DOWN`, `FLAT`) e un po' storta, rimbalza (`bounceAt`) e si ferma nella posa da cui
+  parte l'oscillazione del campo (`LANDED` in `sun.js`, `.landed` in `fight.css`), tutto nella stessa animazione (`intoSlot`). Solo allora, da ferma, lo
+  slot disegna la sua e la prende al suo posto (`onRest` di `thrown()` in `fight.js`). Onda e fumo (`impact()`) si preparano nel punto più alto del lancio, dove la carta
+  è quasi ferma, e partono da soli al colpo (`startTime`). La luce sulla molecola Leggendaria non cambia in volo: ogni cambio ridisegna la carta.
+- **Una carta alla volta**: in attacco quella dell'altro parte quando la tua è ferma e ridisegnata. Insieme, i disegni dell'una fermavano l'altra.
+- **Quella dell'altro** cade dall'alto con il lato in basso alzato, come giocata da chi ti siede di fronte (`throwIn()`, `facing: -1`). È già nello slot: mentre cade
+  non ondeggia (`.air`), perché due animazioni della stessa proprietà non vanno sulla scheda grafica.
+- **Il risultato** compare al suo colpo; in difesa, appena la tua è ferma.
 - **Il caso** (`vary()`, `swerve()` per i mazzi): curva, inclinazioni, angolo del colpo e durata (±7%). Il punto d'arrivo non cambia mai.
-- **La forza** (`FORCE`) va con la rarità: rimbalzo, onda, fumo e sobbalzo dell'altra carta.
+- **La forza** (`forceOf()`) va con la rarità, da 0,75 a 1,5: rimbalzo, onda, fumo. Un'alternativa neon ha il 10% in più, la carta segreta il 15% in più di una Leggendaria,
+  anche nella larghezza dell'onda e nel fumo (`spread()`).
+  Il sobbalzo della carta già sul campo è la forza di quella che cade divisa per la sua (`shock()`): pari rarità, sempre uguale; una Leggendaria
+  su una Comune 2 volte tanto, il contrario la metà. Una carta coperta colpisce sempre come una Comune.
 - **Riduci movimento**: dalla pila la carta è subito nello slot, dalla mano ci va dritta e in fretta; nessun colpo.
 
 ## Trascinare
