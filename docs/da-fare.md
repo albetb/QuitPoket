@@ -31,7 +31,8 @@ Già fatti, manca solo la prova.
 I riquadri della tab Collezione sono già uno per collezione, e si chiudono da quando ce n'è più d'una. Per aggiungerla:
 - le sue carte con il campo `set: 2` (senza, una carta è della prima), il nome `set.2` nei testi e i suoi quattro colori in `base.css`: `[data-set="2"]{--pack-a:…;--pack-b:…;--pack-c:…;--pack-d:…}` (`-d`: il fondo scuro di ciò che manca); se la polvere viola non si legge lì sopra, un altro `--dust` per quell'espansione, da dare anche ai pulsanti che la spendono, fuori dal suo riquadro;
 - bustine, retro delle carte e schegge (`ui/paint.js`) prendono ancora i colori della prima, e la bustina grande il suo nome (`packLabel()` in `ui/packs.js`);
-- la lista dei catalizzatori è già divisa per espansione: bastano i suoi catalizzatori con `set: 2`; a 320px un nome più lungo di "Sombras de Ceniza" finisce con i puntini;
+- il suo logo, diverso dal primo: un altro disegno in `tools/logos.py` (Python con fontTools; i caratteri sono quelli gratuiti di Google Fonts), i file `logos/2-<lingua>.svg` e `-line.svg` in `APP` di `sw.js`, e il 2 in `LOGOS` di `ui/card.js`. Senza logo si vede il nome scritto;
+- la lista dei catalizzatori è già divisa per espansione: bastano i suoi catalizzatori con `set: 2`;
 - il riepilogo delle bustine oggi somma tutta la polvere: se una bustina può avere carte di collezioni diverse, va divisa.
 
 ## Da provare o studiare

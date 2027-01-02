@@ -1,7 +1,7 @@
 // Card markup: front, info back, opening cover, missing silhouette.
 import { RARITIES, STATS, STAT_MAX, VERSIONS, EPIC, LEGEND } from '../cards.js';
 import { esc } from '../util.js';
-import { t } from '../i18n.js';
+import { t, lang } from '../i18n.js';
 import { moleculeSVG } from './molecule.js';
 import { svg as line } from './icons.js';
 import { SECRETS } from '../secret.js';
@@ -229,24 +229,36 @@ export const missingHTML = (c, rarity = false) => rarity
   ? `<div class="miss rar" style="--rc:${RARITIES[c.rarity].color}">${ICONS.hex}<b>${pad3(c.id)}</b>${rarMark(c.rarity, { cls: 'c-rar', own: false })}</div>`
   : `<div class="miss">${ICONS.hex}<b>${pad3(c.id)}</b></div>`;
 
+/* ---- the collections' names ---- */
+/** The collections with a logo of their own instead of a plain name: logos/<set>-<language>.svg on two lines, for the pack, and -line.svg on one (tools/logos.py). */
+const LOGOS = [1];
+const logoURL = (set, one = false) => LOGOS.includes(set) ? `logos/${set}-${lang}${one ? '-line' : ''}.svg` : '';
+/** A collection's name on one line: its logo, or its words. */
+export const setNameHTML = set => LOGOS.includes(set) ? `<img class="lg" src="${logoURL(set, true)}" width="352" height="50" alt="${esc(t('set.' + set))}">` : esc(t('set.' + set));
+/** What is written on a large pack of a collection, for packText(): the band, the name, the logo. */
+export const packLabelOf = (set, band) => `${band}\n${t('set.' + set)}\n${logoURL(set)}`;
+
 /**
- * What is written on the large pack, from its `label` (the band's text and, on a second line, the collection's name): { band, lines, size }. The
+ * What is written on the large pack, from its `label` (the band's text and, on the lines after it, the collection's name and the file of its logo, if
+ * it has one): { band, lines, size, logo }. The
  * name is on two lines, `small` the short words before the last one ("di"); size: of its letters, in hundredths of the pack's width, smaller for a name
  * that would not fit. For the page (packHTML) and for the picture that breaks (paint.js packArt), which must look the same.
  */
 export function packText(label) {
-  const [band, name = ''] = label.split('\n'), words = name.split(' ').filter(Boolean), last = words.pop(), small = [];
-  if (!last) return { band, lines: [], size: 0 };
+  const [band, name = '', logo = ''] = label.split('\n'), words = name.split(' ').filter(Boolean), last = words.pop(), small = [];
+  if (!last) return { band, lines: [], size: 0, logo };
   while (words.length > 1 && words.at(-1).length < 4) small.unshift(words.pop());
   const lines = [...(words.length ? [{ small: '', big: words.join(' ') }] : []), { small: small.join(' '), big: last }];
   const wide = Math.max(...lines.map(l => l.big.length + (l.small ? .6 * l.small.length + .5 : 0)));
-  return { band, lines, size: +Math.min(16.6, 145 / wide).toFixed(1) };
+  return { band, lines, size: +Math.min(16.6, 145 / wide).toFixed(1), logo };
 }
 /** A pack; with a `label` (packText), the large one: its symbol inlaid, the collection's name over it and the band. */
 export function packHTML(label = '') {
   if (!label) return `<div class="pack">${ICONS.hex}</div>`;
-  const { band, lines, size } = packText(label);
-  return `<div class="pack named">${ICONS.hex}<span class="band">${band}</span><span class="pk-nm" style="font-size:${size}cqw">${lines.map(l => `<span>${l.small ? `<small>${esc(l.small)}</small> ` : ''}${esc(l.big)}</span>`).join('')}</span></div>`;
+  const { band, lines, size, logo } = packText(label);
+  const name = logo ? `<img class="pk-lg" src="${logo}" width="352" height="224" alt="">`
+    : `<span class="pk-nm" style="font-size:${size}cqw">${lines.map(l => `<span>${l.small ? `<small>${esc(l.small)}</small> ` : ''}${esc(l.big)}</span>`).join('')}</span>`;
+  return `<div class="pack named">${ICONS.hex}<span class="band">${band}</span>${name}</div>`;
 }
 /** A pack to win, to be carried with the finger (drag.js holdPacks()). shade: with a shadow of its own under it, that parts from it as it rises. */
 export const heldPackHTML = (shade = false) => `<span class="pk-hold">${shade ? '<i class="pk-under"></i>' : ''}<span class="pk-lean">${packHTML()}</span></span>`;

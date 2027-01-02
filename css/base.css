@@ -204,7 +204,7 @@ dialog::-webkit-scrollbar{display:none}
    through it. No rule here may reach every element of the page (as `.views *`): toggling the class would restyle
    the whole document, the open dialog included. */
 dialog.full::backdrop{backdrop-filter:none}
-html.covered :is(.banner,.views,.tabs){visibility:hidden}
+html.covered :is(.banner,.views,#fBar,.tabs){visibility:hidden}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none;touch-action:none}
 /* clip, not hidden: body would become a scroller of its own, and the collection's filters, stuck at the top (album.css #fBar),
    would jump back to their place under the sheet */

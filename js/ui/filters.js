@@ -66,8 +66,8 @@ export function showTiles(grid, tiles, pass, own = false, keep = null) {
   const one = tiles.find(b => !b.hidden), y = grid.getBoundingClientRect().top;
   if (one?.offsetHeight) st.row = one.offsetHeight + (parseFloat(getComputedStyle(grid).rowGap) || 0);
   const shown = tiles.filter((b, i) => on[i]), moved = keep ? rowsMoved(tiles.filter(b => !b.hidden), shown, keep) * st.row : 0;
-  const top = own ? grid.scrollTop + moved : -y;
-  const [a, z] = st.row ? onScreen(shown.length, st.row, top, own ? grid.clientHeight : Math.max(0, innerHeight - Math.max(0, y))) : [0, shown.length];
+  const top = own ? grid.scrollTop + moved : -y, over = own ? parseFloat(getComputedStyle(grid).paddingTop) || 0 : 0; // over: the room before its first row
+  const [a, z] = st.row ? onScreen(shown.length, st.row, top - over, own ? grid.clientHeight : Math.max(0, innerHeight - Math.max(0, y))) : [0, shown.length];
   tiles.forEach((b, i) => { b.hidden = !on[i]; if (!on[i]) b.classList.remove('now', 'late'); });
   shown.forEach((b, i) => { const now = i >= a && i < z; b.classList.toggle('now', now); b.classList.toggle('late', !now); });
   if (moved) grid.scrollTop = top;

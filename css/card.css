@@ -15,6 +15,9 @@
    paint.js packArt: change them together */
 .pack.named>svg{width:92%;opacity:.34}
 .pk-nm{position:absolute;left:0;right:0;top:24%;text-align:center;font:900 16.6cqw/.98 Nunito,sans-serif;color:#fff;rotate:-6deg;text-shadow:0 0 3px rgba(0,50,60,.35),0 1.5px 3px rgba(0,45,55,.6)}
+/* a collection's logo (logos/, tools/logos.py): on the pack as here in paint.js LOGO; on one line (.lg) as high as its line of text, its outline a little out to the left */
+.pk-lg{position:absolute;left:5%;top:13.5%;width:92%;height:auto;rotate:-6deg}
+.lg{display:block;width:100%;height:auto}
 .pk-nm>span{display:block;white-space:nowrap}
 .pk-nm small{font-size:.6em}
 

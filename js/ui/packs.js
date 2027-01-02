@@ -6,10 +6,11 @@ import { MAX_PENDING, MAX_EXTRA, OPEN_MANY } from '../appsettings.js';
 import { CARDS_PER_PACK, EPIC, LEGEND } from '../cards.js';
 import { openPacks, onTimerJump } from '../actions.js';
 import { t } from '../i18n.js';
-import { cardHTML, cardName, packHTML, watchShine, ICONS } from './card.js';
+import { cardHTML, cardName, packHTML, packLabelOf, watchShine, ICONS } from './card.js';
 import { deal, swap, gather, glowIn } from './reveal.js';
 import { explode, hitOf, prepare, layerOver } from './burst.js';
 import { volley, prepareVolley } from './volley.js';
+import { logoDue } from './paint.js';
 import { grab, still } from './drag.js';
 import { aim, SUN } from './sun.js';
 import { roll, stop } from './roll.js';
@@ -29,8 +30,8 @@ let keyed = false;
 // restart its floating nor drop it from under the finger) and its drag (drag.js).
 let idleHTML = null, packGrab = null;
 
-/** What is written on the big pack: how many cards, and the name of the collection (card.js packText). */
-const packLabel = () => `${t('packs.band', { n: CARDS_PER_PACK })}\n${t('set.1')}`;
+/** What is written on the big pack: how many cards, and the name of the collection (card.js packLabelOf). */
+const packLabel = () => packLabelOf(1, t('packs.band', { n: CARDS_PER_PACK }));
 /** The big pack: its shadow on the ground, the pack floating over it. The grey one (none to open) stays still. */
 const bigPackHTML = on => on
   ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}"><span class="pk-shade" aria-hidden="true"></span><span class="pk-float">${packHTML(packLabel())}</span></button>`
@@ -139,7 +140,7 @@ function showIdle() {
  *  ready or the tab is hidden: route() calls it when it opens). */
 export function ready() {
   const p = stage().querySelector('#bigPack .pack'), label = packLabel();
-  if (!p || still()) return;
+  if (!p || still() || logoDue(label, ready)) return; // without its logo the pack would blow up with another name on
   prepare(p, label);
   // The timer card goes away when they are opened: the stage grows as much, upward.
   if (stage().querySelector('.pk-many')) prepareVolley($('bigPack'), OPEN_MANY, label, stage().getBoundingClientRect().top - $('pkTimer').getBoundingClientRect().top);

@@ -255,12 +255,17 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .bt-mark.wait .pack{filter:grayscale(1);opacity:.5;box-shadow:none;transform:rotate(7deg)}
 
 /* ---- deck editor ---- */
-/* Two solid bands with round corners, as the navigation bar: on top the deck and its catalysts, at the bottom the buttons. The cards go by under
-   them, out to the corners (--round), and under the filters, which float over the lower one. */
+/* On top the deck and its catalysts, only their slanted cards, with nothing solid behind: the cards of the grid go by under them up to the edge of the
+   screen (--head: how high the two rows are), fading into the background as they rise (.dk-head::before, a veil: a mask on the grid would be drawn
+   again at every frame of the scroll). At the bottom a solid band with round corners (--round), as the navigation bar, with the buttons; the cards go
+   by under it too, and under the filters, which float over it. */
 #deckDlg{padding:0}
-.dk-ed{--round:24px;--side:max(18px,calc(50% - 262px));position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
-.dk-head,.dk-foot{flex:none;position:relative;z-index:4;padding-inline:var(--side);background:var(--card)}
-.dk-head{display:flex;flex-direction:column;gap:8px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px;border-radius:0 0 var(--round) var(--round);box-shadow:0 6px 20px var(--sh)}
+.dk-ed{--round:24px;--top:max(14px,env(safe-area-inset-top));--head:calc(var(--top) + 108px);--side:max(18px,calc(50% - 262px));position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.dk-head,.dk-foot{flex:none;position:relative;z-index:4;padding-inline:var(--side)}
+.dk-head{display:flex;flex-direction:column;gap:8px;padding-top:var(--top);pointer-events:none}
+.dk-head>*{pointer-events:auto}
+.dk-head::before{content:"";position:absolute;z-index:-1;inset:0 0 -14px;background:linear-gradient(color-mix(in srgb,var(--bg2) 94%,transparent) calc(var(--top) + 10px),color-mix(in srgb,var(--bg2) 70%,transparent) 62%,transparent)}
+.dk-head>.dk-top,.dk-head .ct-slot:not(.no){box-shadow:0 0 0 1px light-dark(rgba(60,90,120,.12),rgba(255,255,255,.08)),0 5px 15px light-dark(rgba(40,70,100,.3),rgba(0,0,0,.6)),inset 0 1px 0 var(--hi)}
 /* The deck's card, slanted and as high as the catalysts' places under it: its name, its cards, its points and, on its right end, its power. The
    accent fills it as far as the points are spent (.dk-fill i, moved by ui/deck.js: its edge is soft, and past the end when they are all spent),
    and uncovers the molecule inlaid behind the points (#dkMol, which ui/deck.js keeps still). */
@@ -312,7 +317,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .dk-top.bump-pts{--bumpc:var(--accent)}
 @keyframes dkBump{0%,50%,100%{scale:1;filter:none}25%,75%{scale:1.03;filter:brightness(1.12);box-shadow:0 0 18px 6px color-mix(in srgb,var(--bumpc,var(--good)) 70%,transparent)}}
 /* overflow-x: the shadows of the last column reach past its side, and made it scroll sideways */
-.dkgrid{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;margin:calc(-1*var(--round)) 0 calc(-48px - var(--round));padding:calc(var(--round) + 16px) var(--side) calc(var(--round) + 48px + 12px)}
+.dkgrid{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;margin:calc(-1*var(--head)) 0 calc(-48px - var(--round));padding:calc(var(--head) + 16px) var(--side) calc(var(--round) + 48px + 12px)}
 .dkgrid::-webkit-scrollbar{display:none}
 /* only the card pressed moves (transform); the others dim at once when the deck is full: a fade of their opacity
    restyled and laid out every card of the grid at every frame of it, as the deck filled up or stopped being full */
@@ -326,7 +331,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:var(--accent)}
 .dk-check svg{width:15px;height:15px;stroke-width:3}
 .dkgrid .tile[aria-pressed=true] .dk-check{display:grid}
-.dk-foot{margin-top:0;padding-top:12px;padding-bottom:max(14px,env(safe-area-inset-bottom));border-radius:var(--round) var(--round) 0 0;box-shadow:0 -6px 20px var(--sh)}
+.dk-foot{margin-top:0;background:var(--card);padding-top:12px;padding-bottom:max(14px,env(safe-area-inset-bottom));border-radius:var(--round) var(--round) 0 0;box-shadow:0 -6px 20px var(--sh)}
 .dk-foot .btn{padding:0 10px}
 .dk-foot .btn:not(.pri,.danger){background:var(--inset)} /* white on the white band it was not seen */
 
@@ -362,7 +367,8 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .cg-h::after{content:"";position:absolute;z-index:-1;right:calc(var(--chip) - 4px);top:12px;width:var(--pill,78px);height:34px;border-radius:10px;background:var(--inset);box-shadow:inset 0 2px 5px light-dark(rgba(20,60,90,.38),rgba(0,0,0,.75)),inset 0 0 2px light-dark(rgba(20,60,90,.2),rgba(0,0,0,.4)),0 1px 0 rgba(255,255,255,.28)}
 .cg-n{min-width:0;transform:skewX(calc(var(--lean)*-1))}
 .cg-n b{display:flex;align-items:center;gap:4px;font-weight:900;font-size:var(--t4);line-height:1.2;white-space:nowrap}
-.cg-n b span{min-width:0;overflow:hidden} /* a long name gets smaller letters (fitNames, catalysts.js): no ellipsis */
+.cg-n b span{min-width:0;overflow:hidden;padding:2px 0 2px 4px;margin:-2px 0 -2px -4px} /* a long name gets smaller letters (fitNames, catalysts.js): no ellipsis. The room around it: a logo's outline goes a little out, and was cut */
+.cg-n .lg{width:min(196px,100%)}
 .cg-n b svg{flex:none;width:18px;height:18px;margin-left:-3px;transition:rotate .25s}
 .cg-set.closed .cg-n b svg{rotate:-90deg}
 .cg-n .al-cn{display:block;line-height:1.2;white-space:nowrap}

@@ -10,6 +10,7 @@
    as far as the cards found of all (--p, 0-1); behind, its sign, a molecule in one colour with heavier lines, large and cut off. */
 .album-head{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center;padding:13px 18px 15px;margin-bottom:12px;border-radius:22px;box-shadow:0 8px 22px var(--sh),inset 0 1px 0 rgba(255,255,255,.25)}
 .al-t{display:flex;min-width:0;min-height:32px;align-items:center;font-size:var(--t4);line-height:1.2}
+.al-t .lg{width:min(252px,100%);margin:-3px 0 -3px -4px}
 .al-t>button{display:flex;align-items:center;gap:5px;min-width:0;padding:0;font-weight:800;text-align:left}
 .al-t svg{flex:none;width:20px;height:20px;margin-left:-4px;transition:rotate .25s}
 .closed .al-t svg{rotate:-90deg}
@@ -58,6 +59,7 @@
 /* Here and in the deck editor the bar floats at the bottom, over the navigation bar (the editor's buttons), with nothing behind it: the cards go
    by under its buttons, and a finger between two of them touches the cards. */
 .fbar{pointer-events:none}.fbar>*{pointer-events:auto}
+/* not in the collection's page: while it slides in (main.js) a fixed bar inside it went to the page's end, out of the screen */
 #fBar{position:fixed;left:max(16px,calc(50% - 264px));right:max(16px,calc(50% - 264px));bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 10px);margin:0}
 .fb{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);font-weight:800;font-size:var(--t3);color:var(--ink);white-space:nowrap;transition:background-color .2s,box-shadow .2s}
 .fb.on{--fbg:color-mix(in srgb,var(--accent) 11%,var(--card));background:var(--fbg);color:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 22%,transparent)}

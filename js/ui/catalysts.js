@@ -9,7 +9,7 @@ import { CATALYSTS, catalystOf, catalystName, catalystText } from '../catalysts.
 import { ownedCatalysts, catalystShare } from '../duel.js';
 import { buyCatalyst, duel, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
-import { ICONS, costHTML, signOf } from './card.js';
+import { ICONS, costHTML, signOf, setNameHTML } from './card.js';
 import { svg, plus, DOWN } from './icons.js';
 
 /** One symbol for each, told apart at 14 px: the breath, the flame, what piles up, the funnel, the level in a drop, the
@@ -166,7 +166,7 @@ export const inOrder = owned => [...CATALYSTS.filter(c => owned.includes(c.id)),
  *  the rows of its collection go by (sticky, duel.css .cg-d): what is left is always in sight. */
 function boxHTML(set, list, many) {
   const tag = many ? 'button' : 'div';
-  return `<section class="cg-set" data-set="${set}"><${tag} class="cg-h"${many ? ' type="button"' : ''}><span class="ac-fill"></span><span class="cg-n"><b>${many ? DOWN : ''}<span>${esc(t('set.' + set))}</span></b><span class="al-cn"></span></span>${signOf(catalog.filter(c => setOf(c) === set))}</${tag}>
+  return `<section class="cg-set" data-set="${set}"><${tag} class="cg-h"${many ? ' type="button"' : ''}><span class="ac-fill"></span><span class="cg-n"><b>${many ? DOWN : ''}<span>${setNameHTML(set)}</span></b><span class="al-cn"></span></span>${signOf(catalog.filter(c => setOf(c) === set))}</${tag}>
 <span class="cg-d" role="img"></span><ul class="cg">${list.map(rowHTML).join('')}</ul></section>`;
 }
 const rowHTML = ({ id }) => `<li class="cg-t" data-cat="${id}">${symbol(id)}<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(catalystText(id))}</small></span><span class="cg-b"><button class="btn"></button><small></small></span></li>`;

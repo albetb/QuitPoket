@@ -65,9 +65,24 @@ function lit(g, k, shadows, draw) {
   for (const [x, y, blur, color] of shadows) { g.shadowColor = color; g.shadowOffsetX = x * k; g.shadowOffsetY = y * k; g.shadowBlur = blur * k; draw(); }
   g.shadowColor = 'transparent';
 }
+const LOGO = { x: .05, top: .135, w: .92 }; // where the logo begins and its width, in shares of the pack (card.css .pk-lg)
 const BASE = .329; // em from the middle of a line of Nunito down to its baseline
 
-/** The large pack (.pack.named) with its `label` (card.js packText). */
+/** The logos already asked for (by file), to be drawn as soon as they have come: the same the page shows. */
+const logos = new Map();
+export function logoImage(src) {
+  if (!logos.has(src)) { const i = new Image(); i.src = src; logos.set(src, i); }
+  const i = logos.get(src);
+  return i.complete && i.naturalWidth ? i : null;
+}
+/** Whether the logo of `label` still has to come: then `then()` once it has (or has failed: the words are drawn). */
+export function logoDue(label, then) {
+  const { logo } = packText(label);
+  if (!logo || logoImage(logo) || logos.get(logo).complete) return false;
+  logos.get(logo).decode().then(then, then);
+  return true;
+}
+/** The large pack (.pack.named) with its `label` (card.js packText). Its name is the logo, or the words when it has none (or it has not come). */
 export function packArt(w, h, label) {
   const { c, g } = sheet(w, h), [rx, ry] = [w * PACK_R[0], h * PACK_R[1]];
   g.beginPath(); box(g, 0, 0, w, h, rx, ry); g.clip();
@@ -83,13 +98,20 @@ export function packArt(w, h, label) {
     g.restore();
   }
   carved(g, w, h);
-  const { band, lines, size: big } = packText(label), k = c.width / w, size = w * .11, bh = size * 1.6, y = h * .82 - bh;
+  const { band, lines, size: big, logo } = packText(label), art = logo && logoImage(logo), k = c.width / w, size = w * .11, bh = size * 1.6, y = h * .82 - bh;
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, w, bh);
   const font = px => { g.font = `900 ${px}px Nunito, sans-serif`; };
   font(size); g.textAlign = 'center';
   if ('letterSpacing' in g) g.letterSpacing = '.5px';
   lit(g, k, [[0, 0, 2, 'rgba(0,50,60,.25)'], [0, 1, 2, 'rgba(0,45,55,.45)']], () => g.fillText(band, w / 2, y + bh / 2 + size * BASE));
   if ('letterSpacing' in g) g.letterSpacing = '0px';
+  if (art) { // as .pk-lg
+    const lw = w * LOGO.w, lh = lw * art.naturalHeight / art.naturalWidth;
+    g.save();
+    g.translate(w * LOGO.x + lw / 2, h * LOGO.top + lh / 2); g.rotate(-6 * Math.PI / 180); g.drawImage(art, -lw / 2, -lh / 2, lw, lh);
+    g.restore();
+    return c;
+  }
   // the name: around the middle of its box, as the CSS turns it
   const em = w * big / 100, row = em * .98;
   g.save();

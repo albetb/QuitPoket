@@ -8,7 +8,7 @@ import { offerOn } from '../sale.js';
 import { markSeen } from '../actions.js';
 import { MAX_DUST, CATALYSTS_ON } from '../appsettings.js';
 import { t } from '../i18n.js';
-import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, pad3, signOf } from './card.js';
+import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, pad3, signOf, setNameHTML } from './card.js';
 import { filterBar, showTiles, filler, firstTiles, firstHalf } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
 import * as forge from './forge.js';
@@ -45,7 +45,7 @@ const write = (el, html) => { if (drawn.get(el) !== html) { el.innerHTML = html;
 
 /** The box of a collection (`cards`: its own), still empty. Its name closes it, when there are others (`many`). */
 function boxHTML(set, cards, many) {
-  const name = esc(t('set.' + set));
+  const name = setNameHTML(set);
   return `<section class="al-set" data-set="${set}"><div class="album-head"><span class="ac-fill"></span>${signOf(cards)}
 <h2 class="al-t">${many ? `<button type="button">${DOWN}${name}</button>` : name}</h2><button type="button" class="dust" title="${t('album.dust')}"></button>
 <div class="al-row"><div class="num"></div><div class="al-alt" role="img" hidden></div></div></div>

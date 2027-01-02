@@ -38,10 +38,10 @@ const splash = window.splash || { leave() {}, then: fn => fn() };
 // short, as it is seen at every change: anything bigger becomes a wait. Web Animations on transform and opacity,
 // nothing left behind; the tag's width is the exception (a scale would squash its round corners and the name).
 const ORDER = Object.keys(VIEWS);
-const SLIDE = { page: 28, title: 18, ms: 220, easing: 'cubic-bezier(.2,.8,.3,1)' };
-function slideIn(el, dx) {
+const SLIDE = { page: 28, title: 18, bar: 14, ms: 220, easing: 'cubic-bezier(.2,.8,.3,1)' };
+function slideIn(el, dx, dy = 0) {
   el.getAnimations().forEach(a => a.cancel());
-  el.animate([{ transform: `translateX(${dx}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: SLIDE.ms, easing: SLIDE.easing });
+  el.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: SLIDE.ms, easing: SLIDE.easing });
 }
 /** The tag's width now (also halfway through a change), without its tilt and not rounded to the pixel. */
 const tagWidth = () => getComputedStyle($('title').parentElement).width;
@@ -54,6 +54,7 @@ function tabMotion(from, to, tagWas) {
   if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const dir = Math.sign(ORDER.indexOf(to) - ORDER.indexOf(from));
   slideIn($('view-' + to), dir * SLIDE.page);
+  if (to === 'album') slideIn($('fBar'), 0, SLIDE.bar);
   stretchTag(tagWas);
   slideIn($('title'), -SLIDE.title);
 }
@@ -67,6 +68,7 @@ function route() {
   const tagWas = tagWidth(); // before anything is written
   current = v;
   for (const id of Object.keys(VIEWS)) $('view-' + id).hidden = id !== v;
+  $('fBar').hidden = v !== 'album';
   if (v === 'album') album.render(); // its grid is not kept up to date while hidden
   if (v === 'sfida') { duel.fresh(); duel.render(); if (state.setup.done && !resetToDo()) duel.enter(); }
   for (const a of document.querySelectorAll('.tabs a')) {
