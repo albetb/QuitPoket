@@ -156,13 +156,15 @@ e alzarla ammorbidirebbe le penalità. Per questo:
   fuma 10 sigarette al giorno (`SIM_CIGS`), meno quelle registrate. L'etichetta diventa "Risparmio su 10 al giorno" e
   in alto a destra della casella c'è un "?" che apre un popup con la spiegazione e un campo per cambiare il numero
   (numeri interi da 0 a 99, `SIM_MIN`/`SIM_MAX`, `cfg.sim`; con 0 il risparmio resta a 0 €). 10 è arbitrario, ma rende facile fare il conto per 20.
-- **Colore di un giorno** (calendario, barre degli ultimi 7 giorni, cerchio): da verde (0 sigarette) a rosso (la media).
-  **Sopra la media** è sempre lo stesso rosso scuro, quello delle statistiche a 5 (`--lv5`), di quanto la si superi.
+- **Colore di un giorno** (calendario, barre degli ultimi 7 giorni, cerchio): da verde (0 sigarette) ad arancione (la media), con i
+  numeri sempre scuri. **Sopra la media** è sempre lo stesso rosso, quello di "cancella", di quanto la si superi. Fino al 2/1/2027 la media
+  era rossa: chi fumava come al solito vedeva un muro rosso, e la media è il punto di partenza, non un fallimento (scartati anche il
+  corallo alla media e le tinte tenui, che nel tema scuro si somigliavano tutte). I colori sono `--day0` … `--day4` e `--day-over` in `base.css`.
 - **I giorni passati non si ricolorano** quando la media cambia: ognuno ha il colore della media di quel giorno, anche se
   corretto dopo (`cfg.bases`, come `cfg.prices`; la domenica della scelta usa già la media nuova).
-- **Sopra la media il cerchio** attorno al pulsante ha un secondo giro rosso scuro, sopra il primo (che resta rosso),
+- **Sopra la media il cerchio** attorno al pulsante ha un secondo giro rosso, sopra il primo (che resta arancione),
   dalla media al doppio; oltre resta pieno. Con media 0 è pieno dalla prima sigaretta. Ha un bordo sottile del colore
-  del fondo, perché i due rossi si distinguano.
+  del fondo, perché i due giri si distinguano.
 - **Oggi** nel calendario è sotto un vetro, lo stesso delle statistiche in battaglia, che come lì sporge intorno al giorno: 1px intero (0,8 in battaglia), perché con una frazione un lato viene più spesso dell'altro (senza sottolineatura).
 - Il **calendario** mostra settimane intere: la prima e l'ultima riga sono completate con i giorni del mese prima e di
   quello dopo, semitrasparenti ma con il loro colore, e si toccano come gli altri (i giorni futuri restano non toccabili).

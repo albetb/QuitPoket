@@ -87,24 +87,27 @@ export function baseHistory(cur, next, today) {
   return [...bases, { to: today, base: cur.base }];
 }
 
-// Green (no cigarettes) to red (the average).
+// Green (no cigarettes) to orange (the average): the colours --day0 … --day4 of base.css, each at its share of the average, mixed in between.
+const STOPS = [0, .35, .55, .75, 1];
 function shade(r) {
-  const s = Math.sin(Math.PI * r);
-  return `hsl(${145 - 143 * r} ${62 + 26 * s}% ${44 + 6 * s}%)`;
+  const i = STOPS.findIndex(s => r <= s);
+  if (r === STOPS[i]) return `var(--day${i})`;
+  const part = Math.round(100 * (r - STOPS[i - 1]) / (STOPS[i] - STOPS[i - 1]));
+  return `color-mix(in oklab,var(--day${i}) ${part}%,var(--day${i - 1}))`;
 }
 
 /**
- * The colour of n cigarettes on day k, against the average of that day: green to red up to the average, one dark
- * red above it (the statistics' 5), however far.
+ * The colour of n cigarettes on day k, against the average of that day: green to orange up to the average, one
+ * red above it, however far.
  */
 export function color(n, k) {
   const base = baseOn(k);
-  return n > base ? 'var(--lv5)' : shade(Math.min(n / Math.max(1, base), 1));
+  return n > base ? 'var(--day-over)' : shade(Math.min(n / Math.max(1, base), 1));
 }
 
 /**
- * The two rings around the smoke button, against today's average: how full the first is (up to the average, red at
- * most) and how full the second, dark red, drawn over it (from the average to twice it; with an average of 0, full
+ * The two rings around the smoke button, against today's average: how full the first is (up to the average, orange
+ * at most) and how full the second, red, drawn over it (from the average to twice it; with an average of 0, full
  * from the first cigarette).
  */
 export function rings(n) {

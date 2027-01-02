@@ -25,10 +25,10 @@ table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight
 .ringbox circle{fill:none;stroke-width:8;stroke-linecap:round}
 #ringBg{stroke:var(--line)}
 #ring{transition:stroke-dashoffset .5s,stroke .5s;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 25%,transparent))}
-/* Above the average a second ring runs over the first, dark red, with a thin edge of the card's colour that parts
-   the two reds. Hidden once it has run back to 0: its round ends would leave a dot at the top. */
+/* Above the average a second ring runs over the first, red, with a thin edge of the card's colour that parts
+   the two. Hidden once it has run back to 0: its round ends would leave a dot at the top. */
 .ringbox #overEdge{stroke:var(--card);stroke-width:10.4}
-.ringbox #overRing{stroke:var(--lv5)}
+.ringbox #overRing{stroke:var(--day-over)}
 #over{visibility:hidden;transition:visibility 0s .5s}
 #over.on{visibility:visible;transition:none}
 #over circle{transition:stroke-dashoffset .5s}
@@ -91,10 +91,10 @@ main.wrap>:last-child{margin-bottom:0}
 .day{aspect-ratio:1;border-radius:12px;background:var(--inset);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;color:var(--mute)}
 .day .d{font-size:11px;line-height:1;opacity:.9;font-weight:700}
 .day .c{font:900 clamp(14px,4.4vw,19px)/1 Nunito,sans-serif}
-.day.on{color:#fff;box-shadow:0 3px 8px var(--sh),inset 0 2px 0 rgba(255,255,255,.3);text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.day.on{color:var(--day-ink);box-shadow:0 3px 8px var(--sh),inset 0 2px 0 rgba(255,255,255,.3)}
 .day.off{opacity:.5;pointer-events:none}
 /* Days of the months before and after, in the first and last rows: same colours, faded. */
-.day.out{opacity:.4}.day.out.off{opacity:.25}
+.day.out{opacity:.4}.day.out.on{opacity:.55}.day.out.off{opacity:.25}
 /* Today: a pane of clear glass over the day, the same as on a statistic in battle and as large on the screen (fight.css .pl-s): a
    veil, a bright rim, the light in the upper corner, a thin dark line and a soft shadow outside. As there, its rim
    runs just outside the square. By how much is --edge (tracker.js): 1px (.8 in battle), in whole pixels of the screen, as the day and the

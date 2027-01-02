@@ -51,10 +51,9 @@ Ricerca, da confermare con un professionista per la parte legale:
 Farle rileggere (`data/sostanze.tsv`).
 
 ### S10. Studio dell'estetica (2/1/2027) 👁
-Lo stile va bene e si tiene: colori dosati, ognuno con un significato. Leggibilità, linguette dei mazzi e mazzo chiaro sono fatti (la riga piccola della battaglia da giocare, nel tema chiaro, si legge ancora poco: 2,2); resta, in ordine (è un giudizio, non una misura):
+Lo stile va bene e si tiene: colori dosati, ognuno con un significato. Leggibilità, linguette dei mazzi, mazzo chiaro e colori del Tracker sono fatti (la riga piccola della battaglia da giocare, nel tema chiaro, si legge ancora poco: 2,2); resta, in ordine (è un giudizio, non una misura):
 1. **Troppi verdi vicini** (fascia, accento Acqua, Non comuni, risparmi).
-2. **Il Tracker sembra di un'altra app**: verde fluo e rosso mattone più duri del resto, e chi fuma quanto la sua media vede un muro rosso. Tinte più morbide (vedi anche S6).
-3. **Almeno 22 dimensioni di testo** nei CSS: ridurle a 7 o 8.
+2. **Almeno 22 dimensioni di testo** nei CSS: ridurle a 7 o 8.
 
 ### Forse in futuro
 Sincronizzazione tra dispositivi, APK.

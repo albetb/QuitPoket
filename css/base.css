@@ -9,6 +9,9 @@
   /* The five values of a statistic (the squares on the cards, the bars), from yellow to crimson: each one apart from
      the next in hue and in lightness, the 5 lighter on the dark theme, where it would sink into the card */
   --lv1:#f7d84a;--lv2:#f9a51f;--lv3:#f2701c;--lv4:#dc3327;--lv5:light-dark(#9a1443,#b3194f);
+  /* A day of the Tracker, from no cigarettes (--day0) to the average of that day (--day4, orange), and above it (--day-over): stats.js
+     mixes them. All light enough for the same dark number (--day-ink). */
+  --day0:#22b26a;--day1:#74cd63;--day2:#c6d950;--day3:#f6cb48;--day4:#f2a04a;--day-over:#e5534b;--day-ink:#33241a;
   /* the light on the element tile of the cards (js/ui/molecule.js): soft on the dark theme, not to cover the number */
   --tile-gloss:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
   /* The sun of the game's objects (js/ui/sun.js): its height (SUN.high, px) */

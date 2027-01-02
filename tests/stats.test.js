@@ -66,15 +66,17 @@ test('price history: data saved before it existed uses today\'s price everywhere
   close(perCig('2026-01-01'), 0.3);
 });
 
-test('colour: above the average of that day one dark red, however far; the average itself is still plain red', () => {
+test('colour: above the average of that day one red, however far; the average itself is orange, the days under it mixed', () => {
   setup({ base: 10 });
-  assert.equal(color(11, '2026-12-05'), 'var(--lv5)');
-  assert.equal(color(40, '2026-12-05'), 'var(--lv5)');
-  assert.equal(color(10, '2026-12-05'), 'hsl(2 62% 44%)');
-  assert.equal(color(0, '2026-12-05'), 'hsl(145 62% 44%)');
+  assert.equal(color(11, '2026-12-05'), 'var(--day-over)');
+  assert.equal(color(40, '2026-12-05'), 'var(--day-over)');
+  assert.equal(color(10, '2026-12-05'), 'var(--day4)');
+  assert.equal(color(0, '2026-12-05'), 'var(--day0)');
+  assert.equal(color(2, '2026-12-05'), 'color-mix(in oklab,var(--day1) 57%,var(--day0))');
+  assert.equal(color(9, '2026-12-05'), 'color-mix(in oklab,var(--day4) 60%,var(--day3))');
   state.cfg.base = 0;
-  assert.equal(color(0), 'hsl(145 62% 44%)');
-  assert.equal(color(1), 'var(--lv5)');
+  assert.equal(color(0), 'var(--day0)');
+  assert.equal(color(1), 'var(--day-over)');
 });
 
 test('average history: the days before a change keep their colour, also when corrected later', () => {
@@ -84,8 +86,8 @@ test('average history: the days before a change keep their colour, also when cor
   state.cfg.bases = baseHistory(state.cfg, 7, '2026-12-06'); state.cfg.base = 7;
   assert.deepEqual(state.cfg.bases, [{ to: '2026-12-06', base: 12 }]);
   assert.equal(color(8, '2026-12-05'), before);
-  assert.equal(color(8, '2026-12-06'), 'var(--lv5)');        // the Sunday of the choice takes the new one
-  assert.equal(color(8), 'var(--lv5)');
+  assert.equal(color(8, '2026-12-06'), 'var(--day-over)');        // the Sunday of the choice takes the new one
+  assert.equal(color(8), 'var(--day-over)');
   state.cfg.bases = baseHistory(state.cfg, 9, '2026-12-13'); state.cfg.base = 9;
   assert.deepEqual(['2026-12-05', '2026-12-06', '2026-12-12', '2026-12-13'].map(baseOn), [12, 7, 7, 9]);
   // Nothing changed, or changed twice the same day: the history stays.
@@ -93,14 +95,14 @@ test('average history: the days before a change keep their colour, also when cor
   assert.equal(baseHistory(state.cfg, 8, '2026-12-13'), state.cfg.bases);
 });
 
-test('rings: the first up to the average and never dark, the second from the average to twice it', () => {
+test('rings: the first up to the average and never red, the second from the average to twice it', () => {
   setup({ base: 10 });
   assert.deepEqual(rings(5), { ratio: .5, color: color(5), over: 0 });
-  assert.deepEqual(rings(10), { ratio: 1, color: 'hsl(2 62% 44%)', over: 0 });
-  assert.deepEqual(rings(15), { ratio: 1, color: 'hsl(2 62% 44%)', over: .5 });
+  assert.deepEqual(rings(10), { ratio: 1, color: 'var(--day4)', over: 0 });
+  assert.deepEqual(rings(15), { ratio: 1, color: 'var(--day4)', over: .5 });
   assert.equal(rings(20).over, 1);
   assert.equal(rings(31).over, 1);
   state.cfg.base = 0;
-  assert.deepEqual(rings(0), { ratio: 0, color: 'hsl(145 62% 44%)', over: 0 });
-  assert.deepEqual(rings(1), { ratio: 1, color: 'hsl(2 62% 44%)', over: 1 });
+  assert.deepEqual(rings(0), { ratio: 0, color: 'var(--day0)', over: 0 });
+  assert.deepEqual(rings(1), { ratio: 1, color: 'var(--day4)', over: 1 });
 });
