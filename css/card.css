@@ -7,7 +7,13 @@
 .pack::before,.pack::after{content:"";position:absolute;left:0;right:0;top:0;height:9.52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 12' preserveAspectRatio='none'%3E%3Cpath stroke='%23fff' stroke-opacity='.5' stroke-width='3' d='M3 0V9.4M9 0V9.4M15 0V9.4M21 0V9.4M27 0V9.4M33 0V9.4M39 0V9.4M45 0V9.4M51 0V9.4M57 0V9.4M63 0V9.4M69 0V9.4M75 0V9.4M81 0V9.4M87 0V9.4'/%3E%3Cpath fill='%23fff' fill-opacity='.5' d='M0 9.4H90V10.6H0z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .pack::after{top:auto;bottom:0;transform:scaleY(-1)}
 .pack svg{width:52%;height:auto;color:#fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
-.pack .band{position:absolute;left:0;right:0;bottom:18%;text-align:center;font:900 11cqw/1.6 Nunito,sans-serif;color:#fff;background:rgba(255,255,255,.18);letter-spacing:.5px;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+.pack .band{position:absolute;left:0;right:0;bottom:18%;text-align:center;font:900 11cqw/1.6 Nunito,sans-serif;color:#fff;background:rgba(255,255,255,.18);letter-spacing:.5px;text-shadow:0 0 2px rgba(0,50,60,.25),0 1px 2px rgba(0,45,55,.45)}
+/* the large one: the symbol, large, carved in it (dark, with a light edge under), and over it the collection's name, leaning (card.js packText). The same in
+   paint.js packArt: change them together */
+.pack.named>svg{width:92%;color:color-mix(in srgb,var(--pack-c) 78%,#053f4a);opacity:.34;filter:drop-shadow(0 .75cqw 0 rgba(255,255,255,.55))}
+.pk-nm{position:absolute;left:0;right:0;top:24%;text-align:center;font:900 16.6cqw/.98 Nunito,sans-serif;color:#fff;rotate:-6deg;text-shadow:0 0 3px rgba(0,50,60,.35),0 1.5px 3px rgba(0,45,55,.6)}
+.pk-nm>span{display:block;white-space:nowrap}
+.pk-nm small{font-size:.6em}
 
 /* ---- a card floating over its shadow: on a battle's field (fight.css .ft-float) and out of a pack (packs.css .rv-float) ----
    Its pose a quarter of the way is LANDED (sun.js), where a card flown there lands. */

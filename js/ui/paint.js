@@ -5,7 +5,7 @@
 //
 // The canvases are kept out of the graphics chip (willReadFrequently): painted by the processor, ahead, they only have
 // to be handed over. Colours come from the page's (base.css); the pack and the back look as .pack and .cover (card.css).
-import { ICONS } from './card.js';
+import { ICONS, packText } from './card.js';
 
 /** The canvas of a w × h picture (px) at `k` times the size, and its context, already scaled. */
 export function sheet(w, h, k = Math.min(devicePixelRatio || 1, 2)) {
@@ -37,10 +37,10 @@ function linear(g, w, h, deg, stops) {
 const box = (g, x, y, w, h, rx, ry = rx) => g.roundRect(x, y, w, h, { x: rx, y: ry });
 
 /** The app's hexagon (ICONS.hex), `size` px wide, its centre at x, y. */
-function hexagon(g, x, y, size) {
+function hexagon(g, x, y, size, color = '#fff') {
   g.save();
   g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24);
-  g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round';
+  g.strokeStyle = color; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round';
   for (const [, d] of ICONS.hex.matchAll(/ d="([^"]+)"/g)) g.stroke(new Path2D(d));
   g.beginPath(); g.arc(12, 12, 2.6, 0, Math.PI * 2); g.stroke();
   g.restore();
@@ -51,7 +51,23 @@ const packFill = (g, w, h) => linear(g, w, h, 160, [[0, colorOf('--pack-a')], [.
 /** The corners of the two objects, as shares of their width and height. */
 export const PACK_R = [.12, .09], CARD_R = [.055, .0393];
 
-/** The pack (.pack with its band's `label`). */
+/** The symbol carved in the pack, as card.css .pack.named>svg: its dark colour over a light edge, the two together see-through. */
+function carved(g, w, h) {
+  const { c, g: s } = sheet(w, h), n = parseInt(colorOf('--pack-c').slice(1), 16), mix = (sh, to) => Math.round((n >> sh & 255) * .78 + to * .22);
+  hexagon(s, w / 2, h / 2 + w * .0075, w * .92, 'rgba(255,255,255,.55)');
+  s.globalCompositeOperation = 'destination-out'; hexagon(s, w / 2, h / 2, w * .92, '#000');
+  s.globalCompositeOperation = 'source-over'; hexagon(s, w / 2, h / 2, w * .92, `rgb(${mix(16, 5)},${mix(8, 63)},${mix(0, 74)})`);
+  g.globalAlpha = .34; g.drawImage(c, 0, 0, w, h); g.globalAlpha = 1;
+}
+/** White text with the shadows of the CSS, each [x, y, blur, colour] (px); `k`: pixels of the canvas for each. */
+function lit(g, k, shadows, draw) {
+  g.fillStyle = '#fff';
+  for (const [x, y, blur, color] of shadows) { g.shadowColor = color; g.shadowOffsetX = x * k; g.shadowOffsetY = y * k; g.shadowBlur = blur * k; draw(); }
+  g.shadowColor = 'transparent';
+}
+const BASE = .329; // em from the middle of a line of Nunito down to its baseline
+
+/** The large pack (.pack.named) with its `label` (card.js packText). */
 export function packArt(w, h, label) {
   const { c, g } = sheet(w, h), [rx, ry] = [w * PACK_R[0], h * PACK_R[1]];
   g.beginPath(); box(g, 0, 0, w, h, rx, ry); g.clip();
@@ -66,11 +82,28 @@ export function packArt(w, h, label) {
     g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 9.4, 90, 1.2);
     g.restore();
   }
-  hexagon(g, w / 2, h / 2, w * .52);
-  const size = w * .11, bh = size * 1.6, y = h * .82 - bh;
+  carved(g, w, h);
+  const { band, lines, size: big } = packText(label), k = c.width / w, size = w * .11, bh = size * 1.6, y = h * .82 - bh;
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, w, bh);
-  g.font = `900 ${size}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-  g.fillText(label, w / 2, y + bh / 2 + size * .04);
+  const font = px => { g.font = `900 ${px}px Nunito, sans-serif`; };
+  font(size); g.textAlign = 'center';
+  if ('letterSpacing' in g) g.letterSpacing = '.5px';
+  lit(g, k, [[0, 0, 2, 'rgba(0,50,60,.25)'], [0, 1, 2, 'rgba(0,45,55,.45)']], () => g.fillText(band, w / 2, y + bh / 2 + size * BASE));
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  // the name: around the middle of its box, as the CSS turns it
+  const em = w * big / 100, row = em * .98;
+  g.save();
+  g.translate(w / 2, h * .24 + row * lines.length / 2); g.rotate(-6 * Math.PI / 180);
+  g.textAlign = 'left';
+  lines.forEach((l, i) => {
+    font(em * .6); const s = l.small ? g.measureText(l.small).width : 0;
+    font(em); const text = (l.small ? ' ' : '') + l.big, x = -(s + g.measureText(text).width) / 2, base = (i - (lines.length - 1) / 2) * row + em * BASE;
+    lit(g, k, [[0, 0, 3, 'rgba(0,50,60,.35)'], [0, 1.5, 3, 'rgba(0,45,55,.6)']], () => {
+      if (s) { font(em * .6); g.fillText(l.small, x, base); }
+      font(em); g.fillText(text, x + s, base);
+    });
+  });
+  g.restore();
   return c;
 }
 

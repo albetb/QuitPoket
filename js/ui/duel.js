@@ -146,7 +146,7 @@ function openPre(i) {
 <div class="pre-step">${t('pre.step', { n: i + 1, max: BATTLES })}</div>
 <h3>${enemyName(en)}</h3>
 <p class="pre-fam">${t('enemy.' + en.id + '.family')}</p>
-${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${ready ? deck.deckCard(d, d.sel) : noDeckCard()}${prizeCard(r, i === BOSS)}</div>
+${foeCats.length ? cats.listHTML(foeCats, true) : ''}<div class="pre-pair">${prizeCard(r, i === BOSS)}${ready ? deck.deckCard(d, d.sel) : noDeckCard()}</div>
 <div class="row"><button class="btn" data-act="close">${t('common.cancel')}</button>${ready ? `<button class="btn pri" data-act="go">${t('pre.go')}</button>` : `<button class="btn pri" data-act="deck">${t('pre.makeDeck')}</button>`}</div>`;
   if (!$('preDlg').open) $('preDlg').showModal();
   holdPacks($('preBody'));

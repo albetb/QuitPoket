@@ -29,10 +29,12 @@ let keyed = false;
 // restart its floating nor drop it from under the finger) and its drag (drag.js).
 let idleHTML = null, packGrab = null;
 
+/** What is written on the big pack: how many cards, and the name of the collection (card.js packText). */
+const packLabel = () => `${t('packs.band', { n: CARDS_PER_PACK })}\n${t('set.1')}`;
 /** The big pack: its shadow on the ground, the pack floating over it. The grey one (none to open) stays still. */
-const bigPackHTML = (label = '') => label
-  ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}"><span class="pk-shade" aria-hidden="true"></span><span class="pk-float">${packHTML(label)}</span></button>`
-  : `<div class="bigpack empty"><span class="pk-shade" aria-hidden="true"></span><span class="pk-float">${packHTML()}</span></div>`;
+const bigPackHTML = on => on
+  ? `<button class="bigpack" id="bigPack" aria-label="${t('packs.open')}"><span class="pk-shade" aria-hidden="true"></span><span class="pk-float">${packHTML(packLabel())}</span></button>`
+  : `<div class="bigpack empty"><span class="pk-shade" aria-hidden="true"></span><span class="pk-float" aria-hidden="true">${packHTML(packLabel())}</span></div>`;
 
 const timerText = g => {
   const h = hoursToNext(g);
@@ -119,7 +121,7 @@ function showIdle() {
   // None to open (the grey pack, at rest): on a screen too short for it, it rises over the timer card (.locked).
   stage().classList.toggle('locked', !n);
   const html = n
-    ? `${bigPackHTML(t('packs.band', { n: CARDS_PER_PACK }))}
+    ? `${bigPackHTML(true)}
 <div class="hint pk-tap">${t('packs.tapOpen')}</div>${n >= OPEN_MANY ? `<button class="btn pk-many" data-act="many">${ICONS.hex}${t('packs.openMany', { n: OPEN_MANY })}</button>` : ''}`
     : `${bigPackHTML()}
 <div class="hint"></div>`;
@@ -136,7 +138,7 @@ function showIdle() {
 /** The pictures of the pack's burst, and of the many it can be opened with, made ahead while it waits (nothing if they are
  *  ready or the tab is hidden: route() calls it when it opens). */
 export function ready() {
-  const p = stage().querySelector('#bigPack .pack'), label = t('packs.band', { n: CARDS_PER_PACK });
+  const p = stage().querySelector('#bigPack .pack'), label = packLabel();
   if (!p || still()) return;
   prepare(p, label);
   // The timer card goes away when they are opened: the stage grows as much, upward.
@@ -153,7 +155,7 @@ function unpack(count = 1, hit = null) {
   if (!res.length) { res = null; return showIdle(); }
   packs = res.at(-1).pack + 1; idx = 0; done = false;
   navHidden();
-  const label = t('packs.band', { n: CARDS_PER_PACK }), first = r => showCard('burst', r);
+  const label = packLabel(), first = r => showCard('burst', r);
   // Nor is there anything to blow up on a screen so low (a phone on its side) that the pack has no room.
   if (still() || !stage().querySelector('.pack').offsetWidth) { busy(true); buzz(40); return showCard(); }
   // The timer card goes away, so the pack's place changes: it goes there while it charges.

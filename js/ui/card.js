@@ -224,8 +224,25 @@ export const missingHTML = (c, rarity = false) => rarity
   ? `<div class="miss rar" style="--rc:${RARITIES[c.rarity].color}">${ICONS.hex}<b>${pad3(c.id)}</b>${rarMark(c.rarity, { cls: 'c-rar', own: false })}</div>`
   : `<div class="miss">${ICONS.hex}<b>${pad3(c.id)}</b></div>`;
 
-export const packHTML = (label = '') =>
-  `<div class="pack">${ICONS.hex}${label ? `<span class="band">${label}</span>` : ''}</div>`;
+/**
+ * What is written on the large pack, from its `label` (the band's text and, on a second line, the collection's name): { band, lines, size }. The
+ * name is on two lines, `small` the short words before the last one ("di"); size: of its letters, in hundredths of the pack's width, smaller for a name
+ * that would not fit. For the page (packHTML) and for the picture that breaks (paint.js packArt), which must look the same.
+ */
+export function packText(label) {
+  const [band, name = ''] = label.split('\n'), words = name.split(' ').filter(Boolean), last = words.pop(), small = [];
+  if (!last) return { band, lines: [], size: 0 };
+  while (words.length > 1 && words.at(-1).length < 4) small.unshift(words.pop());
+  const lines = [...(words.length ? [{ small: '', big: words.join(' ') }] : []), { small: small.join(' '), big: last }];
+  const wide = Math.max(...lines.map(l => l.big.length + (l.small ? .6 * l.small.length + .5 : 0)));
+  return { band, lines, size: +Math.min(16.6, 145 / wide).toFixed(1) };
+}
+/** A pack; with a `label` (packText), the large one: its symbol inlaid, the collection's name over it and the band. */
+export function packHTML(label = '') {
+  if (!label) return `<div class="pack">${ICONS.hex}</div>`;
+  const { band, lines, size } = packText(label);
+  return `<div class="pack named">${ICONS.hex}<span class="band">${band}</span><span class="pk-nm" style="font-size:${size}cqw">${lines.map(l => `<span>${l.small ? `<small>${esc(l.small)}</small> ` : ''}${esc(l.big)}</span>`).join('')}</span></div>`;
+}
 /** A pack to win, to be carried with the finger (drag.js holdPacks()). shade: with a shadow of its own under it, that parts from it as it rises. */
 export const heldPackHTML = (shade = false) => `<span class="pk-hold">${shade ? '<i class="pk-under"></i>' : ''}<span class="pk-lean">${packHTML()}</span></span>`;
 

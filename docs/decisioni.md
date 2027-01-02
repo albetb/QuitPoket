@@ -495,6 +495,9 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   del colore d'accento (rosso quando sono al massimo) con il loro numero a sinistra dei quadratini.
   Senza bustine da aprire, se lo schermo è troppo basso per la bustina grigia (a riposo), questa non viene
   tagliata: resta intera e fluttua davanti alla card del timer, sopra di lei.
+  **Sulla bustina grande c'è il nome dell'espansione** (2/1/2027), inclinato, sopra il simbolo grande inciso al centro, con la striscia "5 carte" in basso; anche su quella grigia, su "Apri 10" e sulle
+  schegge. Le bustine piccole (premi, Tracker) hanno solo il simbolo bianco al centro: il nome non si leggerebbe, e con il simbolo in alto sembravano vuote a metà. Scartati: il nome in alto, quello nella
+  striscia al posto di "5 carte", il simbolo spostato in alto, il simbolo inciso chiaro.
   **La bustina esplode, non si strappa**: al tocco si gonfia, trema e si rompe **a partire dal punto toccato**: le crepe
   corrono da lì verso i bordi, con la luce nelle fessure (mai linee disegnate sopra; circa 0,6 s), poi vola in
   schegge lontano da quel punto. Dentro ci sono le carte, **impilate**: si guarda quella in cima, sopra la pila di quelle che

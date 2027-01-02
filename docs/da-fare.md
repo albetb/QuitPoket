@@ -30,7 +30,7 @@ Già fatti, manca solo la prova.
 ### R10. La seconda collezione
 I riquadri della tab Collezione sono già uno per collezione, e si chiudono da quando ce n'è più d'una. Per aggiungerla:
 - le sue carte con il campo `set: 2` (senza, una carta è della prima), il nome `set.2` nei testi e i suoi tre colori in `base.css`: `[data-set="2"]{--pack-a:…;--pack-b:…;--pack-c:…}`;
-- bustine, retro delle carte e schegge (`ui/paint.js`) prendono ancora i colori della prima;
+- bustine, retro delle carte e schegge (`ui/paint.js`) prendono ancora i colori della prima, e la bustina grande il suo nome (`packLabel()` in `ui/packs.js`);
 - nell'editor del mazzo la lista dei catalizzatori mostra in alto solo la polvere della prima (ognuno però si paga con la sua);
 - il riepilogo delle bustine oggi somma tutta la polvere: se una bustina può avere carte di collezioni diverse, va divisa.
 

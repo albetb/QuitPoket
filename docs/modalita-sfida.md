@@ -61,7 +61,7 @@ Si confronta una statistica e il valore più alto prende le carte, con una mano 
     - I posti liberi sono un solo riquadro tratteggiato "Nuovo mazzo", largo quanto i posti che restano (con un posto solo c'è solo il più); senza mazzi è largo quanto la riga.
     - **Nella schermata del QR** la scelta è la stessa, in cima, prima del QR che ne dipende, ma serve solo a scegliere: niente matita né "Nuovo mazzo". Con un mazzo solo non c'è.
   - **Il nome del mazzo** si cambia toccandolo nell'editor: diventa il campo dove scriverlo; Invio o un tocco fuori lo confermano. Nessun pulsante a parte.
-  - **Il riquadro piccolo** (`deckCard`: prima della battaglia, accanto al premio) è inclinato: nome, carte una sull'altra, potenza nell'esagono e catalizzatori. Ha lo sfondo del colore d'accento.
+  - **Il riquadro piccolo** (`deckCard`: prima della battaglia, a destra del premio, sopra "Combatti": è l'ultima cosa da controllare, e i due riquadri del colore d'accento stanno dalla stessa parte, 2/1/2027) è inclinato: nome, carte una sull'altra, potenza nell'esagono e catalizzatori. Ha lo sfondo del colore d'accento.
 - Le carte vinte valgono **solo per la durata della partita**: alla fine le collezioni restano invariate.
 - **Fine partita**:
   - vince subito chi prende tutte le carte dell'avversario (mazzo e mano);
