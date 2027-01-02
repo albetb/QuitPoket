@@ -36,7 +36,7 @@
 .ft-side b>span{display:inline-block;transform:skewX(8deg)}
 .ft-side.foe b>span{transform:skewX(-8deg)}
 .ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff;transform:skewX(-8deg)}
-.ft-side.me b{background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ft-side.me b{color:var(--on-accent);background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
 /* the catalysts of each side under its name (ui/fight.js): only the symbols, one button to read them. Over the hint and
    the whole screen that goes on to the next turn, but only they take taps. */

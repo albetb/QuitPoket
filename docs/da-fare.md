@@ -50,5 +50,12 @@ Ricerca, da confermare con un professionista per la parte legale:
 ### S9. Descrizioni delle sostanze
 Farle rileggere (`data/sostanze.tsv`).
 
+### S10. Studio dell'estetica (2/1/2027) 👁
+Lo stile va bene e si tiene: colori dosati, ognuno con un significato. Leggibilità e linguette dei mazzi sono fatte; resta, in ordine (è un giudizio, non una misura):
+1. **Mazzo e prossima battaglia competono** (stesso colore, peso simile; con il boss dorato no): schiarire il riquadro del mazzo. Insieme, il testo bianco sui riquadri grandi, che si legge poco (la riga piccola sotto il nome della battaglia).
+2. **Troppi verdi vicini** (fascia, accento Acqua, Non comuni, risparmi): un mazzo di Non comuni si confonde con il suo riquadro.
+3. **Il Tracker sembra di un'altra app**: verde fluo e rosso mattone più duri del resto, e chi fuma quanto la sua media vede un muro rosso. Tinte più morbide (vedi anche S6).
+4. **Almeno 22 dimensioni di testo** nei CSS: ridurle a 7 o 8.
+
 ### Forse in futuro
 Sincronizzazione tra dispositivi, APK.

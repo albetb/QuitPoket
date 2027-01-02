@@ -14,7 +14,7 @@
 .dx{position:relative;height:92px;margin-bottom:7px;border-radius:var(--dxr);color:var(--accent2);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .dx-in{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 /* the molecule in one colour, its lines a little heavier, large and cut off behind the bars and the number, as the signs of the battles (.bt) */
-.dx-in svg{position:absolute;right:-16px;top:50%;width:84px;aspect-ratio:1;opacity:.23;transform:translateY(-50%) rotate(-10deg)}
+.dx-in svg{position:absolute;right:-16px;top:50%;width:84px;aspect-ratio:1;opacity:.18;transform:translateY(-50%) rotate(-10deg)}
 .dx-in svg :is(path,rect){stroke-width:3.2}
 .dx-in svg rect{fill:none!important}
 .dx-in svg text{fill:currentColor}
@@ -43,7 +43,7 @@
 /* its power, in the same hexagon as everywhere */
 .dx>.dk-pw{position:absolute;bottom:6px;left:calc(50% - 15px)}
 .dx.on{height:106px;margin-bottom:-1px;padding-bottom:1px;border-radius:var(--dxr) var(--dxr) 0 0;color:#fff;background:linear-gradient(var(--accent),var(--top) 90%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
-.dx.on .dx-in svg{right:-18px;width:96px;opacity:.25}
+.dx.on .dx-in svg{right:-18px;width:96px;opacity:.2}
 /* the chosen one is taller only at the top: its bars and its power are at the height of the others' */
 .dx.on .dx-st{inset:15px 0 51px}
 /* a little larger on the chosen one, where it grows with a bounce (.now, as the bars) from the size of the others */
@@ -147,7 +147,7 @@ button.dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5p
 .dk-pw::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='.33' y1='0' x2='.67' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.22'/%3E%3Cstop offset='.55' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3CclipPath id='c'%3E%3Cpath d='M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)' fill='%23fff'%3E%3Cpath fill='url(%23g)' d='M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z'/%3E%3Cpath fill-rule='evenodd' fill-opacity='.42' transform='translate(0 .9)' d='M-5-5H31V35H-5ZM11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 /* the number: text-box keeps only the digits' own height (cap to baseline), so they sit in the middle of the hexagon (without it they were up
    to 1px high) */
-.dk-pw b{position:relative;font:900 14px/1 Nunito,sans-serif;color:#fff;text-box:trim-both cap alphabetic}
+.dk-pw b{position:relative;font:900 14px/1 Nunito,sans-serif;color:#fff;text-shadow:0 1px 1.5px rgba(4,32,48,.35);text-box:trim-both cap alphabetic}
 .dk-pw.w3 b{font-size:12px}
 #dkPower{flex:none;display:flex}
 /* (44px, not 45: with an even height the digits can be in the very middle) */
@@ -274,7 +274,7 @@ button.dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5p
 /* a card that does not fit in the points left (R6): dimmed like a full deck, and drained of its colour, so that
    "no room" and "too dear" look the same kind of no. The class changes only where it must (ui/deck.js). */
 .dkgrid .tile.over>.tcard{opacity:.3;filter:grayscale(.85)}
-.dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:var(--accent)}
+.dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:var(--on-accent);background:var(--accent)}
 .dk-check svg{width:15px;height:15px;stroke-width:3}
 .dkgrid .tile[aria-pressed=true] .dk-check{display:grid}
 .dk-foot{margin-top:0}
@@ -378,7 +378,7 @@ button.dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5p
 .pv-body::-webkit-scrollbar{display:none}
 .pv-box{position:relative;flex:none;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:22px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi)}
 .pv-step{margin:0;display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1.3}
-.pv-step b{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:900 15px Nunito,sans-serif;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));transform:skewX(-8deg)}
+.pv-step b{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--on-accent);font:900 15px Nunito,sans-serif;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));transform:skewX(-8deg)}
 .pv-qr{align-self:center;width:min(70vw,280px,40dvh);aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .pv-qr svg{display:block;width:100%;height:100%}
 .pv-decks{flex:none}

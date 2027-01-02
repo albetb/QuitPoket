@@ -3,7 +3,7 @@
    it is there offline. One variable file, every weight from 500 to 900, Latin letters only: the others (α, the small
    figures of the formulas) are of the system font. Another file needs another name: sw.js keeps this one. */
 @font-face{font-family:Nunito;font-style:normal;font-weight:500 900;font-display:swap;src:url(../fonts/nunito.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#7d8a9a,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:58px;--banh:100px;
+:root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#5f6c7c,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:58px;--banh:100px;
   /* The packs' green (packs, card backs, the pack counters): its own colours, they do not follow the accent */
   --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;
   /* The five values of a statistic (the squares on the cards, the bars), from yellow to crimson: each one apart from
@@ -18,14 +18,17 @@
    top of the gradients; the tints are color-mix() of these. Chosen in the settings among nine (ACCENTS in
    js/ui/settings.js): data-accent on <html> colours the app, data-acc on a swatch shows that colour on it alone.
    Turquoise is the default. None may look like a rarity (--r1 … --r5) nor recall red or orange: the accent is on the
-   buttons that accept, next to the red ones that delete (--bad). White text sits on them. */
+   buttons that accept, next to the red ones that delete (--bad).
+   --on-accent: what is written on them (buttons, badges), a very dark shade of the colour, or white on the three deep ones: at least
+   4.5:1 where the text is. Not on the large panels (a deck, a battle), where it is white. */
+:root,[data-acc]{--on-accent:color-mix(in srgb,var(--accent2) 22%,#04202e)}
 :root,[data-acc=teal]{--accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0}
 :root[data-accent=aqua],[data-acc=aqua]{--accent:#5acdb9;--accent2:#35ac9a;--accent-hi:#a0ecdd}
 :root[data-accent=sky],[data-acc=sky]{--accent:#4fbaf6;--accent2:#2b9fe2;--accent-hi:#9bdcff}
 /* the deep ones: a lighter --accent2 on the dark theme, where it is also the colour of texts */
-:root[data-accent=lagoon],[data-acc=lagoon]{--accent:#1f93a6;--accent2:light-dark(#16788a,#2fa3b5);--accent-hi:#55bccb}
-:root[data-accent=ocean],[data-acc=ocean]{--accent:#2f6f9f;--accent2:light-dark(#245a85,#5694c4);--accent-hi:#6aa6d0}
-:root[data-accent=forest],[data-acc=forest]{--accent:#2f7d5b;--accent2:light-dark(#236349,#4a9c78);--accent-hi:#62b08c}
+:root[data-accent=lagoon],[data-acc=lagoon]{--accent:#1a8092;--accent2:light-dark(#126b7c,#2fa3b5);--accent-hi:#3fa9ba;--on-accent:#fff}
+:root[data-accent=ocean],[data-acc=ocean]{--accent:#2f6f9f;--accent2:light-dark(#245a85,#5694c4);--accent-hi:#6aa6d0;--on-accent:#fff}
+:root[data-accent=forest],[data-acc=forest]{--accent:#2f7d5b;--accent2:light-dark(#236349,#4a9c78);--accent-hi:#62b08c;--on-accent:#fff}
 :root[data-accent=leaf],[data-acc=leaf]{--accent:#8fc640;--accent2:#6ba52a;--accent-hi:#bfe678}
 :root[data-accent=wisteria],[data-acc=wisteria]{--accent:#bd9cf0;--accent2:#a07ddb;--accent-hi:#dcc8ff}
 :root[data-accent=orchid],[data-acc=orchid]{--accent:#d47fe0;--accent2:#b75fc6;--accent-hi:#efb4f6}
@@ -84,7 +87,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 /* Buttons */
 .btn{min-height:48px;padding:0 20px;border-radius:99px;font-weight:800;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
-.btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(0,0,0,.15)}
+.btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:var(--on-accent);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
 .btn.ok{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff;width:100%;box-shadow:0 6px 16px rgba(34,178,106,.3),inset 0 2px 0 rgba(255,255,255,.4)}
 /* crafting with dust (the collection's "Crea con" and the crafting screen's "Crea"): the card's colour tinted with
    dust's violet, a violet shadow and edge */
@@ -221,7 +224,7 @@ dialog:focus,dialog h3:focus{outline:none}
 #bkMsg{display:block;margin-top:8px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
 .seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:15px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:var(--on-accent);box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
 /* Light or dark and, at its side, the accent's button ("Tema"): a .btn.pri, all of the accent, as tall as the switch
    (the row stretches it). It opens a small card of the nine colours (#accPop, ui/settings.js), under the button or,
    without room there in the sheet, above it (.up); it stays open while colours are tried. */
@@ -230,8 +233,8 @@ dialog:focus,dialog h3:focus{outline:none}
 .acc-pop{position:absolute;z-index:3;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,46px);gap:12px;padding:14px;border-radius:22px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:calc(100% - 40px) 0;animation:accpop .22s cubic-bezier(.3,.7,.3,1.2)}
 .acc-pop.up{top:auto;bottom:calc(100% + 10px);transform-origin:calc(100% - 40px) 100%}
 @keyframes accpop{from{transform:scale(.85);opacity:0}}
-.acc-pop button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
-.acc-pop svg{width:50%;height:50%;opacity:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.acc-pop button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--on-accent);background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.acc-pop svg{width:50%;height:50%;opacity:0}
 /* the colour in use: a ring of its own colour around it, and the tick */
 .acc-pop button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
 .acc-pop button[aria-pressed=true] svg{opacity:1}
@@ -276,12 +279,12 @@ body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
    under it, its sign white. The tick of a battle won (duel.css .bt-mark.ok) and the average (tracker.css .basepill), which is see-through: --o,
    how much of the colour is there. The deck's power (duel.css .dk-pw) is the same, as a hexagon. */
 .bt-mark.ok svg,.basepill{--o:100%;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,color-mix(in srgb,var(--f) 78%,#fff) var(--o),transparent),color-mix(in srgb,var(--f) var(--o),transparent) 55%);box-shadow:0 1px 2px rgba(4,32,48,.24),0 4px 6px -1px rgba(4,32,48,.45),inset 0 1px 0 rgba(255,255,255,.4)}
-/* on these the grey of the Common is darker, or the white number could not be read */
-.basepill,.dk-pw{--r1:#728093}
+/* on these the colours of the rarities are darker, or the white number could not be read: it is white on all of them */
+.basepill,.dk-pw{--r1:#6b798c;--r2:#17834c;--r3:#2f6fe0;--r4:#8150ee;--r5:#bf8306}
 /* Every badge (packs to open, "new" cards) is a plain dot of the accent: no ring, no shadow. Each place sets only its
    height (--bh), font size and side padding. The text is centred on its capitals and digits, not on the line of the
    font (which leaves them a little high): text-box where the browser has it, else a slightly taller line. */
-.tabs .badge,.pk-n,.new-dot{box-sizing:border-box;min-width:var(--bh);height:var(--bh);border-radius:99px;background:var(--accent);color:#fff;font-family:Nunito,sans-serif;font-weight:900;line-height:calc(var(--bh) + .05em);text-align:center;white-space:nowrap}
+.tabs .badge,.pk-n,.new-dot{box-sizing:border-box;min-width:var(--bh);height:var(--bh);border-radius:99px;background:var(--accent);color:var(--on-accent);font-family:Nunito,sans-serif;font-weight:900;line-height:calc(var(--bh) + .05em);text-align:center;white-space:nowrap}
 @supports (text-box:trim-both cap alphabetic){.tabs .badge,.pk-n,.new-dot{text-box:trim-both cap alphabetic;padding-block:calc((var(--bh) - 1cap) / 2)}}
 .tabs .badge{--bh:20px;position:absolute;top:5px;left:calc(50% + 7px);padding-inline:6px;font-size:12px}
 #setTitle{text-transform:none}
