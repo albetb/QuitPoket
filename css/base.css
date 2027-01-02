@@ -59,16 +59,14 @@
 :root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#3b82f6;--unique:#f59a14;--r4:#8b5cf6;--r5:#e0a92a}
 /* The light of the secret card, a Legendary (card.css .v-mirror; its discovery, reveal.js): lilac, then ice and rose. */
 :root{--mirror:#a08fff;--mirror2:#7fdcff;--mirror3:#ff9fd6}
-/* The dust's colour (as the Epic's, but not a rarity: changed apart): the same violet wherever an amount of it is written, symbol and number. On a
-   collection's full colours, as dark as it is, a white outline parts it from them (.dust, .cg-d). */
-:root{--dust:#8b5cf6}
-.dust,.cg-d,.cost b:not(.neg),.dchip,.cg-b .btn.forge{color:var(--dust)}
+/* The dust's colours, all of one family, by what is under it. --dust tints what spends it (.btn.forge). An amount of it, symbol and number, is --dust-ink on
+   the theme's own grounds: a full violet on the light ones, a lilac on the dark ones. On a collection's full colours (.dust) it is --dust-hi, a very light
+   lilac in both themes, with a violet shadow. No one colour can be read on all: a light one, on white, was only its shadow. */
+:root{--dust:#8b5cf6;--dust-ink:light-dark(#7c4df0,#cdb8ff);--dust-hi:#e9deff;--dust-sh:rgba(62,22,140,.6)}
+.cg-d,.cost b:not(.neg),.dchip,.cg-b .btn.forge,.ev-dust b{color:var(--dust-ink)}
+.dust{color:var(--dust-hi);text-shadow:0 0 2px var(--dust-sh),0 1px 2px var(--dust-sh)}
 :is(.dust,.cg-d,.cost b,.dchip,.cg-b .btn.forge) svg path{fill:currentColor}
-/* The outline, 1px of it in sight. The number's is a ring of sharp shadows (a text stroke leaves spikes under some digits); the symbol's a
-   stroke under its shape, which covers its inner half. */
-:is(.dust,.cg-d) span{text-shadow:1px 0 #fff,0.9px 0.4px #fff,0.7px 0.7px #fff,0.4px 0.9px #fff,0 1px #fff,-0.4px 0.9px #fff,-0.7px 0.7px #fff,-0.9px 0.4px #fff,-1px 0 #fff,-0.9px -0.4px #fff,-0.7px -0.7px #fff,-0.4px -0.9px #fff,0 -1px #fff,0.4px -0.9px #fff,0.7px -0.7px #fff,0.9px -0.4px #fff}
-:is(.dust,.cg-d) svg{overflow:visible}
-:is(.dust,.cg-d) svg path{stroke:#fff;stroke-width:2.4;paint-order:stroke}
+.dust svg{overflow:visible;filter:drop-shadow(0 0 1px var(--dust-sh)) drop-shadow(0 1px 1px var(--dust-sh))}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 /* Like a native app: a double tap never zooms (pinch still does), a long press never selects text or opens the iOS
@@ -165,7 +163,6 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 .ev-gift b{font:900 var(--t6) Nunito,sans-serif}
 .ev-gift small{font-weight:800;font-size:var(--t2);color:var(--mute)}
 .ev-packs b{color:var(--accent2)}
-.ev-dust b{color:#8b5cf6}
 .art-defs{position:absolute;width:0;height:0;overflow:hidden}
 .switch{display:flex;align-items:center;gap:12px;text-align:left;font-weight:800;font-size:var(--t3);padding:12px 14px;margin-top:6px;border-radius:16px;background:var(--inset);cursor:pointer}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}

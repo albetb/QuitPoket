@@ -44,11 +44,11 @@
 .al-cats>svg{position:absolute;z-index:-1;right:10px;top:50%;width:66px;height:66px;color:#fff;opacity:.22;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
 .al-cn{font-weight:900;font-size:var(--t4)}
 .al-cn small{font-size:var(--t2);font-weight:800}
-/* The dust: its symbol and the number, in its colour (base.css; the number red at the limit); a button (odds.js), 44px tall to the finger. */
+/* The dust: its symbol and the number, in its light colour (base.css --dust-hi; the number a light red at the limit); a button (odds.js), 44px tall to the finger. */
 .dust{position:relative;padding:0;height:32px;display:flex;align-items:center;gap:6px;font:900 var(--t4) Nunito,sans-serif}
 .dust::after{content:"";position:absolute;inset:-6px}
 .dust svg{width:22px;height:22px}
-.dust.max span{color:var(--bad)}
+.dust.max span{color:color-mix(in srgb,var(--bad) 32%,#fff)}
 /* Filters (ui/filters.js), in the collection and in the deck editor: one row, the tick ("Ottenute", "Nel mazzo"; round) and
    the Rarità and Effetti buttons, raised as .btn. Chosen: the accent's ring on its tint (as a chosen deck). A button
    with something chosen shows the symbols, side by side 2px apart; when they do not fit they come closer, the right

@@ -149,8 +149,10 @@ function twoLines(list) {
   }
 }
 
-/** A collection's name stays whole on its banner: in smaller letters if it does not fit. */
+/** A collection's name stays whole on its banner, beside the place of its dust (--pill: as wide as it is): in smaller letters if it does not fit. */
 function fitNames() {
+  const pills = [...$('catGrid').querySelectorAll('.cg-d')].map(e => [e.parentElement.querySelector('.cg-h'), e.offsetWidth]);
+  for (const [banner, w] of pills) banner.style.setProperty('--pill', `${w}px`);
   for (const e of $('catGrid').querySelectorAll('.cg-n b span')) {
     e.style.fontSize = '';
     for (let px = parseFloat(getComputedStyle(e).fontSize); px > 9 && e.scrollWidth > e.clientWidth;) e.style.fontSize = `${px -= .5}px`;
@@ -273,6 +275,7 @@ export function init(cat) {
     $('catBuyDlg').close();
     if (buyCatalyst(asked)) buzz([30, 50, 60]);
     draw();
+    fitNames(); // less dust, a narrower place
   });
   $('catIntroOk').addEventListener('click', () => $('catIntroDlg').close());
   $('catIntroDlg').addEventListener('close', () => duelSeen('cats'));

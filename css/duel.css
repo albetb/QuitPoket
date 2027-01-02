@@ -329,20 +329,22 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 /* A collection of the list (ui/catalysts.js boxHTML), in its colours (data-set). Its banner is as the catalysts' one in the collection (album.css .al-cats). */
 .cg-set{--chip:72px;display:flex;flex-direction:column}
 .cg-set+.cg-set{margin-top:14px}
-.cg-h{--lean:-7deg;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;width:calc(100% - 8px);height:58px;margin:0 4px;padding:0 calc(var(--chip) + 78px) 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));text-align:left;box-shadow:0 6px 14px var(--sh),inset 0 1px 0 rgba(255,255,255,.25)}
+.cg-h{--lean:-7deg;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;width:calc(100% - 8px);height:58px;margin:0 4px;padding:0 calc(var(--chip) + var(--pill,78px) + 2px) 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));text-align:left;box-shadow:0 6px 14px var(--sh),inset 0 1px 0 rgba(255,255,255,.25)}
 .cg-h>svg{position:absolute;z-index:-1;right:0;top:50%;width:74px;height:74px;color:#fff;opacity:.22;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
 .cg-h>svg :is(path,rect){stroke-width:3}
 .cg-h>svg text{fill:currentColor}
+.cg-h::after{content:"";position:absolute;z-index:-1;right:calc(var(--chip) - 4px);top:12px;width:var(--pill,78px);height:34px;border-radius:10px;background:var(--inset);box-shadow:inset 0 2px 5px light-dark(rgba(20,60,90,.38),rgba(0,0,0,.75)),inset 0 0 2px light-dark(rgba(20,60,90,.2),rgba(0,0,0,.4)),0 1px 0 rgba(255,255,255,.28)}
 .cg-n{min-width:0;transform:skewX(calc(var(--lean)*-1))}
 .cg-n b{display:flex;align-items:center;gap:4px;font-weight:900;font-size:var(--t4);line-height:1.2;white-space:nowrap}
 .cg-n b span{min-width:0;overflow:hidden} /* a long name gets smaller letters (fitNames, catalysts.js): no ellipsis */
 .cg-n b svg{flex:none;width:18px;height:18px;margin-left:-3px;transition:rotate .25s}
 .cg-set.closed .cg-n b svg{rotate:-90deg}
 .cg-n .al-cn{display:block;line-height:1.2;white-space:nowrap}
-/* its dust: on the banner, in the middle of its height; scrolled up it stops on the line of the title (beside the X) and there it stays
+/* its dust: on the banner, in the middle of its height, in a place sunk into it as a missing card's in the collection (.miss), which stays in the banner:
+   scrolled up, the dust comes out of it over the list's own ground, as light or dark as the place, so its colour is one all the way. Scrolled up it stops on the line of the title (beside the X) and there it stays
    until the end of its collection pushes it away: the next one's comes up in its place. Out of the flow: 58 of the banner, 8 of the gap under it. */
-.cg-d{position:sticky;z-index:3;top:31px;align-self:flex-end;height:32px;margin:-45px var(--chip) 21px 0;display:flex;align-items:center;gap:5px;pointer-events:none;font:900 var(--t4) Nunito,sans-serif}
-.cg-d svg{width:20px;height:20px;overflow:visible}
+.cg-d{position:sticky;z-index:3;top:31px;align-self:flex-end;height:32px;margin:-45px var(--chip) 21px 0;display:flex;align-items:center;gap:5px;padding:0 11px 0 9px;pointer-events:none;font:900 var(--t4) Nunito,sans-serif}
+.cg-d svg{width:20px;height:20px}
 .cg-set.closed .cg-d{margin-bottom:13px}
 #catX{width:40px;height:40px}
 #catX svg{width:20px;height:20px}
