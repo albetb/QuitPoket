@@ -102,25 +102,25 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .mc>i>.rgem{background:#fff;opacity:.9}
 .mc>i>.rm-star{filter:none}
 .mc>i>.rm-star path{fill:#fff;stroke:#fff}
-/* the secret card's star, smaller than on its card: the next tiny card would cover it */
-.dx-box .mc{--rm:10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;width:100%}
+/* the symbol is as large as its card wants (a little more than a quarter of it: 10px on a phone), on every screen: the cards are larger on a wide one. 35px: the seven gaps */
+.dx-box .mc{--rm:calc((100cqi - 35px)/8*.278);container-type:inline-size;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;width:100%}
 /* Its symbol in the middle, but at a whole pixel from the card's corner (--side-s: as large as it is): at a fraction of one, the symbols of all the
    cards jumped by a pixel when they went on a layer of their own (.mv), at each touch, and back at the end. */
 .dx-box .mc>i{position:relative}
 .dx-box .mc>i>:is(.rgem,.rm-star){--side-s:var(--rm);position:absolute;margin:0;left:calc((100% - var(--side-s))/2);top:calc((100% - var(--side-s))/2)}
-@supports (width:round(1px,1px)){.dx-box .mc>i>:is(.rgem,.rm-star){left:round((100% - var(--side-s))/2,1px);top:round((100% - var(--side-s))/2,1px)}}
+@supports (width:round(1px,1px)){.dx-box .mc{--rm:round((100cqi - 35px)/8*.278,1px)}.dx-box .mc>i>:is(.rgem,.rm-star){left:round((100% - var(--side-s))/2,1px);top:round((100% - var(--side-s))/2,1px)}}
 .dx-box .mc>i>.rm-star{--side-s:calc(var(--rm)*1.58)}
 .dx-box .mc>i>.rm-six{--side-s:calc(var(--rm)*1.4)}
 .dx-box.now .mc>i{animation:dxdeal .36s cubic-bezier(.2,1.2,.5,1) backwards}
 .dx-box.now .mc>i:nth-child(n+3){animation-delay:.04s}
 .dx-box.now .mc>i:nth-child(n+5){animation-delay:.08s}
 .dx-box.now .mc>i:nth-child(n+7){animation-delay:.12s}
-/* to play with in the Sfida tab (minis.js): each takes the touches up to halfway to the next one, so that none falls in the gap. Turned over (.open): a simplified card (minis.js backHTML), light, its edge, molecule and
+/* to play with in the Sfida tab (minis.js): each takes the touches up to halfway to the next one, so that none falls in the gap. Turned over (.open): a simplified card (minis.js backHTML), its edge, molecule and
    statistics in the colour of its rarity */
 #duelMain .dx-box .mc>[data-c]{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #duelMain .dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5px}
 .mc.mv>[data-c]{will-change:transform}
-.mc-back{--sw:4px;border:2px solid var(--rc);display:none;position:absolute;inset:0;border-radius:inherit;font-style:normal;color:color-mix(in srgb,var(--rc) 78%,#06121e);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--rc) 14%,#fff))}
+.mc-back{--sw:4px;border:2px solid var(--rc);display:none;position:absolute;inset:0;border-radius:inherit;font-style:normal;color:light-dark(color-mix(in srgb,var(--rc) 78%,#06121e),color-mix(in srgb,var(--rc) 82%,#fff));background:linear-gradient(160deg,light-dark(#fff,color-mix(in srgb,var(--rc) 20%,#1b2530)),light-dark(color-mix(in srgb,var(--rc) 14%,#fff),color-mix(in srgb,var(--rc) 9%,#141c25)))}
 .mc-back.fine{--sw:2.9px}
 /* at whole pixels, as the symbols */
 .mc-back>svg{position:absolute;left:7.3%;top:5.5%;left:round(7.3%,1px);top:round(5.5%,1px);width:85.4%;height:58.6%;overflow:visible}
@@ -129,12 +129,11 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .mc-back text{fill:currentColor}
 .mc-back>.mc-st{left:12.9%;left:round(12.9%,1px);top:auto;bottom:8.8%;width:74.2%;height:auto;color:var(--rc)}
 /* the special ones as their real card (card.css, whose --frame, --art, --night... come with the classes .r-3, .r-4, .v-*): the frame of the Epic and
-   of the Legendary, the lit tubes of the neon, the iridescent frame and mother-of-pearl of the secret one. Only these two are dark on the
-   dark theme */
-.mc-back:not(.v-neon,.v-mirror){color-scheme:light}
+   of the Legendary, the lit tubes of the neon, the iridescent frame and mother-of-pearl of the secret one. All are dark on the dark
+   theme, as the real ones */
 .mc-back:is(.r-3,.r-4){border-color:transparent}
-.mc-back.r-3{background:radial-gradient(circle at 50% 35%,#fff,color-mix(in srgb,var(--rc) 20%,#fff)) padding-box,var(--frame) border-box}
-.mc-back.r-4{color:var(--art);background:radial-gradient(circle at 50% 32%,#fff,var(--card) 55%,color-mix(in srgb,var(--rc) 28%,#fff)) padding-box,var(--frame) border-box}
+.mc-back.r-3{background:radial-gradient(circle at 50% 35%,light-dark(#fff,color-mix(in srgb,var(--rc) 34%,#1b2030)),light-dark(color-mix(in srgb,var(--rc) 20%,#fff),color-mix(in srgb,var(--rc) 10%,#141822))) padding-box,var(--frame) border-box}
+.mc-back.r-4{color:var(--art);background:radial-gradient(circle at 50% 32%,light-dark(#fff,color-mix(in srgb,var(--rc) 25%,#1c1710)),var(--card) 55%,light-dark(color-mix(in srgb,var(--rc) 28%,#fff),#16130e)) padding-box,var(--frame) border-box}
 .mc-back.v-neon{color:light-dark(color-mix(in srgb,var(--rc) 74%,#06121e),var(--hot));background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--rc) 30%,var(--night)),var(--night) 75%) padding-box,linear-gradient(var(--hot),var(--hot)) border-box;box-shadow:inset 0 0 5px color-mix(in srgb,var(--rc) 60%,transparent),0 0 8px 1px var(--rc)}
 .mc-back.v-neon>svg{filter:drop-shadow(0 0 1px var(--rc)) drop-shadow(0 0 3px var(--rc))}
 .mc-back.v-neon>.mc-st{color:var(--hot)}

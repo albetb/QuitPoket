@@ -34,11 +34,18 @@ const going = new WeakMap();                    // dialog -> { anims, timer }
 const IN = 280;                                // ms of a full-screen dialog's way in (packs.css fadein), and a little more
 const risen = new WeakSet();                   // full-screen dialogs that are up
 const rising = new WeakMap();                  // full-screen dialog -> the timer of its way in
+const unseen = new Set();                       // what is to be done once the page cannot be seen (whenCovered)
 /** html.covered while a full-screen dialog is up and not on its way out. */
 function cover() {
   const on = [...document.querySelectorAll('dialog.full[open]')].some(d => risen.has(d) && !going.has(d));
   document.documentElement.classList.toggle('covered', on);
+  if (!on) return;
+  const todo = [...unseen];
+  unseen.clear();
+  for (const fn of todo) fn();
 }
+/** Call fn once, as soon as a full-screen dialog covers the page (one on its way in lets it be seen): to put the page in order unseen. */
+export const whenCovered = fn => unseen.add(fn);
 /** A full-screen dialog is up once its way in is over (at once with reduced motion); `false`: it starts going. */
 function rise(d, on = true) {
   if (!d.classList.contains('full')) return;

@@ -12,6 +12,7 @@ import { packHTML, heldPackHTML, ICONS } from './card.js';
 import { svg, plus } from './icons.js';
 import * as deck from './deck.js';
 import { makeMinis } from './minis.js';
+import { whenCovered } from './sheet.js';
 import { holdPacks } from './drag.js';
 import { foeArt, foeSign, FRIENDS } from './foes.js';
 import * as fight from './fight.js';
@@ -75,7 +76,10 @@ function battlesHTML(d) {
 
 let minis = null; // the chosen deck's tiny cards, to play with (minis.js)
 /** The tab is opened: the tiny cards moved or turned the last time are as the deck has them, and its catalysts closed. */
-export const fresh = () => { minis?.reset(); readCats(false); };
+export const fresh = () => { tidy(); readCats(false); };
+const tidy = () => minis?.reset();
+/** The same for a full-screen dialog that opens over the tab: the cards go back to their places once it covers them, not before its eyes. */
+const freshUnder = () => { whenCovered(tidy); readCats(false); };
 
 /** What the chosen deck's catalysts do, as in a battle (catalysts.js readIn): under the line with its name, over the rest. */
 function readCats(on) {
@@ -178,7 +182,7 @@ function go() {
   const g = state.game, d = duel(), ids = d.decks[d.sel];
   if (!ids || !validDeck(g, ids, byId)) return;
   $('preDlg').close();
-  fresh();
+  freshUnder();
   // The first battle is the tutorial, until it has been played to the end once.
   const i = chosen;
   fight.start({ index: i, enemy: foe, deck: ids, cats: battleCatalysts(g), tutorial: i === 0 && !d.seen.learn, onAgain: () => openPre(i) });
@@ -199,13 +203,13 @@ export function init(cat, { goPacks }) {
   pvp.init(cat, { onClose: render });
   cats.init(cat);
   $('duelMain').addEventListener('click', e => {
-    if (e.target.closest('[data-pvp]')) { fresh(); return pvp.open(); }
+    if (e.target.closest('[data-pvp]')) { freshUnder(); return pvp.open(); }
     const sel = e.target.closest('[data-sel]');
     if (sel) return pickDeck(+sel.dataset.sel);
     if (e.target.closest('.ct-veil')) return readCats(false);
     if (e.target.closest('[data-cats]')) return readCats(!cats.isRead($('duelPop')));
     const ed = e.target.closest('[data-edit]');
-    if (ed) fresh();
+    if (ed) freshUnder();
     if (ed) return deck.openDeck(ed.dataset.edit === 'new' ? null : +ed.dataset.edit);
     const b = e.target.closest('[data-b]');
     if (b) openPre(+b.dataset.b);
