@@ -149,6 +149,14 @@ function twoLines(list) {
   }
 }
 
+/** A collection's name stays whole on its banner: in smaller letters if it does not fit. */
+function fitNames() {
+  for (const e of $('catGrid').querySelectorAll('.cg-n b span')) {
+    e.style.fontSize = '';
+    for (let px = parseFloat(getComputedStyle(e).fontSize); px > 9 && e.scrollWidth > e.clientWidth;) e.style.fontSize = `${px -= .5}px`;
+  }
+}
+
 /** The order of the list: those bought first, then the others, each group by price. */
 export const inOrder = owned => [...CATALYSTS.filter(c => owned.includes(c.id)), ...CATALYSTS.filter(c => !owned.includes(c.id))];
 /** A collection's box in the list: its banner (its name, which closes it if there are others: `many`; how many you have; its sign), its dust, the
@@ -202,6 +210,7 @@ export function openList(ids = null, at = undefined, change = () => {}, set = nu
   draw();
   $('catDlg').showModal();
   fitRows(); // only now they have a width
+  fitNames();
   $('catSheet').scrollTop = 0;
   grid.querySelector(`[data-cat="${pick}"]`)?.scrollIntoView({ block: 'nearest' });
   if (!duel().seen.cats) {

@@ -60,12 +60,15 @@
 /* The light of the secret card, a Legendary (card.css .v-mirror; its discovery, reveal.js): lilac, then ice and rose. */
 :root{--mirror:#a08fff;--mirror2:#7fdcff;--mirror3:#ff9fd6}
 /* The dust's colour (as the Epic's, but not a rarity: changed apart): the same violet wherever an amount of it is written, symbol and number. On a
-   collection's full colours, as dark as it is, a white halo parts it from them (.dust, .cg-d). */
+   collection's full colours, as dark as it is, a white outline parts it from them (.dust, .cg-d). */
 :root{--dust:#8b5cf6}
 .dust,.cg-d,.cost b:not(.neg),.dchip,.cg-b .btn.forge{color:var(--dust)}
 :is(.dust,.cg-d,.cost b,.dchip,.cg-b .btn.forge) svg path{fill:currentColor}
-.dust,.cg-d{text-shadow:0 0 3px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.8),0 0 11px rgba(255,255,255,.65)}
-:is(.dust,.cg-d) svg{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px rgba(255,255,255,.8))}
+/* The outline, 2.5px of it in sight. The number's is a ring of sharp shadows (a text stroke leaves spikes under some digits); the symbol's a
+   stroke under its shape, which covers its inner half. */
+:is(.dust,.cg-d) span{text-shadow:2.5px 0 #fff,2.3px 1.0px #fff,1.8px 1.8px #fff,1.0px 2.3px #fff,0 2.5px #fff,-1.0px 2.3px #fff,-1.8px 1.8px #fff,-2.3px 1.0px #fff,-2.5px 0 #fff,-2.3px -1.0px #fff,-1.8px -1.8px #fff,-1.0px -2.3px #fff,0 -2.5px #fff,1.0px -2.3px #fff,1.8px -1.8px #fff,2.3px -1.0px #fff}
+:is(.dust,.cg-d) svg{overflow:visible}
+:is(.dust,.cg-d) svg path{stroke:#fff;stroke-width:6;paint-order:stroke}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 /* Like a native app: a double tap never zooms (pinch still does), a long press never selects text or opens the iOS

@@ -38,7 +38,7 @@ paths:
 - **I riquadri inclinati sono solo per battaglie, mazzi e catalizzatori** (`skewX`; `.bt`, `.dk`, `.cb`, `.ct-slot`, `.cg-t`, `.cg-h`, `.al-cats`, `.sb`, `.ec`): niente altro nell'app
   si inclina. Restano dritti anche lì la scelta del mazzo nella Sfida (`.dx`, `.dx-box`: è alta), i pulsanti `.btn`, i popup e i testi da leggere (tutorial, QR).
 - **Le scritte su un riquadro colorato hanno un'ombra**, da tre sole variabili di `base.css`: `--ink-sh` sotto le scritte del colore del tema (leggera nel tema chiaro), `--white-sh` sotto quelle bianche, `--btn-sh` (più leggera) sui pulsanti.
-  **La polvere è sempre `--dust`**, simbolo pieno e numero; sui colori di un'espansione con l'alone bianco (le regole con `.dust` in `base.css`: aggiungi lì un posto nuovo).
+  **La polvere è sempre `--dust`**, simbolo pieno e numero; sui colori di un'espansione con il bordino bianco (le regole con `.dust` in `base.css`: aggiungi lì un posto nuovo).
   Un'ombra sua solo dove il colore sotto lo chiede (giorni del calendario, battaglia da giocare e boss). Niente ombra su ciò che è bloccato o vuoto, sui bollini piccoli (`.badge`, `.new-dot`) e dove il fondo è tenue o bianco (badge della media, pill dell'editor del mazzo).
 
 ## Verifica dell'interfaccia

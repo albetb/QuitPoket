@@ -333,14 +333,14 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .cg-h>svg text{fill:currentColor}
 .cg-n{min-width:0;transform:skewX(calc(var(--lean)*-1))}
 .cg-n b{display:flex;align-items:center;gap:4px;font-weight:900;font-size:var(--t4);line-height:1.2;white-space:nowrap}
-.cg-n b span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cg-n b span{min-width:0;overflow:hidden} /* a long name gets smaller letters (fitNames, catalysts.js): no ellipsis */
 .cg-n b svg{flex:none;width:18px;height:18px;margin-left:-3px;transition:rotate .25s}
 .cg-set.closed .cg-n b svg{rotate:-90deg}
 .cg-n .al-cn{display:block;line-height:1.2;white-space:nowrap}
 /* its dust: on the banner, in the middle of its height; scrolled up it stops on the line of the title (beside the X) and there it stays
    until the end of its collection pushes it away: the next one's comes up in its place. Out of the flow: 58 of the banner, 8 of the gap under it. */
 .cg-d{position:sticky;z-index:3;top:31px;align-self:flex-end;height:32px;margin:-45px var(--chip) 21px 0;display:flex;align-items:center;gap:5px;pointer-events:none;font:900 var(--t4) Nunito,sans-serif}
-.cg-d svg{width:20px;height:20px}
+.cg-d svg{width:20px;height:20px;overflow:visible}
 .cg-set.closed .cg-d{margin-bottom:13px}
 #catX{width:40px;height:40px}
 #catX svg{width:20px;height:20px}
