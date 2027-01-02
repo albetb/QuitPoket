@@ -35,7 +35,7 @@ paths:
   colore da `--rc`. Un posto nuovo usa quelle funzioni e imposta solo `--rm`; dentro una carta `rarMark(r, { own:
   false })`, perché il colore lo dà già la carta.
 
-- **I riquadri inclinati sono solo per battaglie, mazzi e catalizzatori** (`skewX`; `.bt`, `.dk`, `.cb`, `.ct-slot`, `.cg-t`, `.al-cats`, `.sb`, `.ec`): niente altro nell'app
+- **I riquadri inclinati sono solo per battaglie, mazzi e catalizzatori** (`skewX`; `.bt`, `.dk`, `.cb`, `.ct-slot`, `.cg-t`, `.cg-h`, `.al-cats`, `.sb`, `.ec`): niente altro nell'app
   si inclina. Restano dritti anche lì la scelta del mazzo nella Sfida (`.dx`, `.dx-box`: è alta), i pulsanti `.btn`, i popup e i testi da leggere (tutorial, QR).
 - **Le scritte su un riquadro colorato hanno un'ombra**, da tre sole variabili di `base.css`: `--ink-sh` sotto le scritte del colore del tema (leggera nel tema chiaro), `--white-sh` sotto quelle bianche, `--btn-sh` (più leggera) sui pulsanti.
   Un'ombra sua solo dove il colore sotto lo chiede (polvere, giorni del calendario, battaglia da giocare e boss). Niente ombra su ciò che è bloccato o vuoto, sui bollini piccoli (`.badge`, `.new-dot`) e dove il fondo è tenue o bianco (badge della media, pill dell'editor del mazzo).

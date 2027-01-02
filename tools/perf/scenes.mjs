@@ -233,7 +233,7 @@ export const SCENES = [
     edit: s => { withCats(s); s.game.duel.seen.cats = true; },
     ready: async app => { await editor(app); return app.at('#deckDlg .ct-slot'); },
     play: async (app, p) => { await app.tap(p); await app.wait(900); await app.drag([{ x: 195, y: 650 }, { x: 195, y: 300 }], 240); await app.wait(500); },
-    after: () => document.getElementById('catDlg').open && document.getElementById('catGrid').scrollTop > 50,
+    after: () => document.getElementById('catDlg').open && document.getElementById('catSheet').scrollTop > 50,
   },
   {
     id: 'mazzo-gioca', what: 'Nel riquadro del mazzo: girare una carta piccola e trascinarla lungo la fila', hash: '#sfida', files: [...DUEL, 'js/ui/minis.js', 'js/ui/drag.js'],

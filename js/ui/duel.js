@@ -197,7 +197,7 @@ export function init(cat, { goPacks }) {
   deck.init(cat);
   minis = makeMinis($('duelMain'), byId); // before the clicks below: it takes those on the tiny cards
   pvp.init(cat, { onClose: render });
-  cats.init();
+  cats.init(cat);
   $('duelMain').addEventListener('click', e => {
     if (e.target.closest('[data-pvp]')) { fresh(); return pvp.open(); }
     const sel = e.target.closest('[data-sel]');

@@ -8,7 +8,7 @@ import { offerOn } from '../sale.js';
 import { markSeen } from '../actions.js';
 import { MAX_DUST, CATALYSTS_ON } from '../appsettings.js';
 import { t } from '../i18n.js';
-import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, pad3 } from './card.js';
+import { cardHTML, missingHTML, ICONS, watchShine, fitBack, cardName, miniHTML, pad3, signOf } from './card.js';
 import { filterBar, showTiles, filler, firstTiles, firstHalf } from './filters.js';
 import { infoSheetHTML } from './cardinfo.js';
 import * as forge from './forge.js';
@@ -16,9 +16,7 @@ import { rail } from './rail.js';
 import { turnShade } from './flight.js';
 import { screen } from './sun.js';
 import { countHTML, openList } from './catalysts.js';
-import { svg } from './icons.js';
-import { moleculeSVG } from './molecule.js';
-import { SECRETS } from '../secret.js';
+import { DOWN } from './icons.js';
 
 let catalog = [];
 // The collections' boxes, in order: { set, cards: its part of the catalogue, which is its album; list: what its grid shows, those cards and, beside
@@ -45,15 +43,11 @@ const visible = () => boxes.flatMap(b => b.closed ? [] : b.list.filter(c => bar.
 const drawn = new WeakMap();
 const write = (el, html) => { if (drawn.get(el) !== html) { el.innerHTML = html; drawn.set(el, html); } };
 
-const DOWN = svg('<path d="M6 9.5l6 6 6-6"/>', 2.8);
-/** The sign of a collection, inlaid in its card: the molecule of the card that has a secret version, as the album draws it (nothing there says
- *  that it has one); the packs' hexagon if none has. */
-const signOf = cards => { const c = cards.find(c => SECRETS[c.id]); return c?.mol ? moleculeSVG(c.mol, 'currentColor') : ICONS.hex; };
 /** The box of a collection (`cards`: its own), still empty. Its name closes it, when there are others (`many`). */
 function boxHTML(set, cards, many) {
   const name = esc(t('set.' + set));
   return `<section class="al-set" data-set="${set}"><div class="album-head"><span class="ac-fill"></span>${signOf(cards)}
-<h2 class="al-t">${many ? `<button type="button">${name}${DOWN}</button>` : name}</h2><button type="button" class="dust" title="${t('album.dust')}"></button>
+<h2 class="al-t">${many ? `<button type="button">${DOWN}${name}</button>` : name}</h2><button type="button" class="dust" title="${t('album.dust')}"></button>
 <div class="al-row"><div class="num"></div><div class="al-alt" role="img" hidden></div></div></div>
 <button type="button" class="al-cats" hidden></button><div class="agrid"></div></section>`;
 }

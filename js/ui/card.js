@@ -4,6 +4,7 @@ import { esc } from '../util.js';
 import { t } from '../i18n.js';
 import { moleculeSVG } from './molecule.js';
 import { svg as line } from './icons.js';
+import { SECRETS } from '../secret.js';
 
 const svg = (d, extra) => line(d, 2, extra);
 
@@ -202,6 +203,10 @@ export function fitBack(card) {
     box.style.fontSize = `${size.toFixed(1)}cqw`;
   }
 }
+
+/** The sign of a collection (`cards`: its own), inlaid in its banners: the molecule of the card that has a secret version, as the album draws it
+ *  (nothing there says that it has one); the packs' hexagon if none has. */
+export const signOf = cards => { const c = cards.find(c => SECRETS[c.id]); return c?.mol ? moleculeSVG(c.mol, 'currentColor') : ICONS.hex; };
 
 export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
 

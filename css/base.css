@@ -182,7 +182,7 @@ dialog::-webkit-scrollbar{display:none}
    not where it ends. Two strips stuck to the edges, in no room of their own, lit by the scroll itself (not where the browser cannot). Only on a sheet that
    scrolls (.scrolls, sheet.js): on the others they were never seen, but with their two animations waiting for a scroll Chrome lost some 10
    frames at every tap that kept it busy. !important: with reduced motion too, nothing moves.
-   Not the catalysts, whose list scrolls by itself (duel.css .cg). Under the settings' colours (.acc-pop, z-index 3). */
+   Not the catalysts, whose list scrolls by itself (duel.css .ct-sheet). Under the settings' colours (.acc-pop, z-index 3). */
 @supports (animation-timeline:scroll()){
   dialog.scrolls:not(.full,#catDlg)::before,dialog.scrolls:not(.full,#catDlg)::after{content:"";position:sticky;z-index:2;display:block;height:28px;opacity:0;pointer-events:none;animation:edge linear both!important;animation-timeline:scroll()!important}
   dialog.scrolls:not(.full,#catDlg)::before{top:0;margin-bottom:-28px;background:linear-gradient(var(--bg2),transparent);animation-name:edge-top!important;animation-range:0 2800px!important}

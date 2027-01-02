@@ -317,16 +317,35 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 /* the list: only the grid scrolls, the title and the panel stay; under the title the same room as over the cards of the
    deck editor (16px, with the 12 where the rows fade) */
 #catDlg{overflow:hidden}
-.ct-sheet{display:flex;flex-direction:column;max-height:calc(100dvh - 12px);padding:10px 16px max(18px,env(safe-area-inset-bottom))}
-.ct-sheet .grab{flex:none}
-.ct-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 4px}
+/* All of it scrolls, the title too, which stays (.ct-top, 79px with its fade: the rows fade under it): so the dust of a collection can go from its
+   banner up to the line of the title (.cg-d), moved by the scroll itself. */
+.ct-sheet{max-height:calc(100dvh - 12px);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;scroll-padding:80px 0 30px;padding:0 16px max(18px,env(safe-area-inset-bottom));mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.ct-sheet::-webkit-scrollbar{display:none}
+.ct-top{position:sticky;z-index:2;top:0;margin:0 -16px;padding:10px 16px 12px;background:linear-gradient(var(--bg2) calc(100% - 12px),transparent)}
+.ct-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px}
 .ct-head h3{font-size:var(--t5)}
-.ct-dust{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--dust);font:900 var(--t4) Nunito,sans-serif}
-.ct-dust svg{width:19px;height:19px}
+/* A collection of the list (ui/catalysts.js boxHTML), in its colours (data-set). Its banner is as the catalysts' one in the collection (album.css .al-cats). */
+.cg-set{--chip:72px;display:flex;flex-direction:column}
+.cg-set+.cg-set{margin-top:14px}
+.cg-h{--lean:-7deg;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;width:calc(100% - 8px);height:58px;margin:0 4px;padding:0 calc(var(--chip) + 78px) 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));text-align:left;background:color-mix(in srgb,var(--pack-b) 7%,var(--card));box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi)}
+.cg-h>svg{position:absolute;z-index:-1;right:0;top:50%;width:74px;height:74px;color:var(--pack-c);opacity:.34;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.cg-h>svg :is(path,rect){stroke-width:3}
+.cg-h>svg text{fill:currentColor}
+.cg-n{min-width:0;transform:skewX(calc(var(--lean)*-1))}
+.cg-n b{display:flex;align-items:center;gap:4px;font-weight:900;font-size:var(--t4);line-height:1.2;white-space:nowrap}
+.cg-n b span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cg-n b svg{flex:none;width:18px;height:18px;margin-left:-3px;transition:rotate .25s}
+.cg-set.closed .cg-n b svg{rotate:-90deg}
+.cg-n .al-cn{display:block;line-height:1.2;white-space:nowrap}
+/* its dust: on the banner, in the middle of its height; scrolled up it stops on the line of the title (beside the X) and there it stays
+   until the end of its collection pushes it away: the next one's comes up in its place. Out of the flow: 58 of the banner, 8 of the gap under it. */
+.cg-d{position:sticky;z-index:3;top:31px;align-self:flex-end;height:32px;margin:-45px var(--chip) 21px 0;display:flex;align-items:center;gap:5px;pointer-events:none;font:900 var(--t4) Nunito,sans-serif;color:var(--dust);text-shadow:0 0 2px light-dark(rgba(50,20,120,.25),rgba(10,0,40,.55)),0 1px 2px light-dark(rgba(50,20,120,.45),rgba(10,0,40,.8))}
+.cg-d svg{width:20px;height:20px}
+.cg-set.closed .cg-d{margin-bottom:13px}
 #catX{width:40px;height:40px}
 #catX svg{width:20px;height:20px}
-.cg{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;list-style:none;display:flex;flex-direction:column;gap:8px;margin:0 -16px;padding:12px 16px;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
-.cg::-webkit-scrollbar{display:none}
+.cg{list-style:none;display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
+.cg[hidden]{display:none}
 /* one for each row, a slanted banner as those to read (.cb), all as high: name and what it does, its symbol, large and cut off behind the
    button, its button. The colour says what it is: strong in the deck (as in its places, .ct-slot), pale bought, none to buy. */
 .cg-t{--lean:-7deg;--c0:0%;--c1:14%;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;height:66px;padding:0 14px 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));background:linear-gradient(100deg,color-mix(in srgb,var(--accent) var(--c0),var(--card)),color-mix(in srgb,var(--accent) var(--c1),var(--card)));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
@@ -355,7 +374,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .cg-b small:empty{display:none}
 #catBuyI{margin:4px 4px 6px}
 #catCost{margin-top:4px}
-@media (max-width:350px){.cg-t{gap:8px;padding:0 11px 0 14px}.cg-t .ct-t{padding-right:14px}.cg-t>svg{right:76px;width:64px;height:64px}.cg-b{width:76px}.ct-head h3{font-size:var(--t5)}}
+@media (max-width:350px){.cg-t{gap:8px;padding:0 11px 0 14px}.cg-t .ct-t{padding-right:14px}.cg-t>svg{right:76px;width:64px;height:64px}.cg-b{width:76px}.ct-head h3{font-size:var(--t5)}.cg-set{--chip:50px}.cg-h{padding:0 calc(var(--chip) + 72px) 0 13px}.cg-h>svg{right:-14px;width:64px;height:64px}.cg-n b{font-size:var(--t2)}.cg-n b svg{width:15px;height:15px}.cg-n .al-cn{font-size:var(--t3)}.cg-n .al-cn small{font-size:var(--t1)}}
 /* to read (ui/catalysts.js listHTML): a slanted banner for each, all as high whatever they say (two lines: fitBanners), as the rows of the list (.cg-t). Whose they are: the
    accent is yours, the red the opponent's (--o, --od its dark), pale on the banner, stronger towards the symbol, large and cut off as in the battles' list (.bt): the words stop before it. In a battle the opponent's are mirrored (fight.css .ct-pop). */
 .cb-set{--lean:-7deg;--side:row;--tilt:100deg;--o:var(--accent);--od:var(--accent2)}

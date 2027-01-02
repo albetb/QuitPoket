@@ -4,14 +4,14 @@
 /* A box for each collection (ui/album.js boxHTML), in its colours (base.css --pack-a, -b, -c): its card, its catalysts, its cards. */
 .al-set+.al-set{margin-top:16px}
 /* The dust has a stronger shadow than the rest (.dust), its violet being as light as the green under it. */
-.album-head,.al-cats{text-shadow:var(--ink-sh)}
+.album-head,.al-cats,.cg-h{text-shadow:var(--ink-sh)}
 /* The card: the name (a button, with its arrow, when there is more than one collection: the whole card closes and opens the box), the dust, which
    is of this collection only, and how many cards you have, with the other versions beside. It fills with the collection's colour from the left,
    as far as the cards found of all (--p, 0-1); behind, its sign, a molecule in one colour with heavier lines, large and cut off. */
 .album-head{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center;padding:13px 18px 15px;margin-bottom:12px;border-radius:22px;background:color-mix(in srgb,var(--pack-b) 8%,var(--card));box-shadow:0 8px 22px var(--sh),inset 0 1px 0 var(--hi)}
 .al-t{display:flex;min-width:0;min-height:32px;align-items:center;font-size:var(--t4);line-height:1.2}
 .al-t>button{display:flex;align-items:center;gap:5px;min-width:0;padding:0;font-weight:800;text-align:left}
-.al-t svg{flex:none;width:20px;height:20px;transition:rotate .25s}
+.al-t svg{flex:none;width:20px;height:20px;margin-left:-4px;transition:rotate .25s}
 .closed .al-t svg{rotate:-90deg}
 .album-head:has(.al-t>button){cursor:pointer}
 .album-head>svg{position:absolute;z-index:-1;right:8px;top:50%;width:112px;height:112px;color:var(--pack-c);opacity:.3;transform:translateY(-50%) rotate(-10deg)}
@@ -38,7 +38,7 @@
    5px in on each side for its corners, with the flask large and cut off. It fills as the card over it, as far as the dust spent of what they
    all cost, in the same colour but paler: as the chosen deck is to the accent. */
 .al-cats{--lean:-7deg;position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:52px;margin:0 4px 12px;padding:0 84px 0 17px;border-radius:14px;overflow:hidden;transform:skewX(var(--lean));background:color-mix(in srgb,var(--pack-b) 7%,var(--card));box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi)}
-.al-cats .ac-fill{--f:color-mix(in srgb,var(--pack-b) 24%,transparent);--f2:color-mix(in srgb,var(--pack-b) 34%,transparent)}
+:is(.al-cats,.cg-h) .ac-fill{--f:color-mix(in srgb,var(--pack-b) 24%,transparent);--f2:color-mix(in srgb,var(--pack-b) 34%,transparent)}
 .al-cats>:is(b,.al-cn){transform:skewX(calc(var(--lean)*-1))}
 .al-cats b{flex:1;font-weight:900;font-size:var(--t3);text-align:left}
 .al-cats>svg{position:absolute;z-index:-1;right:10px;top:50%;width:66px;height:66px;color:var(--pack-c);opacity:.34;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
