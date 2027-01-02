@@ -4,7 +4,7 @@ import { state } from '../store.js';
 import { $, dayOf, nextDayStart, HOUR, leftUnit } from '../util.js';
 import { cardIndex } from '../cards.js';
 import { DECK_SIZE, BATTLE_PACKS } from '../appsettings.js';
-import { deckable, validDeck, rewardState, battleDeck, deckPower, battleCatalysts } from '../duel.js';
+import { deckable, validDeck, rewardState, battleDeck, deckPower, battleCatalysts, deckCatalysts } from '../duel.js';
 import { BATTLES, BOSS, enemyOf, catalystsOf } from '../enemies.js';
 import { duel, selectDeck, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -74,8 +74,17 @@ function battlesHTML(d) {
 }
 
 let minis = null; // the chosen deck's tiny cards, to play with (minis.js)
-/** The tab is opened: the tiny cards moved or turned the last time are as the deck has them. */
-export const fresh = () => minis?.reset();
+/** The tab is opened: the tiny cards moved or turned the last time are as the deck has them, and its catalysts closed. */
+export const fresh = () => { minis?.reset(); readCats(false); };
+
+/** What the chosen deck's catalysts do, as in a battle (catalysts.js readIn): under the line with its name, over the rest. */
+function readCats(on) {
+  const pop = $('duelPop'), btn = $('duelMain').querySelector('[data-cats]');
+  if (!pop || cats.isRead(pop) === on) return;
+  btn?.setAttribute('aria-expanded', on);
+  if (on) pop.style.height = `${btn.parentElement.getBoundingClientRect().bottom - pop.parentElement.getBoundingClientRect().top}px`;
+  cats.readIn(pop, on ? deckCatalysts(state.game, duel().sel) : null);
+}
 
 export function render() {
   const g = state.game;
@@ -90,7 +99,7 @@ export function render() {
   // Redrawn every 30 s (the boss timer): only touch the page when something changed, and the decks apart from the rest: the hours left to the
   // next pack or a new day's boss must not put back the tiny cards turned over or moved (minis.js).
   const decks = `<h2 class="duel-h">${t('duel.decks')}</h2>${deck.pickerHTML(d)}`, rest = pvpHTML(d) + battlesHTML(d);
-  if (!$('duelDecks')) $('duelMain').innerHTML = '<div id="duelDecks"></div><div id="duelRest"></div>', html = decksNow = '';
+  if (!$('duelDecks')) $('duelMain').innerHTML = '<div class="dx-top"><div id="duelDecks"></div><div class="ft-pop" id="duelPop" hidden></div></div><div id="duelRest"></div>', html = decksNow = '';
   if (decks !== decksNow) $('duelDecks').innerHTML = decksNow = decks;
   if (rest === html) return;
   $('duelRest').innerHTML = html = rest;
@@ -193,12 +202,15 @@ export function init(cat, { goPacks }) {
     if (e.target.closest('[data-pvp]')) { fresh(); return pvp.open(); }
     const sel = e.target.closest('[data-sel]');
     if (sel) return pickDeck(+sel.dataset.sel);
+    if (e.target.closest('.ct-veil')) return readCats(false);
+    if (e.target.closest('[data-cats]')) return readCats(!cats.isRead($('duelPop')));
     const ed = e.target.closest('[data-edit]');
     if (ed) fresh();
     if (ed) return deck.openDeck(ed.dataset.edit === 'new' ? null : +ed.dataset.edit);
     const b = e.target.closest('[data-b]');
     if (b) openPre(+b.dataset.b);
   });
+  addEventListener('keydown', e => { if (e.key === 'Escape') readCats(false); });
   $('duelIntroOk').addEventListener('click', () => $('duelIntroDlg').close());
   $('duelIntroDlg').addEventListener('close', () => {
     duelSeen('tab');

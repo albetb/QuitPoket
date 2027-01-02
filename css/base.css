@@ -9,6 +9,10 @@
   /* The five values of a statistic (the squares on the cards, the bars), from yellow to crimson: each one apart from
      the next in hue and in lightness, the 5 lighter on the dark theme, where it would sink into the card */
   --lv1:#f7d84a;--lv2:#f9a51f;--lv3:#f2701c;--lv4:#dc3327;--lv5:light-dark(#9a1443,#b3194f);
+  /* The sizes of the texts: these eight and no other (tests/text.test.js). 1 tiny labels, 2 notes, 3 the normal text, 4 headings,
+     5 titles of pop-ups and sheets, 6 titles of a screen, 7 and 8 large numbers. Not in the scale: what is as large as its object or its
+     place allows (cards, clamp(), the badges of the tiny cards). */
+  --t1:12px;--t2:14px;--t3:16px;--t4:19px;--t5:22px;--t6:28px;--t7:34px;--t8:50px;
   /* A day of the Tracker, from no cigarettes (--day0) to the average of that day (--day4, orange), and above it (--day-over): stats.js
      mixes them. All light enough for the same dark number (--day-ink). */
   --day0:#22b26a;--day1:#74cd63;--day2:#c6d950;--day3:#f6cb48;--day4:#f2a04a;--day-over:#e5534b;--day-ink:#33241a;
@@ -21,17 +25,14 @@
    top of the gradients; the tints are color-mix() of these. Chosen in the settings among nine (ACCENTS in
    js/ui/settings.js): data-accent on <html> colours the app, data-acc on a swatch shows that colour on it alone.
    Turquoise is the default. None may look like a rarity (--r1 … --r5) nor recall red or orange: the accent is on the
-   buttons that accept, next to the red ones that delete (--bad).
-   --on-accent: what is written on them (buttons, badges), a very dark shade of the colour, or white on the three deep ones: at least
-   4.5:1 where the text is. Not on the battle to play (duel.css .bt.big), where it is white. */
-:root,[data-acc]{--on-accent:color-mix(in srgb,var(--accent2) 22%,#04202e)}
+   buttons that accept, next to the red ones that delete (--bad). White text sits on them. */
 :root,[data-acc=teal]{--accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0}
 :root[data-accent=aqua],[data-acc=aqua]{--accent:#5acdb9;--accent2:#35ac9a;--accent-hi:#a0ecdd}
 :root[data-accent=sky],[data-acc=sky]{--accent:#4fbaf6;--accent2:#2b9fe2;--accent-hi:#9bdcff}
 /* the deep ones: a lighter --accent2 on the dark theme, where it is also the colour of texts */
-:root[data-accent=lagoon],[data-acc=lagoon]{--accent:#1a8092;--accent2:light-dark(#126b7c,#2fa3b5);--accent-hi:#3fa9ba;--on-accent:#fff}
-:root[data-accent=ocean],[data-acc=ocean]{--accent:#2f6f9f;--accent2:light-dark(#245a85,#5694c4);--accent-hi:#6aa6d0;--on-accent:#fff}
-:root[data-accent=forest],[data-acc=forest]{--accent:#2f7d5b;--accent2:light-dark(#236349,#4a9c78);--accent-hi:#62b08c;--on-accent:#fff}
+:root[data-accent=lagoon],[data-acc=lagoon]{--accent:#1f93a6;--accent2:light-dark(#16788a,#2fa3b5);--accent-hi:#55bccb}
+:root[data-accent=ocean],[data-acc=ocean]{--accent:#2f6f9f;--accent2:light-dark(#245a85,#5694c4);--accent-hi:#6aa6d0}
+:root[data-accent=forest],[data-acc=forest]{--accent:#2f7d5b;--accent2:light-dark(#236349,#4a9c78);--accent-hi:#62b08c}
 :root[data-accent=leaf],[data-acc=leaf]{--accent:#8fc640;--accent2:#6ba52a;--accent-hi:#bfe678}
 :root[data-accent=wisteria],[data-acc=wisteria]{--accent:#bd9cf0;--accent2:#a07ddb;--accent-hi:#dcc8ff}
 :root[data-accent=orchid],[data-acc=orchid]{--accent:#d47fe0;--accent2:#b75fc6;--accent-hi:#efb4f6}
@@ -59,7 +60,7 @@ html{touch-action:manipulation}
 /* the dialogs too: in the top layer they do not take it from the body (on phones their text could be selected) */
 body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 380px);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 380px);color:var(--ink);font:var(--t3)/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:Nunito,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}
 button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -69,7 +70,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 .soft{background:var(--card);border-radius:22px;box-shadow:0 8px 22px var(--sh),inset 0 1px 0 var(--hi)}
 .card{padding:18px;margin-bottom:14px}
-.card h2{font-size:19px}
+.card h2{font-size:var(--t4)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Banner with the tilted title */
@@ -77,7 +78,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .banner::before{content:"";position:absolute;inset:0 0 auto 0;height:80px;background:linear-gradient(100deg,var(--pack-b),var(--pack-a) 60%,#b6f2a4);clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
 .top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding-bottom:6px}
 /* same slope as the green band's lower edge (80px at the left, 32px at the right: 48px over the width) */
-.top h1{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-6deg);transform:rotate(calc(-1 * atan2(48px,100vw)));transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}
+.top h1{font-size:var(--t6);font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-6deg);transform:rotate(calc(-1 * atan2(48px,100vw)));transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}
 /* on a phone the title touches the screen's left edge (square corners there); wider, the column leaves room on its left: round all corners */
 @media (min-width:561px){.top h1{border-radius:14px}}
 /* When the tab changes (main.js) the name slides in inside the tag, which changes width: the tag clips the name, its
@@ -90,7 +91,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 /* Buttons */
 .btn{min-height:48px;padding:0 20px;border-radius:99px;font-weight:800;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
-.btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:var(--on-accent);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
+.btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(0,0,0,.15)}
 .btn.ok{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff;width:100%;box-shadow:0 6px 16px rgba(34,178,106,.3),inset 0 2px 0 rgba(255,255,255,.4)}
 /* crafting with dust (the collection's "Crea con" and the crafting screen's "Crea"): the card's colour tinted with
    dust's violet, a violet shadow and edge */
@@ -104,9 +105,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 dialog.pop{max-width:400px;width:calc(100% - 32px);margin:auto;border-radius:28px;box-shadow:0 20px 50px var(--sh)}
 dialog.pop[open]{animation:popin .25s ease-out}@keyframes popin{from{transform:scale(.92);opacity:0}}
 .popin{padding:24px 22px 20px;display:flex;flex-direction:column;gap:10px;text-align:center}
-.popin h3{font-size:22px;margin-bottom:2px}
-.popin p{margin:0;color:var(--mute);font-weight:600;font-size:15px;line-height:1.45}
+.popin h3{font-size:var(--t5);margin-bottom:2px}
+.popin p{margin:0;color:var(--mute);font-weight:600;font-size:var(--t3);line-height:1.45;text-wrap:pretty}
 .popin p b{color:var(--ink)}
+/* a phone as small as 320 × 568: the longest pop-ups still fit without scrolling */
+@media(max-width:350px){.popin p,.bonus,table.bonus{font-size:var(--t2)}}
 .popin>.btn{margin-top:8px}
 .popin .row{margin-top:8px}
 /* as tall as a round button, also when there is none (Collezione, Sfida) */
@@ -142,12 +145,12 @@ body.unpacking #openRates{opacity:0;transform:scale(.6);visibility:hidden;pointe
 .ev-gift{display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .ev-art{display:grid;place-items:center;width:84px;height:76px;margin-bottom:6px}
 .ev-art svg{width:72px;height:72px;overflow:visible}
-.ev-gift b{font:900 26px Nunito,sans-serif}
-.ev-gift small{font-weight:800;font-size:13px;color:var(--mute)}
+.ev-gift b{font:900 var(--t6) Nunito,sans-serif}
+.ev-gift small{font-weight:800;font-size:var(--t2);color:var(--mute)}
 .ev-packs b{color:var(--accent2)}
 .ev-dust b{color:#8b5cf6}
 .art-defs{position:absolute;width:0;height:0;overflow:hidden}
-.switch{display:flex;align-items:center;gap:12px;text-align:left;font-weight:800;font-size:15px;padding:12px 14px;margin-top:6px;border-radius:16px;background:var(--inset);cursor:pointer}
+.switch{display:flex;align-items:center;gap:12px;text-align:left;font-weight:800;font-size:var(--t3);padding:12px 14px;margin-top:6px;border-radius:16px;background:var(--inset);cursor:pointer}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
 .switch input+span{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:var(--line);transition:background .2s}
 .switch input+span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
@@ -199,16 +202,16 @@ dialog:focus,dialog h3:focus{outline:none}
 .grab{position:relative;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px;touch-action:none;cursor:grab}
 /* the handle is dragged to close the sheet (ui/sheet.js): a touch area much larger than the line */
 .grab::before{content:"";position:absolute;inset:-10px -90px -12px}
-.sheet h3{font-size:22px;text-transform:capitalize;text-align:center}
-.sheet .meta{color:var(--mute);margin:4px 0 14px;font-size:15px;text-align:center;font-weight:700}
-.note{background:var(--card);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:14px;box-shadow:0 4px 12px var(--sh);font-weight:600}
+.sheet h3{font-size:var(--t5);text-transform:capitalize;text-align:center}
+.sheet .meta{color:var(--mute);margin:4px 0 14px;font-size:var(--t3);text-align:center;font-weight:700}
+.note{background:var(--card);border-radius:16px;padding:12px 14px;font-size:var(--t2);margin-bottom:14px;box-shadow:0 4px 12px var(--sh);font-weight:600}
 .f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.f input{flex:1 1 120px;font:700 16px Nunito,sans-serif;min-height:48px;padding:0 16px;border-radius:99px;border:0;background:var(--inset);color:var(--ink);box-shadow:inset 0 2px 5px var(--sh)}
+.f input{flex:1 1 120px;font:700 var(--t3) Nunito,sans-serif;min-height:48px;padding:0 16px;border-radius:99px;border:0;background:var(--inset);color:var(--ink);box-shadow:inset 0 2px 5px var(--sh)}
 .group{background:var(--card);border-radius:20px;padding:4px 16px 16px;margin-top:12px;box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi)}
-.sheet label{display:block;margin:12px 0 6px;font-weight:800;font-size:15px}
-.sheet small{display:block;color:var(--mute);font-size:13px;margin-top:2px;font-weight:600}
+.sheet label{display:block;margin:12px 0 6px;font-weight:800;font-size:var(--t3)}
+.sheet small{display:block;color:var(--mute);font-size:var(--t2);margin-top:2px;font-weight:600}
 .sheet .ver-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.sheet .ver{font-size:12px;margin:0;opacity:.75}
+.sheet .ver{font-size:var(--t1);margin:0;opacity:.75}
 .sheet .f input{width:100%}
 /* Settings' numbers and date: the label on the left, the field on the right (all of the date's width), centred on the
    label's line */
@@ -220,31 +223,31 @@ dialog:focus,dialog h3:focus{outline:none}
 /* The price: its currency's round button at the side, within the width of the other fields (the input gives it the room).
    It opens the card of the symbols (#curPop, ui/settings.js; .acc-pop below). */
 .sheet .frow .cur-f{position:relative;flex-wrap:nowrap;gap:6px}
-.cur-btn{flex:none;width:44px;min-height:44px;padding:0;font-size:18px}
-.cur-btn.long,.acc-pop.cur-pop .long{font-size:14px}
+.cur-btn{flex:none;width:44px;min-height:44px;padding:0;font-size:var(--t4)}
+.cur-btn.long,.acc-pop.cur-pop .long{font-size:var(--t2)}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .group .row{margin-top:12px}
 #bkMsg{display:block;margin-top:8px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
-.seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:15px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:var(--on-accent);box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:var(--t3);color:var(--mute)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
 /* Light or dark and, at its side, the accent's button ("Tema"): a .btn.pri, all of the accent, as tall as the switch
    (the row stretches it). It opens a small card of the nine colours (#accPop, ui/settings.js), under the button or,
    without room there in the sheet, above it (.up); it stays open while colours are tried. */
 .theme-row{position:relative;display:flex;gap:10px;align-items:stretch}.theme-row .seg{flex:1}
-.acc-btn{flex:none;padding:0 24px;font-size:15px}
+.acc-btn{flex:none;padding:0 24px;font-size:var(--t3)}
 .acc-pop{position:absolute;z-index:3;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,46px);gap:12px;padding:14px;border-radius:22px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:calc(100% - 40px) 0;animation:accpop .22s cubic-bezier(.3,.7,.3,1.2)}
 .acc-pop.up{top:auto;bottom:calc(100% + 10px);transform-origin:calc(100% - 40px) 100%}
 @keyframes accpop{from{transform:scale(.85);opacity:0}}
-.acc-pop button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--on-accent);background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
-.acc-pop svg{width:50%;height:50%;opacity:0}
+.acc-pop button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.acc-pop svg{width:50%;height:50%;opacity:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 /* the colour in use: a ring of its own colour around it, and the tick */
 .acc-pop button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
 .acc-pop button[aria-pressed=true] svg{opacity:1}
 /* The currencies: a row of four symbols, the one in use in the accent */
 .acc-pop.cur-pop{grid-template-columns:repeat(4,46px);gap:8px;padding:10px;transform-origin:calc(100% - 22px) 0}
 .acc-pop.cur-pop.up{transform-origin:calc(100% - 22px) 100%}
-.cur-pop button{padding:0;font-weight:800;font-size:18px}
+.cur-pop button{padding:0;font-weight:800;font-size:var(--t4)}
 .cur-pop button[aria-pressed=false]{color:var(--ink);background:var(--inset);box-shadow:none}
 .cur-pop button[aria-pressed=true]{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
 
@@ -282,14 +285,14 @@ body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
    under it, its sign white. The tick of a battle won (duel.css .bt-mark.ok) and the average (tracker.css .basepill), which is see-through: --o,
    how much of the colour is there. The deck's power (duel.css .dk-pw) is the same, as a hexagon. */
 .bt-mark.ok svg,.basepill{--o:100%;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,color-mix(in srgb,var(--f) 78%,#fff) var(--o),transparent),color-mix(in srgb,var(--f) var(--o),transparent) 55%);box-shadow:0 1px 2px rgba(4,32,48,.24),0 4px 6px -1px rgba(4,32,48,.45),inset 0 1px 0 rgba(255,255,255,.4)}
-/* on these the colours of the rarities are darker, or the white number could not be read: it is white on all of them */
-.basepill,.dk-pw{--r1:#6b798c;--r2:#17834c;--r3:#2f6fe0;--r4:#8150ee;--r5:#bf8306}
+/* on these the colours of the rarities are darker, for the white number; not the gold, which would turn to bronze */
+.basepill,.dk-pw{--r1:#6b798c;--r2:#17834c;--r3:#2f6fe0;--r4:#8150ee}
 /* Every badge (packs to open, "new" cards) is a plain dot of the accent: no ring, no shadow. Each place sets only its
    height (--bh), font size and side padding. The text is centred on its capitals and digits, not on the line of the
    font (which leaves them a little high): text-box where the browser has it, else a slightly taller line. */
-.tabs .badge,.pk-n,.new-dot{box-sizing:border-box;min-width:var(--bh);height:var(--bh);border-radius:99px;background:var(--accent);color:var(--on-accent);font-family:Nunito,sans-serif;font-weight:900;line-height:calc(var(--bh) + .05em);text-align:center;white-space:nowrap}
+.tabs .badge,.pk-n,.new-dot{box-sizing:border-box;min-width:var(--bh);height:var(--bh);border-radius:99px;background:var(--accent);color:#fff;font-family:Nunito,sans-serif;font-weight:900;line-height:calc(var(--bh) + .05em);text-align:center;white-space:nowrap}
 @supports (text-box:trim-both cap alphabetic){.tabs .badge,.pk-n,.new-dot{text-box:trim-both cap alphabetic;padding-block:calc((var(--bh) - 1cap) / 2)}}
-.tabs .badge{--bh:20px;position:absolute;top:5px;left:calc(50% + 7px);padding-inline:6px;font-size:12px}
+.tabs .badge{--bh:20px;position:absolute;top:5px;left:calc(50% + 7px);padding-inline:6px;font-size:var(--t1)}
 #setTitle{text-transform:none}
 .f input:disabled{opacity:.6;pointer-events:none}
 .wk-opts{display:flex;flex-direction:column;gap:10px;margin-top:8px}
@@ -306,7 +309,7 @@ body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
 .wk-up::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(180deg,#f07a6f,var(--bad));box-shadow:0 3px 8px rgba(229,83,75,.3),inset 0 2px 0 rgba(255,255,255,.35)}
 #weekAsk .btn{width:100%}
 #weekAskTxt{margin-bottom:16px}
-.wk-opt small{font-size:13px;font-weight:700;opacity:.85}
+.wk-opt small{font-size:var(--t2);font-weight:700;opacity:.85}
 .wk-note{color:var(--mute);font-weight:600}
 .wk-ask{white-space:pre-line}
-.wk-tag{display:block;width:fit-content;margin:0 auto 10px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.wk-tag{display:block;width:fit-content;margin:0 auto 10px;padding:4px 12px;border-radius:999px;font-size:var(--t2);font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}

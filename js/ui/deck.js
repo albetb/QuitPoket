@@ -45,7 +45,7 @@ const nameHTML = s => `<span class="dk-name" style="--len:${[...s].length}">${es
 const barsHTML = ids => `<span class="dx-st">${deckBars(ids, byId).map(n => n ? `<span style="--n:${n}"></span>` : '<span class="no"></span>').join('')}</span>`;
 
 /** The choice of the deck, in the Sfida tab and on the QR screen: a portrait for each (what it is made of, a bar for each statistic; its power; behind, the molecule of its rarest card, the first picked of them) and, joined to
- *  the chosen one, its banner with the name, the catalysts and the eight cards, which opens the editor. The places left are
+ *  the chosen one, its banner with the name, the catalysts (tapped, what they do), the pencil that opens the editor and the eight cards. The places left are
  *  one button for a new deck. edit false (the QR screen): only to choose, with no editor to open and no new deck. */
 export function pickerHTML(d, { edit = true } = {}) {
   const n = d.decks.length, left = MAX_DECKS - n, on = d.decks[d.sel] ? d.sel : 0;
@@ -58,8 +58,8 @@ export function pickerHTML(d, { edit = true } = {}) {
   const row = `<div class="dx-row${n ? '' : ' none'}">${d.decks.map(face).join('')}${add}</div>`;
   if (!n) return row;
   const name = deckName(d, on), side = on === 0 ? ' first' : on === MAX_DECKS - 1 ? ' last' : '';
-  const tag = edit ? 'button' : 'div', cat = CATALYSTS_ON ? deckCatalysts(state.game, on) : [];
-  return `${row}<${tag} class="dx-box${side}"${edit ? ` data-edit="${on}"` : ''}><span class="dx-h" style="--cats:${cat.length}">${nameHTML(name)}${cats.inlayHTML(cat)}${edit ? `<span class="dx-ed" role="img" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</span>` : ''}</span>${minis(byRarity(d.decks[on], byId))}</${tag}>`;
+  const cat = CATALYSTS_ON ? deckCatalysts(state.game, on) : [];
+  return `${row}<div class="dx-box${side}"><div class="dx-h" style="--cats:${cat.length}">${nameHTML(name)}${cats.inlayHTML(cat, { tap: edit })}${edit ? `<button class="dx-ed" data-edit="${on}" aria-label="${t('duel.edit', { name: esc(name) })}">${EDIT}</button>` : ''}</div>${minis(byRarity(d.decks[on], byId))}</div>`;
 }
 
 /** The outline of the chosen deck's tab and of the banner under it, as one shape: w, h the whole size, top the banner's upper side, the tab

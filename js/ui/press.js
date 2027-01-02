@@ -24,12 +24,6 @@ const PRESSED = 'button,a.pkrow,label.switch';
  *  or already chosen (.dx.on: a deck's tab, one with the banner under it). */
 const LEFT = '.dx.on,.tile,.bigpack,.ft-tap,.ft-back,.ct-veil,.locked,.sb.pick,.sb.foe:not(.ask),:disabled,[aria-disabled=true]';
 
-/** Inside a button, what has its own motion: the tiny cards of the chosen deck's banner (minis.js). */
-const OWN = '.dx-box .mc>[data-c]';
-
-/** What is drawn as one with a button, and gets smaller with it, around the same point: the tab of the chosen deck, over its banner. */
-const joined = el => el.matches('.dx-box') ? el.parentElement.querySelector('.dx.on') : null;
-
 /** The size of a pressed button, from its width and height. */
 export const scaleFor = (w, h) => 1 - clamp(PRESS.shift / Math.max(w, h, 1), PRESS.min, PRESS.max);
 
@@ -60,13 +54,12 @@ export function initPress() {
 
   function release() {
     if (!held) return;
-    const { el, twin, anim, down, from, shadow } = held;
+    const { el, anim, from, shadow } = held;
     held = null;
     // Once it has gone all the way down (a quick tap), then back.
     anim.finished.then(() => {
-      for (const x of [el, twin]) if (x?.isConnected) x.animate([{ scale: from.scale, offset: 0 }], { duration: PRESS.back, easing: PRESS.spring });
+      if (el.isConnected) el.animate([{ scale: from.scale, offset: 0 }], { duration: PRESS.back, easing: PRESS.spring });
       anim.cancel();
-      down?.cancel();
     }, () => { /* gone with its button */ }).then(() => { if (shadow) shade(el, ''); });
   }
 
@@ -74,17 +67,14 @@ export function initPress() {
     release();
     last = null;
     if (!e.isPrimary || e.button > 0 || still()) return;
-    const btn = e.target.closest?.(PRESSED);
-    if (!btn || e.target.closest(OWN) || btn.matches(LEFT) || btn.closest('.pl.go')) return;
-    const el = btn, twin = joined(el);
-    const css = getComputedStyle(el), rect = el.getBoundingClientRect(), at = twin?.getBoundingClientRect();
+    const el = e.target.closest?.(PRESSED);
+    if (!el || el.matches(LEFT) || el.closest('.pl.go')) return;
+    const css = getComputedStyle(el), rect = el.getBoundingClientRect();
     const from = { scale: scaleFor(el.offsetWidth, el.offsetHeight) };
     const shadow = css.boxShadow !== 'none' && !el.style.boxShadow;
     if (shadow) shade(el, shorter(css.boxShadow));
-    if (twin) twin.style.transformOrigin = `${rect.left + rect.width / 2 - at.left}px ${rect.top + rect.height / 2 - at.top}px`;
-    const go = x => x?.animate({ scale: from.scale }, { duration: PRESS.ms, easing: PRESS.easing, fill: 'forwards' });
-    const anim = go(el), down = go(twin);
-    held = { btn, el, twin, anim, down, from, shadow, rect, id: e.pointerId, x: e.clientX, y: e.clientY };
+    const anim = el.animate({ scale: from.scale }, { duration: PRESS.ms, easing: PRESS.easing, fill: 'forwards' });
+    held = { el, anim, from, shadow, rect, id: e.pointerId, x: e.clientX, y: e.clientY };
   }
 
   addEventListener('pointerdown', press, { capture: true, passive: true });
@@ -94,7 +84,7 @@ export function initPress() {
   }, { capture: true, passive: true });
   addEventListener('pointerup', e => {
     if (held?.id !== e.pointerId) return;
-    last = { btn: held.btn, rect: held.rect, at: e.timeStamp };
+    last = { btn: held.el, rect: held.rect, at: e.timeStamp };
     release();
   }, true);
   addEventListener('pointercancel', e => { if (held?.id === e.pointerId) release(); }, true);

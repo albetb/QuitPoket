@@ -7,21 +7,21 @@
 .ft-quit svg{width:18px;height:18px}
 /* the undo arrow: the centre of its circle on the centre of the button, as in the tracker (.icon.undo svg) */
 #ftUndo svg,.ft-change svg{translate:4.3% -6.7%}
-.ft-turn{font:900 14px Nunito,sans-serif;color:var(--mute);letter-spacing:.3px}
+.ft-turn{font:900 var(--t2) Nunito,sans-serif;color:var(--mute);letter-spacing:.3px}
 /* the last turns: orange in the 5 before the end, red and blinking softly in the last one (fight.js, turnLabel) */
 .ft-turn.late{color:var(--warn)}
 .ft-turn.last{color:var(--bad);animation:breathe 1.2s ease-in-out infinite}
 .ft-sp{width:42px}
 /* the tie-break: "Spareggio" in a red pill that stays still, a red pulse around the screen, the decks beating like a heart */
-.ft-turn.sd{padding:4px 14px;border-radius:99px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font-size:13px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 4px 14px rgba(229,83,75,.45)}
+.ft-turn.sd{padding:4px 14px;border-radius:99px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font-size:var(--t2);letter-spacing:1px;text-transform:uppercase;box-shadow:0 4px 14px rgba(229,83,75,.45)}
 #fightDlg.sudden::before{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 14px rgba(229,83,75,.5);animation:sdpulse 1.1s ease-in-out infinite}
 #fightDlg.sudden .ft-side b>span{animation:beat 1.1s ease-in-out infinite}
 @keyframes beat{12%{scale:1.16}24%{scale:1}36%{scale:1.1}50%{scale:1}}
 @keyframes sdpulse{12%,36%{opacity:1}0%,24%,60%,100%{opacity:.45}}
 /* the banner when the tie-break starts, over the cards */
 .ft-sd{position:absolute;z-index:6;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;text-align:center;pointer-events:none;animation:sdin 2.2s cubic-bezier(.2,.9,.3,1.2) forwards}
-.ft-sd b{padding:6px 26px;border-radius:16px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font:900 34px Nunito,sans-serif;letter-spacing:1px;transform:skewX(-8deg);box-shadow:0 12px 34px rgba(229,83,75,.55)}
-.ft-sd span{padding:8px 16px;border-radius:12px;background:var(--card);font-weight:900;font-size:17px;box-shadow:0 8px 22px var(--sh)}
+.ft-sd b{padding:6px 26px;border-radius:16px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font:900 var(--t7) Nunito,sans-serif;letter-spacing:1px;transform:skewX(-8deg);box-shadow:0 12px 34px rgba(229,83,75,.55)}
+.ft-sd span{padding:8px 16px;border-radius:12px;background:var(--card);font-weight:900;font-size:var(--t3);box-shadow:0 8px 22px var(--sh)}
 @keyframes sdin{0%{opacity:0;scale:2.2}14%{opacity:1;scale:1}86%{opacity:1;scale:1}100%{opacity:0;scale:.9}}
 @media (prefers-reduced-motion:reduce){
   .ft-turn.last,#fightDlg.sudden .ft-side b>span{animation:none}
@@ -30,13 +30,13 @@
   @keyframes sdfade{0%,100%{opacity:0}10%,90%{opacity:1}}
 }
 .ft-score{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;flex:none}
-.ft-side{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--mute)}
+.ft-side{display:flex;align-items:center;gap:8px;font-weight:800;font-size:var(--t2);color:var(--mute)}
 .ft-side.foe{flex-direction:row-reverse}
 .ft-side>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ft-side b>span{display:inline-block;transform:skewX(8deg)}
 .ft-side.foe b>span{transform:skewX(-8deg)}
-.ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff;transform:skewX(-8deg)}
-.ft-side.me b{color:var(--on-accent);background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 var(--t5) Nunito,sans-serif;color:#fff;transform:skewX(-8deg)}
+.ft-side.me b{background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
 /* the catalysts of each side under its name (ui/fight.js): only the symbols, one button to read them. Over the hint and
    the whole screen that goes on to the next turn, but only they take taps. */
@@ -73,14 +73,14 @@
 @keyframes cbveil{to{opacity:0}}
 @keyframes cbout{to{transform:translateX(var(--from)) skewX(var(--lean))}}
 /* those that acted in the turn, over "tap to go on" */
-.ft-acted{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0;font-weight:800;font-size:14px;color:var(--mute);animation:popin .25s ease-out}
+.ft-acted{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0;font-weight:800;font-size:var(--t2);color:var(--mute);animation:popin .25s ease-out}
 .ft-acted span{display:inline-flex;align-items:center;gap:5px}
 .ft-acted svg{width:17px;height:17px}
 .ft-acted .p{color:var(--accent2)}
 .ft-acted .e{color:var(--bad)}
 .ft-act.check .ft-acted{margin-top:14px}
-.ft-pot{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
-.ft-pot b{font:900 20px Nunito,sans-serif;color:var(--ink)}
+.ft-pot{display:flex;flex-direction:column;align-items:center;font-size:var(--t1);font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.ft-pot b{font:900 var(--t4) Nunito,sans-serif;color:var(--ink)}
 .ft-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-items:center;flex:none;margin-top:14px}
 .ft-slot{position:relative;width:min(100%,calc((100dvh - 500px) * 5 / 7));transition:transform .3s,opacity .3s}
 .ft-slot.gone{visibility:hidden}
@@ -107,7 +107,7 @@
 .ft-slot.lose{opacity:.55;transform:scale(.95)}
 .ft-slot :is(.front,.ft-val){transition:filter .3s}
 .ft-slot.lose :is(.front,.ft-val){filter:grayscale(.6)}
-.ft-val{position:absolute;left:50%;bottom:-16px;z-index:3;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;background:var(--card);box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both}
+.ft-val{position:absolute;left:50%;bottom:-16px;z-index:3;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;background:var(--card);box-shadow:0 6px 16px var(--sh);font:900 var(--t5)/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both}
 .ft-val svg{width:20px;height:20px}
 .ft-slot.win .ft-val{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff}
 .ft-slot.tie .ft-val{background:var(--inset)}
@@ -115,7 +115,7 @@
 :is(.ft-slot,.fl).foe.win .tcard .front{box-shadow:0 0 0 4px var(--bad),0 12px 30px rgba(229,83,75,.45)}
 .ft-slot.foe.win .ft-val{background:linear-gradient(180deg,#ff8a80,var(--bad))}
 @keyframes pop{from{scale:.3;opacity:0}}
-.ft-msg{text-align:center;font:900 19px Nunito,sans-serif;min-height:28px;margin-top:12px;flex:none}
+.ft-msg{text-align:center;font:900 var(--t4) Nunito,sans-serif;min-height:28px;margin-top:12px;flex:none}
 .ft-msg.good{color:var(--good)}.ft-msg.bad{color:var(--bad)}.ft-msg.even{color:var(--mute)}
 .ft-msg.wait{color:var(--mute);animation:breathe 1s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.45}}
@@ -212,12 +212,12 @@
 .hd-sh{--z:40;position:absolute;inset:3% 4%;border-radius:6%/4.3%;background:var(--float-sh);filter:blur(6px);pointer-events:none}
 /* defence: the card's value in the statistic attacked, over the top of the card (not part of it): green if it wins the
    turn, grey if it ties (the pot), red if it loses; the same pill as the values under the cards played (.ft-val) */
-.hd-val{position:absolute;left:50%;top:-14px;z-index:2;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;color:#fff;box-shadow:0 6px 16px var(--sh);font:900 22px/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both;pointer-events:none}
+.hd-val{position:absolute;left:50%;top:-14px;z-index:2;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 10px;border-radius:99px;color:#fff;box-shadow:0 6px 16px var(--sh);font:900 var(--t5)/1.2 Nunito,sans-serif;translate:-50% 0;animation:pop .4s cubic-bezier(.3,.7,.3,1.6) both;pointer-events:none}
 .hd-val svg{width:20px;height:20px}
 .hd-val.win{background:linear-gradient(180deg,#5fe0a0,var(--good))}
 .hd-val.lose{background:linear-gradient(180deg,#ff8a80,var(--bad))}
 .hd-val.tie{background:var(--inset);color:var(--ink)}
-@media (max-height:700px){.hd-val{font-size:19px}}
+@media (max-height:700px){.hd-val{font-size:var(--t4)}}
 
 /* A pane of clear glass right around a stat's square: a button of the pile (.pl-s) and, in defence, the statistic
    attacked (in attack and in defence). Its rim runs just outside the square; two panes side by side do not touch (the gap between squares is 1.3cqw). It is painted (a
@@ -248,7 +248,7 @@
 .sb{position:relative;width:calc(100% - 20px);max-width:420px;min-height:60px;border-radius:16px;overflow:hidden;transform:skewX(var(--sk));color:var(--ink);animation:sbin .42s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.3,1.12) backwards}
 @keyframes sbin{from{transform:translateX(calc(var(--from) * (50vw + 50% + 24px))) skewX(var(--sk))}}
 .sb>svg{position:absolute;left:10px;top:50%;height:136%;aspect-ratio:1;stroke-width:2;color:var(--c2);opacity:.34;transform:translateY(-50%) var(--up) rotate(-8deg)}
-.sb-in{position:relative;display:flex;align-items:center;gap:8px;min-height:inherit;padding:0 20px 0 92px;transform:var(--up);font-weight:900;font-size:18px}
+.sb-in{position:relative;display:flex;align-items:center;gap:8px;min-height:inherit;padding:0 20px 0 92px;transform:var(--up);font-weight:900;font-size:var(--t4)}
 /* no ellipsis: it would come for a fraction of a pixel, that fitName() cannot see */
 .sb-name{flex:1 1 auto;text-align:left;white-space:nowrap;overflow:hidden}
 /* how high the value is: five steps in the colour of the value, as on the card, the missing ones light. No border and no
@@ -260,7 +260,7 @@
   mask:repeating-linear-gradient(90deg,#000 0 calc(var(--one) - var(--gap)),transparent 0 var(--one))}
 .sb .sbar::after{content:none}
 .sb .chg{height:16px;margin-left:0;color:var(--c2)}
-.sb-v{min-width:26px;text-align:right;font:italic 900 36px/1 Nunito,sans-serif;color:light-dark(color-mix(in srgb,var(--c2) 84%,#000),color-mix(in srgb,var(--c2) 55%,#fff))}
+.sb-v{min-width:26px;text-align:right;font:italic 900 var(--t7)/1 Nunito,sans-serif;color:light-dark(color-mix(in srgb,var(--c2) 84%,#000),color-mix(in srgb,var(--c2) 55%,#fff))}
 /* narrow screens: shorter, the same for every statistic */
 @media (max-width:374px){.sb .sbar{width:54px}.sb .sb-in{gap:6px;padding-right:17px}}
 @media (max-width:340px){.sb .sbar{--gap:2px;width:44px}.sb>svg{left:3px}.sb .sb-in{padding-left:68px;gap:5px;padding-right:14px}}
@@ -270,7 +270,7 @@
 /* between two phones, all the statistics, to tap the one the other says: buttons, full of its colour */
 .sb.ask{cursor:pointer;color:#fff;border-radius:11px;background:linear-gradient(100deg,var(--c1),color-mix(in srgb,var(--c2) 84%,#5a0f2a) 82%);box-shadow:0 5px 12px color-mix(in srgb,var(--c2) 30%,transparent),inset 0 1.5px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.22);transition:opacity .25s,box-shadow .25s}
 .sb.ask>svg{left:13px;height:max(148%,50px);color:#fff;opacity:.36}
-.sb.ask .sb-in{padding-left:88px;font-size:17px}
+.sb.ask .sb-in{padding-left:88px;font-size:var(--t3)}
 /* the one tapped, until the card turns: it can still be changed */
 .sb.ask.on{box-shadow:inset 0 0 0 3px #fff,0 8px 20px color-mix(in srgb,var(--c2) 40%,transparent)}
 .ft-bars:has(.on) .ask:not(.on){opacity:.5}
@@ -281,7 +281,7 @@
   0%{animation-timing-function:ease-out}
   30%{transform:translateX(calc(var(--from) * 16px)) skewX(var(--sk));animation-timing-function:cubic-bezier(.6,0,.9,.4)}
   100%{transform:translateX(calc(var(--from) * -130vw)) skewX(calc(var(--sk) * 2))}}
-.ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:16px;color:var(--mute);animation:popin .25s ease-out}
+.ft-hint{margin:10px 0 0;text-align:center;font-weight:800;font-size:var(--t3);color:var(--mute);animation:popin .25s ease-out}
 /* the breathing on the text inside, not on the hint: two animations of opacity on one element (popin and breathe) are
    not run by the compositor, and the breathing redrew the battle at every frame on the main thread */
 .ft-hint>span{display:block;animation:breathe 1.6s .25s ease-in-out infinite}
@@ -289,24 +289,24 @@
 .ft-tap:focus-visible{outline:none}
 .ft-act:has(.ft-tap:focus-visible) .ft-hint{color:var(--accent2)}
 
-@media (max-height:700px){.ft-msg{font-size:17px}}
+@media (max-height:700px){.ft-msg{font-size:var(--t3)}}
 /* between two phones: the check code and "Rifai il turno" */
 .ft-act.check{justify-content:flex-start}
 .ft-act.check .ft-hint{margin:auto 0}
 .ft-check{position:relative;z-index:5;align-self:center;display:flex;align-items:center;gap:10px;margin-top:4px;padding:5px 5px 5px 16px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);animation:popin .25s ease-out}
 .ft-code{display:flex;align-items:center;gap:6px}
-.ft-code>span{margin-right:4px;font-weight:900;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.ft-code>span{margin-right:4px;font-weight:900;font-size:var(--t1);color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
 .sym{width:28px;height:28px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 2px 3px var(--sh))}
 .sym.teal{color:var(--accent)}.sym.green{color:#22b26a}.sym.purple{color:#8b5cf6}.sym.orange{color:#f08c2e}
 /* "Cambia statistica": a back arrow at the end of the pill, past a thin line */
 .ft-change{position:relative;flex:none;width:42px;height:42px;margin-left:4px;border-radius:50%;display:grid;place-items:center;color:var(--accent2);background:var(--inset);box-shadow:inset 0 1px 3px var(--sh)}
 .ft-change::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:1.5px;border-radius:1px;background:var(--line)}
 .ft-change svg{width:20px;height:20px}
-.end-note.small{font-size:13px;margin-top:-4px}
+.end-note.small{font-size:var(--t2);margin-top:-4px}
 
 /* tutorial bubble */
 .coach{position:absolute;left:0;right:0;bottom:8px;z-index:5;max-width:440px;margin:0 auto;padding:16px 18px;border-radius:22px;background:var(--card);box-shadow:0 14px 40px var(--sh),inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);display:flex;flex-direction:column;gap:12px;animation:popin .25s ease-out}
-.coach p{margin:0;font-weight:700;font-size:16px;line-height:1.4}
+.coach p{margin:0;font-weight:700;font-size:var(--t3);line-height:1.4}
 .coach .btn{align-self:flex-end;min-width:110px}
 
 /* end of the battle: the title, the scoreboard, the prize; a warm halo with slow rays for a win */
@@ -316,7 +316,7 @@
 .win .end-bg::before{content:"";position:absolute;left:50%;top:38%;width:760px;height:760px;margin:-380px 0 0 -380px;background:repeating-conic-gradient(rgba(255,214,102,.1) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 72%);mask:radial-gradient(closest-side,#000 15%,transparent 72%);animation:spin 40s linear infinite}
 .lose .end-bg{background:radial-gradient(70% 40% at 50% 30%,color-mix(in srgb,var(--bad) 10%,transparent),transparent 70%),linear-gradient(180deg,transparent 60%,light-dark(rgba(90,120,150,.08),rgba(0,0,0,.25)))}
 @keyframes spin{to{transform:rotate(360deg)}}
-.end-t{font:900 italic 50px/1.05 Nunito,sans-serif;transform:rotate(-4deg);padding:0 10px;-webkit-background-clip:text;background-clip:text;color:transparent}
+.end-t{font:900 italic var(--t8)/1.05 Nunito,sans-serif;transform:rotate(-4deg);padding:0 10px;-webkit-background-clip:text;background-clip:text;color:transparent}
 .win .end-t{background-image:linear-gradient(180deg,#fff2b0,#ffd34d 35%,#e0a92a 65%,#c98a12);filter:drop-shadow(0 4px 14px rgba(224,169,42,.4));animation:popin .4s cubic-bezier(.3,.7,.3,1.4)}
 .lose .end-t{background-image:linear-gradient(180deg,light-dark(#5a6878,#f2f6fa),light-dark(#3a4656,#9aa8b8));filter:drop-shadow(0 4px 10px var(--sh))}
 .end-p{margin:-2px 0 0;max-width:330px;color:var(--mute);font-weight:700;line-height:1.35}
@@ -343,21 +343,21 @@
 /* two rows of one grid: the numbers with "VS" centred on them, and under them the two names, each with the room of the
    whole row (the other's name is long, yours is short: it keeps clear of it, and wraps only if it still does not fit) */
 .es-side{display:contents}
-.es-side b{grid-area:1/1;justify-self:start;font:900 46px/1 Nunito,sans-serif;letter-spacing:-1px}
+.es-side b{grid-area:1/1;justify-self:start;font:900 var(--t8)/1 Nunito,sans-serif;letter-spacing:-1px}
 .es-side.foe b{grid-area:1/3;justify-self:end}
-.es-side span{grid-area:2/1/auto/-1;align-self:start;justify-self:start;font-size:12.5px;line-height:1.3;font-weight:800;color:color-mix(in srgb,var(--ink) 72%,var(--mute));text-transform:uppercase;letter-spacing:.6px}
+.es-side span{grid-area:2/1/auto/-1;align-self:start;justify-self:start;font-size:var(--t1);line-height:1.3;font-weight:800;color:color-mix(in srgb,var(--ink) 72%,var(--mute));text-transform:uppercase;letter-spacing:.6px}
 .es-side.foe span{justify-self:end;margin-left:48px;min-width:0;text-align:right;overflow-wrap:anywhere}
 .win .es-side:not(.foe) b{color:var(--accent2)}
 .lose .es-side.foe b{color:var(--bad)}
 .win .es-side.foe b,.lose .es-side:not(.foe) b{color:var(--mute);opacity:.6}
-.es-vs{grid-area:1/2;position:relative;top:-.5px;display:grid;place-items:center;width:34px;height:34px;padding:1px 3.5px 0 0;border-radius:50%;background:var(--inset);font:900 italic 13px Nunito,sans-serif;color:var(--mute)}
+.es-vs{grid-area:1/2;position:relative;top:-.5px;display:grid;place-items:center;width:34px;height:34px;padding:1px 3.5px 0 0;border-radius:50%;background:var(--inset);font:900 italic var(--t2) Nunito,sans-serif;color:var(--mute)}
 .es-bar{display:flex;gap:3px;height:10px;margin-top:12px;border-radius:99px;overflow:hidden;background:var(--inset)}
 .es-bar i{border-radius:99px;transform-origin:left;animation:endbar .5s calc(var(--d) + .4s) cubic-bezier(.3,.7,.3,1) backwards}
 .es-bar .e{transform-origin:right}
 @keyframes endbar{from{transform:scaleX(0)}}
 .es-bar .p{background:linear-gradient(90deg,var(--accent2),var(--accent-hi))}
 .es-bar .e{background:linear-gradient(90deg,#ff8a80,var(--bad))}
-.es-turns{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.es-turns{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:var(--t1);font-weight:800;color:var(--mute)}
 .es-turns svg{width:15px;height:15px;translate:0 -1px}
 /* the prize: the pack and three lines; taken = no pack this time (grey, with a check). The pack is larger than the panel, lies
    over it and comes in just after it; standing still, it never covers the words (the padding on the left). */
@@ -370,17 +370,17 @@
 .taken .ep-pack .pack{filter:grayscale(1) contrast(.55);box-shadow:none}
 .ep-ok{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#fff}
 .ep-ok svg{width:17px;height:17px;stroke-width:3}
-.ep-k{font-size:12px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:light-dark(#96690a,#e9bd55)}
-.ep-v{font:900 28px/1.1 Nunito,sans-serif;color:light-dark(#0c7d4d,#4fdc9b);margin-top:2px}
-.ep-s{font-size:13.5px;font-weight:700;color:var(--mute);margin-top:3px;line-height:1.3}
+.ep-k{font-size:var(--t1);font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:light-dark(#96690a,#e9bd55)}
+.ep-v{font:900 var(--t6)/1.1 Nunito,sans-serif;color:light-dark(#0c7d4d,#4fdc9b);margin-top:2px}
+.ep-s{font-size:var(--t2);font-weight:700;color:var(--mute);margin-top:3px;line-height:1.3}
 .taken .ep-k{color:var(--mute)}
-.taken .ep-v{color:var(--ink);font-size:22px}
+.taken .ep-v{color:var(--ink);font-size:var(--t5)}
 /* a new battle unlocked and, between two phones, the line that there are no prizes: of the accent, the sign cut off on the right */
-.eu{padding:11px 30px;color:#fff;font-size:14px;font-weight:700;line-height:1.25}
+.eu{padding:11px 30px;color:#fff;font-size:var(--t2);font-weight:700;line-height:1.25}
 .eu .ec-s{background:linear-gradient(100deg,color-mix(in srgb,var(--accent2) 88%,#000),color-mix(in srgb,var(--accent2) 72%,#000))}
 .eu .ec-s svg{right:20px;width:74px;height:74px;opacity:.3;transform:translateY(-50%) var(--up) rotate(8deg)}
-.eu b{display:block;font-weight:900;font-size:18px}
-.eu.pvp{min-height:76px;display:flex;align-items:center;padding-right:112px;font-size:15px;font-weight:800;line-height:1.3}
+.eu b{display:block;font-weight:900;font-size:var(--t4)}
+.eu.pvp{min-height:76px;display:flex;align-items:center;padding-right:112px;font-size:var(--t3);font-weight:800;line-height:1.3}
 .eu.pvp .ec-s svg{--card:transparent;right:14px;width:92px;height:92px;transform:translateY(-50%) var(--up)}
 .end-btns{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;margin-top:8px;animation:endup .35s var(--d) ease-out backwards}
 @keyframes endup{from{transform:translateY(24px);opacity:0}}
@@ -389,10 +389,10 @@
 .end-btns .btn svg{width:20px;height:20px;flex:none}
 .end-wide{width:100%}
 /* narrow screens: "+1 bustina!" stays on one line */
-@media (max-width:374px){.ep{--pk:80px;--gap:38px;padding-right:16px}.ep-v{font-size:22px;white-space:nowrap}.es,.eu{padding-inline:24px}}
+@media (max-width:374px){.ep{--pk:80px;--gap:38px;padding-right:16px}.ep-v{font-size:var(--t5);white-space:nowrap}.es,.eu{padding-inline:24px}}
 /* short screens: tighter */
 @media (max-height:640px){
-  .ft-end{gap:9px}.end-t{font-size:40px}.es-side b{font-size:34px}.es{padding-block:10px}.es-bar{margin-top:8px}.ep{--pk:68px;min-height:84px;margin:8px 0 4px;padding-block:10px}.eu{padding-block:8px}.eu.pvp{min-height:60px}
+  .ft-end{gap:9px}.end-t{font-size:var(--t7)}.es-side b{font-size:var(--t7)}.es{padding-block:10px}.es-bar{margin-top:8px}.ep{--pk:68px;min-height:84px;margin:8px 0 4px;padding-block:10px}.eu{padding-block:8px}.eu.pvp{min-height:60px}
 }
 /* z-index: in front of everything of the end (the title, the prize and the foe's score make their own layers) */
 .confetti{position:absolute;z-index:2;inset:-40px -18px 0;overflow:hidden;pointer-events:none}
@@ -401,7 +401,7 @@
 
 /* Short screens: smaller bars, so the cards keep some room. */
 @media (max-height:700px){
-  .sb{min-height:48px}.sb-in{font-size:16px;padding-left:78px}.sb-v{font-size:30px}.ft-bars{gap:6px}
+  .sb{min-height:48px}.sb-in{font-size:var(--t3);padding-left:78px}.sb-v{font-size:var(--t6)}.ft-bars{gap:6px}
   .ft-slot{width:min(100%,calc((100dvh - 430px) * 5 / 7))}
   .ft-cards{margin-top:10px}
   .ft{gap:6px}.ft-msg{margin-top:10px}
@@ -415,7 +415,7 @@
 .mk svg{width:72%;height:72%}
 :is(.hd-c,.ft-slot,.fl) .mk{position:absolute;top:4cqw;left:4cqw;width:22cqw;height:22cqw;margin:0}
 .fh{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 10px}
-.fh-t{margin:0;font-weight:800;font-size:14px;color:var(--mute);text-align:center}
+.fh-t{margin:0;font-weight:800;font-size:var(--t2);color:var(--mute);text-align:center}
 .fh-row{display:flex;gap:12px}
 /* alone (defence, before a card is tapped) they stand a little over the middle; the bars then push them up (fight.js) */
 .fh:only-child{margin-bottom:66px}

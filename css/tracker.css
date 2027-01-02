@@ -5,13 +5,13 @@
 /* the daily average, top left of the smoke button, tinted with its rarity colour (--rc) */
 /* In the average box, on the label's line at its right: the label shrinks to leave it room (fitTop in tracker.js). */
 /* A raised disc, as the tick of a battle won (base.css), a third see-through; the number keeps a little shadow, to be read on the paler colour. As tall as its line (26px). text-box: only the digits' own height, in the very middle. */
-.basepill{--f:var(--rc);--o:66%;text-shadow:0 1px 1.5px color-mix(in srgb,var(--rc) 60%,#06121e);flex:none;box-sizing:border-box;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;font:900 13px/1 Nunito,sans-serif}
+.basepill{--f:var(--rc);--o:66%;text-shadow:0 1px 1.5px color-mix(in srgb,var(--rc) 60%,#06121e);flex:none;box-sizing:border-box;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;font:900 var(--t2)/1 Nunito,sans-serif}
 .basepill[hidden]{display:none}
 .basepill>span{display:block;text-box:trim-both cap alphabetic}
 /* a number that starts with 1: Nunito leaves more room on the left of it (measured .4px) */
 .basepill.one>span{translate:-.41px 0}
-table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight:700;font-size:15px;margin-top:4px}
-.bonus th{color:var(--mute);font-size:13px;font-weight:800;padding:0 14px 4px}
+table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight:700;font-size:var(--t3);margin-top:4px}
+.bonus th{color:var(--mute);font-size:var(--t2);font-weight:800;padding:0 14px 4px}
 /* rows: the inset colour in light mode; in dark mode it is as dark as the pop-up itself, so a light veil instead */
 .bonus td{padding:7px 14px;background:light-dark(var(--inset),color-mix(in srgb,var(--ink) 7%,transparent))}
 .bonus th:first-child,.bonus td:first-child{text-align:left}.bonus th:last-child,.bonus td:last-child{text-align:right}
@@ -40,7 +40,7 @@ table.bonus{width:100%;border-collapse:separate;border-spacing:0 3px;font-weight
 /* The margins take back the 6px the button is taller than the 40px the distances above were measured with. */
 .subrow{display:flex;flex-wrap:nowrap;align-items:center;margin:9px 0 -3px}
 .subrow::before{content:'';flex:0 1000 56px}
-.sub{color:var(--mute);font-size:14px;font-weight:600;line-height:1.3;flex:1 1 auto;min-width:0;text-align:center}
+.sub{color:var(--mute);font-size:var(--t2);font-weight:600;line-height:1.3;flex:1 1 auto;min-width:0;text-align:center}
 /* as large as the settings button and right under it: both end where the column does */
 .icon.undo{margin-left:10px}
 /* Moved so that the centre of its circle, not of the whole drawing (10.97, 13.61 of 24), is the centre of the button. */
@@ -60,13 +60,13 @@ main.wrap>:last-child{margin-bottom:0}
 .sim-help svg{width:22px;height:22px}
 /* The simulation's cigarettes: the label on the left, the number in a small box on the right, in one inset row. */
 .sim-row{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:8px 8px 8px 16px;border-radius:20px;background:var(--inset);box-shadow:inset 0 2px 5px var(--sh)}
-.sim-lbl{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.25;text-align:left}
-#simN{flex:none;width:72px;min-height:48px;padding:0 6px;border:0;border-radius:14px;text-align:center;font:900 22px Nunito,sans-serif;color:var(--ink);background:var(--card);box-shadow:0 3px 8px var(--sh),inset 0 1px 0 var(--hi);appearance:textfield;-moz-appearance:textfield}
+.sim-lbl{flex:1;min-width:0;font-weight:800;font-size:var(--t3);line-height:1.25;text-align:left}
+#simN{flex:none;width:72px;min-height:48px;padding:0 6px;border:0;border-radius:14px;text-align:center;font:900 var(--t5) Nunito,sans-serif;color:var(--ink);background:var(--card);box-shadow:0 3px 8px var(--sh),inset 0 1px 0 var(--hi);appearance:textfield;-moz-appearance:textfield}
 #simN::-webkit-inner-spin-button,#simN::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .top2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:14px}
 .top2>div{display:flex;flex-direction:column;justify-content:center;padding:12px 16px}
 .top2 .num{font-size:clamp(36px,11vw,56px);font-weight:900;font-variant-numeric:tabular-nums;margin-top:11px;white-space:nowrap;overflow:hidden}
-.top2 .lbl{font-size:16px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden}
+.top2 .lbl{font-size:var(--t3);color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden}
 /* Square from its column alone: what it holds never changes its size (nor the row's, so the savings box's). */
 .avg{aspect-ratio:1;align-self:start;min-width:0;min-height:0;padding-right:12px}
 .avg .num.over{color:var(--bad)}
@@ -74,11 +74,11 @@ main.wrap>:last-child{margin-bottom:0}
 .avg-head .lbl{flex:1;min-width:0}
 
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;margin-top:14px;background:var(--inset);border-radius:16px;padding:10px 8px 8px}
-.bar{padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--mute);font-weight:700}
+.bar{padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:var(--t1);color:var(--mute);font-weight:700}
 /* the room between the top and the day: the number, and under it the bar, at most as tall as what is left (B1) */
 .bar>span{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
 .bar i{flex:none;width:100%;max-width:30px;height:calc((100% - 22px) * var(--h));border-radius:8px;min-height:4px;transition:height .4s;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
-.bar em{font-style:normal;font-weight:800;color:var(--ink);font-size:13px;line-height:18px}
+.bar em{font-style:normal;font-weight:800;color:var(--ink);font-size:var(--t2);line-height:18px}
 
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .calhead h2{text-transform:capitalize}
@@ -87,9 +87,9 @@ main.wrap>:last-child{margin-bottom:0}
 .nav button svg{width:20px;height:20px}
 .nav button:disabled{opacity:.3}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.dow{text-align:center;font-size:12px;color:var(--mute);padding-bottom:4px;font-weight:800}
+.dow{text-align:center;font-size:var(--t1);color:var(--mute);padding-bottom:4px;font-weight:800}
 .day{aspect-ratio:1;border-radius:12px;background:var(--inset);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;color:var(--mute)}
-.day .d{font-size:11px;line-height:1;opacity:.9;font-weight:700}
+.day .d{font-size:var(--t1);line-height:1;opacity:.9;font-weight:700}
 .day .c{font:900 clamp(14px,4.4vw,19px)/1 Nunito,sans-serif}
 .day.on{color:var(--day-ink);box-shadow:0 3px 8px var(--sh),inset 0 2px 0 rgba(255,255,255,.3)}
 .day.off{opacity:.5;pointer-events:none}
@@ -132,4 +132,5 @@ main.wrap>:last-child{margin-bottom:0}
 .times button{width:40px;height:40px;border-radius:50%;color:var(--mute);display:grid;place-items:center}
 .times button svg{width:14px;height:14px}
 #dayDlg .f{gap:14px}
+@media (max-width:350px){.sim-lbl,#setDlg label,#wipeDlg .switch{font-size:var(--t2)}}
 @media (max-width:360px){.times{gap:6px}.times li{padding-left:15px}.times button{width:32px}}

@@ -44,9 +44,9 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Rosa). **Niente colori simili a una rarità** (scartati Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
   della Non comune), e niente menta piena (il verde delle bustine). Un colore che non c'è più torna al Turchese. Si salva
   sul telefono e va nel backup.
-- **Testo scuro sui pulsanti e sui badge del colore dell'app** (2/1/2027): il bianco su quei colori chiari si leggeva male. Resta bianco
-  sui tre colori scuri (Bosco, Laguna, Oceano) e sulla prossima battaglia. Scartato il pulsante più scuro con il
-  testo bianco: spegneva i colori. Anche i testi grigi sono più scuri, nel tema chiaro.
+- **Testo bianco sui pulsanti e sui badge del colore dell'app**, anche se sui colori chiari il contrasto è basso (circa 2): provato scuro il
+  2/1/2027 e scartato, non piaceva. Scartato anche il pulsante più scuro con il testo bianco: spegneva i colori. I testi grigi invece
+  sono più scuri di prima, nel tema chiaro.
 
 ## La giornata
 
@@ -102,7 +102,7 @@ e alzarla ammorbidirebbe le penalità. Per questo:
 - La media si sceglie **una volta sola**, al primo avvio (da 0 a 99, `MAX_BASE`), nella stessa card di prezzo, sigarette per
   pacchetto (al massimo 999, `MAX_PER_PACK`) e "Conta a partire dal". Dopo il primo avvio non compare più nelle impostazioni: si vede nel Tracker,
   in una pill nella casella "Media", sulla riga della scritta, a destra (solo il numero, es. "12"; la scritta "Media" si rimpicciolisce per farle spazio), tinta col colore della rarità della sua fascia:
-  0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. È un dischetto in rilievo come le carte piccole del riquadro del mazzo (colore sfumato, luce in alto, ombra, numero bianco), un terzo trasparente; dello stesso stile, ma pieni, la spunta delle battaglie vinte e il badge della potenza dei mazzi, che è esagonale (forma solo sua). Lì i colori delle rarità sono più scuri, per far leggere il numero, che è bianco su tutte le fasce (scartato il numero scuro solo sull'oro). Scartati: il vetro chiaro con il numero scuro (usato fino al 2/1/2027), l'esagono trasparente sopra il colore d'accento, il vetro colorato, la lastra con il bordo netto, la goccia, la biglia, la cupola e lo spessore sotto (sembrava un pulsante). Toccandola si apre la tabella delle bustine
+  0 Leggendaria, 1–3 Epica, 4–10 Rara, 11–20 Non comune, 21+ Comune. È un dischetto in rilievo come le carte piccole del riquadro del mazzo (colore sfumato, luce in alto, ombra, numero bianco), un terzo trasparente; dello stesso stile, ma pieni, la spunta delle battaglie vinte e il badge della potenza dei mazzi, che è esagonale (forma solo sua). Lì i colori delle rarità sono più scuri, per far leggere il numero, che è bianco su tutte le fasce (scartato il numero scuro solo sull'oro); l'oro no, perché scurito sembrava bronzo. Scartati: il vetro chiaro con il numero scuro (usato fino al 2/1/2027), l'esagono trasparente sopra il colore d'accento, il vetro colorato, la lastra con il bordo netto, la goccia, la biglia, la cupola e lo spessore sotto (sembrava un pulsante). Toccandola si apre la tabella delle bustine
   della domenica per ogni media: ogni riga ha sul lato sinistro un bordo spesso e arcuato del colore della sua fascia, e la riga della media attuale è tutta colorata.
 - **Ogni domenica** (da mezzanotte a mezzanotte) si apre una finestra che resta finché non si sceglie:
   - **Resta**: la media non cambia, premio piccolo. Sempre offerta. Il premio è il più piccolo fra quello della
@@ -391,6 +391,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   4 mazzi lunghi, e troppo simili alle battaglie). È dritta: alta com'è, l'inclinazione degli altri riquadri era troppa.
   La stessa scelta è in cima alla schermata del QR, senza matita né "Nuovo mazzo": lì si sceglie soltanto.
   I catalizzatori del mazzo sono intarsiati accanto al nome (e, nel riquadro piccolo prima della battaglia, accanto alla potenza), grandi e tenui come i simboli delle battaglie; i posti vuoti non si segnano. Scartati: i quadratini bianchi, anche più grandi, e i simboli più grandi dietro il nome, che con un nome lungo lo disturbavano.
+  **L'editor si apre solo dalla matita** (2/1/2027; prima da tutto il banner, e ci si finiva per sbaglio). **I catalizzatori toccati** mostrano cosa fanno, con gli stessi riquadri e la stessa entrata della battaglia; un tocco ovunque li chiude.
   Le carte nel banner si girano e si spostano con il dito (2/1/2027), solo per bellezza: l'ordine non conta e non si salva. Girata non mostra il dorso ma una carta semplificata: chiara, con bordo, molecola e cinque barre delle statistiche del colore della rarità; Epiche, Leggendarie, neon e segreta hanno la cornice e lo stile della loro carta, e nel tema scuro solo neon e segreta sono scure (prima c'era la carta vera in piccolo, ma così piccola non si leggeva).
   Anche le bustine in premio (lista delle battaglie, foglio prima della battaglia, vittoria) si trascinano come quella da aprire e tornano a posto: quelle già prese, grigie, no.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono nel riquadro del mazzo e nell'editor (nella scelta del mazzo è solo il numero),

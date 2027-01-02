@@ -176,7 +176,7 @@ export function makeMinis(root, byId) {
     eaten = e.timeStamp; // the click that follows a drag is not a tap
   }
 
-  // Before the banner's own click, which opens the editor (duel.js). From the keyboard the click is on the banner itself, not on a card.
+  // Before the clicks of the tab (duel.js): the one that ends a drag must not reach what the card was let go on.
   root.addEventListener('click', e => {
     const after = eaten && e.timeStamp - eaten < 400;
     eaten = 0;

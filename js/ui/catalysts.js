@@ -47,8 +47,12 @@ export function countHTML() {
   return `<span class="ac-fill" style="--p:${+spent.toFixed(4)}"></span><b>${t('cats.title')}</b><span class="al-cn">${n}<small> / ${of}</small></span>${FLASK}`;
 }
 
-/** Those of a deck, large and pale in its banner and on its small card (duel.css .dx-ct); nothing where there are none. */
-export const inlayHTML = ids => ids.length ? `<span class="dx-ct" role="img" aria-label="${esc(t('cats.title'))}: ${names(ids)}">${ids.map(id => symbol(id)).join('')}</span>` : '';
+/** Those of a deck, large and pale in its banner and on its small card (duel.css .dx-ct); nothing where there are none. tap: a button
+ *  that opens what they do (the Sfida tab). */
+export const inlayHTML = (ids, { tap = false } = {}) => {
+  const [tag, more] = tap ? ['button', 'data-cats aria-expanded="false"'] : ['span', 'role="img"'];
+  return ids.length ? `<${tag} class="dx-ct" ${more} aria-label="${esc(t('cats.title'))}: ${names(ids)}">${ids.map(id => symbol(id)).join('')}</${tag}>` : '';
+};
 
 // Its longest word sets the size of the letters (duel.css .ct-slot): --l is how wide it is at 1px. Measured on a canvas, in
 // the font the page has now, so nothing is laid out for it.
@@ -72,6 +76,27 @@ const foeText = id => catalystOf(id).rule ? catalystText(id) : t('cats.foe.' + i
 export const listHTML = (ids, foe = false) => `<ul class="cb-set ${foe ? 'e' : 'p'}" aria-label="${esc(t(foe ? 'cats.theirs' : 'cats.yours'))}">${ids.map((id, i) => `<li class="cb" style="--i:${i}">${bannerHTML(id, foe)}</li>`).join('')}</ul>`;
 const bannerHTML = (id, foe = false) => `<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(foe ? foeText(id) : catalystText(id))}</small></span>${symbol(id)}`;
 export const fitBanners = el => twoLines([...el.querySelectorAll('.cb small')]);
+
+/** Whether the banners are open in `pop`, a .ft-pop (fight.css): in a battle under the score, in the Sfida tab under the deck's name. */
+export const isRead = pop => !!pop && !pop.hidden && !pop.classList.contains('leave');
+/** What the catalysts `ids` do, over the screen: their banners slide in from the side of their owner, one after the other; null, they
+ *  slide back. Whoever opens them closes them at a tap on the veil (.ct-veil). */
+export function readIn(pop, ids, foe = false) {
+  pop.classList.toggle('leave', !ids);
+  if (ids) {
+    pop.hidden = false;
+    pop.innerHTML = `<button class="ct-veil" data-act="cats" aria-label="${t('cats.close')}"></button><div class="ct-pop" role="status">${listHTML(ids, foe)}</div>`;
+    return fitBanners(pop);
+  }
+  // Gone once they are off the screen (at once with no motion), unless opened again meanwhile.
+  const was = pop.firstChild;
+  Promise.allSettled(pop.getAnimations({ subtree: true }).map(a => a.finished)).then(() => {
+    if (pop.firstChild !== was) return;
+    pop.hidden = true;
+    pop.classList.remove('leave');
+    pop.innerHTML = '';
+  });
+}
 
 /** Beside a value the catalysts changed: an arrow for each point, up or down from the card's own (nothing if it is the
  *  same), each over half of the one before: one drawing, as wide as they are. The value is the one that counts already:

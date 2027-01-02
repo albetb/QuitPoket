@@ -57,4 +57,8 @@ test('catalysts on screen: those in the deck\'s banner, all with the same line, 
   const widths = [...inlayHTML([a, b, c]).matchAll(/stroke-width="([^"]+)"/g)].map(m => m[1]);
   assert.ok(widths.length >= 3 && new Set(widths).size === 1 && +widths[0] > 1, widths.join());
   assert.equal(inlayHTML([]), '');
+  // In the Sfida tab a button, that opens what they do.
+  assert.match(inlayHTML([a], { tap: true }), /^<button [^>]*data-cats/);
+  assert.match(inlayHTML([a]), /^<span /);
+  assert.equal(inlayHTML([], { tap: true }), '');
 });

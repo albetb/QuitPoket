@@ -30,7 +30,7 @@ import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
 import { markName, markHTML, foeHandHTML, codeHTML } from './marks.js';
 import { endHTML } from './fightend.js';
-import { symbol, listHTML, fitBanners, changeHTML, pointsHTML } from './catalysts.js';
+import { symbol, isRead, readIn, changeHTML, pointsHTML } from './catalysts.js';
 
 let byId = () => null, odds = null, goPacks = () => {};
 // The battle being played: its settings, the game (hand.js), the cards by their id in the game, the random numbers,
@@ -94,24 +94,10 @@ const catsHTML = side => cats[side].length ? `<button class="ft-cats" data-act="
 /** What the catalysts of `side` do: their banners slide in under the score from their side, one after the other; tapped anywhere (or
  *  null) they slide back. The game goes on under them: they are only read. */
 function readCats(side) {
-  const pop = $('ftPop'), open = pop && !pop.hidden && !pop.classList.contains('leave');
+  const pop = $('ftPop'), open = isRead(pop);
   if (!pop || (!open && !side)) return;
-  const on = !open;
-  for (const el of $('fight').querySelectorAll('.ft-cats')) el.setAttribute('aria-expanded', on && el.dataset.side === side);
-  pop.classList.toggle('leave', !on);
-  if (on) {
-    pop.hidden = false;
-    pop.innerHTML = `<button class="ct-veil" data-act="cats" aria-label="${t('cats.close')}"></button><div class="ct-pop" role="status">${listHTML(cats[side], side === 'e')}</div>`;
-    return fitBanners(pop);
-  }
-  // Gone once they are off the screen (at once with no motion), unless opened again meanwhile.
-  const was = pop.firstChild;
-  Promise.allSettled(pop.getAnimations({ subtree: true }).map(a => a.finished)).then(() => {
-    if (pop.firstChild !== was) return;
-    pop.hidden = true;
-    pop.classList.remove('leave');
-    pop.innerHTML = '';
-  });
+  for (const el of $('fight').querySelectorAll('.ft-cats')) el.setAttribute('aria-expanded', !open && el.dataset.side === side);
+  readIn(pop, open ? null : cats[side], side === 'e');
 }
 
 /** On the field a card shows what the catalysts make of the statistic played, as it did in the pile: `val` = read(). */
