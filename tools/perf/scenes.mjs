@@ -17,7 +17,7 @@ export const ALWAYS = ['index.html', 'css/base.css', 'css/card.css', 'js/main.js
   'js/ui/card.js', 'js/ui/icons.js', 'js/ui/molecule.js', 'js/ui/sheet.js', 'js/ui/press.js', 'js/ui/sun.js', 'data/sostanze.json'];
 
 // Parts of the interface no scene plays: small pop-ups and forms (the day sheet's swipe too), and the game between two phones.
-export const UNMEASURED = ['js/ui/settings.js', 'js/ui/settabs.js', 'js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/reset.js', 'js/ui/sale.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js', 'js/ui/marks.js'];
+export const UNMEASURED = ['js/ui/weekly.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/reset.js', 'js/ui/sale.js', 'js/ui/odds.js', 'js/ui/cardinfo.js', 'js/ui/days.js', 'js/ui/pvp.js', 'js/ui/marks.js'];
 
 const ALBUM = ['css/album.css', 'js/ui/album.js', 'js/ui/filters.js'];
 const RAIL = [...ALBUM, 'js/ui/rail.js', 'js/ui/drag.js', 'js/ui/flight.js'];
@@ -413,6 +413,19 @@ export const SCENES = [
     ready: app => app.at('#duelTab'),
     play: async (app, p) => { await app.tap(p); await app.wait(800); },
     after: () => document.querySelectorAll('#duelMain .bt[data-b]').length === 10,
+  },
+  {
+    id: 'tracker-ferma', what: 'Tab Sfida aperta, senza toccare niente: il riflesso sulla battaglia da giocare', hash: '#sfida', files: DUEL,
+    edit: s => { s.game.duel.won = 4; }, // one still to win: the large banner, with its sheen (duel.css btsweep)
+    ready: async app => { await app.run(() => document.querySelector('.bt.big').scrollIntoView({ block: 'center' })); await app.wait(1500); },
+    play: app => app.wait(5000),
+    after: () => !!document.querySelector('.bt.big .bt-in i'),
+  },
+  {
+    id: 'tracker-impostazioni', what: 'Aprire le impostazioni e passare tra le tre schede', files: ['js/ui/settings.js', 'js/ui/settabs.js', 'css/tracker.css'],
+    ready: app => app.at('#openSet'),
+    play: async (app, p) => { await app.tap(p); await app.wait(700); for (const x of [195, 310, 80]) { await app.tap({ x, y: 721 }); await app.wait(450); } },
+    after: () => document.getElementById('setDlg').open && document.getElementById('stTracker').getAttribute('aria-selected') === 'true',
   },
 ];
 

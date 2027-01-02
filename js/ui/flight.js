@@ -301,11 +301,12 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
     mask.animate([{ clipPath }, { clipPath }], { duration: ms * (1 - cut) + 300, delay: delay + ms * cut });
   }
   // An Epic or Legendary card's molecule (and the Epic's wall) leans with it (parallax, card.css): animations of
-  // their own translate (and the Legendary's shadow), so the card's own stays on the compositor.
+  // their own translate, so the card's own stays on the compositor.
   const art = still() ? null : node.querySelector?.(':is(.r-3,.r-4) .c-art');
   if (art) {
     const mol = art.querySelector(':scope>svg'), wall = art.querySelector('.c-wall');
-    if (mol) mol.animate(lean.map(L => L.mol), opts);
+    // The Legendary's shadow stays as it is when the card leaves: blurred again at every frame, it cost the graphics card a quarter of the flight.
+    if (mol) { mol.style.filter = lean[0].mol.filter || ''; mol.animate(lean.map(L => ({ translate: L.mol.translate })), opts); }
     if (wall) wall.animate(lean.map(L => L.wall), opts);
   }
   if (onStart) setTimeout(onStart, delay);
@@ -657,8 +658,8 @@ export function pulse(el, side = 0) {
 const THROW_MS = 400;
 /**
  * The other's card, just put in its `slot`, is thrown there from over the top of the screen, as by who sits in front of you. f: how hard.
- * Returns what hand.js gives for yours, { anim, hit, ms, v, f }, and then(): to call once it lies still, when its rocking starts (meanwhile the
- * slot has .air: two animations of the same thing would not be the graphics card's). Null with less motion (it is there).
+ * Returns what hand.js gives for yours, { anim, hit, ms, v, f }, and then(): to call once it lies still, when its rocking and its sheen start
+ * (meanwhile the slot has .air: two animations of the same thing would not be the graphics card's). Null with less motion (it is there).
  */
 export function throwIn(slot, f) {
   const p = parts(slot);
@@ -670,12 +671,7 @@ export function throwIn(slot, f) {
   const opts = { duration: way.ms, fill: 'both' };
   slot.classList.add('air');
   const shade = p.shade.animate(way.shade, opts), anim = move(p, way.card, opts);
-  return { anim, hit: way.hit, ms: way.ms, v, f, then: () => {
-    // The result may have moved its shadow meanwhile (fight.css .win, .lose), unseen: it goes there from where it is.
-    const { translate, scale, opacity } = getComputedStyle(p.shade), moved = slot.matches('.win,.lose');
-    slot.classList.remove('air'); anim.cancel(); shade.cancel();
-    if (moved) p.shade.animate([{ translate, scale, opacity }, {}], { duration: 250, easing: 'ease-out' });
-  } };
+  return { anim, hit: way.hit, ms: way.ms, v, f, then: () => { slot.classList.remove('air'); anim.cancel(); shade.cancel(); } };
 }
 
 /**

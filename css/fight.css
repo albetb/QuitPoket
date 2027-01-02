@@ -170,6 +170,9 @@
 :is(.hd,.pl) .front .c-in::after{transition:opacity .15s,visibility .15s}
 :is(.hd.mv,.pl.mv,.pl.go) .front .c-in::after{opacity:0;visibility:hidden}
 :is(.hd.mv,.pl.mv,.pl.go) .v-mirror .front .c-in::before{visibility:hidden}
+/* ...and is not there at all on a card flying into a deck or coming down into the other's slot: it starts from off the card once that lies
+   still. A copy of the card, or one just made: there is no sheen to fade out (measured, two Legendaries flying: 8.5 passes a frame, 5.6 without) */
+:is(.fl,.ft-slot.air) .front .c-in::after,:is(.fl,.ft-slot.air) .v-mirror .front .c-in::before{animation:none;visibility:hidden}
 /* The hand down off the screen: no sheen running where nobody sees it */
 .hd.down .front .c-in::after,.hd.down .v-mirror .front .c-in::before{animation:none}
 .pl-c .tcard{--w:100%}
@@ -458,16 +461,17 @@
 
 /* a card hits the table (flight.js impact()), under it: a wave of its own shape, plain (with an edge of another colour it looked like a second
    card), and the dust from its edges, soft as smoke */
-.ft-hit{position:absolute;inset:0;pointer-events:none;--hc:var(--accent);--dc:light-dark(#a9bac8,#8fa3b3)}
-/* the other's: red, as all that is its own */
-.ft-slot.foe .ft-hit{--hc:var(--bad)}
+.ft-hit{position:absolute;inset:0;pointer-events:none;--hc:light-dark(#7f8fa3,var(--r1));--dc:light-dark(#a9bac8,#8fa3b3)}
 /* the other's card coming down (flight.js throwIn()): over everything, and it does not rock yet */
 .ft-slot.air{z-index:6}
 .ft-slot.air :is(.ft-float,.ft-shade){animation:none}
 .ft-slot.air :is(.ft-lift,.ft-shade){will-change:transform,translate,scale,opacity}
-.ft-slot .ft-hit.r3{--hc:var(--r4)}
-.ft-slot .ft-hit.r4{--hc:var(--r5)}
-.ft-slot .ft-hit.v2{--hc:var(--mirror)} /* the secret card: lilac, as its light */
+/* always the colour of the card's rarity, whoever plays it (a Common's, or a face-down card's, is grey): red and green are only the result's */
+.ft-hit.r1{--hc:var(--r2)}
+.ft-hit.r2{--hc:var(--r3)}
+.ft-hit.r3{--hc:var(--r4)}
+.ft-hit.r4{--hc:var(--r5)}
+.ft-hit.v2{--hc:var(--mirror)} /* the secret card: lilac, as its light */
 .ft-hit i{position:absolute;opacity:0} /* until the hit: made while the card is still up */
 .ft-hit .hw{inset:0;border-radius:6%/4.3%;background:color-mix(in srgb,var(--hc) 42%,transparent)}
 .ft-hit .hp{left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--dc) 75%,transparent),color-mix(in srgb,var(--dc) 42%,transparent) 32%,color-mix(in srgb,var(--dc) 12%,transparent) 54%,transparent 70%)}

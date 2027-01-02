@@ -626,22 +626,29 @@ function cpuHand() {
 }
 
 /** A card thrown into the other's slot (its HTML; `c`: the card, which says how hard it hits: not told face down, when it hits as a
- *  Common). onHit: when it hits the table. */
-function dealFoe(card, c = { rarity: 0 }, onHit = () => {}) {
+ *  Common). onRest: once it lies still. */
+function dealFoe(card, c = { rarity: 0 }, onRest = () => {}) {
   const slot = $('ftFoe'), mine = b;
   put(slot, card, 'landed');
   slot.classList.toggle('up', !!c.id);
-  const go = throwIn(slot, forceOf(c)), hits = () => { $('ftHoleFoe').classList.add('full'); onHit(); };
-  if (!go) return hits();
-  go.anim.onfinish = () => { if (b === mine) go.then(); };
+  const go = throwIn(slot, forceOf(c)), hits = () => $('ftHoleFoe').classList.add('full');
+  if (!go) { hits(); return onRest(); }
+  const lift = slot.querySelector('.ft-lift');
+  let done = false;
+  // Not if another card has taken its place meanwhile (between two phones, another mark tapped): the slot is that one's.
+  const end = () => { if (b === mine && !done && slot.contains(lift)) { done = true; go.then(); onRest(); } };
+  // When the animation ends, or at the latest a moment after its time (as thrown()).
+  go.anim.onfinish = end;
+  setTimeout(end, go.ms + 250);
   later(go.hit * .48, () => impact(slot, { ...go, ms: go.hit, c, other: $('ftMe').querySelector('.ft-lift'), on: look(move.a) }));
   later(go.hit, () => { buzz(20); hits(); });
 }
 /** The other's card face up. */
-const foeCard = (id, onHit) => dealFoe(faceMarked(id), look(id), onHit);
+const foeCard = (id, onRest) => dealFoe(faceMarked(id), look(id), onRest);
 /** The attacker's card, its mark tapped but not yet its statistic (between two phones). */
 const foeBack = () => dealFoe(backHTML());
-/** The other defends (move.d), once your card lies still: its card comes down face up, and as it hits the result is there. */
+/** The other defends (move.d), once your card lies still: its card comes down face up, and as soon as it lies still too
+ *  the result is there. */
 function foeDefends() {
   foeCard(move.d, () => reveal(move.stat));
   changeStat($('ftFoe'), move.d, move.stat, read('e', move.d, move.stat));

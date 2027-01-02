@@ -222,7 +222,8 @@ La carta che giochi (`throwAt`, `throwWay`, `intoSlot`, `impact` in `flight.js`;
 - **Una carta alla volta**: in attacco quella dell'altro parte quando la tua è ferma e ridisegnata. Insieme, i disegni dell'una fermavano l'altra.
 - **Quella dell'altro** cade dall'alto con il lato in basso alzato, come giocata da chi ti siede di fronte (`throwIn()`, `facing: -1`). È già nello slot: mentre cade
   non ondeggia (`.air`), perché due animazioni della stessa proprietà non vanno sulla scheda grafica.
-- **Il risultato** compare al suo colpo; in difesa, appena la tua è ferma.
+- **Il risultato** compare appena la seconda carta è ferma nello slot, chiunque la giochi (`onRest`), mai al colpo: i bordi verdi e rossi si confondevano con l'onda.
+- **L'onda ha sempre il colore della rarità** della carta, tua o dell'altro (`.ft-hit`): Comune e carta coperta grigia, Non comune verde, Rara blu, Epica viola, Leggendaria oro, segreta lilla.
 - **Il caso** (`vary()`, `swerve()` per i mazzi): curva, inclinazioni, angolo del colpo e durata (±7%). Il punto d'arrivo non cambia mai.
 - **La forza** (`forceOf()`) va con la rarità, da 0,75 a 1,5: rimbalzo, onda, fumo. Un'alternativa neon ha il 10% in più, la carta segreta il 15% in più di una Leggendaria,
   anche nella larghezza dell'onda e nel fumo (`spread()`).
