@@ -2,6 +2,7 @@
 
 Qui ci sono solo le idee per il futuro. Le cose da realizzare stanno in [da-fare.md](da-fare.md), le regole in vigore in
 [decisioni.md](decisioni.md). Altri tipi di set (traguardi, organi, varianti…) sono in [idee-nuovi-set.md](idee-nuovi-set.md).
+La modalità roguelike è in [idea-roguelike.md](idea-roguelike.md).
 
 Legenda: **[Deciso]** scelto da te · **[Proposta]** suggerimento di Claude, non confermato · **[Aperto]** da decidere
 

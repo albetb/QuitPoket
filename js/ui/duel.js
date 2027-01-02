@@ -3,10 +3,10 @@
 import { state } from '../store.js';
 import { $, dayOf, nextDayStart, HOUR, leftUnit } from '../util.js';
 import { cardIndex } from '../cards.js';
-import { DECK_SIZE, BATTLE_PACKS } from '../appsettings.js';
+import { DECK_SIZE, BATTLE_PACKS, RUN } from '../appsettings.js';
 import { deckable, validDeck, rewardState, battleDeck, deckPower, battleCatalysts, deckCatalysts } from '../duel.js';
 import { BATTLES, BOSS, enemyOf, catalystsOf } from '../enemies.js';
-import { duel, selectDeck, duelSeen } from '../actions.js';
+import { duel, selectDeck, duelSeen, runs } from '../actions.js';
 import { t } from '../i18n.js';
 import { packHTML, heldPackHTML, ICONS } from './card.js';
 import { svg, plus } from './icons.js';
@@ -18,6 +18,8 @@ import { foeArt, foeSign, FRIENDS } from './foes.js';
 import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 import * as cats from './catalysts.js';
+import * as run from './run.js';
+import { SIGN } from './runart.js';
 
 let catalog = [], byId = () => null, html = '', decksNow = '';
 
@@ -40,6 +42,13 @@ function pvpHTML(d) {
   if (pvp.saved()) return btn(t('duel.pvpResume'), { on: true });
   if (!battleDeck(state.game, byId)) return btn(t('duel.pvpNoDeck'));
   return btn('', { on: true });
+}
+
+/** The run (ui/run.js), a prototype: its button is there only for who has a deck named RUN.gate; locked as the one over it. */
+function runHTML(d) {
+  if (RUN.gate && !d.names.some((n, i) => d.decks[i] && String(n).trim().toLowerCase() === RUN.gate)) return '';
+  const lock = !d.won, now = runs().now, small = lock ? t('run.locked') : now ? t('run.resume', { n: now.floor + 1, max: RUN.floors.length }) : t('run.try');
+  return `<button class="bt pvp${lock ? ' locked' : ''}"${lock ? ' disabled' : ' data-run'}><span class="bt-in">${SIGN}</span><span class="bt-up"><span class="bt-t"><b>${t('run.name')}</b><small>${small}</small></span>${lock ? `<span class="bt-mark lock">${LOCK}</span>` : ''}</span></button>`;
 }
 
 /** The mark on the right of a battle: pack still to win, done, locked, or today's boss pack already taken. */
@@ -102,7 +111,7 @@ export function render() {
   // The tab is locked until there are enough cards for a deck (locked()): here there always are.
   // Redrawn every 30 s (the boss timer): only touch the page when something changed, and the decks apart from the rest: the hours left to the
   // next pack or a new day's boss must not put back the tiny cards turned over or moved (minis.js).
-  const decks = `<h2 class="duel-h">${t('duel.decks')}</h2>${deck.pickerHTML(d)}`, rest = pvpHTML(d) + battlesHTML(d);
+  const decks = `<h2 class="duel-h">${t('duel.decks')}</h2>${deck.pickerHTML(d)}`, rest = pvpHTML(d) + runHTML(d) + battlesHTML(d);
   if (!$('duelDecks')) $('duelMain').innerHTML = '<div class="dx-top"><div id="duelDecks"></div><div class="ft-pop" id="duelPop" hidden></div></div><div id="duelRest"></div>', html = decksNow = '';
   if (decks !== decksNow) $('duelDecks').innerHTML = decksNow = decks;
   if (rest === html) return;
@@ -202,8 +211,10 @@ export function init(cat, { goPacks }) {
   minis = makeMinis($('duelMain'), byId); // before the clicks below: it takes those on the tiny cards
   pvp.init(cat, { onClose: render });
   cats.init(cat);
+  run.init(cat, { onClose: render });
   $('duelMain').addEventListener('click', e => {
     if (e.target.closest('[data-pvp]')) { freshUnder(); return pvp.open(); }
+    if (e.target.closest('[data-run]')) { freshUnder(); return run.open(); }
     const sel = e.target.closest('[data-sel]');
     if (sel) return pickDeck(+sel.dataset.sel);
     if (e.target.closest('.ct-veil')) return readCats(false);

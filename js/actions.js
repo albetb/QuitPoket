@@ -1,5 +1,5 @@
 // Everything that changes the data goes through here, so the pack timer is always charged.
-import { state, commit, newId, savePvp } from './store.js';
+import { state, commit, save, newId, savePvp } from './store.js';
 import { recount, dayCharge, countIn, startKey, priceHistory, baseHistory } from './stats.js';
 import { tick, newGame, moveDays, takePack, toOpen, packsOpened, GAME_VERSION } from './packs.js';
 import { BASE_H, WELCOME_EPIC_AT } from './appsettings.js';
@@ -10,6 +10,7 @@ import { eventToday, claimEvent } from './events.js';
 import { rollPack, addToCollection, craft as craftCard, pityDue, countDry, expireNew, copies, withVersions, setOf, EPIC, LEGEND } from './cards.js';
 import { saleLevel, markSale } from './sale.js';
 import { duelOf, fitDecks as cutDecks, saveDeck as storeDeck, deleteDeck as dropDeck, buyCatalyst as payCatalyst, winBattle as recordWin } from './duel.js';
+import { runOf, newRun, record, countBoss } from './run.js';
 import { dayOf } from './util.js';
 
 export const ctx = { charge: dayCharge, get media() { return state.cfg.base; } };
@@ -276,4 +277,32 @@ export function winBattle(i) {
   const n = recordWin(state.game, i, dayOf(Date.now()));
   update();
   return n;
+}
+
+/* ---- the run (run.js) ---- */
+
+/** What is kept of the runs (the one being played is .now), created on first use; null before the game exists. */
+export const runs = () => state.game ? runOf(state.game) : null;
+
+/** A new run at ascension `asc`, in the place of the one there was. */
+export function startRun(asc, catalog) {
+  const r = runOf(state.game);
+  r.tries++;
+  r.now = newRun(asc, Math.floor(Math.random() * 2 ** 32), catalog);
+  save();
+  return r.now;
+}
+
+/** Something was done in the run: saved at once. No view of the page shows it, so nothing is drawn again. */
+export const saveRun = () => save();
+
+/** A boss of the run beaten. */
+export function bossBeaten(id) { countBoss(state.game, id); save(); }
+
+/** The run is over, or given up. Returns the extra packs given. */
+export function closeRun(run) {
+  sync();
+  const packs = record(state.game, run);
+  update();
+  return packs;
 }

@@ -460,6 +460,11 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   sfumata come una luce, e il fumo da solo.
   Le carte nuove entrano quando quelle in volo sono arrivate. Con "riduci animazioni" niente voli né galleggiamento.
 
+### Spedizione (prototipo)
+
+Una partita a parte in cui il mazzo si costruisce giocando, ancora **nascosta**: il suo pulsante c'è solo per chi ha un mazzo chiamato "admin" (2/1/2027,
+`RUN.gate` in `appsettings.js`). Regole, numeri e cosa resta da decidere in [idea-roguelike.md](idea-roguelike.md).
+
 ## Interfaccia
 
 - **Schermata di avvio**: un telo verde con l'icona al centro, il reticolo di esagoni e il nome

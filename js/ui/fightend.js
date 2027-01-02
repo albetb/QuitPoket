@@ -52,13 +52,20 @@ function cpuEnd(won, packs, before) {
   return { prize, buttons };
 }
 
+/** In a run (ui/run.js): the coins won, or the second life just spent; then the run goes on. */
+function runEnd({ coins, saved, coin }) {
+  const prize = saved ? panel('r eu', .5, `<div>${t('run.end.savedText')}<b>${t('run.end.saved')}</b></div>`, coin)
+    : coins ? panel('r eu', .5, `<div>${t('end.prize')}<b>${t('run.end.coins', { n: coins })}</b></div>`, coin) : '';
+  return { prize, buttons: `<button class="btn pri end-wide" data-act="back">${t('run.end.on')}</button>` };
+}
+
 /**
  * The whole screen. over: who won ('p' | 'e' | 'draw'); name: the other's, already escaped; p, e, pot: the cards each side
  * holds and those left in the pot; turns. Between two phones pvp is true; against the computer foe is its id, packs those
- * won, before and unlocked as from fight.js settle().
+ * won, before and unlocked as from fight.js settle(); run: in a run, { coins, saved, coin: the drawing }.
  */
-export function endHTML({ over, name, p, e, pot, turns, pvp = false, foe = '', packs = 0, before = '', unlocked = '' }) {
-  const won = over === 'p', { prize, buttons } = pvp ? pvpEnd() : cpuEnd(won, packs, before);
+export function endHTML({ over, name, p, e, pot, turns, pvp = false, foe = '', packs = 0, before = '', unlocked = '', run = null }) {
+  const won = over === 'p', { prize, buttons } = pvp ? pvpEnd() : run ? runEnd(run) : cpuEnd(won, packs, before);
   const title = t(won ? 'end.win' : over === 'e' ? 'end.lose' : 'end.draw');
   const text = t(won ? 'end.winText' : over === 'e' ? (pvp ? 'pvp.loseText' : 'end.loseText') : 'end.drawText', { name: `<b>${name}</b>` });
   return `<div class="ft-end ${won ? 'win' : 'lose'}"><span class="end-bg" aria-hidden="true"></span>${won && !still() ? confetti() : ''}

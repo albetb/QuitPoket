@@ -5,7 +5,7 @@ import { state } from '../store.js';
 import { $, esc, buzz } from '../util.js';
 import { CATALYST_SLOTS, CATALYST_NUM } from '../appsettings.js';
 import { dustIn, setOf, setsOf } from '../cards.js';
-import { CATALYSTS, catalystOf, catalystName, catalystText } from '../catalysts.js';
+import { CATALYSTS, catalystOf, effectOf, catalystName, catalystText } from '../catalysts.js';
 import { ownedCatalysts, catalystShare } from '../duel.js';
 import { buyCatalyst, duel, duelSeen } from '../actions.js';
 import { t } from '../i18n.js';
@@ -37,7 +37,9 @@ export const SYMBOLS = {
 const FLASK = svg('<path d="M9 3.5h6M10 3.5v6L4.9 17.8a1.8 1.8 0 0 0 1.5 2.7h11.2a1.8 1.8 0 0 0 1.5-2.7L14 9.5v-6"/><path d="M7.6 14.5h8.8"/>', 2.1);
 const PLUS = plus(2.4);
 
-export const symbol = (id, w = 2.1) => svg(SYMBOLS[id] || '', w);
+const more = {}; // those of the run (runart.js), that are not in the collection
+export const addSymbols = list => { Object.assign(more, list); };
+export const symbol = (id, w = 2.1) => svg(SYMBOLS[id] || more[id] || '', w);
 const names = ids => esc(ids.map(catalystName).join(', '));
 
 /** Inside the button of the collection `set` that opens the list: how many you have bought, of all, and the flask, large and cut off ('' if it
@@ -69,7 +71,7 @@ export const slotsHTML = ids => Array.from({ length: CATALYST_SLOTS }, (_, i) =>
   : `<button class="ct-slot no" data-slot="${i}">${PLUS}${slotName(t('cats.add'))}</button>`).join('');
 
 /** What catalyst id does, told of the opponent ("Le sue carte..."): a rule says the same of both. */
-const foeText = id => catalystOf(id).rule ? catalystText(id) : t('cats.foe.' + id, { n: CATALYST_NUM[id] });
+const foeText = id => effectOf(id).rule ? catalystText(id) : t('cats.foe.' + id, { n: CATALYST_NUM[id] ?? effectOf(id).num });
 
 /** To read, before a battle, in it, and from the other phone's QR: a slanted banner for each (duel.css .cb), all as
  *  high, with its name, what it does and its symbol, large and cut off. foe: the opponent's, in red. Once on the page: fitBanners(). */
@@ -77,6 +79,7 @@ export const listHTML = (ids, foe = false) => `<ul class="cb-set ${foe ? 'e' : '
 const bannerHTML = (id, foe = false) => `<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(foe ? foeText(id) : catalystText(id))}</small></span>${symbol(id)}`;
 export const fitBanners = el => twoLines([...el.querySelectorAll('.cb small')]);
 
+const MANY = 4; // banners over the screen of a battle before they are a list
 /** Whether the banners are open in `pop`, a .ft-pop (fight.css): in a battle under the score, in the Sfida tab under the deck's name. */
 export const isRead = pop => !!pop && !pop.hidden && !pop.classList.contains('leave');
 /** What the catalysts `ids` do, over the screen: their banners slide in from the side of their owner, one after the other; null, they
@@ -85,7 +88,9 @@ export function readIn(pop, ids, foe = false) {
   pop.classList.toggle('leave', !ids);
   if (ids) {
     pop.hidden = false;
-    pop.innerHTML = `<button class="ct-veil" data-act="cats" aria-label="${t('cats.close')}"></button><div class="ct-pop" role="status">${listHTML(ids, foe)}</div>`;
+    // More than fit (only in the run): smaller, in a list that scrolls, and a tap on it closes it too.
+    const long = ids.length > MANY;
+    pop.innerHTML = `<button class="ct-veil" data-act="cats" aria-label="${t('cats.close')}"></button><div class="ct-pop${long ? ' long' : ''}"${long ? ' data-act="cats"' : ''} role="status">${listHTML(ids, foe)}</div>`;
     return fitBanners(pop);
   }
   // Gone once they are off the screen (at once with no motion), unless opened again meanwhile.

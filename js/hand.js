@@ -10,6 +10,7 @@
 //   over,          // null while playing, then the winner: 'p' | 'e' | 'draw'
 //   fx, mem        // only if somebody has catalysts (catalysts.js): fx = { p, e: the effects of each side, rules: those of
 //                  // both } (ids), mem = { p, e: what they remember of each side (newMem) }
+//   own            // only in a run (run.js): { p, e: what the effects of a side know from outside the battle }
 // }
 // All of it is plain data: a game can be saved, or made again from its moves (pvp.js), memory of the catalysts included.
 // A turn: the attacker plays a card of its hand and one of its statistics; the defender, seeing that card, plays a card
@@ -19,7 +20,7 @@
 import { STATS, STAT_MAX } from './cards.js';
 import { HAND_TURNS, HAND_SIZE } from './appsettings.js';
 import { shuffle, options } from './battle.js';
-import { catalystOf, newMem } from './catalysts.js';
+import { effectOf, newMem } from './catalysts.js';
 
 // Safety net: a game where every turn ties forever (it never happens with real decks) ends after this many times its turns.
 const HARD = 4;
@@ -37,20 +38,23 @@ const other = side => side === 'p' ? 'e' : 'p';
 const draw = (h, side) => { while (h.hand[side].length < HAND_SIZE && h[side].length) h.hand[side].push(h[side].shift()); };
 
 /** A new game: both decks shuffled with rnd, then HAND_SIZE cards drawn each; the player attacks first.
- *  cats: { p, e }, the ids of the catalysts of each side (none: the game without them). */
+ *  cats: { p, e }, the ids of the catalysts of each side (none: the game without them); own: as in h. */
 export function newHand(p, e, rnd, cats = {}) {
   const h = { p: shuffle(p, rnd), e: shuffle(e, rnd), hand: { p: [], e: [] }, pot: [], turn: 0, att: 'p', over: null };
-  const known = (ids = [], rule) => [...new Set(ids)].filter(id => catalystOf(id)?.rule === rule);
+  const known = (ids = [], rule) => [...new Set(ids)].filter(id => effectOf(id)?.rule === rule);
   const fx = { p: known(cats.p, false), e: known(cats.e, false), rules: known([...cats.p || [], ...cats.e || []], true) };
   if (fx.p.length + fx.e.length + fx.rules.length) { h.fx = fx; h.mem = { p: newMem(), e: newMem() }; }
+  if (cats.own) h.own = cats.own;
   draw(h, 'p');
   draw(h, 'e');
   return h;
 }
 
 /* ---- the catalysts (catalysts.js) ---- */
-const effects = (h, side) => h.fx[side].map(catalystOf);
-const rules = h => h.fx ? h.fx.rules.map(catalystOf) : [];
+const effects = (h, side) => h.fx[side].map(effectOf);
+const rules = h => h.fx ? h.fx.rules.map(effectOf) : [];
+/** What a hook is asked with, for a card of `side` (catalysts.js). */
+const asked = (h, side, stat, card = null) => ({ stat, card, att: h.att === side, turn: h.turn, limit: turnsOf(h), mem: h.mem[side], left: cardsOf(h, side), own: h.own?.[side] });
 
 /** The ids of the rules that hold for both sides in this game. */
 export const rulesOf = h => h.fx ? [...h.fx.rules] : [];
@@ -60,24 +64,33 @@ export const turnsOf = h => rules(h).find(c => c.turns)?.turns ?? HAND_TURNS;
 
 /**
  * What a card of `side` with the printed value `printed` in `stat` is worth this turn (h.att says who attacks):
- * { v, by: [{ id, side }] }. by: the catalysts that moved it, in order, side null for a rule.
+ * { v, by: [{ id, side }] }. by: the catalysts that moved it, in order, side null for a rule. card: the card itself, for the effects that
+ * look at it (none: they say nothing).
  */
-export function worth(h, side, printed, stat) {
-  if (!h.fx || !printed) return { v: printed, by: [] }; // a 0 stays 0
-  const foe = other(side), x = { stat, att: h.att === side, turn: h.turn, limit: turnsOf(h), mem: h.mem[side] }, by = [];
-  const less = effects(h, foe).filter(c => c.less?.(x)), mine = effects(h, side);
+export function worth(h, side, printed, stat, card = null) {
+  if (!h.fx) return { v: printed, by: [] };
+  const foe = other(side), x = asked(h, side, stat, card), by = [], mine = effects(h, side);
   let v = printed;
+  if (!v) { // a 0 stays 0, unless an effect says otherwise
+    const c = mine.find(c => c.wake?.(x));
+    if (!c) return { v, by };
+    v = c.wake(x);
+    by.push({ id: c.id, side });
+  }
+  const times = (c, n) => Array(Number(n) || 0).fill(c);
+  const less = mine.some(c => c.immune?.(x)) ? [] : effects(h, foe).flatMap(c => times(c, c.less?.(x)));
   for (const c of mine) if (c.floor?.(x) > v) { v = c.floor(x); by.push({ id: c.id, side }); }
   // Over the most a card is worth a +1 still counts against a -1, but is told only if there is one.
-  for (const c of mine) if (c.plus?.(x)) { if (v < STAT_MAX + less.length) by.push({ id: c.id, side }); v++; }
+  for (const c of mine) for (const p of times(c, c.plus?.(x))) { if (v < STAT_MAX + less.length) by.push({ id: p.id, side }); v++; }
   for (const c of less) { v--; by.push({ id: c.id, side: foe }); }
   v = Math.max(0, Math.min(STAT_MAX, v));
+  for (const c of effects(h, foe)) if (c.lid?.(x) < v) { v = c.lid(x); by.push({ id: c.id, side: foe }); }
   for (const c of rules(h)) if (c.cap?.(x) < v) { v = c.cap(x); by.push({ id: c.id, side: null }); }
   return { v, by };
 }
 
 /** The value of a card of `side` in `stat` this turn, with the catalysts of both. */
-export const valueOf = (h, side, card, stat) => worth(h, side, card.stats[stat] || 0, stat).v;
+export const valueOf = (h, side, card, stat) => worth(h, side, card.stats[stat] || 0, stat, card).v;
 
 /**
  * `side`'s value v against the other's w (both with the catalysts already) in `stat`: { d: 1 it wins | 0 a tie | -1 it
@@ -90,6 +103,10 @@ export function compare(h, side, stat, v, w) {
   for (const c of rules(h)) { const r = c.beats?.(v, w); if (r && r !== d) { d = r; by.push({ id: c.id, side: null }); } }
   const low = v === w - 1 ? side : v === w + 1 ? other(side) : null;
   if (low) for (const c of effects(h, low)) if (c.near?.(stat)) { d = 0; by.push({ id: c.id, side: low }); }
+  if (!d) { // who wins the ties, unless both do
+    const own = s => effects(h, s).find(c => c.ties?.(asked(h, s, stat))), a = own(side), b = own(other(side));
+    if (!a !== !b) { d = a ? 1 : -1; by.push({ id: (a || b).id, side: a ? side : other(side) }); }
+  }
   if (!d) for (const c of rules(h)) if (c.defTies) { d = h.att === side ? -1 : 1; by.push({ id: c.id, side: null }); }
   return { d, by };
 }
@@ -100,7 +117,9 @@ export function compare(h, side, stat, v, w) {
  * does not hold for this turn.
  */
 export function playable(h, side, card, byId) {
-  const o = options(card), rule = rules(h).filter(c => c.legal);
+  let o = options(card);
+  const rule = rules(h).filter(c => c.legal);
+  if (h.fx && effects(h, side).some(c => c.wake)) { const some = IDS.filter(k => valueOf(h, side, card, k) > 0); if (some.length) o = some; }
   if (!rule.length) return o;
   const can = stat => rule.every(c => c.legal({ stat, mem: h.mem[side] })), ok = o.filter(can);
   const some = ok.length || h.hand[side].some(id => IDS.some(k => byId(id).stats[k] > 0 && can(k)));
@@ -114,10 +133,9 @@ export function playable(h, side, card, byId) {
  */
 export function lasting(h, byId) {
   if (!h.fx || h.over) return [];
-  const on = [], limit = turnsOf(h);
+  const on = [];
   for (const side of ['p', 'e']) {
-    const x = { stat: null, att: h.att === side, turn: h.turn, limit, mem: h.mem[side] };
-    for (const c of effects(h, side)) if (c.lasts && c.plus(x)) on.push({ id: c.id, side });
+    for (const c of effects(h, side)) if (c.lasts && c.plus(asked(h, side, null))) on.push({ id: c.id, side });
   }
   for (const c of rules(h)) {
     if (!c.legal) continue;
@@ -140,10 +158,11 @@ export function playHand(h, { a, stat, d }, byId) {
   const ai = h.hand[att].indexOf(a), di = h.hand[def].indexOf(d);
   if (ai < 0 || di < 0) throw new Error('Carta non in mano');
   if (!playable(h, att, byId(a), byId).includes(stat)) throw new Error('Statistica non giocabile');
+  const [pid, eid] = att === 'p' ? [a, d] : [d, a], pp = byId(pid).stats[stat] || 0, ep = byId(eid).stats[stat] || 0;
+  // With both cards still in the hands, as the values were shown.
+  const P = worth(h, 'p', pp, stat, byId(pid)), E = worth(h, 'e', ep, stat, byId(eid)), { d: won, by } = compare(h, 'p', stat, P.v, E.v);
   h.hand[att].splice(ai, 1);
   h.hand[def].splice(di, 1);
-  const [pid, eid] = att === 'p' ? [a, d] : [d, a], pp = byId(pid).stats[stat] || 0, ep = byId(eid).stats[stat] || 0;
-  const P = worth(h, 'p', pp, stat), E = worth(h, 'e', ep, stat), { d: won, by } = compare(h, 'p', stat, P.v, E.v);
   const win = won > 0 ? 'p' : won < 0 ? 'e' : null;
   const res = { stat, att, p: byId(pid), e: byId(eid), pv: P.v, ev: E.v, pp, ep, win, pot: 0, back: null, acted: [] };
   const act = (id, side = null) => { if (!res.acted.some(x => x.id === id && x.side === side)) res.acted.push({ id, side }); };
@@ -151,7 +170,8 @@ export function playHand(h, { a, stat, d }, byId) {
   h.turn++;
   if (!win) {
     h.pot.push([pid, eid]);
-    h.att = def;
+    const keep = h.fx && effects(h, att).find(c => c.keep);
+    if (keep) act(keep.id, att); else h.att = def;
     // Every card of both sides in the pot: each side takes its own back.
     if (!cardsOf(h, 'p') && !cardsOf(h, 'e')) { for (const [x, y] of h.pot) { h.p.push(x); h.e.push(y); } h.pot = []; }
   } else {
@@ -171,8 +191,12 @@ export function playHand(h, { a, stat, d }, byId) {
     h.att = win;
   }
   if (h.fx) {
-    for (const s of ['p', 'e']) h.mem[s].run = win === s ? h.mem[s].run + 1 : 0;
-    const m = h.mem[att];
+    for (const s of ['p', 'e']) {
+      h.mem[s].run = win === s ? h.mem[s].run + 1 : 0;
+      h.mem[s].lost = win === other(s) ? h.mem[s].lost + 1 : 0;
+    }
+    const m = h.mem[att], stop = win && effects(h, other(win)).find(c => c.halt?.(h.mem[win]));
+    if (stop) { h.att = other(win); act(stop.id, h.att); }
     m.used[stat]++;
     m.row = { stat, n: m.row.stat === stat ? m.row.n + 1 : 1 };
     for (const c of rules(h)) if (c.swap) { if (h.att !== def) act(c.id); h.att = def; }
@@ -227,14 +251,15 @@ export function cpuAttack(ids, ai, rnd, odds, byId, h = null) {
  * The computer defends with hand `ids` against value `av` of statistic `stat`: the attacker's card is face up, as it
  * is for the player. ai 'rand' any card; 'high' its highest value in the statistic; 'smart' the cheapest card (lowest
  * total) that beats it, else one that ties (the pot, and the attack to the computer), else the cheapest of all.
- * av is the printed value; h as in cpuAttack: ids is then the hand of who defends, before the turn is played.
+ * av is the printed value; h as in cpuAttack: ids is then the hand of who defends, before the turn is played. card: the attacker's, for
+ * the effects that look at it.
  */
-export function cpuDefend(ids, stat, av, ai, rnd, byId, h = null) {
+export function cpuDefend(ids, stat, av, ai, rnd, byId, h = null, card = null) {
   const cards = ids.map(byId), fx = !!h?.fx, side = fx && other(h.att);
   if (ai === 'rand') return cards[Math.floor(rnd() * cards.length)].id;
   const v = c => fx ? valueOf(h, side, c, stat) : c.stats[stat] || 0;
   if (ai === 'high') return cards.reduce((x, c) => v(c) > v(x) ? c : x).id;
-  const foe = fx ? worth(h, h.att, av, stat).v : av, how = c => fx ? compare(h, side, stat, v(c), foe).d : Math.sign(v(c) - foe);
+  const foe = fx ? worth(h, h.att, av, stat, card).v : av, how = c => fx ? compare(h, side, stat, v(c), foe).d : Math.sign(v(c) - foe);
   const beat = cards.filter(c => how(c) > 0), tie = cards.filter(c => how(c) === 0);
   return lowest(beat.length ? beat : tie.length ? tie : cards).id;
 }

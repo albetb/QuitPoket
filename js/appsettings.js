@@ -111,6 +111,30 @@ export const CATALYST_NUM = {
   assuefazione: 2,  // attacks in a row with the same statistic, each side its own
 };
 
+// ---- The run, "Spedizione" (run.js, relics.js; docs/idea-roguelike.md): a prototype ----
+// Tuned with tools/sim-run.mjs: who chooses well must finish about one run in five, and lose mostly to the bosses.
+export const RUN = {
+  gate: 'admin',      // only who has a deck with this name sees its button (ui/duel.js); '' = everybody
+  deck: 5,            // cards in the deck, always
+  // The rooms of a floor, and the fire kept for its end. The chief comes out from the choice number eliteFrom on.
+  pool: { fight: 4, elite: 1, fire: 1, chest: 1, shop: 1 }, eliteFrom: 4,
+  offer: 3,           // cards, or catalysts, to choose from
+  // The enemies of each floor: points of the deck (RARITY_COST) of the first fight, of the next two and of the others, and how many
+  // powers they have. more: those of a boss beside its own.
+  floors: [
+    { ai: 'rand', bossAi: 'smart', fight: [0, 1, 2], elite: { pts: 5, powers: 0 }, boss: { pts: 6, more: 0 } },
+    { ai: 'smart', bossAi: 'smart', fight: [7, 8, 9], elite: { pts: 10, powers: 1 }, boss: { pts: 16, more: 1 } },
+    { ai: 'smart', bossAi: 'smart', fight: [13, 14, 15], elite: { pts: 16, powers: 1 }, boss: { pts: 20, more: 1 } },
+  ],
+  coins: { fight: 6, elite: 15, chest: 20, boss: 25 },
+  cardPrice: [10, 20, 35, 50, 70], catPrice: [30, 45, 65, 90], // by rarity
+  catOdds: [0.50, 0.32, 0.14, 0.04],                           // of a catalyst's rarity; the Legendary ones only from the bosses
+  // The ascensions: the first is the normal run, each of the others adds one of these, in this order.
+  debuffs: ['caro', 'poveri', 'agguato', 'rabbia'],
+  dear: 1.5,          // 'caro': the merchant's prices, this many times
+  packs: 1,           // extra packs the first time an ascension is beaten
+};
+
 // ---- Average pill colour (ui/tracker.js) ----
 // [highest average, rarity index whose colour it takes], from the lowest; null = any higher average. The limits must
 // be among those of WEEK_BONUS: each row of the Sunday table has one colour.

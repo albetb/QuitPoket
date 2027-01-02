@@ -38,6 +38,7 @@
 <link rel="preload" as="style" href="css/album.css">
 <link rel="preload" as="style" href="css/duel.css">
 <link rel="preload" as="style" href="css/fight.css">
+<link rel="preload" as="style" href="css/run.css">
 </head>
 <body>
 
@@ -113,6 +114,7 @@
 <link rel="stylesheet" href="css/album.css">
 <link rel="stylesheet" href="css/duel.css">
 <link rel="stylesheet" href="css/fight.css">
+<link rel="stylesheet" href="css/run.css">
 <script type="module" src="js/main.js"></script>
 <!-- Every module and the catalogue are requested at once, not one import level at a time (each level was a
      round trip on a phone). A new module goes here too. -->
@@ -137,6 +139,8 @@
 <link rel="modulepreload" href="js/duel.js">
 <link rel="modulepreload" href="js/enemies.js">
 <link rel="modulepreload" href="js/pvp.js">
+<link rel="modulepreload" href="js/run.js">
+<link rel="modulepreload" href="js/relics.js">
 <link rel="modulepreload" href="js/ui/tracker.js">
 <link rel="modulepreload" href="js/ui/packs.js">
 <link rel="modulepreload" href="js/ui/roll.js">
@@ -174,6 +178,8 @@
 <link rel="modulepreload" href="js/ui/rail.js">
 <link rel="modulepreload" href="js/ui/sun.js">
 <link rel="modulepreload" href="js/ui/pvp.js">
+<link rel="modulepreload" href="js/ui/run.js">
+<link rel="modulepreload" href="js/ui/runart.js">
 <link rel="modulepreload" href="js/ui/odds.js">
 <link rel="modulepreload" href="js/ui/sheet.js">
 <link rel="modulepreload" href="js/ui/press.js">
@@ -553,6 +559,23 @@
 
 <dialog id="preDlg">
  <div class="sheet" id="preBody"></div>
+</dialog>
+
+<!-- the run, a prototype (js/ui/run.js): before the battle in the page, which opens over it -->
+<dialog id="runDlg" class="full" data-locked="1" data-i18n-attr="aria-label:run.name">
+ <div class="rn" id="run"></div>
+</dialog>
+
+<dialog id="runSeeDlg">
+ <div class="sheet" id="runSee"></div>
+</dialog>
+
+<dialog id="runUpDlg" class="pop" aria-labelledby="runUpT">
+ <div class="popin">
+  <h3 id="runUpT" data-i18n="run.giveUpTitle"></h3>
+  <p data-i18n="run.giveUpText"></p>
+  <div class="row"><button class="btn danger" id="runUpYes" data-i18n="fight.quitYes"></button><button class="btn pri" id="runUpNo" autofocus data-i18n="fight.quitNo"></button></div>
+ </div>
 </dialog>
 
 <dialog id="fightDlg" class="full" data-locked="1" data-i18n-attr="aria-label:fight.dialog">

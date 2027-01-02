@@ -9,7 +9,7 @@
 // from the room the battle leaves them (`room`), measured when the hand is shown, not at each frame. Only transform
 // and opacity move, on layers that are there from the start (fight.css: the card's face, its shadow), so nothing is
 // painted while they do; the sheen of the Epics and Legendaries waits meanwhile (.mv).
-import { cardHTML, ICONS, lean, statSquare } from './card.js';
+import { cardHTML, ICONS, lean, statSquare, upHTML } from './card.js';
 import { changeHTML, pointsHTML } from './catalysts.js';
 import { held, leverOf, TUNE, still, share, MOVE, write, castShade } from './drag.js';
 import { aim, ray, screen } from './sun.js';
@@ -119,7 +119,7 @@ export function makeHand(layer, { size, card, face = id => cardHTML(card(id), { 
     const { v, was } = told.read(c.id), st = v !== was && c.tilt.querySelector(`.front .st-${told.k}`);
     if (!st) return;
     const box = document.createElement('span');
-    box.innerHTML = statSquare(told.k, v, card(c.id).est?.includes(told.k), pointsHTML(v - was), ' now');
+    box.innerHTML = statSquare(told.k, v, card(c.id).est?.includes(told.k), upHTML(card(c.id), told.k) + pointsHTML(v - was), ' now');
     c.was = st;
     c.now = box.firstElementChild;
     st.replaceWith(c.now);

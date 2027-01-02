@@ -7,7 +7,8 @@
 // mark the other says; in defence you tap the other's mark and statistic (then its card turns face up), play a card and
 // say its mark. Then the check code, "Rifai il turno", "Annulla ultimo turno" and the rematch. The rules are pure; this
 // module only draws and times them. The catalysts of the two decks (js/catalysts.js) are symbols under the two names,
-// to tap to read them; a value they change is shown as it counts, with an arrow (ui/catalysts.js changeHTML).
+// to tap to read them; a value they change is shown as it counts, with an arrow (ui/catalysts.js changeHTML). In a run (ui/run.js, cfg.run)
+// the cards, the seed and the end are the run's.
 import { $, esc, buzz, dayOf } from '../util.js';
 import { HAND_SIZE } from '../appsettings.js';
 import { STATS, STAT_MAX, cardIndex } from '../cards.js';
@@ -20,7 +21,7 @@ import { catalystName } from '../catalysts.js';
 import { duel, winBattle, duelSeen } from '../actions.js';
 import { savePvp } from '../store.js';
 import { t } from '../i18n.js';
-import { cardHTML, cover, ICONS, statName, statSquare } from './card.js';
+import { cardHTML, cover, ICONS, statName, statSquare, upHTML } from './card.js';
 import { X, UNDO } from './icons.js';
 import { glowIn } from './reveal.js';
 import { still, holdPacks } from './drag.js';
@@ -89,7 +90,7 @@ const read = (side, id, k) => { const c = look(id); return { v: valueOf(b, side,
 const against = (k, av) => key => { const r = read('p', keyId(key), k); return { ...r, d: compare(b, 'p', k, r.v, av).d }; };
 
 /** A side's catalysts, under its name: one button, that opens what each does. Nothing without them. */
-const catsHTML = side => cats[side].length ? `<button class="ft-cats" data-act="cats" data-side="${side}" aria-expanded="false" aria-label="${esc(t('cats.title'))}: ${esc(cats[side].map(catalystName).join(', '))}">${cats[side].map(id => `<i data-cat="${id}">${symbol(id, 2.5)}</i>`).join('')}</button>` : '';
+const catsHTML = side => cats[side].length ? `<button class="ft-cats" data-act="cats" data-side="${side}" aria-expanded="false" aria-label="${esc(t('cats.title'))}: ${esc(cats[side].map(catalystName).join(', '))}"${cats[side].length > 4 ? ' data-many' : ''}>${cats[side].map(id => `<i data-cat="${id}">${symbol(id, 2.5)}</i>`).join('')}</button>` : '';
 
 /** What the catalysts of `side` do: their banners slide in under the score from their side, one after the other; tapped anywhere (or
  *  null) they slide back. The game goes on under them: they are only read. */
@@ -103,7 +104,7 @@ function readCats(side) {
 /** On the field a card shows what the catalysts make of the statistic played, as it did in the pile: `val` = read(). */
 function changeStat(slot, id, k, { v, was }) {
   const el = v !== was && slot.querySelector(`.front .st-${k}:not(.now)`);
-  if (el) el.outerHTML = statSquare(k, v, look(id).est?.includes(k), pointsHTML(v - was), ' now');
+  if (el) el.outerHTML = statSquare(k, v, look(id).est?.includes(k), upHTML(look(id), k) + pointsHTML(v - was), ' now');
 }
 
 // The catalysts at work for the whole turn (hand.js lasting): they stay lit from its start until the next one.
@@ -126,6 +127,8 @@ const actedHTML = acted => acted?.length ? `<p class="ft-acted">${acted.map(x =>
 /**
  * Start a battle. Against the computer: c = { index, enemy, deck, cats (its catalysts), tutorial, onAgain }. Between two phones:
  * c = { pvp: match (pvp.js, saved after every move), foe: the other's name, onClose }.
+ * In a run: c = { run: { cards (id in the battle -> card), seed, own, end(won, turns) -> what the end screen says (fightend.js) }, enemy, deck,
+ * cats, onClose }.
  */
 export function start(c) {
   cfg = c;
@@ -139,9 +142,9 @@ export function start(c) {
     look = id => m.get(id);
     b = replay(c.pvp, look);
   } else {
-    look = byId;
-    rnd = rng((Date.now() ^ Math.floor(Math.random() * 2 ** 32)) >>> 0);
-    b = newHand(c.deck, c.enemy.cards, rnd, cats);
+    look = c.run ? id => c.run.cards.get(id) : byId;
+    rnd = rng(c.run ? c.run.seed : (Date.now() ^ Math.floor(Math.random() * 2 ** 32)) >>> 0);
+    b = newHand(c.deck, c.enemy.cards, rnd, { ...cats, own: c.run?.own });
   }
   clearTable();
   move = null;
@@ -452,8 +455,8 @@ function statButtons(key) {
   const c = look(keyId(key)), can = playable(b, 'p', c, look), all = options(c);
   return STATS.map(s => {
     const v = c.stats[s.id] || 0, est = c.est?.includes(s.id), ok = can.includes(s.id), w = ok ? valueOf(b, 'p', c, s.id) : v;
-    const barred = !ok && all.includes(s.id);
-    return `<button class="pl-s" data-card="${key}" data-stat="${s.id}"${ok ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${w}">${w === v ? statSquare(s.id, v, est) : statSquare(s.id, v, est, '', ' was') + statSquare(s.id, w, est, pointsHTML(w - v), ' now')}${barred ? BARRED : ''}</button>`;
+    const barred = !ok && all.includes(s.id), up = upHTML(c, s.id);
+    return `<button class="pl-s" data-card="${key}" data-stat="${s.id}"${ok ? '' : ' disabled'} aria-label="${esc(c.name)}: ${statName(s.id)} ${w}">${w === v ? statSquare(s.id, v, est, up) : statSquare(s.id, v, est, up, ' was') + statSquare(s.id, w, est, up + pointsHTML(w - v), ' now')}${barred ? BARRED : ''}</button>`;
   }).join('');
 }
 
@@ -514,7 +517,7 @@ function pickPile(key, k) {
   fl?.el.querySelector(`.pl-s[data-stat="${k}"]`)?.classList.add('on'); // its glass stays in flight (fight.css .plain)
   move = { a: id, stat: k };
   const val = read('p', id, k);
-  if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look, b);
+  if (!cfg.pvp) move.d = cpuDefend(b.hand.e, k, look(id).stats[k] || 0, cfg.enemy.ai, rnd, look, b, look(id));
   else $('ftUndo').hidden = true; // the card is on its way: undo comes back with the next turn, or "Rifai il turno"
   // At once (no wait: the flight starts with the tap).
   {
@@ -878,7 +881,7 @@ function askUndo() {
 
 function askQuit() {
   $('quitT').textContent = t(cfg.pvp ? 'pvp.quitTitle' : 'fight.quitTitle');
-  $('quitTxt').textContent = t(cfg.pvp ? 'pvp.quitText' : 'fight.quitText');
+  $('quitTxt').textContent = t(cfg.pvp ? 'pvp.quitText' : cfg.run ? 'run.quitText' : 'fight.quitText');
   $('quitDlg').showModal();
 }
 
@@ -935,7 +938,7 @@ function end() {
   $('fightDlg').classList.remove('sudden');
   const won = b.over === 'p';
   const html = endHTML({ over: b.over, name: foeName(), p: cardsOf(b, 'p'), e: cardsOf(b, 'e'), pot: b.pot.length * 2, turns: b.turn,
-    ...(cfg.pvp ? { pvp: true } : { foe: cfg.enemy.id, ...settle(won) }) });
+    ...(cfg.pvp ? { pvp: true } : { foe: cfg.enemy.id, ...(cfg.run ? { run: cfg.run.end(won, b.turn) } : settle(won)) }) });
   glow();
   clearTable();
   $('fight').classList.remove('hand', 'pile', 'cats');

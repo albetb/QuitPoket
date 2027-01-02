@@ -22,6 +22,14 @@
 //   turns         how many the game lasts
 //   swap          the attack changes side every turn
 //   back          the first pot its side loses gives back the card it had put there first
+// Only those of the run (relics.js) use these; x has also card (the card, null when only a value is asked), left (the cards its
+// side has in all) and own (what its side brought from outside the battle: run.js battleOf). plus and less may be a number of points.
+//   wake(x)       what a printed 0 is worth for its side (the only way a 0 counts)
+//   immune(x)     true: the -1 of the other side do not touch its cards
+//   lid(x)        the most a card of the other side is worth (x is that card's)
+//   ties(x)       true: its side wins the ties
+//   keep          a tie does not pass the attack, if its side attacked
+//   halt(mem)     true: the other side, that has just won a turn, does not attack next (mem is the other side's)
 // On the screen (hand.js lasting):
 //   lasts         true: its plus asks only for the moment of the game, not for the statistic nor for who attacks, so its
 //                 symbol stays lit for as long as it holds
@@ -55,10 +63,17 @@ const byId = new Map(CATALYSTS.map(c => [c.id, c])), byNumber = new Map(CATALYST
 export const catalystOf = id => byId.get(id);
 export const catalystNo = n => byNumber.get(n);
 
+// The effects that are not in the collection: those of the run and of its enemies (relics.js). A battle plays them, but they cannot be
+// bought, put in a deck or sent in a QR: those ask catalystOf().
+const more = new Map();
+export const addEffects = list => { for (const c of list) more.set(c.id, { rule: false, ...c }); };
+/** Any effect a battle can play, by id. */
+export const effectOf = id => byId.get(id) ?? more.get(id);
+
 /** What a game remembers of a side: turns won in a row, attacks with each statistic, its last attacks
- *  with the same statistic (row: which one and how many, whatever the other side does in between), the card of Residuo given back. */
-export const newMem = () => ({ run: 0, used: Object.fromEntries(STATS.map(s => [s.id, 0])), row: { stat: null, n: 0 }, back: false });
+ *  with the same statistic (row: which one and how many, whatever the other side does in between), the card of Residuo given back; turns lost in a row. */
+export const newMem = () => ({ run: 0, lost: 0, used: Object.fromEntries(STATS.map(s => [s.id, 0])), row: { stat: null, n: 0 }, back: false });
 
 /** Its name and what it does, in the language of the app. */
 export const catalystName = id => t('catalyst.' + id);
-export const catalystText = id => t('catalyst.' + id + '.text', { n: N[id] });
+export const catalystText = id => t('catalyst.' + id + '.text', { n: N[id] ?? more.get(id)?.num });
