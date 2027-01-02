@@ -21,3 +21,11 @@ test('molecules: every drawing is lines and letters only, the same at every call
     assert.equal(moleculeSVG(m, '#000'), svg);
   }
 });
+
+test('molecules: no bond is left out, also between two letters close together (the N=O of NNK)', () => {
+  for (const { name, mol } of [...CAT, { name: 'R', mol: R }]) {
+    if (mol.a.length === 1) continue;
+    const lines = (moleculeSVG(mol, '#000').match(/ d="([^"]*)"/)?.[1].match(/M/g) || []).length;
+    assert.ok(lines >= mol.b.reduce((s, b) => s + b[2], 0), name);
+  }
+});

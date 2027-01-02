@@ -122,14 +122,14 @@ function draw(m, L, nb, lettered, hs, color) {
   // line's half width and a margin), so no line (double bonds, wide symbols like Cl) crosses or touches a letter.
   // Cut here once, in numbers, instead of with an SVG mask: a mask is an offscreen layer to paint on every card.
   let atoms = '';
-  const keep = [];
+  const keep = [], tight = []; // tight: with the line's half width alone as a margin, for a bond that would have no room (below)
   const pad = w / 2 + fs * 0.12;
   m.a.forEach((a, i) => {
     if (!lettered[i]) return;
     const lb = label(a, i, pts, nb, hs, fs);
     for (const p of lb.parts) {
       atoms += text(p.x, p.y, p.s, p.size, lb.c);
-      keep.push([p.x - p.w / 2 - pad, p.y - p.size * 0.4 - pad, p.x + p.w / 2 + pad, p.y + p.size * 0.4 + pad]);
+      for (const [list, by] of [[keep, pad], [tight, w / 2]]) list.push([p.x - p.w / 2 - by, p.y - p.size * 0.4 - by, p.x + p.w / 2 + by, p.y + p.size * 0.4 + by]);
     }
   });
 
@@ -145,7 +145,9 @@ function draw(m, L, nb, lettered, hs, color) {
     // ti, tj move the ends along the bond (positive: inwards), on top of sh.
     const line = (ox, oy, sh = 0, ti = 0, tj = 0) => {
       const si = (lettered[i] ? 0 : sh) + ti, sj = (lettered[j] ? 0 : sh) + tj;
-      return cut(x1 + ox + ux * si, y1 + oy + uy * si, x2 + ox - ux * sj, y2 + oy - uy * sj, keep, w * 1.5);
+      const ends = [x1 + ox + ux * si, y1 + oy + uy * si, x2 + ox - ux * sj, y2 + oy - uy * sj];
+      // Two letters close together in a large molecule (the N=O of NNK): nearer to them rather than no bond at all, which left the O on its own.
+      return cut(...ends, keep, w * 1.5) || cut(...ends, tight, w * 0.5);
     };
     const nx = -uy, ny = ux, d = Math.max(w * 1.6, sc * 0.16);
     if (o === 1) bonds += line(0, 0);
