@@ -20,7 +20,7 @@
 @keyframes sdpulse{12%,36%{opacity:1}0%,24%,60%,100%{opacity:.45}}
 /* the banner when the tie-break starts, over the cards */
 .ft-sd{position:absolute;z-index:6;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;text-align:center;pointer-events:none;animation:sdin 2.2s cubic-bezier(.2,.9,.3,1.2) forwards}
-.ft-sd b{padding:6px 26px;border-radius:16px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font:900 var(--t7) Nunito,sans-serif;letter-spacing:1px;transform:skewX(-8deg);box-shadow:0 12px 34px rgba(229,83,75,.55)}
+.ft-sd b{padding:6px 26px;border-radius:16px;background:linear-gradient(160deg,#ff8a80,var(--bad));color:#fff;font:900 var(--t7) Nunito,sans-serif;letter-spacing:1px;text-shadow:var(--white-sh);transform:skewX(-8deg);box-shadow:0 12px 34px rgba(229,83,75,.55)}
 .ft-sd span{padding:8px 16px;border-radius:12px;background:var(--card);font-weight:900;font-size:var(--t3);box-shadow:0 8px 22px var(--sh)}
 @keyframes sdin{0%{opacity:0;scale:2.2}14%{opacity:1;scale:1}86%{opacity:1;scale:1}100%{opacity:0;scale:.9}}
 @media (prefers-reduced-motion:reduce){
@@ -35,7 +35,7 @@
 .ft-side>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ft-side b>span{display:inline-block;transform:skewX(8deg)}
 .ft-side.foe b>span{transform:skewX(-8deg)}
-.ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 var(--t5) Nunito,sans-serif;color:#fff;transform:skewX(-8deg)}
+.ft-side b{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font:900 var(--t5) Nunito,sans-serif;color:#fff;text-shadow:var(--white-sh);transform:skewX(-8deg)}
 .ft-side.me b{background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .ft-side.foe b{background:linear-gradient(160deg,#ff8a80,var(--bad));box-shadow:0 4px 12px rgba(229,83,75,.3);transform:skewX(8deg)}
 /* the catalysts of each side under its name (ui/fight.js): only the symbols, one button to read them. Over the hint and
@@ -245,7 +245,7 @@
    and from the left. The statistic's sign is large and cut off by the shape, put straight again by --up. */
 .ft-bars{--sk:-8deg;--up:skewX(8deg);--from:1;--c1:var(--accent);--c2:var(--accent2);display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 0 0}
 .ft-bars.foe{--sk:8deg;--up:skewX(-8deg);--from:-1;--c1:#f0685f;--c2:var(--bad)}
-.sb{position:relative;width:calc(100% - 20px);max-width:420px;min-height:60px;border-radius:16px;overflow:hidden;transform:skewX(var(--sk));color:var(--ink);animation:sbin .42s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.3,1.12) backwards}
+.sb{position:relative;width:calc(100% - 20px);max-width:420px;min-height:60px;border-radius:16px;overflow:hidden;transform:skewX(var(--sk));color:var(--ink);text-shadow:var(--ink-sh);animation:sbin .42s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.3,1.12) backwards}
 @keyframes sbin{from{transform:translateX(calc(var(--from) * (50vw + 50% + 24px))) skewX(var(--sk))}}
 .sb>svg{position:absolute;left:10px;top:50%;height:136%;aspect-ratio:1;stroke-width:2;color:var(--c2);opacity:.34;transform:translateY(-50%) var(--up) rotate(-8deg)}
 .sb-in{position:relative;display:flex;align-items:center;gap:8px;min-height:inherit;padding:0 20px 0 92px;transform:var(--up);font-weight:900;font-size:var(--t4)}
@@ -268,7 +268,7 @@
 .sb.pick{cursor:default;box-shadow:0 8px 20px var(--sh),inset 0 1px 0 var(--hi);background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 46%,var(--card)),var(--card) 62%)}
 .sb.foe.pick{background:linear-gradient(270deg,color-mix(in srgb,var(--c1) 40%,var(--card)),var(--card) 66%)}
 /* between two phones, all the statistics, to tap the one the other says: buttons, full of its colour */
-.sb.ask{cursor:pointer;color:#fff;border-radius:11px;background:linear-gradient(100deg,var(--c1),color-mix(in srgb,var(--c2) 84%,#5a0f2a) 82%);box-shadow:0 5px 12px color-mix(in srgb,var(--c2) 30%,transparent),inset 0 1.5px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.22);transition:opacity .25s,box-shadow .25s}
+.sb.ask{cursor:pointer;color:#fff;border-radius:11px;background:linear-gradient(100deg,var(--c1),color-mix(in srgb,var(--c2) 84%,#5a0f2a) 82%);box-shadow:0 5px 12px color-mix(in srgb,var(--c2) 30%,transparent),inset 0 1.5px 0 rgba(255,255,255,.4);text-shadow:var(--white-sh);transition:opacity .25s,box-shadow .25s}
 .sb.ask>svg{left:13px;height:max(148%,50px);color:#fff;opacity:.36}
 .sb.ask .sb-in{padding-left:88px;font-size:var(--t3)}
 /* the one tapped, until the card turns: it can still be changed */
@@ -330,6 +330,8 @@
 .ec-s{position:absolute;inset:0;border-radius:20px;overflow:hidden;transform:skewX(var(--k));background:var(--card);box-shadow:0 10px 24px var(--sh),inset 0 1px 0 var(--hi)}
 .ec>:not(.ec-s){position:relative}
 .ec-s svg{position:absolute;top:50%}
+/* their texts, as on every banner (base.css) */
+.es-side,.ep-k,.ep-v,.ep-s{text-shadow:var(--ink-sh)}
 /* scoreboard: you and the foe, a bar split by the cards each holds, the turns; the winner's colour comes from its side */
 .es{padding:16px 30px 14px}
 .win .es .ec-s{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 46%,var(--card)),var(--card) 58%)}
@@ -376,7 +378,7 @@
 .taken .ep-k{color:var(--mute)}
 .taken .ep-v{color:var(--ink);font-size:var(--t5)}
 /* a new battle unlocked and, between two phones, the line that there are no prizes: of the accent, the sign cut off on the right */
-.eu{padding:11px 30px;color:#fff;font-size:var(--t2);font-weight:700;line-height:1.25}
+.eu{padding:11px 30px;color:#fff;text-shadow:var(--white-sh);font-size:var(--t2);font-weight:700;line-height:1.25}
 .eu .ec-s{background:linear-gradient(100deg,color-mix(in srgb,var(--accent2) 88%,#000),color-mix(in srgb,var(--accent2) 72%,#000))}
 .eu .ec-s svg{right:20px;width:74px;height:74px;opacity:.3;transform:translateY(-50%) var(--up) rotate(8deg)}
 .eu b{display:block;font-weight:900;font-size:var(--t4)}

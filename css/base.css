@@ -14,6 +14,10 @@
      5 titles of pop-ups and sheets, 6 titles of a screen, 7 and 8 large numbers. Not in the scale: what is as large as its object or its
      place allows (cards, clamp(), the badges of the tiny cards). */
   --t1:12px;--t2:14px;--t3:16px;--t4:19px;--t5:22px;--t6:28px;--t7:34px;--t8:50px;
+  /* The shadow of what is written on a coloured banner (the slanted ones, the collection's card): --ink-sh under the texts of the theme's ink, light on
+     the light theme, where a strong one would only dirty a dark text; --white-sh under white on a full colour. */
+  --ink-sh:0 0 2px light-dark(transparent,rgba(0,12,16,.45)),0 1px 2px light-dark(rgba(10,45,50,.3),rgba(0,12,16,.7));
+  --white-sh:0 0 2px rgba(0,25,40,.35),0 1px 2px rgba(0,25,40,.6);
   /* A day of the Tracker, from no cigarettes (--day0) to the average of that day (--day4, orange), and above it (--day-over): stats.js
      mixes them. The number on them is white, on a shadow of its own (tracker.css .day.on). */
   --day0:#22b26a;--day1:#74cd63;--day2:#c6d950;--day3:#f6cb48;--day4:#f2a04a;--day-over:#e5534b;

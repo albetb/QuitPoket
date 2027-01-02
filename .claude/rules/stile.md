@@ -37,6 +37,8 @@ paths:
 
 - **I riquadri inclinati sono solo per battaglie, mazzi e catalizzatori** (`skewX`; `.bt`, `.dk`, `.cb`, `.ct-slot`, `.cg-t`, `.al-cats`, `.sb`, `.ec`): niente altro nell'app
   si inclina. Restano dritti anche lì la scelta del mazzo nella Sfida (`.dx`, `.dx-box`: è alta), i pulsanti `.btn`, i popup e i testi da leggere (tutorial, QR).
+- **Le scritte su un riquadro colorato hanno un'ombra**, da due sole variabili di `base.css`: `--ink-sh` sotto le scritte del colore del tema (leggera nel tema chiaro), `--white-sh` sotto quelle bianche.
+  Un'ombra sua solo dove il colore sotto lo chiede (polvere, giorni del calendario, battaglia da giocare e boss). Niente ombra su ciò che è bloccato o vuoto.
 
 ## Verifica dell'interfaccia
 

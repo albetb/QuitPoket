@@ -10,6 +10,8 @@
    meet. The columns are whole pixels: with half ones the last portrait was drawn out of line with the banner.
    --skew, --up: the slant of the small card (.dk). */
 .dk{--skew:skewX(-7deg);--up:skewX(7deg)}
+/* what is written on a banner has its shadow (base.css): a deck's name, the prize, the catalysts in their places, in their list and to read */
+.dx-h .dk-name,.dk :is(.dk-name,.pp-body b),.ct-slot:not(.no)>b,:is(.cg-t,.cb) .ct-t,.cg-b small{text-shadow:var(--ink-sh)}
 .dx-row,.dx-box{--top:color-mix(in srgb,var(--accent) 24%,var(--card));--dxr:16px}
 .dx-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-columns:repeat(4,round(down,(100% - 24px)/4,1px));justify-content:space-between;gap:8px;align-items:end}
 .dx{position:relative;height:92px;margin-bottom:7px;border-radius:var(--dxr);color:var(--accent2);background:var(--card);box-shadow:0 5px 12px var(--sh),inset 0 1px 0 var(--hi)}
@@ -178,7 +180,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 /* text-box: the digits and the capitals of the name, not their lines, in the middle of the button (without it they were 1px high) */
 .bt-n{flex:none;width:34px;text-align:center;font:italic 900 var(--t7)/1 Nunito,sans-serif;text-box:trim-both cap alphabetic;text-shadow:0 2px 0 rgba(0,0,0,.14)}
 .bt-n .foe-art{width:28px;height:28px;margin:auto}
-.bt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px 0;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+.bt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px 0;text-shadow:var(--white-sh)}
 .bt-t b{font-weight:900;font-size:var(--t4);line-height:1.1;text-box:trim-both cap alphabetic}
 .bt-t small{text-wrap:balance;font-weight:800;font-size:var(--t2);line-height:1.2}
 .bt.big{--a:light-dark(var(--accent),color-mix(in srgb,var(--accent2) 92%,#0b3a55));--b:light-dark(color-mix(in srgb,var(--accent2) 86%,#0b3a55),color-mix(in srgb,var(--accent2) 62%,#0b3a55));min-height:98px;margin-bottom:8px;border-radius:18px;box-shadow:0 10px 24px color-mix(in srgb,var(--b) 42%,transparent),inset 0 2px 0 rgba(255,255,255,.45)}
@@ -204,7 +206,8 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .bt-list>.bt:not(.locked)+.locked{margin-top:12px}
 .bt-list>.bt.big+.locked{margin-top:4px}
 .bt.boss.locked{--a:color-mix(in srgb,#e0a92a 20%,var(--card));--b:color-mix(in srgb,#e0a92a 32%,var(--card));color:light-dark(#a88a45,#a08a55)}
-.bt:is(.won,.boss,.locked,.pvp) :is(.bt-n,.bt-t){text-shadow:none}
+.bt:is(.won,.boss,.pvp) :is(.bt-n,.bt-t){text-shadow:var(--ink-sh)}
+.bt.locked :is(.bt-n,.bt-t){text-shadow:none}
 /* on a narrow phone the names stay on one line, in English and Spanish too */
 @media(max-width:350px){.bt-t b{font-size:var(--t3)}.bt-t small{font-size:var(--t1)}}
 /* a light one under the dark text, which a strong one would only dirty; the cream text stands on a strong one, as the other big battles' */
@@ -389,7 +392,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .pv-body::-webkit-scrollbar{display:none}
 .pv-box{position:relative;flex:none;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:22px;background:var(--card);box-shadow:0 6px 16px var(--sh),inset 0 1px 0 var(--hi)}
 .pv-step{margin:0;display:flex;align-items:center;gap:10px;font-weight:800;font-size:var(--t3);line-height:1.3}
-.pv-step b{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:900 var(--t3) Nunito,sans-serif;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));transform:skewX(-8deg)}
+.pv-step b{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:900 var(--t3) Nunito,sans-serif;background:linear-gradient(160deg,var(--accent-hi),var(--accent) 45%,var(--accent2));text-shadow:var(--white-sh);transform:skewX(-8deg)}
 .pv-qr{align-self:center;width:min(70vw,280px,40dvh);aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .pv-qr svg{display:block;width:100%;height:100%}
 .pv-decks{flex:none}
