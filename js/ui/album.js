@@ -302,8 +302,6 @@ export function init(cat) {
     render();
     if (!b.closed && b.grid.querySelector('.wait')) b.fill.start(0); // those still without their card
   });
-  // The filters stay at the top while the cards go under them (album.css .stuck): from when the point above them is out.
-  new IntersectionObserver(l => { const e = l.at(-1); $('fBar').classList.toggle('stuck', !e.isIntersecting && e.boundingClientRect.top < 0); }).observe($('fTop'));
   const dlg = $('cardDlg');
   $('agrid').addEventListener('click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;

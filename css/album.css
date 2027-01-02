@@ -55,15 +55,14 @@
    one over the left, each with a thin edge in the button's colour (--fbg) that parts it from the one under it.
    z-index 3: over the badges of the cards under it (.new-dot, .dk-check, z-index 2), and over them its open menu. */
 .fbar{position:relative;z-index:3;display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px;--rm:11px}
-/* In the collection the bar stays at the top of the screen, and the cards fade under it as under the rows of the deck
-   editor: 12px of fade, from 4px under the bar. At rest the room under it is its margin, 12px as between the boxes. .stuck (ui/album.js): it is there; only then the page's colour
-   is behind it. #fTop, just above, goes out of the screen at that moment. */
-#fBar{--top:calc(8px + env(safe-area-inset-top));position:sticky;top:var(--top)}
-#fBar::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--top)) -16px -16px;background:linear-gradient(var(--bg) calc(100% - 12px),transparent);opacity:0;pointer-events:none;transition:opacity .15s}
-#fBar.stuck::before{opacity:1;pointer-events:auto}
-.fb-top{position:relative;top:calc(-9px - env(safe-area-inset-top));height:1px;margin-bottom:-1px;pointer-events:none}
+/* Here and in the deck editor the bar floats at the bottom, over the navigation bar (the editor's buttons), with nothing behind it: the cards go
+   by under its buttons, and a finger between two of them touches the cards. */
+.fbar{pointer-events:none}.fbar>*{pointer-events:auto}
+#fBar{position:fixed;left:max(16px,calc(50% - 264px));right:max(16px,calc(50% - 264px));bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 10px);margin:0}
 .fb{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;height:38px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi);font-weight:800;font-size:var(--t3);color:var(--ink);white-space:nowrap;transition:background-color .2s,box-shadow .2s}
 .fb.on{--fbg:color-mix(in srgb,var(--accent) 11%,var(--card));background:var(--fbg);color:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 22%,transparent)}
+/* over the cards: a thin edge and a stronger shadow part it from them */
+.fb:not(.on){box-shadow:0 0 0 1px light-dark(rgba(60,90,120,.14),rgba(255,255,255,.13)),0 5px 14px light-dark(rgba(40,70,100,.3),rgba(0,0,0,.6)),inset 0 1px 0 var(--hi)}
 .fb[data-f=on]{padding:0}
 /* the touch area is 44px tall: 3px more above and below, over the empty room between the rows */
 .fb::after{content:"";position:absolute;inset:-3px 0}.fb[data-f=on]::after{inset:-3px}
@@ -74,14 +73,14 @@
 .fsym{position:relative;flex:0 1 22px;width:22px;min-width:6px;height:20px}
 .fsym:last-child{flex:0 0 20px;width:20px}
 .fsym>b{position:absolute;left:0;top:0;width:20px;height:20px;display:grid;place-items:center;filter:drop-shadow(1.5px 0 0 var(--fbg)) drop-shadow(-1.5px 0 0 var(--fbg)) drop-shadow(0 1.5px 0 var(--fbg)) drop-shadow(0 -1.5px 0 var(--fbg))}
-/* The menu under its button: Rarità's from its left edge, Effetti's from the right; it stays open while you pick.
+/* The menu over its button: Rarità's from its left edge, Effetti's from the right; it stays open while you pick.
    As wide as its longest name, with the same room right of it as left of the symbols. Chosen: the whole row in a box
    of the accent's tint with a thin edge; its corners follow the menu's (20px less the 6px padding), and the gap
    keeps the boxes of two rows in a row apart. */
-.fmenu{position:absolute;top:46px;width:max-content;max-width:calc(100% - 46px);display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:6px;border-radius:20px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:30% 0;animation:fmenu .22s cubic-bezier(.3,.7,.3,1.2)}
+.fmenu{position:absolute;bottom:46px;width:max-content;max-width:calc(100% - 46px);display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:6px;border-radius:20px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:30% 100%;animation:fmenu .22s cubic-bezier(.3,.7,.3,1.2)}
 .fmenu.rar{left:46px}
-.fmenu.stat{right:0;transform-origin:70% 0}
-@keyframes fmenu{from{opacity:0;transform:translateY(-6px) scale(.94)}}
+.fmenu.stat{right:0;transform-origin:70% 100%}
+@keyframes fmenu{from{opacity:0;transform:translateY(6px) scale(.94)}}
 .fmi{display:flex;align-items:center;gap:11px;width:100%;height:40px;padding:0 10px;border-radius:14px;font-weight:800;font-size:var(--t3);color:var(--ink);text-align:left;transition:background-color .15s,box-shadow .15s}
 .fmi:active{background:var(--inset)}
 .fic{flex:none;width:20px;height:20px;display:grid;place-items:center}
@@ -92,9 +91,9 @@
 .fcn{flex:none;min-width:3ch;margin-left:3px;text-align:right;font-size:var(--t2);font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute)}
 .fmi.none>*{opacity:.4}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;align-content:start}
-/* never so short that the page cannot scroll until the filters are at the top: with few cards left by a filter they would
-   jump down from under the finger (72px: the bar, its margin and the 22px under the last grid) */
-#agrid{min-height:calc(100dvh - var(--navh) - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+/* never so short that the page scrolls back by itself when a filter leaves few cards. Under the last ones, the room of the filters (48px: the bar and
+   the 10px under it) */
+#agrid{min-height:calc(100dvh - var(--navh) - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-bottom:48px}
 :is(.agrid,.dkgrid)>.empty{grid-column:1/-1;text-align:center;color:var(--mute);font-weight:700;padding:30px 0}
 .miss{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);display:grid;place-items:center;color:var(--mute);container-type:inline-size}
 .miss b{font:900 16cqw/1 Nunito,sans-serif;opacity:.55}

@@ -376,9 +376,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   - **La spunta dell'editor** mostra solo le carte del mazzo e quelle che ci stanno ancora: scegliendo o togliendo una carta le
     altre spariscono o tornano da sole, e la riga della carta toccata resta ferma finché c'è da scorrere. A mazzo pieno resta solo il mazzo.
     Senza la spunta (è così quando si apre l'editor) ci sono tutte, con quelle che non ci stanno spente. Scartato: nasconderle sempre.
-  - **La card del mazzo nell'editor** (2/1/2027, in prova): sotto i filtri, che ora sono in cima, una card inclinata alta come i catalizzatori, con
+  - **La card del mazzo nell'editor** (2/1/2027, in prova): una card inclinata alta come i catalizzatori, con
     il nome, le carte, i punti e a destra l'esagono della potenza. Ha la tinta dei catalizzatori sotto, un po' più decisa: chiara con i testi scuri nel tema chiaro, profonda in quello scuro (scartato il colore pieno con i testi bianchi: pesava troppo). Si riempie del colore d'accento con i punti spesi, e quando il colore arriva ai
     punti scopre la molecola della carta più rara, intarsiata dietro (la stessa della linguetta del mazzo). Prima nome, pillola e potenza erano sciolti nella prima riga.
+  - **Due fasce piene e stondate**, come la barra di navigazione: in alto il mazzo con i suoi catalizzatori, in basso i pulsanti. Le carte ci passano sotto, senza dissolvenze.
   - **I due numeri**: le carte, con il simbolo delle
     due carte della tab Collezione, e i punti, con **un rombo grigio preso da `rarGem()`**, la stessa forma
     che portano le carte (scartato verde: a mazzo pieno sembrava completo anche quello). Il limite ("/8", "/16") è scritto più piccolo
@@ -650,7 +651,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   si combinano (Ottenute e Rare e con Cancro). Un pulsante attivo ha l'anello d'accento sulla sua tinta (come il mazzo
   scelto) e al posto del nome mostra i simboli scelti (rarità nel loro colore, icone delle statistiche), uno a fianco
   all'altro a 2 px; se non ci stanno si avvicinano, quello di destra sopra quello di sinistra, senza pillole. Gli
-  stessi filtri sono nell'editor del mazzo. Nella Collezione sono la prima riga, sopra il riquadro con il conto delle carte, e restano fissi in alto mentre si scorre, e le carte sfumano sotto, 4 px prima di toccarli come nel mazzo (da fermi il margine sotto resta di 12 px).
+  stessi filtri sono nell'editor del mazzo. **Stanno fissi in basso** (2/1/2027), sopra la barra di navigazione (nell'editor sopra i pulsanti), senza niente dietro: le carte passano sotto i pulsanti, e il menu si apre verso l'alto. Così sono vicini al pollice e in alto c'è più posto. Prima erano la prima riga, fissi in alto, con le carte che sfumavano sotto.
   Accanto a ogni voce, a destra, c'è **quante carte** si vedrebbero scegliendola: conta gli altri filtri (la spunta e
   l'altro menu) e non le voci del proprio menu, così con più voci scelte i numeri dicono quanto porta ognuna. Il
   numero è piccolo e spento, senza pillole; una voce con 0 è attenuata ma si può scegliere. Nella collezione contano

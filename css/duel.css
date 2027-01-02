@@ -120,6 +120,9 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 #duelMain .dx-box .mc>[data-c]{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #duelMain .dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5px}
 .mc.mv>[data-c]{will-change:transform}
+/* with a mouse they have their layers from the start: put on them at the first touch, their sizes (57.4px) were rounded another way and the cards still changed by a pixel,
+   which is seen on a screen with large ones (and more with Windows' 125%) */
+@media(pointer:fine){#duelMain .dx-box .mc>[data-c]{will-change:transform}}
 .mc-back{--sw:4px;border:2px solid var(--rc);display:none;position:absolute;inset:0;border-radius:inherit;font-style:normal;color:light-dark(color-mix(in srgb,var(--rc) 78%,#06121e),color-mix(in srgb,var(--rc) 82%,#fff));background:linear-gradient(160deg,light-dark(#fff,color-mix(in srgb,var(--rc) 20%,#1b2530)),light-dark(color-mix(in srgb,var(--rc) 14%,#fff),color-mix(in srgb,var(--rc) 9%,#141c25)))}
 .mc-back.fine{--sw:2.9px}
 /* at whole pixels, as the symbols */
@@ -252,7 +255,12 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .bt-mark.wait .pack{filter:grayscale(1);opacity:.5;box-shadow:none;transform:rotate(7deg)}
 
 /* ---- deck editor ---- */
-.dk-ed{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+/* Two solid bands with round corners, as the navigation bar: on top the deck and its catalysts, at the bottom the buttons. The cards go by under
+   them, out to the corners (--round), and under the filters, which float over the lower one. */
+#deckDlg{padding:0}
+.dk-ed{--round:24px;--side:max(18px,calc(50% - 262px));position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.dk-head,.dk-foot{flex:none;position:relative;z-index:4;padding-inline:var(--side);background:var(--card)}
+.dk-head{display:flex;flex-direction:column;gap:8px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px;border-radius:0 0 var(--round) var(--round);box-shadow:0 6px 20px var(--sh)}
 /* The deck's card, slanted and as high as the catalysts' places under it: its name, its cards, its points and, on its right end, its power. The
    accent fills it as far as the points are spent (.dk-fill i, moved by ui/deck.js: its edge is soft, and past the end when they are all spent),
    and uncovers the molecule inlaid behind the points (#dkMol, which ui/deck.js keeps still). */
@@ -276,7 +284,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 #dkName{display:block;width:100%;height:100%;padding:3px 8px 0;border:0;background:none;color:var(--ink);font:900 var(--t4) Nunito,sans-serif}
 /* touched, no ring around it: the field itself, its text selected and the keyboard say that it is being written (from a keyboard it stays) */
 @media(pointer:coarse){#dkName:focus-visible{outline:none}}
-.dk-ed .fbar{flex:none;margin:0}
+.dk-ed .fbar{flex:none;margin:0 var(--side) 10px}
 /* The two numbers of the deck (R6): the cards, with the two cards of the Collezione tab, and the points,
    with a grey diamond (rarGem, the shape the cards carry). Each number is as wide as its limit (an invisible copy
    in the same cell), so nothing moves while you pick; the limit itself is small and quiet. */
@@ -304,7 +312,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .dk-top.bump-pts{--bumpc:var(--accent)}
 @keyframes dkBump{0%,50%,100%{scale:1;filter:none}25%,75%{scale:1.03;filter:brightness(1.12);box-shadow:0 0 18px 6px color-mix(in srgb,var(--bumpc,var(--good)) 70%,transparent)}}
 /* overflow-x: the shadows of the last column reach past its side, and made it scroll sideways */
-.dkgrid{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:12px 10px;margin:-4px -10px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.dkgrid{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;margin:calc(-1*var(--round)) 0 calc(-48px - var(--round));padding:calc(var(--round) + 16px) var(--side) calc(var(--round) + 48px + 12px)}
 .dkgrid::-webkit-scrollbar{display:none}
 /* only the card pressed moves (transform); the others dim at once when the deck is full: a fade of their opacity
    restyled and laid out every card of the grid at every frame of it, as the deck filled up or stopped being full */
@@ -318,8 +326,9 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .dk-check{position:absolute;right:-5px;top:-7px;z-index:2;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;background:var(--accent)}
 .dk-check svg{width:15px;height:15px;stroke-width:3}
 .dkgrid .tile[aria-pressed=true] .dk-check{display:grid}
-.dk-foot{margin-top:0}
+.dk-foot{margin-top:0;padding-top:12px;padding-bottom:max(14px,env(safe-area-inset-bottom));border-radius:var(--round) var(--round) 0 0;box-shadow:0 -6px 20px var(--sh)}
 .dk-foot .btn{padding:0 10px}
+.dk-foot .btn:not(.pri,.danger){background:var(--inset)} /* white on the white band it was not seen */
 
 /* ---- the catalysts (ui/catalysts.js) ---- */
 /* in the editor: three slanted buttons, as the banners to read (.cb): the accent, stronger towards the symbol, large and cut off behind the

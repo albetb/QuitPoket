@@ -107,7 +107,7 @@ let molOf = 0; // the card whose molecule is on the deck's card
 const SETTLE = 400; // ms after opening in which a tap on a card is not taken
 
 // The cards come into the grid a little at a time (filters.js filler), once the editor has faded in.
-const TAKEN = 240;      // px of the screen's height not of the cards (the rows over them, the buttons under): the others are drawn at once when
+const TAKEN = 200;      // px of the screen's height not of the cards (the rows over them, the buttons under): the others are drawn at once when
                         // it opens (filters.js firstTiles)
 const FILL_AFTER = 300; // ms from the opening: the fade (packs.css fadein) and a little more
 let cardsIn = null;
