@@ -152,9 +152,10 @@ che costa o che può andare a scatti; *da provare* = mai vista su un telefono ve
 | Carta dell'avversario che salta mentre si gira | `flight.js` `hop()` | Web Animations, transform | ok |
 | Carta vincente in alto, perdente grigia | `fight.css` `.ft-slot.win/.lose` | transizione di transform e opacity dello slot; il grigio (`filter: grayscale`) è sulla faccia della carta e sul valore, non sullo slot: sopra la carta che ondeggia verrebbe riapplicato a ogni fotogramma | ok |
 | Valore della statistica che compare | `fight.css` `.ft-val` (`pop`) | CSS, `scale` + opacity | ok |
-| Carte che volano nel mazzo o nel piatto | `flight.js` `fly()` | Web Animations, 37 fotogrammi di transform 3D calcolati sulla curva, copia della carta in un livello sopra il campo. La carta arriva girata e alta quanto il riquadro: perché gli angoli davanti non escano dall'altro lato, quando la punta è tutta dietro il riquadro (`hiddenAt`, negli ultimi istanti) una maschera fissa (`.fl-mask`) taglia quello che supera il centro del riquadro; parte circa 3 fotogrammi prima del necessario, perché sul telefono può arrivare in ritardo. La carta prosegue qualche pixel oltre il centro (`beyond`), così anche gli angoli dietro finiscono coperti. Non vale per il piatto, che è solo un numero (`hides`) | ok, da provare. **Controllare**: il primo fotogramma di una Leggendaria copiata (ha `isolation` e il riflesso) |
+| Carte che volano nel mazzo o nel piatto | `flight.js` `fly()` | Web Animations, 37 fotogrammi di transform 3D calcolati sulla curva (ogni volta un po' diversa, `swerve()`), copia della carta in un livello sopra il campo. La carta arriva girata e alta quanto il riquadro: perché gli angoli davanti non escano dall'altro lato, quando la punta è tutta dietro il riquadro (`hiddenAt`, negli ultimi istanti) una maschera fissa (`.fl-mask`) taglia quello che supera il centro del riquadro; parte circa 3 fotogrammi prima del necessario, perché sul telefono può arrivare in ritardo. La carta prosegue qualche pixel oltre il centro (`beyond`), così anche gli angoli dietro finiscono coperti. Non vale per il piatto, che è solo un numero (`hides`) | ok, da provare. **Controllare**: il primo fotogramma di una Leggendaria copiata (ha `isolation` e il riflesso) |
 | Carte del piatto che volano al vincitore | `flight.js` `fly(…, { kind: 'lob' })` | come sopra, dorsi piccoli | ok |
-| Carte della mano (difesa) e della pila (attacco) trascinate, riordinate, giocate | `hand.js`, `pile.js`, `drag.js` (`held`, `write`, `castShade`) | `requestAnimationFrame`: transform della carta, `translate` + opacity dell'ombra, ognuna su un livello suo già da ferma; il riflesso è in pausa finché qualcosa si muove (`.mv`). Una carta che va nello slot arriva nella posa da cui poi parte l'oscillazione del campo (`LANDED` in `sun.js`, `.landed` in `duel.css`: dritta, 2 px su, con l'ombra dello slot), sia dalla pila sia dalla mano | ok, da provare |
+| Carte della mano (difesa) e della pila (attacco) trascinate, riordinate, giocate | `hand.js`, `pile.js`, `drag.js` (`held`, `write`, `castShade`) | `requestAnimationFrame`: transform della carta, `translate` + opacity dell'ombra, ognuna su un livello suo già da ferma; il riflesso è in pausa finché qualcosa si muove (`.mv`). Una carta che va nello slot ci sbatte (sotto, "La carta sbattuta sul tavolo") | ok, da provare |
+| Carta giocata che colpisce il tavolo | `flight.js` `impact()`, `fight.css` `.ft-hit` | Web Animations: transform della carta, `translate` dell'ombra; sotto, un'onda (due dall'Epica in su) e 13-16 sbuffi, transform + opacity, tolti dopo 0,7 s; l'altra carta sobbalza con un'animazione che si somma (`composite: 'add'`) | da provare: il fotogramma del colpo, in cui la carta viene anche disegnata nello slot |
 | Riquadro del mazzo che pulsa a ogni carta che arriva | `flight.js` `pulse()` | Web Animations, `scale` + `rotate` + **`filter: brightness`** | ok (piccolo) |
 | Vetro dei pulsanti della pila che sparisce in volo (resta solo quello scelto) | `fight.css` `.pl-c.plain`, `pickPile` in `fight.js` | nessuna: un solo fotogramma a metà del volo; niente cambia misura (con una dissolvenza ogni vetro prenderebbe un livello suo) | ok, da provare |
 | Carta ripresa dallo slot (attacco, sfida tra due telefoni) | `repick` in `fight.js` (`BACK_MS`) | Web Animations: la carta scende fuori dallo schermo (transform, 0,32 s) mentre la barra e le carte dell'altro si dissolvono (opacity), poi risale la pila | ok, da provare |
@@ -204,6 +205,20 @@ Carte, bustine e molecola Leggendaria (non l'interfaccia) hanno l'ombra proietta
   `reveal.js`), ognuna in una scatola che `flight.js` muove come la sua carta (`.rv-gm`, `moverOf`); lo strato ha l'opacità di
   un'ombra sola, così dove due si incrociano non si scuriscono (il sole è uno). Dove l'ombra della carta che esce cade sulla
   carta nuova c'è una sua copia ritagliata (`.rv-cast`, `cast()`), scritta a ogni fotogramma solo durante l'uscita.
+
+## La carta sbattuta sul tavolo
+
+La carta che giochi (`throwAt`, `throwWay`, `intoSlot`, `impact` in `flight.js`; dalla mano `flight()`/`flyAt()` in `hand.js`).
+
+- **Su, poi giù**: per il 56% del tempo sale verso di te rallentando (il 60% della strada), poi cade accelerando fino al colpo. Con una
+  curva sola che rallenta alla fine, com'era, la carta scivola e non pesa.
+- **Il lato in alto è alzato verso di te** (circa 25°, `rotateX` negativo) e scende per ultimo. Con il lato in basso alzato sembrava planare.
+- **Dalla pila** sale quasi dritta e si sposta di lato solo cadendo: così esce da dietro le altre carte e non dal bordo dello schermo.
+- **Il passaggio allo slot**: arriva bassa (`DOWN`, `FLAT`) e un po' storta; `impact()` parte da quella posa, e finisce dove
+  comincia l'oscillazione del campo (`LANDED` in `sun.js`, `.landed` in `fight.css`).
+- **Il caso** (`vary()`, `swerve()` per i mazzi): curva, inclinazioni, angolo del colpo e durata (±7%). Il punto d'arrivo non cambia mai.
+- **La forza** (`FORCE`) va con la rarità: rimbalzo, onda, fumo e sobbalzo dell'altra carta.
+- **Riduci movimento**: dalla pila la carta è subito nello slot, dalla mano ci va dritta e in fretta; nessun colpo.
 
 ## Trascinare
 

@@ -21,10 +21,10 @@ const norm = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y:
 const turnOf = (a, b) => Math.acos(clamp(a.x * b.x + a.y * b.y, -1, 1));
 const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
 
-/** The four points of a flight from `from` leaving along `out`, to `to` arriving along `into`, the handles `reach` long. */
-export const path = (from, out, to, into, reach) => {
+/** The four points of a flight from `from` leaving along `out`, to `to` arriving along `into`, the handles `reach` (the second `last`) long. */
+export const path = (from, out, to, into, reach, last = reach) => {
   const o = norm(out), i = norm(into);
-  return [from, { x: from.x + o.x * reach, y: from.y + o.y * reach }, { x: to.x - i.x * reach, y: to.y - i.y * reach }, to];
+  return [from, { x: from.x + o.x * reach, y: from.y + o.y * reach }, { x: to.x - i.x * last, y: to.y - i.y * last }, to];
 };
 
 /** The point at `s` (0..1) of `p`. */
@@ -45,17 +45,18 @@ export function tangent(p, s) {
 /**
  * From the field into a deck's box (above the cards): the card leaves upward, the way its head points (so it does not
  * snap round on the first frame), and arrives moving sideways into the box, leaning `slant` upward. A card under its
- * own box rises, swings out and hooks back in; one across the screen sweeps over in a long arc.
+ * own box rises, swings out and hooks back in; one across the screen sweeps over in a long arc. near, far: how wide it is
+ * as it leaves and as it arrives (times the usual).
  */
-export function intoDeck(from, to, { pull = .3, perTurn = .35, slant = .4 } = {}) {
+export function intoDeck(from, to, { pull = .3, perTurn = .35, slant = .4, near = 1, far = 1 } = {}) {
   const side = Math.sign(to.x - from.x) || -1;
   const out = { x: 0, y: -1 }, into = norm({ x: side, y: -slant });
   const reach = Math.hypot(to.x - from.x, to.y - from.y) * (pull + perTurn * turnOf(out, into) / Math.PI);
-  return path(from, out, to, into, reach);
+  return path(from, out, to, into, reach * near, reach * far);
 }
 
 /** A plain lob (the pot to a deck): it sets off `deg` above the straight line and comes down at the same angle. */
-export function lob(from, to, deg = 40) {
+export function lob(from, to, { deg = 40 } = {}) {
   const line = { x: to.x - from.x, y: to.y - from.y }, len = Math.hypot(line.x, line.y);
   if (len < .01) return path(from, { x: 0, y: -1 }, to, { x: 0, y: 1 }, 0);
   const a = deg * Math.PI / 180, dir = norm(line);
@@ -126,32 +127,61 @@ export function hiddenAt(p, ks, w, h, r, to = p[3]) {
   return ks[i].u;
 }
 
+/* ---- a card played: struck down onto the table ---- */
+// In attack from the pile (intoSlot), in defence from the hand (hand.js flyAt): the same throw. Then impact(), below.
+
+/** A little chance in every motion, so that no two are the same: each from -1 to 1, but `tilt` (degrees: how crooked the
+ *  card hits the table) and `tempo` (its time, in times the usual one). EVEN: none of it. r() -> 0..1. */
+export const EVEN = { bow: 0, tilt: 0, lean: 0, tempo: 1 };
+const swing = r => r() * 2 - 1;
+export const vary = (r = Math.random) => ({ bow: swing(r), tilt: (r() < .5 ? -1 : 1) * (1.6 + 2 * r()), lean: swing(r), tempo: 1 + .07 * swing(r) });
+/** The same for a flight into a deck (or, `small`, of the pot's cards): what intoDeck() (lob()) takes. */
+export const swerve = (small, r = Math.random) => small ? { deg: 40 + 9 * swing(r) } : { near: 1 + .45 * swing(r), far: 1 + .4 * swing(r), slant: .4 + .25 * swing(r) };
+
+/** As it hits the table a card is lower than it then floats: its size, and its shadow's height, as shares of the field's. */
+export const DOWN = .95, FLAT = .35;
+// The throw: at this share of its time it is at its highest, this far along its way.
+const TOP = .56, HANG = .6, pick = bezier(.3, .3, .3, 1);
+/** The throw at `u` (0..1): picked up toward you, slower and slower, then struck down, faster and faster until it hits. e: how far along
+ *  its way; h: how high (0..1); top: how far its top edge is up, toward you (0..1), as a card held by its bottom: it comes
+ *  down last, and slaps the table; end: how far down (0 until its highest point, then to 1). */
+export function throwAt(u) {
+  if (u < TOP) { const o = pick(u / TOP); return { e: HANG * o, h: o, top: o, end: 0 }; }
+  const x = Math.min(1, (u - TOP) / (1 - TOP)), end = x ** 2.1;
+  return { e: HANG + (1 - HANG) * end, h: 1 - x ** 2.5, top: 1 - x ** 4.5, end };
+}
+/** Its way from `from` to `to` (centres): bent to one side by chance (`v`, vary()), and onto the slot from a little above it. side: how much of
+ *  its way sideways it goes at first (little out of the pile: it comes up from behind the other cards). push: where it was
+ *  going already (px: thrown by the finger). */
+export function throwWay(from, to, v, { side = .25, push = { x: 0, y: 0 } } = {}) {
+  const dx = to.x - from.x, dy = to.y - from.y, b = .1 * v.bow;
+  return [from, { x: from.x + dx * side - dy * b + push.x, y: from.y + dy * (.62 - side) + dx * b + push.y },
+    { x: to.x - dx * (.66 - 2 * side) - dy * b, y: to.y - dy * .06 - 26 - 8 * v.lean }, to];
+}
+
 /**
  * From the pile into its slot (fight.js pickPile): the frames of the card, of its shadow and of a Legendary's molecule,
  * n + 1 each, evenly spaced in time. from, to: the card's centre in the pile and the slot's. size: the slot's width as a
  * share of the card's. high: how high the card stands in the pile (its shadow's --z). light: the light on its molecule
- * there (--sx, --sy). w, h: the screen.
+ * there (--sx, --sy). w, h: the screen. v: its chance (vary()).
  */
-export function intoSlot(from, to, { size, high, light, w, h, n = 24 }) {
-  // Almost straight: a very light bow, and a small tilt with its head toward where it goes (the other way it seemed to
-  // skid into the slot, sideways).
-  const dx = to.x - from.x, dy = to.y - from.y, side = Math.sign(dx) || 1;
-  const bow = { x: -dy * .05 * side, y: dx * .05 * side };
-  const way = [from, { x: from.x + dx * .33 + bow.x, y: from.y + dy * .33 + bow.y }, { x: from.x + dx * .7 + bow.x * .6, y: from.y + dy * .7 + bow.y * .6 }, to];
+export function intoSlot(from, to, { size, high, light, w, h, n = 36, v = EVEN }) {
+  const side = Math.sign(to.x - from.x) || 1, way = throwWay(from, to, v, { side: .04 });
   const card = [], shade = [], mol = [];
   const l0 = ray(from, w, h), d0 = { x: light.x - l0.x, y: light.y - l0.y };
   for (let i = 0; i <= n; i++) {
-    const e = sine(i / n), q = point(way, e), env = Math.sin(Math.PI * e);
-    const sc = (1 + (size - 1) * e) * (1 + .04 * env), rz = 6 * side * env;
-    // It ends in the pose the slot's rocking starts from (LANDED, sun.js). The perspective comes after the translate,
-    // from the card's own middle: before it, it was the pile's, and pulled the card out of shape the further it went.
-    card.push({ transform: `translate(${(q.x - from.x).toFixed(1)}px,${(q.y - from.y - LANDED.up * e).toFixed(1)}px) rotate(${rz.toFixed(1)}deg) perspective(${PERSP}px) rotateX(${(8 * env).toFixed(1)}deg) rotateY(${(-8 * side * env).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
-    // Its shadow flies with it (sun.js): from its height in the pile to the field's, higher in the middle, away from the
-    // sun where the card is; turned back into the card's axes and its size (it is inside the card, which turns and
-    // shrinks), so it lands where the slot's own shadow is. Not up with the card: it stays on the ground.
-    const z = high + (FIELD_Z - high) * e + FIELD_Z * env, l = ray(q, w, h), far = 1 + LANDED.far * e;
+    const { e, h: up, top, end } = throwAt(i / n), q = point(way, e);
+    const sc = (1 + (size * DOWN - 1) * e ** 1.15) * (1 + .16 * up), rz = (5 * side + 4 * v.lean) * up + v.tilt * end;
+    // It ends in the pose impact() starts from, over the one the slot's rocking starts from (LANDED, sun.js). The perspective
+    // comes after the translate, from the card's own middle: before it, it was the pile's, and pulled the card out of shape
+    // the further it went.
+    card.push({ transform: `translate(${(q.x - from.x).toFixed(1)}px,${(q.y - from.y - LANDED.up * e).toFixed(1)}px) rotate(${rz.toFixed(2)}deg) perspective(${PERSP}px) rotateX(${(-24 * top).toFixed(1)}deg) rotateY(${((-10 * side + 5 * v.bow) * up).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+    // Its shadow goes with it (sun.js): from its height in the pile, far under it at its highest, closing in as it hits;
+    // turned back into the card's axes and its size (it is inside the card, which turns and shrinks). Not up with the
+    // card: it stays on the ground.
+    const z = high + (FIELD_Z * FLAT - high) * e + FIELD_Z * 1.9 * up, l = ray(q, w, h), far = 1 + LANDED.far * e;
     const off = rot({ x: l.x * z * far / sc, y: (l.y * z * far + LANDED.up * e) / sc }, -rz * Math.PI / 180);
-    shade.push({ translate: `${off.x.toFixed(2)}px ${off.y.toFixed(2)}px`, scale: (grow(z) * (1 - LANDED.small * e)).toFixed(4), opacity: (1 - .3 * env).toFixed(3) });
+    shade.push({ translate: `${off.x.toFixed(2)}px ${off.y.toFixed(2)}px`, scale: (grow(z) * (1 - LANDED.small * e)).toFixed(4), opacity: (1 - .45 * up).toFixed(3) });
     // The molecule casts its shadow by the same light on the way, from the pile's to the slot's, so it does not change
     // as the card lands.
     mol.push(leanStyle(true, 0, 0, { x: l.x + d0.x * (1 - e), y: l.y + d0.y * (1 - e) }).mol);
@@ -186,25 +216,27 @@ export function fly(layer, node, from, to, { kind = 'deck', delay = 0, cls = '',
   mask.className = 'fl-mask';
   mask.append(el);
   layer.append(mask);
-  const ms = kind === 'lob' ? MINI_MS : FLY_MS;
+  const ms = (kind === 'lob' ? MINI_MS : FLY_MS) * (1 + .05 * swing(Math.random));
   // It ends about as tall as the box it goes into, so it disappears behind it (the layer is under the scoreboard).
   const small = Math.min(1, to.height * 1.05 / from.height);
   // It goes on past the box's centre until its back is behind the box too (its front is masked, below).
   const curve = kind === 'lob' ? lob : intoDeck, r = to.height * .48;
-  let p = curve(a, b);
+  // Never the same way twice: the curve, how much it leans, and its time (above) change a little.
+  const chance = swerve(kind === 'lob'), tip = 1 + .35 * swing(Math.random);
+  let p = curve(a, b, chance);
   const d = norm({ x: p[3].x - p[2].x, y: p[3].y - p[2].y });
   const more = hides ? beyond(from.width * small, from.height * small, r) : 0;
-  if (more) p = curve(a, { x: b.x + d.x * more, y: b.y + d.y * more });
+  if (more) p = curve(a, { x: b.x + d.x * more, y: b.y + d.y * more }, chance);
   const side = Math.sign(b.x - a.x) || -1;
   const steps = samples(p, kind === 'lob' ? { n: 24, small, pop: .25 } : { small });
   const card = [], sh = [], lean = [], legend = !!node.matches?.('.r-4, .r-4 *') || !!node.querySelector?.('.r-4');
   const S = screen(), z = kind === 'lob' ? FL_Z * .5 : FL_Z;
   for (const k of steps) {
     // In the air it leans back (its head into the deck) and rolls toward where it goes.
-    const t = tf(k.x, k.y, k.r, k.s, 20 * k.lift, -16 * side * k.lift);
+    const t = tf(k.x, k.y, k.r, k.s, 20 * tip * k.lift, -16 * tip * side * k.lift);
     // The sun's light where it is now (sun.js): its shadow, and the Legendary molecule's on it.
     const light = ray({ x: a.x + k.x, y: a.y + k.y }, S.w, S.h);
-    lean.push(leanStyle(legend, 20 * k.lift, -16 * side * k.lift, light));
+    lean.push(leanStyle(legend, 20 * tip * k.lift, -16 * tip * side * k.lift, light));
     const fadeIn = kind === 'lob' ? Math.min(1, k.u / .15) : alpha + (1 - alpha) * Math.min(1, k.u / .35);
     const opacity = Math.min(fadeIn, k.u > .86 ? 1 - (k.u - .86) / .14 : 1);
     card.push({ transform: t, opacity });
@@ -600,4 +632,54 @@ export function pulse(el, side = 0) {
     { scale: 1.24, rotate: `${side * 5}deg`, filter: 'brightness(1.35)', offset: .3 },
     { scale: 1, rotate: '0deg', filter: 'brightness(1)' },
   ], { duration: 280, easing: 'ease-out' }));
+}
+
+/** How hard a card hits the table, by its rarity (0 Common … 4 Legendary). */
+export const FORCE = [.75, .85, 1, 1.2, 1.5];
+/**
+ * The card just put in `slot` has hit the table, as throwAt() leaves it (low, `v.tilt` crooked): it is pressed down, jumps
+ * and lies straight. Under it a wave of its shape opens (two for the best cards) and dust goes out from its edges; the
+ * other card (in the slot `other`), if it is there, jumps too.
+ */
+export function impact(slot, v, rarity = 0, other = null) {
+  const w = slot.offsetWidth, h = w * 1.4, p = parts(slot), q = other?.querySelector(LIFT) ? parts(other) : null;
+  if (!p) return;
+  const f = FORCE[rarity] ?? 1, t = v.tilt, ms = 360 + 80 * f;
+  const k = (y, rr, s, rx, ry, offset, easing) => ({ transform: tf(0, y, rr, s, rx, ry), offset, easing });
+  move(p, [
+    k(0, t, DOWN, 0, 0, 0, 'ease-out'),
+    k(2 * f, t * .8, DOWN - .03 * f, 2 * f, 0, .1, 'cubic-bezier(.2,.7,.4,1)'),
+    k(-7 * f, -t * .45, 1 + .035 * f, -7 * f, -t * 1.5, .42, 'ease-in-out'),
+    k(1, t * .12, .992, 1.5, t * .4, .74, 'ease-in-out'),
+    k(0, 0, 1, 0, 0, 1),
+  ], { duration: ms });
+  p.shade.animate([
+    { translate: along(p.at, FLAT), opacity: 1, offset: 0 },
+    { translate: along(p.at, FLAT * .8), opacity: 1, offset: .1, easing: 'cubic-bezier(.2,.7,.4,1)' },
+    { translate: along(p.at, 1.7), opacity: .8, offset: .42, easing: 'ease-in-out' },
+    { translate: along(p.at, .9), opacity: 1, offset: .74, easing: 'ease-in-out' },
+    { translate: p.at, opacity: 1, offset: 1 },
+  ], { duration: ms });
+  // The table shakes: added to the other card's own motion, which may still be coming in.
+  if (q) move(q, [
+    { transform: tf(0, 0, 0, 1) },
+    { transform: tf(4 * f, -5 * f, 1.3 * f, 1 + .012 * f), offset: .3, easing: 'ease-in-out' },
+    { transform: tf(-f, 1, -.4 * f, 1), offset: .7, easing: 'ease-in-out' },
+    { transform: tf(0, 0, 0, 1) },
+  ], { duration: 380, easing: 'ease-out', composite: 'add' });
+  const box = document.createElement('div'), waves = f > 1.1 ? 2 : 1, out = 'cubic-bezier(.1,.7,.3,1)';
+  box.className = 'ft-hit r' + rarity;
+  box.innerHTML = '<i class="hw"></i>'.repeat(waves) + '<i class="hp"></i>'.repeat(Math.round(9 + 5 * f));
+  slot.prepend(box);
+  const all = [...box.children];
+  all[0].animate([{ transform: `rotate(${t}deg) scale(.96)`, opacity: .95 }, { transform: `rotate(${t}deg) scale(${1.14 + .1 * f},${1.1 + .07 * f})`, opacity: 0 }], { duration: 300 + 90 * f, easing: out, fill: 'both' });
+  if (waves > 1) all[1].animate([{ transform: 'scale(.96)', opacity: 0 }, { opacity: .8, offset: .15 }, { transform: `scale(${1.24 + .12 * f},${1.17 + .09 * f})`, opacity: 0 }], { duration: 520, delay: 50, easing: out, fill: 'both' });
+  all.slice(waves).forEach((d, i, { length }) => {
+    // From a point of the card's edge, outward.
+    const a = (i + Math.random() * .9) / length * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), edge = .47 / Math.max(Math.abs(c), Math.abs(s));
+    const x = c * edge * w, y = s * edge * h, far = (16 + 22 * Math.random()) * f, z = (.7 + .7 * Math.random()) * Math.sqrt(f);
+    d.animate([{ transform: `translate(${x}px,${y}px) scale(${z * .5})`, opacity: 0 }, { opacity: .75, offset: .08 }, { transform: `translate(${x + c * far}px,${y + s * far}px) scale(${z})`, opacity: 0 }],
+      { duration: 340 + 200 * Math.random(), easing: out, fill: 'both' });
+  });
+  setTimeout(() => box.remove(), 700);
 }

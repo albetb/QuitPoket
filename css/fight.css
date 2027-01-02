@@ -455,3 +455,12 @@
 /* in attack, the card in the slot can be tapped to take it back, until the other's mark is tapped (fight.js repick) */
 .ft-back{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:5.5%/3.93%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ft-back:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+
+/* a card hits the table (flight.js impact()), under it: a wave of its own shape, plain (with an edge of another colour it looked like a second
+   card), and the dust from its edges, soft as smoke */
+.ft-hit{position:absolute;inset:0;pointer-events:none;--hc:var(--accent);--dc:light-dark(#a9bac8,#8fa3b3)}
+.ft-hit.r3{--hc:var(--r4)}
+.ft-hit.r4{--hc:var(--r5)}
+.ft-hit i{position:absolute}
+.ft-hit .hw{inset:0;border-radius:6%/4.3%;background:color-mix(in srgb,var(--hc) 42%,transparent)}
+.ft-hit .hp{left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--dc) 75%,transparent),color-mix(in srgb,var(--dc) 42%,transparent) 32%,color-mix(in srgb,var(--dc) 12%,transparent) 54%,transparent 70%)}

@@ -91,9 +91,9 @@ dell'avversario a destra), il messaggio e lo spazio dei pulsanti.
   spazio in più intorno. Le statistiche a 0 sono spente, senza vetro.
 - La pila **sale dal basso**, una carta dopo l'altra; parte due fotogrammi dopo essere stata disegnata (il primo è lungo, e
   ne salterebbe l'inizio).
-- Toccata una statistica, il volo **parte con il tocco**: la carta **vola nello slot rimpicciolendosi**, su una linea **quasi
-  dritta** (un arco appena accennato e una piccola inclinazione, con la testa verso dove va). Il vetro dei pulsanti non
-  scelti sparisce in un fotogramma a metà del volo, dove la carta va più veloce (`.plain`); quello scelto resta nello slot.
+- Toccata una statistica, il lancio **parte con il tocco**: la carta **si sfila verso l'alto da dietro le altre e sbatte nello
+  slot** (2/1/2027, vedi "La carta sbattuta sul tavolo" in [animazioni.md](animazioni.md#la-carta-sbattuta-sul-tavolo)). Il vetro dei pulsanti non
+  scelti sparisce in un fotogramma a metà del volo (`.plain`); quello scelto resta nello slot.
   Le altre carte scendono sotto lo schermo, ognuna al suo posto nell'ordine della pila.
 - Sotto gli slot arriva la **barra** della statistica scelta; "Tocca per continuare" si scopre quando la barra esce. Contro il
   computer non si torna indietro.
@@ -123,8 +123,8 @@ La fisica è quella di `js/ui/drag.js` ([animazioni.md](animazioni.md#trascinare
 - **Portata via dalla mano** (il centro lontano dalla fila più di circa un terzo della sua altezza): le altre si
   **richiudono al centro**; riavvicinata, il varco si riapre.
 - **Lasciata fuori dalla mano e lontana dallo slot**: torna al suo posto.
-- **Toccata** (meno di 8 px di movimento): vola nello slot ingrandendosi, su un arco basso (`flight()` in `ui/hand.js`: più
-  sono vicine le due frazioni di `p[1]`, più è dritto). Le carte rimaste si ricompattano al centro in un tempo fisso.
+- **Toccata** (meno di 8 px di movimento) **o lasciata sullo slot**: si solleva verso di te e sbatte nello slot (`flight()` in `ui/hand.js`);
+  lasciata mentre si muove, continua per un attimo dove la lanciava il dito. Le carte rimaste si ricompattano al centro in un tempo fisso.
 - Si muovono solo `transform` e `opacity`. Le misure si leggono prima di scrivere gli stili e restano in memoria fino alla
   mano successiva (`set()` e `slotNow` in `hand.js`).
 - **Mentre si muove non si ridisegna niente**: ogni carta ha dall'inizio due livelli suoi, la faccia e l'ombra
@@ -150,7 +150,7 @@ La fisica è quella di `js/ui/drag.js` ([animazioni.md](animazioni.md#trascinare
   (`#ftAct`), misurato a ogni turno.
 - La battaglia: `js/ui/fight.js` (`nextHand`, `choosePile`, `pickPile`, `chooseCard`, `cpuHand`,
   `onArrive`, `reveal`); stili `.pl` e `.hd` in `css/fight.css`.
-  Il volo dalla pila allo slot è `intoSlot` in `ui/flight.js` (puro).
+  Il lancio dalla pila allo slot è `intoSlot` in `ui/flight.js` (puro), con `throwAt` e `throwWay` in comune con la mano; il colpo è `impact`.
 - Tra due telefoni: `foeMarks`, `tapMark`, `defStat`, `waitTurn`, `turnFoe`, `defend`, `commit` in `ui/fight.js`; `marked()`
   mette la forma sulle carte della pila e della mano. In `pvp.js`: `MARKS`, `cardOfMark`, `playMove`, e `canAttack` (la forma
   e la statistica dette sono una mossa possibile?), che chi difende chiede prima di girare la carta. La carta già girata sta

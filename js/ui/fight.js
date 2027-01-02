@@ -24,7 +24,7 @@ import { cardHTML, cover, ICONS, statName, statSquare } from './card.js';
 import { X, UNDO } from './icons.js';
 import { glowIn } from './reveal.js';
 import { still, holdPacks } from './drag.js';
-import { fly, deal, hop, pulse, turnShade, intoSlot } from './flight.js';
+import { fly, deal, hop, pulse, turnShade, intoSlot, impact, vary } from './flight.js';
 import { aim, restRect, screen } from './sun.js';
 import { makeHand } from './hand.js';
 import { makePile } from './pile.js';
@@ -456,7 +456,7 @@ function statButtons(key) {
   }).join('');
 }
 
-const PILE_IN = 460, PILE_FLY = 520, PILE_OUT = 420, BACK_MS = 320;
+const PILE_IN = 460, PILE_FLY = 460, PILE_OUT = 330, BACK_MS = 320;
 
 function choosePile() {
   phase = 'card';
@@ -488,8 +488,8 @@ function choosePile() {
   }));
 }
 
-/** A statistic tapped on a card of the pile (by key): at once the card flies into your slot getting
- *  smaller (the way the hand's cards fly: one bend, turned along its way in the middle, straight as it lands) while the
+/** A statistic tapped on a card of the pile (by key): at once the card comes up from behind
+ *  the others toward you and is struck down into your slot (flight.js intoSlot, impact), as the hand's cards, while the
  *  others slide down off the screen, each keeping its place in the pile's order (those in front of it pass in front); the slots are back meanwhile, and under them the bar of the statistic, as in the
  *  normal mode. The computer defends seeing your card. */
 function pickPile(key, k) {
@@ -499,7 +499,8 @@ function pickPile(key, k) {
   dropPile();
   // Played: out of the hand's keys (with two copies, the other keeps its own and its place).
   handKeys = handKeys.filter(x => x !== key);
-  buzz(20);
+  buzz(8);
+  const v = vary();
   const el = $('ftPile');
   // First everything read (where the cards are, where the pile is in the battle, the chosen card's shadow height and
   // its molecule's light), then everything written: reading after writing laid the battle out again for each card.
@@ -532,6 +533,7 @@ function pickPile(key, k) {
       el.remove();
       put($('ftMe'), faceUp(id), 'landed');
       changeStat($('ftMe'), id, k, val);
+      hitTable(id, v);
       hit(k); // the glass on the attacked statistic, on both cards (the other's shows it once face up)
       $('ftHoleMe').classList.add('full');
       // Between two phones: say it aloud, then tap the mark the other says.
@@ -556,7 +558,7 @@ function pickPile(key, k) {
         continue;
       }
       const mid = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }), size = to.width / c.r.width;
-      const way = intoSlot(mid(c.r), mid(to), { size, high: z0, light: sun0, w: S.w, h: S.h });
+      const way = intoSlot(mid(c.r), mid(to), { size, high: z0, light: sun0, w: S.w, h: S.h, v });
       // Its shadow's blur is the slot's once the card is as small.
       if (sh) sh.style.filter = `blur(${(7 / size).toFixed(1)}px)`;
       sh?.animate(way.shade, { duration: PILE_FLY, easing: 'linear', fill: 'forwards' });
@@ -598,7 +600,7 @@ function repick() {
   $('ftHoleMe').classList.remove('full');
   act.style.opacity = '0';
   $('ftMsg').textContent = '';
-  slot.firstElementChild.animate([{ transform: 'none' }, { transform: `translateY(${Math.round(down)}px)` }],
+  slot.querySelector('.ft-lift').animate([{ transform: 'none' }, { transform: `translateY(${Math.round(down)}px)` }],
     { duration: BACK_MS, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
   later(BACK_MS, back);
 }
@@ -659,12 +661,16 @@ function onPlay() {
   phase = 'fly';
 }
 
+/** Your card, just drawn in its slot, hits the table (v: the chance of its throw). */
+const hitTable = (id, v) => { impact($('ftMe'), v, look(id).rarity, $('ftFoe')); buzz(26); };
+
 /** It landed in the slot: drawn there, and the comparison starts. */
-function onArrive(key) {
+function onArrive(key, v) {
   handKeys = handKeys.filter(k => k !== key);
   const id = keyId(key);
   put($('ftMe'), faceMarked(id), 'landed');
   changeStat($('ftMe'), id, move.stat, read('p', id, move.stat));
+  hitTable(id, v);
   $('ftHoleMe').classList.add('full');
   move.d = id;
   phase = 'reveal';

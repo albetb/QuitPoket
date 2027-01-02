@@ -316,7 +316,7 @@ Una volta sola, per chi aveva iniziato con le statistiche, le rarità e i mazzi 
   Scartati: il titolo con due strisce uguali sotto, e lo stesso dentro una card bianca.
 - **La prima espansione si chiama "Ombre di Cenere"** (en "Ashen Shadows", es "Sombras de Ceniza"; `set.1` nei testi). Per una futura: "Ultima Brace".
 - Il numero si vede solo nella Collezione, nella **card della sua collezione**, a destra del nome, così si capisce che vale per quella
-  collezione. **La polvere è dello stesso viola ovunque, nei due temi, simbolo pieno e numero** (`--dust`), rossa al limite. Sui colori pieni dell'espansione ha un contorno bianco netto (1,5 px), che la stacca, nella Collezione e nella lista dei catalizzatori (lì anche sulla riga del titolo); prima era un alone. Se il colore di un'altra espansione lo chiede, la sua polvere può avere un altro colore, uguale in tutta l'espansione (scartati: l'ombra scura, che sul turchese non bastava, l'ombra bianca solo sotto, che si leggeva peggio, il lilla chiaro con il contorno viola e i pulsanti viola pieni, il contorno bianco, che sembrava un adesivo (poi voluto), e il fondo chiaro attorno, che sembrava una pillola). Le scritte della card e dei catalizzatori hanno un'ombra, che le stacca dal colore dell'espansione; la stessa ce l'hanno quelle di tutti i riquadri inclinati (mazzi, battaglie, catalizzatori, statistiche in battaglia, fine partita), tranne le battaglie bloccate. Così anche le scritte bianche su un colore pieno: pill in battaglia, potenza dei mazzi, "Nuova", spareggio e, più leggera, i pulsanti. Non il badge della media e la pill dell'editor del mazzo, che hanno il fondo tenue o bianco, né i bollini piccoli. Toccandolo si apre la spiegazione.
+  collezione. **La polvere è dello stesso viola ovunque, nei due temi, simbolo pieno e numero** (`--dust`), rossa al limite. Sui colori pieni dell'espansione ha un contorno bianco netto (1 px), che la stacca, nella Collezione e nella lista dei catalizzatori (lì anche sulla riga del titolo); prima era un alone. Se il colore di un'altra espansione lo chiede, la sua polvere può avere un altro colore, uguale in tutta l'espansione (scartati: l'ombra scura, che sul turchese non bastava, l'ombra bianca solo sotto, che si leggeva peggio, il lilla chiaro con il contorno viola e i pulsanti viola pieni, il contorno bianco, che sembrava un adesivo (poi voluto), e il fondo chiaro attorno, che sembrava una pillola). Le scritte della card e dei catalizzatori hanno un'ombra, che le stacca dal colore dell'espansione; la stessa ce l'hanno quelle di tutti i riquadri inclinati (mazzi, battaglie, catalizzatori, statistiche in battaglia, fine partita), tranne le battaglie bloccate. Così anche le scritte bianche su un colore pieno: pill in battaglia, potenza dei mazzi, "Nuova", spareggio e, più leggera, i pulsanti. Non il badge della media e la pill dell'editor del mazzo, che hanno il fondo tenue o bianco, né i bollini piccoli. Toccandolo si apre la spiegazione.
 - Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
   la polvere di 5 doppioni (1280), la metà. Un doppione neon vale il doppio (128, 512), uno della segreta 1024.
@@ -444,10 +444,15 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   due telefoni le cinque statistiche da toccare sono pulsanti tutti rossi, senza valore (direbbe la carta).
 - **Le carte in battaglia** (`js/ui/flight.js`): la tua entra da sinistra e quella dell'altro da destra, inclinate in 3D,
   vanno un po' oltre il loro posto e si assestano; sul campo galleggiano sopra un'ombra staccata. Dopo
-  il risultato volano nel mazzo di chi vince (o nel piatto) lungo un arco, con la testa della carta nella direzione
+  il risultato volano nel mazzo di chi vince (o nel piatto) lungo un arco mai identico (si sposta in media del 6%, al massimo del 15%), con la testa della carta nella direzione
   del volo, rimpicciolendo; le carte del piatto ci volano dopo, piccole e
   coperte. Ogni carta che arriva fa pulsare il riquadro e aggiunge 1 al numero. Il numero sul riquadro sono le carte
   nel mazzo (con la Mano di 3: mazzo più mano; la carta nello slot conta finché il turno non è finito).
+  **La carta che giochi si sbatte sul tavolo** (2/1/2027), in attacco, in difesa e trascinandola: viene verso di te con il lato in alto
+  alzato, poi cade sempre più veloce e quel lato schiaffa per ultimo; sotto si aprono un'onda e un po' di fumo, la carta dell'altro sobbalza,
+  il telefono vibra. Il colpo è più forte con la rarità (oro per la Leggendaria, viola per l'Epica, per le altre il colore dell'app) e ogni volta un po'
+  diverso. Prima scivolava al suo posto rallentando, e non aveva peso. Scartati: l'onda con il bordo di un altro colore (sembrava una seconda carta),
+  sfumata come una luce, e il fumo da solo.
   Le carte nuove entrano quando quelle in volo sono arrivate. Con "riduci animazioni" niente voli né galleggiamento.
 
 ## Interfaccia

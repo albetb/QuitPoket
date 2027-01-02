@@ -64,11 +64,11 @@
 :root{--dust:#8b5cf6}
 .dust,.cg-d,.cost b:not(.neg),.dchip,.cg-b .btn.forge{color:var(--dust)}
 :is(.dust,.cg-d,.cost b,.dchip,.cg-b .btn.forge) svg path{fill:currentColor}
-/* The outline, 1.5px of it in sight. The number's is a ring of sharp shadows (a text stroke leaves spikes under some digits); the symbol's a
+/* The outline, 1px of it in sight. The number's is a ring of sharp shadows (a text stroke leaves spikes under some digits); the symbol's a
    stroke under its shape, which covers its inner half. */
-:is(.dust,.cg-d) span{text-shadow:1.5px 0 #fff,1.4px 0.6px #fff,1.1px 1.1px #fff,0.6px 1.4px #fff,0 1.5px #fff,-0.6px 1.4px #fff,-1.1px 1.1px #fff,-1.4px 0.6px #fff,-1.5px 0 #fff,-1.4px -0.6px #fff,-1.1px -1.1px #fff,-0.6px -1.4px #fff,0 -1.5px #fff,0.6px -1.4px #fff,1.1px -1.1px #fff,1.4px -0.6px #fff}
+:is(.dust,.cg-d) span{text-shadow:1px 0 #fff,0.9px 0.4px #fff,0.7px 0.7px #fff,0.4px 0.9px #fff,0 1px #fff,-0.4px 0.9px #fff,-0.7px 0.7px #fff,-0.9px 0.4px #fff,-1px 0 #fff,-0.9px -0.4px #fff,-0.7px -0.7px #fff,-0.4px -0.9px #fff,0 -1px #fff,0.4px -0.9px #fff,0.7px -0.7px #fff,0.9px -0.4px #fff}
 :is(.dust,.cg-d) svg{overflow:visible}
-:is(.dust,.cg-d) svg path{stroke:#fff;stroke-width:3.5;paint-order:stroke}
+:is(.dust,.cg-d) svg path{stroke:#fff;stroke-width:2.4;paint-order:stroke}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 /* Like a native app: a double tap never zooms (pinch still does), a long press never selects text or opens the iOS
