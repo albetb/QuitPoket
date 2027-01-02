@@ -691,7 +691,7 @@ export function impact(slot, { anim, ms, v, f, c, other = null, on = null }) {
   // At the hit on the page's own clock: kept by the browser, whatever the page is doing then.
   const play = (el, frames, duration, more = {}) => { const a = el.animate(frames, { duration, easing: out, fill: 'forwards', ...more }); a.startTime = begun + ms + (more.wait ?? 0); return a; };
   const box = document.createElement('div'), waves = c.rarity > 2 ? 2 : 1, wide = spread(c);
-  box.className = 'ft-hit r' + c.rarity;
+  box.className = `ft-hit r${c.rarity} v${c.ver || 0}`;
   box.innerHTML = '<i class="hw"></i>'.repeat(waves) + '<i class="hp"></i>'.repeat(wide.dust);
   slot.prepend(box);
   const all = [...box.children];

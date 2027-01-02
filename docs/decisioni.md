@@ -450,7 +450,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   **La carta che giochi si sbatte sul tavolo** (2/1/2027), in attacco, in difesa e trascinandola: viene verso di te con il lato in alto
   alzato, poi cade sempre più veloce e quel lato schiaffa per ultimo; sotto si aprono un'onda e un po' di fumo, la carta dell'altro sobbalza,
   il telefono vibra. Anche **l'altro sbatte la sua**, dall'alto, come seduto di fronte a te. **Quando difende la gioca scoperta e il risultato si vede al colpo**
-  (prima entrava coperta e poi si girava: non aveva senso). La carta già sul campo sobbalza secondo le due rarità: più è rara, meno si muove; pari rarità, sempre uguale. Il colpo è più forte con la rarità (+10% le neon, +15% la segreta su una Leggendaria; onda oro per la Leggendaria, viola per l'Epica, per le altre il colore dell'app, rosso per l'altro) e ogni volta un po'
+  (prima entrava coperta e poi si girava: non aveva senso). La carta già sul campo sobbalza secondo le due rarità: più è rara, meno si muove; pari rarità, sempre uguale. Il colpo è più forte con la rarità (+10% le neon, +15% la segreta su una Leggendaria; onda oro per la Leggendaria, lilla per la segreta, viola per l'Epica, per le altre il colore dell'app, rosso per l'altro) e ogni volta un po'
   diverso. Prima scivolava al suo posto rallentando, e non aveva peso. Scartati: l'onda con il bordo di un altro colore (sembrava una seconda carta),
   sfumata come una luce, e il fumo da solo.
   Le carte nuove entrano quando quelle in volo sono arrivate. Con "riduci animazioni" niente voli né galleggiamento.

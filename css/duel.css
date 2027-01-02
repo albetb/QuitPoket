@@ -72,8 +72,10 @@
    takes it away): one band, moved by its transform alone. In pieces, those of the two round corners were moved as a background and could fall
    behind the others. It leans as the battles under it (.bt), at a steady pace: slowing down, it seemed to stop on the right edge before going away */
 .dx-li{position:absolute;z-index:1;left:0;right:0;bottom:-.5px;pointer-events:none}
-.dx-li i{position:absolute;inset:0 auto 0 0;width:34%;transform-origin:0 0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-100%) skewX(-10deg);animation:dxsweep .7s .1s linear forwards}
-@keyframes dxsweep{to{transform:translateX(340%) skewX(-10deg)}}
+.dx-li i{position:absolute;inset:0 auto 0 0;width:34%;transform-origin:50% 0;background:linear-gradient(90deg,transparent,light-dark(rgba(255,255,255,.18),rgba(255,255,255,.12)) 28%,light-dark(rgba(255,255,255,.8),rgba(255,255,255,.52)) 50%,light-dark(rgba(255,255,255,.18),rgba(255,255,255,.12)) 72%,transparent);opacity:0;animation:dxsweep .45s .1s forwards}
+/* a flash: it kindles as it sets off, is brightest, widest and fastest in the middle, and goes out on its way (slowing down in full light it
+   seemed to stop on the right edge). The same on the battle to play (btsweep). */
+@keyframes dxsweep{0%{transform:translateX(-100%) skewX(-10deg) scaleX(.5);opacity:0;animation-timing-function:cubic-bezier(.55,0,.8,.6)}50%{transform:translateX(90%) skewX(-10deg) scaleX(1.35);opacity:1;animation-timing-function:cubic-bezier(.3,.45,.75,.85)}100%{transform:translateX(340%) skewX(-10deg) scaleX(.7);opacity:0}}
 /* what is written on the banner, and its cards, over the light */
 .dx-box>:is(.dx-h,.mc){z-index:1}
 .dx-h{container-type:inline-size;position:relative;display:flex;align-items:center;gap:12px;width:100%;height:28px}
@@ -197,8 +199,8 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 /* White on the light accents (aqua, leaf) is read by its shadow, as the days of the Tracker: a thin edge of the card's own dark colour and a shadow under it. */
 .bt.big .bt-t{text-shadow:0 0 2px color-mix(in srgb,var(--b) 55%,transparent),0 1px 2px color-mix(in srgb,var(--b) 40%,rgba(0,20,35,.75))}
 .bt.big .bt-t b{font-size:var(--t5)}
-.bt-in i{position:absolute;inset:-10% auto -10% 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-120%);animation:btsweep 4.2s ease-in-out infinite}
-@keyframes btsweep{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(420%)}}
+.bt-in i{position:absolute;inset:-10% auto -10% 0;width:34%;background:linear-gradient(90deg,transparent,light-dark(rgba(255,255,255,.18),rgba(255,255,255,.12)) 28%,light-dark(rgba(255,255,255,.8),rgba(255,255,255,.52)) 50%,light-dark(rgba(255,255,255,.18),rgba(255,255,255,.12)) 72%,transparent);opacity:0;animation:btsweep 4.2s infinite}
+@keyframes btsweep{0%,80%{transform:translateX(-120%) scaleX(.5);opacity:0;animation-timing-function:cubic-bezier(.55,0,.8,.6)}87%{transform:translateX(90%) scaleX(1.35);opacity:1;animation-timing-function:cubic-bezier(.3,.45,.75,.85)}94%,100%{transform:translateX(340%) scaleX(.7);opacity:0}}
 .bt.won{--a:color-mix(in srgb,var(--accent) 15%,var(--card));--b:color-mix(in srgb,var(--accent) 30%,var(--card));color:var(--accent2);box-shadow:0 4px 10px var(--sh),inset 0 1.5px 0 var(--hi)}
 .bt.won b{color:var(--ink)}
 /* the boss: a bright gold with dark text on the light theme, a deeper one with cream text on the dark (the bright one glared there) */
@@ -207,7 +209,7 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .bt.boss.big .bt-up{padding-left:24px}
 .bt.boss.big .bt-t b{font-size:var(--t5)}
 .bt.boss.big .bt-in .foe-art{right:74px;color:light-dark(#fff,color-mix(in srgb,#dcb970 57%,var(--b)));opacity:.7}
-.bt.boss .bt-in i{background:linear-gradient(90deg,transparent,light-dark(rgba(255,255,255,.55),rgba(255,214,120,.28)),transparent)}
+.bt.boss .bt-in i{background:linear-gradient(90deg,transparent,light-dark(rgba(255,255,255,.18),rgba(255,214,120,.12)) 28%,light-dark(rgba(255,255,255,.8),rgba(255,214,120,.5)) 50%,light-dark(rgba(255,255,255,.18),rgba(255,214,120,.12)) 72%,transparent)}
 .bt.locked{--a:light-dark(#dfe6ee,#2a3543);--b:light-dark(#d0dae4,#222c39);color:light-dark(#8796a8,#7f8ea0);box-shadow:none}
 .bt.locked .bt-in .foe-art{opacity:.16}
 /* the first locked one, a little apart from the unlocked ones above (21px instead of 9; under the big one, which has 8 of its own, the same) */

@@ -467,6 +467,7 @@
 .ft-slot.air :is(.ft-lift,.ft-shade){will-change:transform,translate,scale,opacity}
 .ft-slot .ft-hit.r3{--hc:var(--r4)}
 .ft-slot .ft-hit.r4{--hc:var(--r5)}
+.ft-slot .ft-hit.v2{--hc:var(--mirror)} /* the secret card: lilac, as its light */
 .ft-hit i{position:absolute;opacity:0} /* until the hit: made while the card is still up */
 .ft-hit .hw{inset:0;border-radius:6%/4.3%;background:color-mix(in srgb,var(--hc) 42%,transparent)}
 .ft-hit .hp{left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--dc) 75%,transparent),color-mix(in srgb,var(--dc) 42%,transparent) 32%,color-mix(in srgb,var(--dc) 12%,transparent) 54%,transparent 70%)}
