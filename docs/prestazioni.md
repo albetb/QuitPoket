@@ -158,7 +158,8 @@ Al limite (blocchi tra 50 e 90 ms): entrare in battaglia, creare una carta con l
 
 ## Il vetro come immagine
 
-Fino al 2/1/2027 il pallino della media, la spunta e l'esagono della potenza erano di vetro: quattro immagini trasparenti sopra il colore pieno, perché fatto
-di sfumature costava troppo. Ora sono in rilievo, con una sola sfumatura, e le immagini non ci sono più (sono nel commit `4b25615`, `icons/glass/`).
+Il vetro dell'esagono della potenza sono due immagini trasparenti (`icons/glass/`: tema chiaro e scuro, 4 pixel per px), messe sopra il colore
+pieno: vanno bene con qualsiasi colore. Le sfumature da cui sono nate sono nel commit `ec2453f` (`.dk-pw` in `css/duel.css`). Erano così anche il pallino
+della media e la spunta, che dal 2/1/2027 sono in rilievo con una sola sfumatura e non ne hanno bisogno.
 Per fare un'immagine così: disegnare la forma con le sfumature, senza ombra esterna e senza numero, una volta con il
 colore nero su fondo nero e una con il bianco su fondo bianco, a 4×. Per ogni pixel l'opacità è `1 - (bianco - nero) / 255` e il colore è `nero / opacità`.

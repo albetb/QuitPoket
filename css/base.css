@@ -274,10 +274,14 @@ body.opening .tabs{transform:translateY(calc(100% + 30px));pointer-events:none}
 .tabs .badge.dot{--bh:12px;width:12px;padding:0;font-size:0;top:9px;left:calc(50% + 11px)}
 /* A small raised disc in the colour --f, as the tiny cards of a deck (duel.css .mc): lit from the top left, a line of light on top, a dark shadow
    under it, its sign white. The tick of a battle won (duel.css .bt-mark.ok) and the average (tracker.css .basepill), which is see-through: --o,
-   how much of the colour is there. The deck's power (duel.css .dk-pw) is the same, as a hexagon. */
+   how much of the colour is there. */
 .bt-mark.ok svg,.basepill{--o:100%;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,color-mix(in srgb,var(--f) 78%,#fff) var(--o),transparent),color-mix(in srgb,var(--f) var(--o),transparent) 55%);box-shadow:0 1px 2px rgba(4,32,48,.24),0 4px 6px -1px rgba(4,32,48,.45),inset 0 1px 0 rgba(255,255,255,.4)}
-/* on these the grey of the Common is darker, or the white number could not be read */
-.basepill,.dk-pw{--r1:#728093}
+/* on it the grey of the Common is darker, or the white number could not be read */
+.basepill{--r1:#728093}
+/* the glass of the deck's power (duel.css .dk-pw) */
+:root{--glass-hex:url(../icons/glass/hex-light.webp)}
+:root[data-mode=dark]{--glass-hex:url(../icons/glass/hex-dark.webp)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]){--glass-hex:url(../icons/glass/hex-dark.webp)}}
 /* Every badge (packs to open, "new" cards) is a plain dot of the accent: no ring, no shadow. Each place sets only its
    height (--bh), font size and side padding. The text is centred on its capitals and digits, not on the line of the
    font (which leaves them a little high): text-box where the browser has it, else a slightly taller line. */

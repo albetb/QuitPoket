@@ -1,7 +1,7 @@
 // Offline support. App files: network first (so updates arrive as soon as you are online),
 // cached copy when offline. The font: cache first (it never changes). The network request always asks the server whether the file
 // changed (cache: 'no-cache'): the browser's own cache could otherwise mix new and old files of the app.
-const CACHE = 'quitpoket-v336';
+const CACHE = 'quitpoket-v337';
 
 const APP = [
   './', 'index.html', 'manifest.webmanifest',
@@ -10,7 +10,7 @@ const APP = [
   'js/ui/card.js', 'js/ui/icons.js', 'js/ui/molecule.js', 'js/ui/cardinfo.js', 'js/ui/reveal.js', 'js/ui/tracker.js', 'js/ui/packs.js', 'js/ui/album.js', 'js/ui/forge.js', 'js/ui/filters.js', 'js/ui/settings.js', 'js/ui/weekly.js', 'js/ui/reset.js', 'js/ui/sale.js', 'js/ui/holiday.js', 'js/ui/event.js', 'js/ui/duel.js', 'js/ui/deck.js', 'js/ui/minis.js', 'js/ui/fight.js', 'js/ui/fightend.js', 'js/ui/marks.js', 'js/ui/foes.js', 'js/ui/flight.js', 'js/ui/burst.js', 'js/ui/volley.js', 'js/ui/paint.js', 'js/ui/drag.js', 'js/ui/hand.js', 'js/ui/pile.js', 'js/ui/catalysts.js', 'js/ui/rail.js', 'js/ui/sun.js', 'js/ui/pvp.js', 'js/ui/odds.js', 'js/ui/sheet.js', 'js/ui/roll.js', 'js/ui/days.js', 'js/ui/press.js', 'js/ui/tabs.js',
   'fonts/nunito.woff2',
   'js/vendor/qrcode.js', 'js/vendor/jsQR.min.js',
-  'data/sostanze.json', 'data/sostanze.en.json', 'data/sostanze.es.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'data/sostanze.json', 'data/sostanze.en.json', 'data/sostanze.es.json', 'icons/glass/hex-light.webp', 'icons/glass/hex-dark.webp', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
 self.addEventListener('install', e => {
