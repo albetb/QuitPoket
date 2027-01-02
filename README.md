@@ -29,7 +29,7 @@ L'app è una PWA statica pubblicata con GitHub Pages (Settings → Pages → Dep
 Ogni push su `main` aggiorna il sito in 1–2 minuti (stato nella tab **Actions** del repo). L'app installata prende la
 versione nuova alla prima apertura con internet.
 
-**I dati stanno solo sul telefono.** Fai ogni tanto **Impostazioni → Backup → Esporta**: il file si può reimportare
+**I dati stanno solo sul telefono.** Fai ogni tanto **Impostazioni → Dati → Esporta**: il file si può reimportare
 sullo stesso telefono o su un altro. Da lì si possono anche eliminare tutti i dati.
 
 ## Sviluppo
@@ -77,7 +77,7 @@ Nessun testo è scritto nel codice: l'interfaccia prende tutto da `locales/it.js
 `{ one, other }`) sono in cima al file. I testi delle carte restano nel foglio `data/sostanze.tsv`.
 
 Lingue: italiano, inglese, spagnolo. La lingua si sceglie da sola in base al telefono (inglese se il telefono è in
-un'altra lingua) e si cambia in **Impostazioni**, sotto il tema. Numeri, date, giorni della settimana e plurali
+un'altra lingua) e si cambia in **Impostazioni → Aspetto**. Numeri, date, giorni della settimana e plurali
 seguono la lingua scelta (`Intl`).
 
 ### Tradurre l'app in una lingua nuova

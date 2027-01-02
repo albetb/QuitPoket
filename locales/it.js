@@ -487,6 +487,10 @@ export default {
 
   // ---- Impostazioni ----
   'settings.title': 'Impostazioni',
+  'settings.tabs': 'Sezioni delle impostazioni',
+  'settings.tabTracker': 'Tracker',
+  'settings.tabLook': 'Aspetto',
+  'settings.tabData': 'Dati',
   'settings.setupTitle': 'Quanto fumi?',
   'settings.price': 'Prezzo di un pacchetto',
   'settings.currency': 'Valuta',
@@ -503,8 +507,7 @@ export default {
   'settings.theme': 'Stile',
   'settings.themeLight': 'Chiaro',
   'settings.themeDark': 'Scuro',
-  'settings.accent': 'Tema',
-  'settings.accentTitle': "Colore dell'app",
+  'settings.accent': 'Colore',
   'settings.acc.teal': 'Turchese',
   'settings.acc.aqua': 'Verde acqua',
   'settings.acc.sky': 'Cielo',
@@ -514,6 +517,7 @@ export default {
   'settings.acc.leaf': 'Foglia',
   'settings.acc.wisteria': 'Glicine',
   'settings.acc.orchid': 'Orchidea',
+  'settings.acc.cherry': 'Ciliegio',
   'settings.language': 'Lingua',
   'settings.backup': 'Backup',
   'settings.backupHelp': 'I dati stanno solo su questo telefono. Scarica un backup ogni tanto.',

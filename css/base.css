@@ -28,7 +28,7 @@
   --sun-high:2200}
 /* The accent: buttons, selections, tabs, badges, links, the popup drawings (art-accent in index.html). Defined only
    here: --accent the colour, --accent2 a darker step (ends of the gradients, text, shadows), --accent-hi the light
-   top of the gradients; the tints are color-mix() of these. Chosen in the settings among nine (ACCENTS in
+   top of the gradients; the tints are color-mix() of these. Chosen in the settings among ten (ACCENTS in
    js/ui/settings.js): data-accent on <html> colours the app, data-acc on a swatch shows that colour on it alone.
    Turquoise is the default. None may look like a rarity (--r1 … --r5) nor recall red or orange: the accent is on the
    buttons that accept, next to the red ones that delete (--bad). White text sits on them.
@@ -44,6 +44,7 @@
 :root[data-accent=leaf],[data-acc=leaf]{--accent:#8fc640;--accent2:#6ba52a;--accent-hi:#bfe678;--band1:#62ad2c;--band2:#a3d845;--band3:#f3ec70}
 :root[data-accent=wisteria],[data-acc=wisteria]{--accent:#bd9cf0;--accent2:#a07ddb;--accent-hi:#dcc8ff;--band1:#9673da;--band2:#c49cf3;--band3:#fabbe4}
 :root[data-accent=orchid],[data-acc=orchid]{--accent:#d47fe0;--accent2:#b75fc6;--accent-hi:#efb4f6;--band1:#b75fc6;--band2:#e787d6;--band3:#ffbdc2}
+:root[data-accent=cherry],[data-acc=cherry]{--accent:#f193bb;--accent2:#d5699b;--accent-hi:#ffc8de;--band1:#d5699b;--band2:#f59fbf;--band3:#ffd2b8}
 /* The light's direction where an object stands (--sx, --sy: px of shadow per px of height; sun.js aim() writes them
    on each shadow and Legendary molecule; the initial values where nothing was aimed yet) and the insets of a deck's
    grid (--vt-top, --vt-bot: sun.js aimAll(), on its shadows' layer .g-sh). Not inherited: written on the element that
@@ -187,7 +188,7 @@ dialog::-webkit-scrollbar{display:none}
    not where it ends. Two strips stuck to the edges, in no room of their own, lit by the scroll itself (not where the browser cannot). Only on a sheet that
    scrolls (.scrolls, sheet.js): on the others they were never seen, but with their two animations waiting for a scroll Chrome lost some 10
    frames at every tap that kept it busy. !important: with reduced motion too, nothing moves.
-   Not the catalysts, whose list scrolls by itself (duel.css .ct-sheet). Under the settings' colours (.acc-pop, z-index 3). */
+   Not the catalysts, whose list scrolls by itself (duel.css .ct-sheet). Under the settings' currencies (.cur-pop, z-index 3). */
 @supports (animation-timeline:scroll()){
   dialog.scrolls:not(.full,#catDlg)::before,dialog.scrolls:not(.full,#catDlg)::after{content:"";position:sticky;z-index:2;display:block;height:28px;opacity:0;pointer-events:none;animation:edge linear both!important;animation-timeline:scroll()!important}
   dialog.scrolls:not(.full,#catDlg)::before{top:0;margin-bottom:-28px;background:linear-gradient(var(--bg2),transparent);animation-name:edge-top!important;animation-range:0 2800px!important}
@@ -234,35 +235,58 @@ dialog:focus,dialog h3:focus{outline:none}
 .sheet .frow .f input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 10px;text-align:center}
 .sheet .frow+small{margin-top:6px}
 /* The price: its currency's round button at the side, within the width of the other fields (the input gives it the room).
-   It opens the card of the symbols (#curPop, ui/settings.js; .acc-pop below). */
+   It opens the card of the symbols (.cur-pop, ui/settings.js). */
 .sheet .frow .cur-f{position:relative;flex-wrap:nowrap;gap:6px}
 .cur-btn{flex:none;width:44px;min-height:44px;padding:0;font-size:var(--t4)}
-.cur-btn.long,.acc-pop.cur-pop .long{font-size:var(--t2)}
+.cur-btn.long,.cur-pop .long{font-size:var(--t2)}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .group .row{margin-top:12px}
-#bkMsg{display:block;margin-top:8px}
+#bkMsg{display:block;margin-top:8px}#bkMsg:empty{margin:0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
 .seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:var(--t3);color:var(--mute)}
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4);text-shadow:var(--btn-sh)}
-/* Light or dark and, at its side, the accent's button ("Tema"): a .btn.pri, all of the accent, as tall as the switch
-   (the row stretches it). It opens a small card of the nine colours (#accPop, ui/settings.js), under the button or,
-   without room there in the sheet, above it (.up); it stays open while colours are tried. */
-.theme-row{position:relative;display:flex;gap:10px;align-items:stretch}.theme-row .seg{flex:1}
-.acc-btn{flex:none;padding:0 24px;font-size:var(--t3)}
-.acc-pop{position:absolute;z-index:3;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,46px);gap:12px;padding:14px;border-radius:22px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:calc(100% - 40px) 0;animation:accpop .22s cubic-bezier(.3,.7,.3,1.2)}
-.acc-pop.up{top:auto;bottom:calc(100% + 10px);transform-origin:calc(100% - 40px) 100%}
-@keyframes accpop{from{transform:scale(.85);opacity:0}}
-.acc-pop button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
-.acc-pop svg{width:50%;height:50%;opacity:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+/* The app's ten colours, all in sight: two rows of five. */
+.accents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 0;justify-items:center;padding:4px 0}
+.accents button,.cur-pop button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.accents svg{width:50%;height:50%;opacity:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 /* the colour in use: a ring of its own colour around it, and the tick */
-.acc-pop button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
-.acc-pop button[aria-pressed=true] svg{opacity:1}
-/* The currencies: a row of four symbols, the one in use in the accent */
-.acc-pop.cur-pop{grid-template-columns:repeat(4,46px);gap:8px;padding:10px;transform-origin:calc(100% - 22px) 0}
-.acc-pop.cur-pop.up{transform-origin:calc(100% - 22px) 100%}
+.accents button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--accent),0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.accents button[aria-pressed=true] svg{opacity:1}
+@media(max-width:350px){.accents button{width:42px;height:42px}}
+/* The currencies: a small card with a row of four symbols, the one in use in the accent, under the price's button or, without room there, above it (.up) */
+.cur-pop{position:absolute;z-index:3;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(4,46px);gap:8px;padding:10px;border-radius:22px;background:var(--card);box-shadow:0 16px 40px var(--sh),0 4px 12px var(--sh),inset 0 1px 0 var(--hi);transform-origin:calc(100% - 22px) 0;animation:accpop .22s cubic-bezier(.3,.7,.3,1.2)}
+.cur-pop.up{top:auto;bottom:calc(100% + 10px);transform-origin:calc(100% - 22px) 100%}
+@keyframes accpop{from{transform:scale(.85);opacity:0}}
 .cur-pop button{padding:0;font-weight:800;font-size:var(--t4)}
 .cur-pop button[aria-pressed=false]{color:var(--ink);background:var(--inset);box-shadow:none}
 .cur-pop button[aria-pressed=true]{box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+/* A small symbol before the text of a button (export, import, delete) */
+.btn.si{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding-inline:10px}
+.btn.si svg{flex:none;width:20px;height:20px}
+.btn.si span{text-box:trim-both cap alphabetic} /* in the middle are the capitals, as the symbol, not the line */
+/* ---- the settings' panels and their tabs (ui/settabs.js) ---- */
+/* The title, the tabs and the buttons always in sight: only the panel gives way, and scrolls, on a low screen. */
+#setForm{--under:36px;display:flex;flex-direction:column;max-height:calc(100dvh - 12px)}
+#setForm>*{flex:none}
+#setForm>.sp-view{flex:0 1 auto;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);margin:0 -18px calc(var(--under)*-1);overflow:clip;touch-action:pan-y}
+.sp-track{position:relative;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
+/* the panel shown in the flow, the others at its sides (left: settabs.js). Where it scrolls, what is in it goes
+   away under the tabs: the view goes on behind them, as far as their middle (--under). */
+.sp{position:absolute;top:0;width:100%;height:100%;min-height:0;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain;visibility:hidden;-webkit-mask:linear-gradient(transparent,#000 8px);mask:linear-gradient(transparent,#000 8px)}
+.sp::-webkit-scrollbar{display:none}
+.sp.on{position:relative;height:auto}
+.sp.on,.moving .sp{visibility:visible}
+.sp>div{display:flow-root;padding:8px 18px calc(18px + var(--under))}
+.sp>div>.group:first-child{margin-top:0}
+/* As the switches (.seg), larger: a symbol and its name; the accent's tile under the chosen one is one only, and slides (the last child). */
+.stabs{--gap:5px;position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);padding:5px;border-radius:24px;background:var(--inset);box-shadow:inset 0 2px 5px var(--sh)}
+.stabs button{height:68px;border-radius:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:var(--t2);line-height:1.2;color:var(--mute);transition:color .2s}
+.stabs svg{width:36px;height:36px}
+.stabs button[aria-selected=true]{color:#fff;text-shadow:var(--btn-sh)}
+.stabs button[aria-selected=true] svg{filter:drop-shadow(0 1px 1px rgba(0,25,40,.3))}
+.stabs>i{position:absolute;z-index:-1;left:5px;top:5px;bottom:5px;width:calc((100% - 10px - 2*var(--gap))/3);border-radius:19px;background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+#setForm>.row{margin-top:14px}
+@media (max-height:620px){.stabs button{height:56px;gap:1px}.stabs svg{width:28px;height:28px}#setForm>.row{margin-top:10px}#setForm{padding-bottom:14px}}
 
 /* A view that must fit the screen (packs tab): the page itself never scrolls. */
 /* The tabs' pages: a page coming in from the right (main.js) must not widen the document for a moment (on the

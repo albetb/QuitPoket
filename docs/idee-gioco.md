@@ -127,6 +127,7 @@ Con 60 bustine l'errore è di circa ±4: differenze di pochi punti non contano.
 - **[Deciso]** Un extra estetico diverso ogni mese.
 - **[Deciso]** Niente acquisti senza limite, tipo 10 bustine a X euro.
 - **[Proposta]** Gli oggetti estetici restano per sempre e quelli passati tornano, per non mettere fretta. Idee in CSS: dorsi, bustine, cornici, tavoli, simbolo accanto al nome.
+- **[Proposta]** I colori dell'app (`ACCENTS`) a pacchetti da prendere nel negozio, come ricompensa estetica. Per ora sono tutti gratis.
 - **[Proposta]** La prima bustina arriva all'acquisto; i giorni si contano dalla data di acquisto.
 - **[Aperto]** Recupero dell'acquisto quando si cambia telefono.
 - **[Aperto]** Se una bustina extra vale per qualsiasi set, scelto all'apertura (consiglio di Claude).

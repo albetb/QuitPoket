@@ -21,8 +21,8 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - **Tono**: l'app non deve far sentire in colpa. Il debito del timer non si mostra mai (né testo né rosso).
   Il "+x min" rosso quando si registra una sigaretta resta: è una penalità e va vista.
 - **Lingua**: italiano, inglese e spagnolo; i testi stanno in `locales/`, non nel codice (vedi README, "Testi e
-  traduzioni"). Si usa la lingua del telefono se c'è, altrimenti l'inglese; si cambia con tre pulsanti sotto il tema
-  nelle impostazioni (stessa card). L'italiano è la lingua di riferimento: si scrive prima lì, e un testo non
+  traduzioni"). Si usa la lingua del telefono se c'è, altrimenti l'inglese; si cambia con tre pulsanti in una card sua, la prima di "Aspetto"
+  nelle impostazioni: vale con "Salva", che ricarica l'app (al primo avvio subito, perché chi non capisce la lingua non può riempire i campi). L'italiano è la lingua di riferimento: si scrive prima lì, e un testo non
   tradotto si vede in italiano.
 - **Valuta**: accanto al prezzo, nelle impostazioni, un pulsante tondo bianco col simbolo in uso apre un riquadro con
   **€, $, £ e CHF** (`CURRENCIES` in `util.js`); casella e pulsante insieme sono larghi come le altre caselle. Si sceglie un
@@ -33,15 +33,18 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
 - **Tema**: chiaro o scuro, due pulsanti nelle impostazioni; niente "come il telefono". Al primo avvio si prende il
   tema del telefono e si salva: da lì in poi vale sempre quello salvato, anche se il telefono cambia (un vecchio backup
   che dice "Telefono" prende il tema del telefono di quel momento).
-- **Colore dell'app** (l'accento): accanto a chiaro/scuro (sotto la scritta "Stile") un pulsante **"Tema"**, tutto del
-  colore scelto. Toccato apre un piccolo riquadro con 9 colori (3 per riga), sotto il pulsante o sopra se sotto non c'è
-  spazio. Toccando un colore lo si usa subito e il riquadro resta aperto, per provarne diversi di fila; si chiude
-  toccando di nuovo il pulsante o fuori dal riquadro (quel tocco chiude e basta, come il menu dei filtri). I colori:
-  Foglia, Bosco, Verde acqua, Turchese (predefinito), Laguna, Cielo, Oceano, Glicine, Orchidea, in quest'ordine, per
-  tonalità (dal verde all'azzurro al viola): acqua, cielo, piante e
+- **Impostazioni** (2/1/2027): un pannello dal basso con "Annulla" e "Salva" in fondo e, sopra, **tre tab** con il loro simbolo e il nome: **Tracker** (prezzo, sigarette per
+  pacchetto, "Conta a partire dal"), **Aspetto** (lingua, stile, colore), **Dati** (backup, elimina). Simboli di un colore solo: il pallino del Tracker, una tavolozza, un archivio. Le tab sono come
+  i selettori Chiaro/Scuro, più grandi: il riquadro del colore dell'app scivola da una all'altra insieme al contenuto, che scorre di lato, anche trascinato con il dito. Il pannello è alto quanto la tab aperta:
+  si muove il bordo di sopra, tab e pulsanti restano fermi; su uno schermo basso scorre solo il contenuto. **Si riapre sull'ultima tab vista** (`qp-set-tab`, solo su questo telefono).
+  Stile e colore si vedono subito ma restano solo con "Salva": chiuso in un altro modo torna tutto com'era. Esporta, Importa ed Elimina (con il loro simbolo) agiscono subito.
+  Al primo avvio le tab ci sono già (lingua e backup servono lì), senza "Elimina"; un campo vuoto riporta al Tracker. Scartati: le tab come piastrelle dei popup, e un colore per ogni tab (il rosso ricordava "Elimina").
+- **Colore dell'app** (l'accento): in "Aspetto", sotto lo stile, 10 colori sempre in vista in due file da cinque (prima 9, in un riquadro aperto da un pulsante "Tema"). I colori:
+  Foglia, Bosco, Verde acqua, Turchese (predefinito), Laguna; Cielo, Oceano, Glicine, Orchidea, Ciliegio, in quest'ordine, per
+tonalità (dal verde all'azzurro al viola al rosa) e, nella stessa tonalità, dal chiaro allo scuro: acqua, cielo, piante e
   fiori, che richiamano vita e benessere. **Niente rosso, arancione o rosa caldo**: l'accento
   sta sui pulsanti con cui si accetta e non deve confondersi col rosso di "cancella" (scartati Pesca, Corallo e
-  Rosa). **Niente colori simili a una rarità** (scartati Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
+  Rosa; il Ciliegio è un rosa chiaro e freddo, lontano da quel rosso). **Niente colori simili a una rarità** (scartati Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
   della Non comune), e niente menta piena (il verde delle bustine). Un colore che non c'è più torna al Turchese. Si salva
   sul telefono e va nel backup.
 - **Anche la fascia in alto e la barra di stato del telefono** sono del colore scelto (2/1/2027; prima sempre verdi). La fascia sfuma verso una tinta vicina (dal verde al lime, dal blu all'acqua, dal viola al rosa; `--band1/2/3`), mai verso il bianco;
@@ -313,7 +316,7 @@ Una volta sola, per chi aveva iniziato con le statistiche, le rarità e i mazzi 
   Scartati: il titolo con due strisce uguali sotto, e lo stesso dentro una card bianca.
 - **La prima espansione si chiama "Ombre di Cenere"** (en "Ashen Shadows", es "Sombras de Ceniza"; `set.1` nei testi). Per una futura: "Ultima Brace".
 - Il numero si vede solo nella Collezione, nella **card della sua collezione**, a destra del nome, così si capisce che vale per quella
-  collezione. **La polvere è dello stesso viola ovunque, nei due temi, simbolo pieno e numero** (`--dust`), rossa al limite. Sui colori pieni dell'espansione ha un alone bianco, che la stacca; sul fondo del tema no. Se il colore di un'altra espansione lo chiede, la sua polvere può avere un altro colore, uguale in tutta l'espansione (scartati: l'ombra scura, che sul turchese non bastava, il lilla chiaro con il contorno viola e i pulsanti viola pieni, il contorno bianco, che sembrava un adesivo, e il fondo chiaro attorno, che sembrava una pillola). Le scritte della card e dei catalizzatori hanno un'ombra, che le stacca dal colore dell'espansione; la stessa ce l'hanno quelle di tutti i riquadri inclinati (mazzi, battaglie, catalizzatori, statistiche in battaglia, fine partita), tranne le battaglie bloccate. Così anche le scritte bianche su un colore pieno: pill in battaglia, potenza dei mazzi, "Nuova", spareggio e, più leggera, i pulsanti. Non il badge della media e la pill dell'editor del mazzo, che hanno il fondo tenue o bianco, né i bollini piccoli. Toccandolo si apre la spiegazione.
+  collezione. **La polvere è dello stesso viola ovunque, nei due temi, simbolo pieno e numero** (`--dust`), rossa al limite. Sui colori pieni dell'espansione ha un alone bianco, che la stacca; sul fondo del tema no. Se il colore di un'altra espansione lo chiede, la sua polvere può avere un altro colore, uguale in tutta l'espansione (scartati: l'ombra scura, che sul turchese non bastava, l'ombra bianca solo sotto, che si leggeva peggio, il lilla chiaro con il contorno viola e i pulsanti viola pieni, il contorno bianco, che sembrava un adesivo, e il fondo chiaro attorno, che sembrava una pillola). Le scritte della card e dei catalizzatori hanno un'ombra, che le stacca dal colore dell'espansione; la stessa ce l'hanno quelle di tutti i riquadri inclinati (mazzi, battaglie, catalizzatori, statistiche in battaglia, fine partita), tranne le battaglie bloccate. Così anche le scritte bianche su un colore pieno: pill in battaglia, potenza dei mazzi, "Nuova", spareggio e, più leggera, i pulsanti. Non il badge della media e la pill dell'editor del mazzo, che hanno il fondo tenue o bianco, né i bollini piccoli. Toccandolo si apre la spiegazione.
 - Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
   la polvere di 5 doppioni (1280), la metà. Un doppione neon vale il doppio (128, 512), uno della segreta 1024.
@@ -496,8 +499,10 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   del colore d'accento (rosso quando sono al massimo) con il loro numero a sinistra dei quadratini.
   Senza bustine da aprire, se lo schermo è troppo basso per la bustina grigia (a riposo), questa non viene
   tagliata: resta intera e fluttua davanti alla card del timer, sopra di lei.
+  **Il simbolo del gioco è grande e inciso, scuro, su tutte le bustine** (2/1/2027): anche su quelle piccole senza nome (Tracker, battaglie, premi, popup), più marcato, e ancora di più su quelle
+  grigie, dove si perdeva. Scartati: il simbolo piccolo e bianco di prima, e quello grande e bianco trasparente.
   **Sulla bustina grande c'è il nome dell'espansione** (2/1/2027), inclinato, sopra il simbolo grande inciso al centro, con la striscia "5 carte" in basso; anche su quella grigia, su "Apri 10" e sulle
-  schegge. Le bustine piccole (premi, Tracker) hanno solo il simbolo bianco al centro: il nome non si leggerebbe, e con il simbolo in alto sembravano vuote a metà. Scartati: il nome in alto, quello nella
+  schegge. Le bustine piccole (premi, Tracker) hanno solo il simbolo: il nome non si leggerebbe. Scartati: il nome in alto, quello nella
   striscia al posto di "5 carte", il simbolo spostato in alto, il simbolo inciso chiaro.
   **La bustina esplode, non si strappa**: al tocco si gonfia, trema e si rompe **a partire dal punto toccato**: le crepe
   corrono da lì verso i bordi, con la luce nelle fessure (mai linee disegnate sopra; circa 0,6 s), poi vola in
@@ -592,7 +597,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Colori delle rarità**: uno solo per rarità, uguale in tutta l'app (carte, filtri, probabilità, media, effetti).
 - **Colore d'accento**: turchese di partenza (`--accent` in `base.css`), per pulsanti, selezioni, tab e badge; il turchese
   non deve somigliare a nessun colore di rarità (per questo la Rara è blu). Gli altri
-  8 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
+  10 colori delle impostazioni seguono la stessa regola, e non richiamano il rosso di "cancella". Il verde delle bustine resta il suo.
 - **Riquadri inclinati** (1/1/2027): solo per battaglie, mazzi e catalizzatori, in qualunque schermata si trovino. Nient'altro nell'app si
   inclina, così quella forma vuol dire sempre "battaglia". Fa eccezione la scelta del mazzo, dritta perché alta.
 - **Pulsanti**: in rilievo, bianchi, con ombra morbida e una luce sottile sul bordo alto (`.btn`). I pulsanti tondi con
