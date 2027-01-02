@@ -342,10 +342,6 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .cg-d{position:sticky;z-index:3;top:31px;align-self:flex-end;height:32px;margin:-45px var(--chip) 21px 0;display:flex;align-items:center;gap:5px;pointer-events:none;font:900 var(--t4) Nunito,sans-serif}
 .cg-d svg{width:20px;height:20px}
 .cg-set.closed .cg-d{margin-bottom:13px}
-/* off its banner, on the line of the title (.up, catalysts.js): no halo, the violet reads by itself */
-.cg-d,.cg-d svg{transition:text-shadow .2s,filter .2s}
-.up .cg-d{text-shadow:none}
-.up .cg-d svg{filter:none}
 #catX{width:40px;height:40px}
 #catX svg{width:20px;height:20px}
 .cg{list-style:none;display:flex;flex-direction:column;gap:8px;margin:0;padding:0}

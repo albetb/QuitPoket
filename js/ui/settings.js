@@ -101,7 +101,7 @@ export function open({ setup = false } = {}) {
   $('cancelSet').hidden = setup;
   $('dataGroup').hidden = setup;
   dlg.dataset.locked = setup ? '1' : '';
-  row.show(setup ? 0 : lastTab(), false);
+  row.show(setup ? 0 : lastTab());
   for (const p of $('setTrack').children) p.scrollTop = 0;
   appVersion().then(v => { $('appVer').hidden = !v; $('appVer').textContent = v ? t('settings.version', { v }) : ''; });
   if (!dlg.open) dlg.showModal();
@@ -209,7 +209,7 @@ export function init({ onFirstSave, catalog }) {
   $('setForm').addEventListener('invalid', e => {
     if (!row.at()) return;
     e.preventDefault();
-    row.show(0, false);
+    row.show(0);
     setTimeout(() => $('setForm').reportValidity());
   }, true);
 
