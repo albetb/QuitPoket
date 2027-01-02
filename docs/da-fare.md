@@ -16,6 +16,7 @@ Solo quello che resta da fare. Quando un punto è finito si cancella da qui, e l
 Già fatti, manca solo la prova.
 
 - [ ] **La sfida tra due telefoni** su due telefoni veri, anche in lingue diverse, con e senza catalizzatori (insieme a S4).
+- [ ] **La Spedizione** (prototipo, con un mazzo chiamato "admin"): cosa guardare in [idea-roguelike.md](idea-roguelike.md#a-che-punto-siamo).
 - [ ] **I testi del tutorial** (`tut.*`): l'utente li deve ancora rileggere.
 - [ ] Le altre animazioni segnate "da provare" o "controllare" in [animazioni.md](animazioni.md).
 

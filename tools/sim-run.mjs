@@ -28,7 +28,7 @@ const pick = (a, r) => a[Math.floor(r() * a.length)];
 function battle(b, ai, r) {
   const look = id => b.cards.get(id), h = newHand(b.deck, b.enemy.cards, r, { p: b.cats, e: b.enemy.cats, own: b.own });
   while (!h.over) {
-    const A = h.att, D = A === 'p' ? 'e' : 'p', who = { p: ai, e: b.enemy.ai };
+    const A = h.att, D = A === 'p' ? 'e' : 'p', who = { p: ai, e: 'smart' };
     const x = cpuAttack(h.hand[A], who[A], r, odds, look, h), c = look(x.a);
     playHand(h, { ...x, d: cpuDefend(h.hand[D], x.stat, c.stats[x.stat] || 0, who[D], r, look, h, c) }, look);
   }
@@ -37,7 +37,7 @@ function battle(b, ai, r) {
 /** Two decks of cards, one against the other, outside a run. */
 function meet(mine, theirs, cats, foeCats, r, own = { p: { cats: 7, age: Object.fromEntries(ALL.map(id => [id, 9])) } }) {
   const cards = new Map(), add = (c, n) => { const id = c.id + n * VERSION; cards.set(id, { ...c, id }); return id; };
-  return battle({ deck: mine.map((c, i) => add(c, 10 + i)), cards, cats, own, enemy: { cards: theirs.map((c, i) => add(c, 30 + i)), cats: foeCats, ai: 'smart' } }, 'smart', r).over === 'p';
+  return battle({ deck: mine.map((c, i) => add(c, 10 + i)), cards, cats, own, enemy: { cards: theirs.map((c, i) => add(c, 30 + i)), cats: foeCats } }, 'smart', r).over === 'p';
 }
 const five = (r, n = RUN.deck) => Array.from({ length: n }, () => pick(real, r));
 
@@ -56,7 +56,7 @@ const BY_EYE = { vita: .25, clone: .2, spegnimento: .1, mantice: .09, alchimia: 
   insegna: .12, concentrato: .1, brace: .07, nobilta: .15, stagionatura: .12, reagente: .1, scorza: .03 };
 
 function play(asc, pl, val, seed, gift = null) {
-  const me = rng(seed ^ 0x5bd1e995), r = R.newRun(asc, seed, catalog), log = [], got = { first: R.points(r.deck, byId), cards: 0, bought: 0, earned: 0 };
+  const me = rng(seed ^ 0x5bd1e995), r = R.newRun(asc, seed, catalog), log = [], got = { first: R.points(r.deck, byId), cards: 0, bought: 0, earned: 0, healed: 0 };
   if (gift) { r.cats.push(gift); r.got[gift] = 0; if (gift === 'vita') r.vita = true; }
   const card = d => pl.by === 'rarity' ? byId(d.id).rarity + (d.up?.length ? .5 : 0) : val.card[key(d.id, d.up?.[0])] + (d.up?.length > 1 ? .03 : 0);
   const cat = id => pl.by === 'rarity' ? rarityOf(id) : BY_EYE[id] ?? val.cat[id] - .47;
@@ -67,19 +67,21 @@ function play(asc, pl, val, seed, gift = null) {
   for (let guard = 0; !r.end && guard < 500; guard++) {
     const s = r.todo[0];
     if (!s) {
-      const want = r.coins >= 45 ? ['chest', 'shop', 'fire', 'elite', 'fight'] : ['chest', 'fire', 'elite', 'fight', 'shop'];
+      // Without the life, the rooms where nobody fights first, and the chief last.
+      const want = r.hurt ? ['fire', 'chest', ...(r.coins >= 45 ? ['shop'] : []), 'fight', 'shop', 'elite'] : r.coins >= 45 ? ['chest', 'shop', 'fire', 'elite', 'fight'] : ['chest', 'fire', 'elite', 'fight', 'shop'];
       const all = r.rooms.map((x, i) => ({ ...x, i }));
       const k = want.find(k => all.some(x => x.k === k));
       R.enter(r, pl.rooms ? best(all.filter(x => x.k === k), x => x.foe ? -R.foePower(x.foe, byId) : 0).i : pick(all, me).i, catalog);
     } else if (s.k === 'foe') {
-      const where = `${r.floor + 1} ${s.foe.kind}`, b = R.battleOf(r, byId), h = battle(b, pl.ai, rng(b.seed)), c0 = r.coins;
+      const where = `${r.floor + 1} ${s.foe.kind}`, b = R.battleOf(r, byId), h = battle(b, pl.ai, rng(b.seed)), c0 = r.coins, { n, hurt } = r;
       const { won } = R.endBattle(r, h.over === 'p', h.turn, catalog);
       got.earned += r.coins - c0;
-      log.push([where, won, s.foe.id]);
+      log.push([where, won, s.foe.id, n, hurt]);
     } else if (s.k === 'card') {
       const x = swap(s.offer);
       if (pl.by !== 'rand' && x.gain <= 0) R.takeCard(r, null, null, catalog); else R.takeCard(r, x.i, x.at, catalog);
     } else if (s.k === 'cat') R.takeCat(r, pl.by === 'rand' ? Math.floor(me() * s.offer.length) : s.offer.indexOf(best(s.offer, cat)), catalog);
+    else if (s.k === 'fire' && R.canHeal(r) && (pl.by !== 'rand' || me() < .5)) { R.heal(r, byId, catalog); got.healed++; }
     else if (s.k === 'fire') {
       const all = r.deck.flatMap((d, at) => R.canRaise(r, at, byId).map(k => ({ at, k })));
       const x = !all.length ? null : pl.by === 'value' ? best(all, x => r.deck[x.at].up.length ? .03 : val.card[key(r.deck[x.at].id, x.k)] - card(r.deck[x.at])) : pick(all, me);
@@ -147,7 +149,13 @@ else {
         const s = await runs({ asc, player, val, n }), win = s.filter(y => y.won), lost = s.filter(y => !y.won), L = s.flatMap(y => y.log), dead = w => pct(lost.filter(y => y.dead.endsWith(w)).length, lost.length);
         console.log(`${player.padEnd(31)} finisce ${pct(win.length, n)} | piano 1 ${pct(s.filter(y => y.floor > 0).length, n)} piano 2 ${pct(s.filter(y => y.floor > 1).length, n)} | perde da: boss ${dead('boss')} capobranco ${dead('elite')} normali ${dead('fight')}`);
         if (player !== good) continue;
-        console.log('   vinte: ' + [1, 2, 3].flatMap(f => ['fight', 'elite', 'boss'].map(w => { const a = L.filter(y => y[0] === `${f} ${w}`); return `${f} ${w} ${pct(a.filter(y => y[1]).length, a.length)}`; })).join(' | '));
+        // Each battle of the floor in its order: the curve of the run.
+        for (const f of [1, 2, 3]) {
+          const on = (w, n) => { const a = L.filter(y => y[0] === `${f} ${w}` && (!n || y[3] === n)); return pct(a.filter(y => y[1]).length, a.length); };
+          console.log(`   piano ${f}, battaglie vinte alla scelta ` + range(1, 6).map(n => `${n}: ${on('fight', n)}`).join('  ') + ` | normali ${on('fight')} capobranco ${on('elite')} boss ${on('boss')}`);
+        }
+        const hit = L.filter(y => !y[1] && !y[4]);
+        console.log(`   vita persa ${(hit.length / n).toFixed(1)} volte a partita: boss ${pct(hit.filter(y => y[0].endsWith('boss')).length, hit.length)} capobranco ${pct(hit.filter(y => y[0].endsWith('elite')).length, hit.length)} normali ${pct(hit.filter(y => y[0].endsWith('fight')).length, hit.length)}; ripresa al falò ${avg(s, y => y.healed)} volte`);
         console.log('   boss battuti: ' + R.BOSSES.flat().map(b => { const a = L.filter(y => y[2] === b.id); return `${b.id} ${pct(a.filter(y => y[1]).length, a.length)}`; }).join(' | '));
         console.log(`   se finisce: ${avg(win, y => y.battles)} battaglie, ${avg(win, y => y.turns)} turni, mazzo da ${avg(s, y => y.first)} a ${avg(win, y => y.pts)} punti, ${avg(win, y => y.up)} carte potenziate, ${avg(win, y => y.cats.length)} catalizzatori; monete ${avg(win, y => y.earned)} dalle battaglie, ${avg(win, y => y.bought)} acquisti (${avg(win, y => y.cards)} carte), ${avg(win, y => y.left)} avanzate`);
         let same = 0;

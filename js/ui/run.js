@@ -16,7 +16,7 @@ import { holdPacks } from './drag.js';
 import { powerHTML } from './deck.js';
 import { symbol, listHTML, fitBanners } from './catalysts.js';
 import { foeSign } from './foes.js';
-import { COIN, ROOMS, SMALL, SIGN } from './runart.js';
+import { COIN, HEART, ROOMS, SMALL, SIGN } from './runart.js';
 import * as fight from './fight.js';
 
 let catalog = [], byId = () => null, onClose = () => {};
@@ -72,7 +72,7 @@ const SCREENS = {
     return { body: `<div class="rn-foe${boss ? ' boss' : ''}"><span class="rn-sign">${foeSign(foe.id)}</span>
 <div class="pre-step">${t('run.room.' + foe.kind)}</div><h2>${enemyName(foe.id)}</h2><p>${t('enemy.' + foe.id + '.family')}</p>
 <div class="rn-row">${powerHTML(power, { big: true, label: t('pre.foePower', { n: power }) })}<span class="rn-gives">${SMALL[boss ? 'elite' : foe.kind]}${t('run.gives.' + gives)}</span>${coinHTML('+' + RUN.coins[foe.kind])}</div>
-${powers.length ? listHTML(powers, true) : `<p class="rn-none">${t('run.noPower')}</p>`}</div>${foot(btn('fight', t('run.fight')))}` };
+${powers.length ? listHTML(powers, true) : `<p class="rn-none">${t('run.noPower')}</p>`}${r.hurt && !r.cats.includes('vita') ? `<p class="rn-warn">${t('run.lastLife')}</p>` : ''}</div>${foot(btn('fight', t('run.fight')))}` };
   },
 
   card: (r, s) => ({
@@ -88,11 +88,11 @@ ${powers.length ? listHTML(powers, true) : `<p class="rn-none">${t('run.noPower'
   },
 
   fire: (r, s) => {
-    const can = at => R.canRaise(r, at, byId).length > 0, some = r.deck.some((_, at) => can(at)), d = r.deck[pick.at];
+    const can = at => R.canRaise(r, at, byId).length > 0, some = r.deck.some((_, at) => can(at)), heal = R.canHeal(r), d = r.deck[pick.at];
     const ks = d ? R.canRaise(r, pick.at, byId) : [], c = d && R.cardOf(pick.stat ? { ...d, up: [...d.up, pick.stat] } : d, byId), is = d && R.cardOf(d, byId);
-    return { can, body: `${head(t('run.fireTitle'), t('run.fireText') + (s.left > 1 ? `<br>${t('run.fireTwo', { n: s.left })}` : ''))}
-<div class="rn-fire">${d ? `<div class="rn-big">${cardHTML(c, { mode: 'flat' })}</div><div class="rn-stats">${STATS.map(({ id }) => `<button class="${pick.stat === id ? 'on' : ''}" data-act="stat" data-k="${id}"${ks.includes(id) ? '' : ' disabled'} aria-label="${statName(id)} +1">${statSquare(id, is.stats[id] || 0)}<small>+1</small></button>`).join('')}</div>${c.ver && !is.ver ? `<p class="rn-neon">${t('run.fireNeon')}</p>` : ''}` : `<span class="rn-flame">${ROOMS.fire}</span>`}</div>
-${foot(btn('on', t('run.goOn'), { pri: !some }), ...(some ? [btn('raise', t('run.up'), { off: !pick.stat })] : []))}` };
+    return { can, body: `${head(t('run.fireTitle'), t(heal ? 'run.fireHeal' : 'run.fireText') + (s.left > 1 ? `<br>${t('run.fireTwo', { n: s.left })}` : ''))}
+<div class="rn-fire">${d ? `<div class="rn-big">${cardHTML(c, { mode: 'flat' })}</div><div class="rn-stats">${STATS.map(({ id }) => `<button class="${pick.stat === id ? 'on' : ''}" data-act="stat" data-k="${id}"${ks.includes(id) ? '' : ' disabled'} aria-label="${statName(id)} +1">${statSquare(id, is.stats[id] || 0)}<small>+1</small></button>`).join('')}</div>${c.ver && !is.ver ? `<p class="rn-neon">${t('run.fireNeon')}</p>` : ''}` : `<span class="rn-flame">${ROOMS.fire}</span>`}${heal && !d ? `<button class="btn rn-heal" data-act="heal">${HEART}${t('run.heal')}</button>` : ''}</div>
+${foot(btn('on', t('run.goOn'), { pri: !some && !heal }), ...(some ? [btn('raise', t('run.up'), { off: !pick.stat })] : []))}` };
   },
 
   shop: (r, s) => {
@@ -124,7 +124,7 @@ function homeHTML() {
   asc = Math.min(asc ?? top, top);
   const done = rec.beaten.includes(asc), list = R.debuffs(asc);
   return `<div class="rn-top"><button class="icon" data-act="close" aria-label="${t('common.close')}">${X}</button><span class="rn-t"></span><span class="rn-sp"></span></div>
-<div class="rn-main home${shown === 'home' ? '' : ' in'}"><span class="rn-hero">${SIGN}</span><h2>${t('run.name')}</h2><p>${t('run.intro')}</p><p>${t('run.intro2')}</p>
+<div class="rn-main home${shown === 'home' ? '' : ' in'}"><span class="rn-hero">${SIGN}</span><h2>${t('run.name')}</h2><p>${t('run.intro')}</p><p>${t('run.lives')}</p><p>${t('run.intro2')}</p>
 <div class="rn-asc" role="group" aria-label="${t('run.pickLevel')}">${[0, ...RUN.debuffs.map((_, i) => i + 1)].map(i => `<button class="${i === asc ? 'on' : ''}" data-act="asc" data-i="${i}" aria-pressed="${i === asc}" aria-label="${t('run.level', { n: i + 1 })}"${i > top ? ' disabled' : ''}>${i > top ? LOCK : i + 1}${rec.beaten.includes(i) ? `<i>${TICK}</i>` : ''}</button>`).join('')}</div>
 <div class="soft rn-rules"><b>${t('run.level', { n: asc + 1 })}</b>${list.length ? `<ul>${list.map(d => `<li>${t('run.debuff.' + d)}</li>`).join('')}</ul>` : `<p>${t('run.normal')}</p>`}<p class="${done ? 'ok' : 'win'}">${done ? t('run.beaten') : t('run.prize', { n: RUN.packs })}</p></div>
 ${rec.tries ? `<p class="rn-rec">${t('run.record', { wins: rec.wins, tries: rec.tries })}</p>` : ''}${foot(btn('go', t('run.go')))}</div>`;
@@ -149,7 +149,7 @@ export function render() {
   else {
     const s = r.todo[0], k = s?.k || 'rooms', made = s ? SCREENS[k](r, s) : { body: roomsHTML(r) };
     key = [k, r.floor, r.n, r.todo.length, r.won].join();
-    html = `<div class="rn-top"><button class="icon" data-act="close" aria-label="${t('common.close')}">${X}</button><span class="rn-t">${t('run.floor', { n: r.floor + 1, max: RUN.floors.length })}${r.asc ? `<small>${t('run.level', { n: r.asc + 1 })}</small>` : ''}</span><span class="rn-sp" aria-label="${t('run.coins', { n: r.coins })}">${coinHTML(r.coins)}</span></div>
+    html = `<div class="rn-top"><button class="icon" data-act="close" aria-label="${t('common.close')}">${X}</button><span class="rn-t">${t('run.floor', { n: r.floor + 1, max: RUN.floors.length })}${r.asc ? `<small>${t('run.level', { n: r.asc + 1 })}</small>` : ''}</span><span class="rn-sp"><span class="rn-hp${r.hurt ? ' lost' : ''}" role="img" aria-label="${t(r.hurt ? 'run.noLife' : 'run.life')}">${HEART}</span><span role="img" aria-label="${t('run.coins', { n: r.coins })}">${coinHTML(r.coins)}</span></span></div>
 <div class="rn-main ${k}${key === shown ? '' : ' in'}">${made.body}</div>${made.bare ? '' : deckHTML(r, made.can) + catsHTML(r)}`;
   }
   // Chosen something: the same screen again, where it was.
@@ -199,7 +199,7 @@ function battle(r) {
       if (won && b.enemy.kind === 'boss') bossBeaten(b.enemy.id);
       pick = {};
       if (r.end) finish(r); else saveRun();
-      return { coins: out.coins, saved: out.saved, coin: out.saved ? symbol('vita') : COIN };
+      return { ...out, coin: out.saved === 'vita' ? symbol('vita') : out.saved ? HEART : COIN, heart: HEART };
     } },
     enemy: { ...b.enemy, cats: shownCats(b.enemy.cats) }, deck: b.deck, cats: shownCats(b.cats), onClose: render,
   });
@@ -216,12 +216,13 @@ const ACTS = {
   see: r => seeAll(r),
   fight: r => battle(r),
   offer(r, el) { const i = +el.dataset.i; pick = pick.i === i && r.todo[0].k !== 'cat' ? {} : { i }; buzz(8); render(); },
-  at(r, el) { pick = { ...pick, at: +el.dataset.at, stat: undefined }; buzz(8); render(); },
+  at(r, el) { const at = +el.dataset.at; pick = { ...pick, at: pick.at === at ? undefined : at, stat: undefined }; buzz(8); render(); },
   stat(r, el) { pick.stat = pick.stat === el.dataset.k ? undefined : el.dataset.k; buzz(8); render(); },
   skip(r) { if (R.takeCard(r, null, null, catalog)) done(); },
   swap(r) { if (pick.at !== undefined && R.takeCard(r, pick.i, pick.at, catalog)) { buzz([20, 40, 30]); done(); } },
   take(r) { if (R.takeCat(r, pick.i, catalog)) { buzz([20, 40, 30]); done(); } },
   raise(r) { if (R.raise(r, pick.at, pick.stat, byId, catalog)) { buzz([30, 50, 60]); done(); } },
+  heal(r) { if (R.heal(r, byId, catalog)) { buzz([30, 50, 60]); done(); } },
   on(r) { if (R.raise(r, null, null, byId, catalog)) done(); },
   buy(r) { if (R.buy(r, pick.i, pick.at ?? null)) { buzz([20, 40, 30]); done(); } },
   leave(r) { R.leave(r, catalog); done(); },

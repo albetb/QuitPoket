@@ -92,18 +92,57 @@ test('run: the same seed gives the same run, also going on from a save', () => {
   assert.deepEqual(open(), open());
 });
 
-test('run: one life; Vita in più saves once, the same enemy with other luck', () => {
-  assert.equal(play(3, { win: () => false }).end, 'lost');
+test('run: a battle lost costs the life, then Vita in più, then the run; the same enemy with other luck', () => {
+  const lost = play(3, { win: () => false });
+  assert.equal(lost.end, 'lost');
+  assert.equal(lost.won, 0);
   const r = R.newRun(0, 3, catalog);
   R.begin(r, catalog); R.enter(r, 0, catalog);
   r.cats.push('vita'); r.vita = true;
   const foe = structuredClone(r.todo[0].foe);
-  assert.ok(R.endBattle(r, false, 5, catalog).saved);
+  assert.equal(R.endBattle(r, false, 5, catalog).saved, 'life');
+  assert.ok(r.hurt && !r.end && r.cats.includes('vita'));
+  assert.equal(R.endBattle(r, false, 5, catalog).saved, 'vita');
   assert.ok(!r.end && !r.cats.includes('vita'));
   assert.deepEqual(r.todo[0].foe.cards, foe.cards);
   assert.notEqual(r.todo[0].foe.seed, foe.seed);
   assert.ok(!R.endBattle(r, false, 5, catalog).saved);
   assert.equal(r.end, 'lost');
+});
+
+test('run: the life comes back at the fire, instead of a card made stronger, and from a boss; never with the debuff', () => {
+  const at = (asc, more) => { const r = R.newRun(asc, 2, catalog); R.begin(r, catalog); return Object.assign(r, { rooms: [], hurt: true }, more(r)); };
+  const fire = () => ({ todo: [{ k: 'fire', left: 1 }] }), boss = r => ({ todo: [{ k: 'foe', foe: r.boss }] });
+  const r = at(0, fire);
+  assert.ok(R.heal(r, byId, catalog));
+  assert.ok(!r.hurt && r.todo[0]?.k !== 'fire' && r.deck.every(d => !d.up.length));
+  assert.ok(!R.heal(at(0, () => ({ ...fire(), hurt: false })), byId, catalog));
+  // Twice with Mantice: the life and a card.
+  const two = at(0, () => ({ todo: [{ k: 'fire', left: 2 }] }));
+  assert.ok(R.heal(two, byId, catalog));
+  assert.equal(two.todo[0].left, 1);
+  const b = at(0, boss);
+  assert.ok(R.endBattle(b, true, 5, catalog).healed);
+  assert.ok(!b.hurt);
+  const asc = RUN.debuffs.indexOf('ferita') + 1, hard = at(asc, boss);
+  assert.ok(!R.endBattle(hard, true, 5, catalog).healed && hard.hurt);
+  assert.ok(!R.heal(at(asc, fire), byId, catalog));
+});
+
+test('run: an enemy has at least the cards of a booster, two of them not Common, and grows along the way', () => {
+  const force = {};
+  for (let seed = 1; seed <= 80; seed++) {
+    const seen = [];
+    play(seed, { seen });
+    for (const x of seen) if (x.k === 'foe') {
+      assert.ok(x.s.foe.cards.filter(id => byId(id).rarity > 0).length >= 2);
+      assert.equal(new Set(x.s.foe.cards).size, x.s.foe.cards.length);
+      (force[`${x.floor} ${x.kind}`] ??= []).push(R.foePower(x.s.foe, byId));
+    }
+  }
+  const avg = k => force[k].reduce((a, b) => a + b, 0) / force[k].length;
+  for (const k of ['fight', 'elite', 'boss']) assert.ok(avg('0 ' + k) < avg('1 ' + k) && (k === 'boss' || avg('1 ' + k) < avg('2 ' + k)), k);
+  for (const f of [0, 1, 2]) assert.ok(avg(f + ' fight') < avg(f + ' boss'));
 });
 
 test('run: the fire gives one point, once for each card (twice with Alchimia), never over 5; the card changed loses it', () => {
@@ -136,7 +175,7 @@ test('run: two copies of a card: only the one chosen is changed, and both fight'
   r.todo = [{ k: 'card', offer: [80] }];
   R.takeCard(r, 0, 3, catalog);
   assert.deepEqual(r.deck.map(d => d.id), [57, 57, 57, 80, 57]);
-  r.rooms = []; r.todo = [{ k: 'foe', foe: { id: 'grill', kind: 'fight', ai: 'rand', cards: [57, 57, 1, 2, 3], cats: [], seed: 4 } }];
+  r.rooms = []; r.todo = [{ k: 'foe', foe: { id: 'grill', kind: 'fight', cards: [57, 57, 1, 2, 3], cats: [], seed: 4 } }];
   assert.equal(R.battleOf(r, byId).cards.size, 10);
   battle(r);
 });
@@ -157,13 +196,12 @@ test('run: the first win of an ascension gives its packs and opens the next one;
 
 test('run: the debuffs of the ascensions', () => {
   const normal = R.newRun(0, 8, catalog), hard = R.newRun(4, 8, catalog);
-  assert.ok(hard.deck.every(d => byId(d.id).rarity === 0));
   const own = R.BOSSES[0].find(b => b.id === hard.boss.id).cats.length;
   assert.equal(hard.boss.cats.length, own + RUN.floors[0].boss.more + 1);
   assert.ok(normal.boss.cats.length < hard.boss.cats.length);
   const seen = [];
   play(8, { asc: 4, seen });
-  for (const x of seen) if (x.k === 'foe' && x.kind === 'fight') assert.equal(x.s.foe.cats.length, x.floor ? 1 : 0);
+  for (const x of seen) if (x.k === 'foe' && x.kind === 'fight') assert.equal(x.s.foe.cats.length, RUN.floors[x.floor].fight.powers + (x.floor ? 1 : 0));
 });
 
 test('run: a saved run of another version, or broken, is not played', () => {

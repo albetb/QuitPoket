@@ -119,18 +119,19 @@ export const RUN = {
   // The rooms of a floor, and the fire kept for its end. The chief comes out from the choice number eliteFrom on.
   pool: { fight: 4, elite: 1, fire: 1, chest: 1, shop: 1 }, eliteFrom: 4,
   offer: 3,           // cards, or catalysts, to choose from
-  // The enemies of each floor: points of the deck (RARITY_COST) of the first fight, of the next two and of the others, and how many
-  // powers they have. more: those of a boss beside its own.
+  // The force of the enemies' decks (the sum of the statistics of their cards, as shown on the rooms): of the normal ones from the first to
+  // the last choice of the floor, give or take `spread`; powers: how many they have; more: those of a boss beside its own.
   floors: [
-    { ai: 'rand', bossAi: 'smart', fight: [0, 1, 2], elite: { pts: 5, powers: 0 }, boss: { pts: 6, more: 0 } },
-    { ai: 'smart', bossAi: 'smart', fight: [7, 8, 9], elite: { pts: 10, powers: 1 }, boss: { pts: 16, more: 1 } },
-    { ai: 'smart', bossAi: 'smart', fight: [13, 14, 15], elite: { pts: 16, powers: 1 }, boss: { pts: 20, more: 1 } },
+    { fight: { force: [7, 13], powers: 0 }, elite: { force: 14, powers: 0 }, boss: { force: 21, more: 0 } },
+    { fight: { force: [20, 29], powers: 0 }, elite: { force: 23, powers: 1 }, boss: { force: 42, more: 1 } },
+    { fight: { force: [31, 40], powers: 1 }, elite: { force: 40, powers: 2 }, boss: { force: 46, more: 1 } },
   ],
+  spread: 0.1,
   coins: { fight: 6, elite: 15, chest: 20, boss: 25 },
   cardPrice: [10, 20, 35, 50, 70], catPrice: [30, 45, 65, 90], // by rarity
   catOdds: [0.50, 0.32, 0.14, 0.04],                           // of a catalyst's rarity; the Legendary ones only from the bosses
   // The ascensions: the first is the normal run, each of the others adds one of these, in this order.
-  debuffs: ['caro', 'poveri', 'agguato', 'rabbia'],
+  debuffs: ['caro', 'ferita', 'agguato', 'rabbia'],
   dear: 1.5,          // 'caro': the merchant's prices, this many times
   packs: 1,           // extra packs the first time an ascension is beaten
 };

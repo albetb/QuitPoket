@@ -63,6 +63,9 @@ addSymbols(RUN_SYMBOLS);
 /** The coin of the run. */
 export const COIN = '<svg class="rn-c" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#c98a12"/><circle cx="12" cy="11.2" r="10" fill="#f4c33c"/><circle cx="12" cy="11.2" r="7.2" fill="none" stroke="#c98a12" stroke-width="1.5"/><path d="M12 6.8l4 2.3v4.4L12 15.8l-4-2.3V9.1z" fill="#c98a12"/></svg>';
 
+/** The life: red, or only its outline when it is lost. */
+export const HEART = '<svg class="rn-life" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8S3 15.4 3 9.2A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9 2.6c0 6.2-9 11.6-9 11.6z"/></svg>';
+
 const full = d => `<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${d}</svg>`;
 /** The rooms where nobody fights, in one full shape as the signs of the enemies (foes.js), and the chief's mark. */
 export const ROOMS = {

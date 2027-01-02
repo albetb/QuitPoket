@@ -5,7 +5,10 @@
 .rn-top .icon svg{width:18px;height:18px}
 .rn-t{display:flex;flex-direction:column;align-items:center;font:900 var(--t3)/1.2 Nunito,sans-serif}
 .rn-t small{font-size:var(--t1);font-weight:800;color:var(--mute)}
-.rn-sp{min-width:42px;display:flex;justify-content:flex-end}
+.rn-sp{min-width:42px;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.rn-life{width:24px;height:24px;flex:none;fill:var(--bad);stroke:var(--bad);stroke-width:2;stroke-linejoin:round}
+.rn-hp{display:flex}
+.rn-hp.lost .rn-life{fill:none;stroke:var(--mute)}
 .rn-coin{display:inline-flex;align-items:center;gap:5px;font:900 var(--t4)/1 Nunito,sans-serif}
 .rn-c{width:22px;height:22px;flex:none}
 /* what is on: in the middle of its room, or it scrolls. Its sides go to the screen's, for the slanted banners and the shadows */
@@ -97,12 +100,13 @@
 .rn-foe.boss .rn-sign{color:light-dark(#c98a12,#e9bd55)}
 .rn-sign .foe-art{width:104px;height:104px}
 .rn-foe>p{margin:3px 0 0;color:var(--mute);font-weight:700}
+.rn-foe>.rn-warn{margin-top:8px;color:var(--bad);font-weight:800}
 .rn-row{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0}
 .rn-gives{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:var(--t2);text-align:left}
 .rn-gives svg{width:20px;height:20px;flex:none;color:var(--mute)}
 
 /* ---- the fire ---- */
-.rn-fire{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:150px;justify-content:center}
+.rn-fire{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:150px;justify-content:center}
 .rn-flame svg{width:130px;height:130px;color:#ef8a33;filter:drop-shadow(0 0 22px rgba(255,140,40,.6))}
 .rn-big{width:min(46vw,(100dvh - 520px)*.66,190px);min-width:96px}
 .rn-stats{display:grid;grid-template-columns:repeat(5,46px);gap:10px;container-type:normal}
@@ -112,6 +116,7 @@
 .rn-stats .on .st{box-shadow:0 0 0 3px var(--accent)}
 .rn-stats .on small{color:var(--accent2)}
 .rn-stats button:disabled{opacity:.3;cursor:default}
+.rn-heal{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 20px}
 .rn-neon{margin:0;font-weight:900;font-size:var(--t2);color:var(--r4)}
 
 /* ---- first and last screen ---- */
@@ -147,7 +152,7 @@
 .ct-pop.long{max-height:calc(100dvh - 190px);margin:0 -14px;padding:2px 14px 14px;overflow:hidden auto;scrollbar-width:none;pointer-events:auto;cursor:pointer;touch-action:pan-y}
 .ct-pop.long .cb{height:56px;flex:none}
 .ct-pop.long .cb-set{gap:6px}
-.ec .rn-c{opacity:.9!important}
+.ec :is(.rn-c,.rn-life){opacity:.9!important}
 
 /* a low or narrow phone */
 @media(max-height:700px){.rn{gap:7px}.rn-main{gap:8px}.rn-room{min-height:150px;padding-top:66px}.rn-room>svg{width:48px;height:48px;top:12px}.rn-sign .foe-art,.rn-hero svg{width:70px;height:70px}.rn-row{margin:6px 0}.rn-flame svg{width:84px;height:84px}.rn-deck{padding-inline:26px}.rn-main.home>p{font-size:var(--t2)}}
