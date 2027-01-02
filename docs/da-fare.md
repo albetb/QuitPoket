@@ -27,10 +27,11 @@ Già fatti, manca solo la prova.
 
 ## Con la seconda collezione
 
-### R10. Un riquadro per collezione
-Polvere e catalizzatori sono già divisi per collezione. Resta:
-- un riquadro per collezione, con il suo conto e la sua polvere; premendolo la collezione si chiude o si riapre. Il tocco sulla polvere deve continuare ad aprire la spiegazione;
-- le sue carte devono avere il campo `set` (oggi non c'è: senza, una carta è della prima collezione);
+### R10. La seconda collezione
+I riquadri della tab Collezione sono già uno per collezione, e si chiudono da quando ce n'è più d'una. Per aggiungerla:
+- le sue carte con il campo `set: 2` (senza, una carta è della prima), il nome `set.2` nei testi e i suoi tre colori in `base.css`: `[data-set="2"]{--pack-a:…;--pack-b:…;--pack-c:…}`;
+- bustine, retro delle carte e schegge (`ui/paint.js`) prendono ancora i colori della prima;
+- nell'editor del mazzo la lista dei catalizzatori mostra in alto solo la polvere della prima (ognuno però si paga con la sua);
 - il riepilogo delle bustine oggi somma tutta la polvere: se una bustina può avere carte di collezioni diverse, va divisa.
 
 ## Da provare o studiare
@@ -51,8 +52,7 @@ Ricerca, da confermare con un professionista per la parte legale:
 Farle rileggere (`data/sostanze.tsv`).
 
 ### S10. Studio dell'estetica (2/1/2027) 👁
-Lo stile va bene e si tiene: colori dosati, ognuno con un significato. Leggibilità, linguette dei mazzi, mazzo chiaro, colori del Tracker e dimensioni dei testi sono fatti (la riga piccola della battaglia da giocare, nel tema chiaro, si legge ancora poco: 2,2); resta (è un giudizio, non una misura), da rivedere dopo qualche giorno d'uso:
-- **Troppi verdi vicini** (fascia, accento Acqua, Non comuni, risparmi).
+Lo stile va bene e si tiene: colori dosati, ognuno con un significato. Leggibilità, linguette dei mazzi, mazzo chiaro, colori del Tracker e dimensioni dei testi sono fatti (la riga piccola della battaglia da giocare, nel tema chiaro, si legge ancora poco: 2,2). Il verde delle Non comuni resta com'è; la fascia segue il colore scelto.
 
 ### Forse in futuro
 Sincronizzazione tra dispositivi, APK.

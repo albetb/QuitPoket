@@ -60,6 +60,8 @@ export const dustOf = c => RARITIES[c.rarity].dust * VERSIONS[c.ver || 0].dust;
 // day its catalysts). g.dust = {collection: balance}. A card says which it is of in `set`; without it, of the first.
 export const FIRST_SET = 1;
 export const setOf = c => c.set || FIRST_SET;
+/** The collections of a catalogue, the first one first. Their names are texts ('set.<n>'), their colours in base.css ([data-set]). */
+export const setsOf = catalog => [...new Set(catalog.map(setOf))].sort((a, b) => a - b);
 export const dustIn = (g, set = FIRST_SET) => g.dust?.[set] || 0;
 /** Add n (negative: spend) to a collection's dust, up to MAX_DUST. Returns how much it changed. */
 export function addDust(g, n, set = FIRST_SET) {

@@ -40,11 +40,11 @@ const PLUS = plus(2.4);
 export const symbol = (id, w = 2.1) => svg(SYMBOLS[id] || '', w);
 const names = ids => esc(ids.map(catalystName).join(', '));
 
-/** Inside the button of the collection that opens the list: how many you have bought, of all, and the flask, large and cut off. Its
- *  colour gets stronger as far as the dust spent on them, of what they all cost (album.css .ac-fill). */
-export function countHTML() {
-  const { n, of, spent } = catalystShare(state.game);
-  return `<span class="ac-fill" style="--p:${+spent.toFixed(4)}"></span><b>${t('cats.title')}</b><span class="al-cn">${n}<small> / ${of}</small></span>${FLASK}`;
+/** Inside the button of the collection `set` that opens the list: how many you have bought, of all, and the flask, large and cut off ('' if it
+ *  has none). Its colour gets stronger as far as the dust spent on them, of what they all cost (album.css .ac-fill). */
+export function countHTML(set) {
+  const { n, of, spent } = catalystShare(state.game, set);
+  return !of ? '' : `<span class="ac-fill" style="--p:${+spent.toFixed(4)}"></span><b>${t('cats.title')}</b><span class="al-cn">${n}<small> / ${of}</small></span>${FLASK}`;
 }
 
 /** Those of a deck, large and pale in its banner and on its small card (duel.css .dx-ct); nothing where there are none. tap: a button
@@ -136,7 +136,8 @@ export const firstPick = (at, mine, owned) =>
 
 // The deck's catalysts while the list is open (the editor's: saved with the deck; null: no deck), who is told when they change, and the
 // one about to be bought. The rows are made when it opens and then only updated, so the scroll stays.
-let mine = [], changed = () => {}, asked = '';
+// `of`: the collection of the list, whose dust is shown (null: the editor's, with those of every collection).
+let mine = [], changed = () => {}, asked = '', of = null;
 
 /** What each one does stays on two lines, in smaller letters if it must: the rows are low, and all as high. Under 10.5px it
  *  would not be read: a third line then, which still fits. All together: one layout for each size, not for each row. */
@@ -152,11 +153,11 @@ export const inOrder = owned => [...CATALYSTS.filter(c => owned.includes(c.id)),
 const rowHTML = ({ id }) => `<li class="cg-t" data-cat="${id}">${symbol(id)}<span class="ct-t"><b>${esc(catalystName(id))}</b><small>${esc(catalystText(id))}</small></span><span class="cg-b"><button class="btn"></button><small></small></span></li>`;
 
 function draw() {
-  const s = { mine, owned: ownedCatalysts(state.game), dust: dustIn(state.game, FIRST_SET) };
-  $('catDust').innerHTML = `${ICONS.dust}<span>${s.dust}</span>`;
-  $('catDust').setAttribute('aria-label', `${t('album.dust')}: ${s.dust}`);
+  const s = { mine, owned: ownedCatalysts(state.game) }, dust = dustIn(state.game, of ?? FIRST_SET);
+  $('catDust').innerHTML = `${ICONS.dust}<span>${dust}</span>`;
+  $('catDust').setAttribute('aria-label', `${t('album.dust')}: ${dust}`);
   for (const row of $('catGrid').children) {
-    const c = catalystOf(row.dataset.cat), act = actionFor(c, s), pay = act === 'buy' || act === 'poor', go = row.querySelector('.btn');
+    const c = catalystOf(row.dataset.cat), act = actionFor(c, { ...s, dust: dustIn(state.game, c.set) }), pay = act === 'buy' || act === 'poor', go = row.querySelector('.btn');
     row.classList.toggle('on', act === 'remove');
     row.classList.toggle('buy', pay);
     go.className = 'btn' + (pay ? ' forge' : act === 'remove' ? '' : ' pri');
@@ -172,18 +173,19 @@ function draw() {
 }
 
 /** Open the list for a deck whose catalysts are `ids` (at: the one in the place tapped; change(ids): they changed), or
- *  with nothing only to buy, from the collection. */
-export function openList(ids = null, at = undefined, change = () => {}) {
+ *  with nothing only to buy, from the collection `set`: then only its own. */
+export function openList(ids = null, at = undefined, change = () => {}, set = null) {
   mine = ids && [...ids];
+  of = set;
   changed = change;
   const grid = $('catGrid'), owned = ownedCatalysts(state.game);
   // Put in order only now: one just bought stays under the finger, and goes up the next time.
-  grid.innerHTML = inOrder(owned).map(rowHTML).join('');
+  grid.innerHTML = inOrder(owned).filter(c => !of || c.set === of).map(rowHTML).join('');
   draw();
   $('catDlg').showModal();
   twoLines([...grid.querySelectorAll('.ct-t small')]); // only now they have a width
   grid.scrollTop = 0;
-  grid.querySelector(`[data-cat="${firstPick(at, mine || [], owned)}"]`).scrollIntoView({ block: 'nearest' });
+  grid.querySelector(`[data-cat="${firstPick(at, mine || [], owned)}"]`)?.scrollIntoView({ block: 'nearest' });
   if (!duel().seen.cats) {
     $('catIntroP').textContent = t('cats.intro', { n: CATALYST_SLOTS });
     $('catIntroDlg').showModal();

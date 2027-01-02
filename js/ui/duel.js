@@ -211,6 +211,7 @@ export function init(cat, { goPacks }) {
     if (b) openPre(+b.dataset.b);
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') readCats(false); });
+  addEventListener('scroll', () => readCats(false), { passive: true }); // they are over the page: they do not follow it
   $('duelIntroOk').addEventListener('click', () => $('duelIntroDlg').close());
   $('duelIntroDlg').addEventListener('close', () => {
     duelSeen('tab');

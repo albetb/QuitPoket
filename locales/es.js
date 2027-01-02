@@ -146,6 +146,7 @@ export default {
   'reveal.newBadge': 'NUEVA',
 
   // ---- Colección ----
+  'set.1': 'Sombras de Ceniza',
   'album.dust': 'Polvo',
   'album.filterRarity': 'Filtrar por rareza',
   'album.filterStat': 'Filtrar por estadística',

@@ -49,7 +49,7 @@
      page under it is not laid out: that is the time its own drawing takes.
      Its first frame is the phone's own start screen (the manifest's background_color, icons/icon-512.png at 128 px in
      the centre), then the band's gradient and the name appear. Leaving, the green sheet goes up until its slanted edge is
-     the banner's band (base.css .banner::before: same slope, same gradient, 80px). -->
+     the banner's band (base.css .banner::before: same slope, 80px), and on the way takes its gradient, of the accent (.sp-b). -->
 <style>
 :root{color-scheme:light dark}:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 #splash.on:not(.out)~:is(.banner,.views,.tabs){content-visibility:hidden}
@@ -58,6 +58,8 @@
 .sp-s{--h:calc(100vh + 60px);--d:calc(.1736 * (var(--h) - 80px));--l:calc(98.48vw + 14px);position:absolute;inset:0 0 auto;height:var(--h);clip-path:polygon(0 0,100% 0,100% calc(100% - 48px),0 100%);background:linear-gradient(100deg,#17c98a var(--d),#7ee8a0 calc(var(--d) + .6 * var(--l)),#b6f2a4 calc(var(--d) + var(--l)));will-change:transform}
 .sp-s::before,.sp-s::after{content:"";position:absolute;inset:0}
 .sp-s::before{background:#17c98a}
+.sp-b{position:absolute;inset:0;opacity:0;background:linear-gradient(100deg,var(--band1) var(--d),var(--band2) calc(var(--d) + .6 * var(--l)),var(--band3) calc(var(--d) + var(--l)));transition:opacity .22s linear}
+.out .sp-b{opacity:1}
 .sp-s::after{background:radial-gradient(circle at 50% 50vh,light-dark(transparent,rgba(13,84,72,.82)),light-dark(transparent,rgba(12,32,41,.95)) 62vh)}
 .sp-s::before,.sp-s::after,.sp-h{transition:opacity .35s ease-out}
 .sp-h{position:absolute;z-index:1;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45.03 78' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='M22.5 0V13L0 26V52L22.5 65V78M22.5 13 45 26V52L22.5 65'/%3E%3C/svg%3E") 50% calc(50vh - 39px)/45.03px 78px;-webkit-mask-image:radial-gradient(circle at 50% 50vh,transparent 100px,#000 62vh);mask-image:radial-gradient(circle at 50% 50vh,transparent 100px,#000 62vh)}
@@ -75,7 +77,7 @@
 @keyframes sp-up{to{transform:translateY(calc(20px - 100vh))}}
 @media (prefers-reduced-motion:reduce){#splash *,#splash ::before,#splash ::after{animation:none!important;transition:none!important}}
 </style>
-<div id="splash" aria-hidden="true"><div class="sp-s"><i class="sp-h"></i><div class="sp-c">
+<div id="splash" aria-hidden="true"><div class="sp-s"><i class="sp-b"></i><i class="sp-h"></i><div class="sp-c">
 <svg class="sp-i" viewBox="0 0 512 512"><defs><linearGradient id="sp-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee8a0"/><stop offset=".45" stop-color="#17c98a"/><stop offset="1" stop-color="#12a9c4"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#sp-g)"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256) scale(21.5) translate(-12 -12)"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8v6.6M20 16.6l-5.7-3.3M4 16.6l5.7-3.3"/></g></svg>
 <div class="sp-n"><svg viewBox="8 -120 812 162" aria-hidden="true"><path d="M109 14Q111 19 109 23Q108 27 104 30Q100 32 95 33Q91 34 87 32Q84 31 82 26L75 7Q74 4 71 3Q69 2 64 2L88 -6Q95 -6 100 -4Q104 -1 106 5ZM64 2Q47 2 36 -6Q25 -13 21 -26Q17 -39 21 -56Q25 -70 32 -80Q38 -91 48 -99Q57 -106 69 -110Q80 -115 93 -115Q110 -115 121 -107Q133 -100 136 -87Q140 -74 136 -56Q133 -43 126 -33Q119 -22 110 -14Q100 -6 89 -2Q77 2 64 2ZM70 -23Q79 -23 86 -27Q93 -31 98 -38Q103 -46 105 -56Q109 -72 105 -81Q100 -90 87 -90Q79 -90 72 -86Q65 -82 60 -75Q55 -67 52 -56Q48 -41 53 -32Q58 -23 70 -23ZM167 2Q157 2 152 -2Q146 -6 145 -13Q143 -21 146 -32L154 -66Q156 -73 161 -77Q165 -80 172 -80Q179 -80 182 -77Q185 -73 183 -66L174 -32Q173 -26 175 -23Q176 -20 181 -20Q187 -20 192 -24Q197 -28 198 -35L206 -66Q208 -73 212 -77Q217 -80 224 -80Q231 -80 233 -77Q236 -73 234 -66L221 -13Q218 1 204 1Q197 1 194 -2Q192 -6 193 -13L196 -22L196 -14Q191 -7 183 -2Q176 2 167 2ZM249 1Q243 1 240 -3Q237 -7 239 -14L252 -65Q254 -72 258 -76Q263 -80 270 -80Q277 -80 279 -76Q282 -72 280 -65L268 -14Q266 -7 261 -3Q256 1 249 1ZM273 -92Q265 -92 262 -95Q259 -99 260 -105Q262 -112 267 -115Q272 -119 279 -119Q287 -119 290 -115Q293 -112 292 -105Q290 -99 285 -95Q280 -92 273 -92ZM322 2Q310 2 304 -2Q297 -6 295 -13Q293 -20 296 -32L302 -58H297Q292 -58 289 -60Q287 -63 289 -68Q290 -73 293 -76Q297 -79 302 -79H307L310 -89Q312 -96 316 -99Q321 -103 328 -103Q335 -103 337 -99Q340 -96 338 -89L336 -79H349Q354 -79 356 -76Q358 -73 357 -68Q356 -63 352 -60Q349 -58 344 -58H331L324 -33Q323 -27 325 -24Q327 -21 333 -21Q335 -21 338 -22Q340 -22 341 -22Q344 -22 345 -21Q346 -19 345 -13Q344 -8 342 -5Q339 -2 335 0Q333 1 329 1Q325 2 322 2ZM367 1Q360 1 357 -2Q354 -6 356 -13L377 -98Q379 -105 384 -109Q389 -113 396 -113H435Q454 -113 462 -103Q470 -93 466 -76Q462 -59 449 -49Q436 -39 417 -39H392L385 -13Q384 -6 379 -2Q374 1 367 1ZM397 -61H417Q425 -61 431 -65Q436 -69 438 -76Q440 -83 436 -87Q433 -90 424 -90H405ZM499 2Q486 2 478 -3Q469 -8 466 -17Q463 -27 466 -39Q468 -49 473 -57Q478 -64 485 -70Q493 -75 501 -78Q510 -80 520 -80Q533 -80 541 -76Q550 -71 553 -61Q556 -52 553 -39Q551 -30 546 -22Q541 -15 534 -9Q527 -4 518 -1Q509 2 499 2ZM505 -19Q509 -19 513 -21Q517 -24 520 -28Q523 -32 524 -39Q527 -50 524 -55Q521 -60 515 -60Q510 -60 506 -57Q503 -55 499 -51Q496 -47 495 -39Q492 -29 495 -24Q498 -19 505 -19ZM571 1Q564 1 561 -2Q559 -6 560 -13L582 -100Q584 -107 589 -111Q593 -114 600 -114Q607 -114 610 -111Q612 -107 611 -100L597 -47H598L623 -71Q628 -76 632 -78Q636 -80 642 -80Q648 -80 651 -77Q653 -74 652 -70Q651 -66 647 -61L619 -36L622 -46L638 -17Q640 -12 639 -8Q637 -4 633 -1Q629 1 624 1Q617 1 614 -1Q611 -3 608 -8L594 -33H594L589 -13Q585 1 571 1ZM693 2Q679 2 670 -3Q661 -8 657 -18Q654 -27 657 -40Q660 -52 668 -61Q676 -70 686 -75Q697 -80 709 -80Q718 -80 724 -78Q731 -75 734 -70Q738 -64 739 -57Q740 -49 737 -40Q737 -37 734 -35Q732 -34 729 -34H680L683 -47H718L715 -45Q717 -51 716 -55Q715 -58 713 -60Q710 -62 706 -62Q701 -62 696 -60Q692 -57 689 -53Q686 -48 684 -42L684 -40Q681 -29 685 -24Q689 -19 699 -19Q703 -19 708 -20Q713 -21 717 -23Q722 -24 724 -23Q727 -22 728 -20Q729 -17 729 -14Q728 -11 726 -8Q723 -5 719 -3Q713 -1 706 0Q700 2 693 2ZM782 2Q770 2 763 -2Q756 -6 754 -13Q752 -20 755 -32L761 -58H756Q751 -58 749 -60Q747 -63 748 -68Q749 -73 753 -76Q756 -79 761 -79H767L769 -89Q771 -96 775 -99Q780 -103 787 -103Q794 -103 797 -99Q799 -96 798 -89L795 -79H808Q813 -79 816 -76Q818 -73 816 -68Q815 -63 812 -60Q808 -58 803 -58H790L784 -33Q782 -27 784 -24Q786 -21 792 -21Q795 -21 797 -22Q799 -22 801 -22Q803 -22 804 -21Q806 -19 804 -13Q803 -8 801 -5Q798 -2 794 0Q792 1 788 1Q784 2 782 2Z"/></svg></div>
 </div></div></div>
@@ -247,13 +249,7 @@
  <main class="wrap">
   <div class="fb-top" id="fTop"></div>
   <div class="fbar" id="fBar"></div>
-  <section class="album-head soft">
-   <div class="al-row"><div class="num" id="alOwned">0</div><div class="al-alt" id="alAlt" role="img" hidden></div></div>
-   <button type="button" class="dust" id="alDust" data-i18n-attr="title:album.dust"></button>
-   <div class="pk-bar"><i id="alBar"></i></div>
-  </section>
-  <button type="button" class="al-cats" id="alCats" hidden></button>
-  <div class="agrid" id="agrid"></div>
+  <div id="agrid"></div>
  </main>
 </div>
 

@@ -4,7 +4,8 @@
    figures of the formulas) are of the system font. Another file needs another name: sw.js keeps this one. */
 @font-face{font-family:Nunito;font-style:normal;font-weight:500 900;font-display:swap;src:url(../fonts/nunito.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#5f6c7c,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:58px;--banh:100px;
-  /* The packs' green (packs, card backs, the pack counters): its own colours, they do not follow the accent */
+  /* The colours of the first collection, a green (its packs, card backs, the pack counters, its card in the Collezione tab): they do not follow
+     the accent. Another collection has its own three, under [data-set="<n>"] */
   --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;
   /* The five values of a statistic (the squares on the cards, the bars), from yellow to crimson: each one apart from
      the next in hue and in lightness, the 5 lighter on the dark theme, where it would sink into the card */
@@ -25,17 +26,19 @@
    top of the gradients; the tints are color-mix() of these. Chosen in the settings among nine (ACCENTS in
    js/ui/settings.js): data-accent on <html> colours the app, data-acc on a swatch shows that colour on it alone.
    Turquoise is the default. None may look like a rarity (--r1 … --r5) nor recall red or orange: the accent is on the
-   buttons that accept, next to the red ones that delete (--bad). White text sits on them. */
-:root,[data-acc=teal]{--accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0}
-:root[data-accent=aqua],[data-acc=aqua]{--accent:#5acdb9;--accent2:#35ac9a;--accent-hi:#a0ecdd}
-:root[data-accent=sky],[data-acc=sky]{--accent:#4fbaf6;--accent2:#2b9fe2;--accent-hi:#9bdcff}
+   buttons that accept, next to the red ones that delete (--bad). White text sits on them.
+   --band1, 2, 3: the band at the top of the page, from its left: the accent, then towards a hue beside it (green to lime, blue to aqua,
+   violet to pink), never to white. */
+:root,[data-acc=teal]{--accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0;--band1:#12a9c4;--band2:#33d6cd;--band3:#9cf3bd}
+:root[data-accent=aqua],[data-acc=aqua]{--accent:#5acdb9;--accent2:#35ac9a;--accent-hi:#a0ecdd;--band1:#2fb3a0;--band2:#68dcb2;--band3:#bff3a6}
+:root[data-accent=sky],[data-acc=sky]{--accent:#4fbaf6;--accent2:#2b9fe2;--accent-hi:#9bdcff;--band1:#2b9fe2;--band2:#55c8f5;--band3:#9df2e4}
 /* the deep ones: a lighter --accent2 on the dark theme, where it is also the colour of texts */
-:root[data-accent=lagoon],[data-acc=lagoon]{--accent:#1f93a6;--accent2:light-dark(#16788a,#2fa3b5);--accent-hi:#55bccb}
-:root[data-accent=ocean],[data-acc=ocean]{--accent:#2f6f9f;--accent2:light-dark(#245a85,#5694c4);--accent-hi:#6aa6d0}
-:root[data-accent=forest],[data-acc=forest]{--accent:#2f7d5b;--accent2:light-dark(#236349,#4a9c78);--accent-hi:#62b08c}
-:root[data-accent=leaf],[data-acc=leaf]{--accent:#8fc640;--accent2:#6ba52a;--accent-hi:#bfe678}
-:root[data-accent=wisteria],[data-acc=wisteria]{--accent:#bd9cf0;--accent2:#a07ddb;--accent-hi:#dcc8ff}
-:root[data-accent=orchid],[data-acc=orchid]{--accent:#d47fe0;--accent2:#b75fc6;--accent-hi:#efb4f6}
+:root[data-accent=lagoon],[data-acc=lagoon]{--accent:#1f93a6;--accent2:light-dark(#16788a,#2fa3b5);--accent-hi:#55bccb;--band1:#16788a;--band2:#2aa9a6;--band3:#86dfb0}
+:root[data-accent=ocean],[data-acc=ocean]{--accent:#2f6f9f;--accent2:light-dark(#245a85,#5694c4);--accent-hi:#6aa6d0;--band1:#245a85;--band2:#3a8fbc;--band3:#82d6da}
+:root[data-accent=forest],[data-acc=forest]{--accent:#2f7d5b;--accent2:light-dark(#236349,#4a9c78);--accent-hi:#62b08c;--band1:#2b7d58;--band2:#52ad6c;--band3:#b9dd7c}
+:root[data-accent=leaf],[data-acc=leaf]{--accent:#8fc640;--accent2:#6ba52a;--accent-hi:#bfe678;--band1:#62ad2c;--band2:#a3d845;--band3:#f3ec70}
+:root[data-accent=wisteria],[data-acc=wisteria]{--accent:#bd9cf0;--accent2:#a07ddb;--accent-hi:#dcc8ff;--band1:#9673da;--band2:#c49cf3;--band3:#fabbe4}
+:root[data-accent=orchid],[data-acc=orchid]{--accent:#d47fe0;--accent2:#b75fc6;--accent-hi:#efb4f6;--band1:#b75fc6;--band2:#e787d6;--band3:#ffbdc2}
 /* The light's direction where an object stands (--sx, --sy: px of shadow per px of height; sun.js aim() writes them
    on each shadow and Legendary molecule; the initial values where nothing was aimed yet) and the insets of a deck's
    grid (--vt-top, --vt-bot: sun.js aimAll(), on its shadows' layer .g-sh). Not inherited: written on the element that
@@ -73,9 +76,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .card h2{font-size:var(--t4)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Banner with the tilted title */
+/* Banner with the tilted title. The band is of the accent; its color is the one it starts with, for the phone's status bar (ui/settings.js) */
 .banner{position:relative;z-index:2;height:var(--banh);overflow-x:clip;overflow-y:visible}
-.banner::before{content:"";position:absolute;inset:0 0 auto 0;height:80px;background:linear-gradient(100deg,var(--pack-b),var(--pack-a) 60%,#b6f2a4);clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
+.banner::before{content:"";position:absolute;inset:0 0 auto 0;height:80px;color:var(--band1);background:linear-gradient(100deg,currentColor,var(--band2) 60%,var(--band3));clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
 .top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding-bottom:6px}
 /* same slope as the green band's lower edge (80px at the left, 32px at the right: 48px over the width) */
 .top h1{font-size:var(--t6);font-weight:900;font-style:italic;letter-spacing:.2px;color:var(--ink);transform:rotate(-6deg);transform:rotate(calc(-1 * atan2(48px,100vw)));transform-origin:left bottom;background:var(--card);padding:6px 18px 6px 14px;border-radius:0 14px 14px 0;margin-left:-16px;box-shadow:0 6px 16px var(--sh)}

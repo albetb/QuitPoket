@@ -1,42 +1,53 @@
 /* Collezione: progress, filters, the card grid, the card detail carousel and the statistics sheet. */
 
 /* ---- album ---- */
-/* two rows: the count, with the other versions you have beside it, and the dust, which is of this collection only; the bar */
-.album-head{padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
-.album-head .num{font-size:var(--t6);font-weight:900}
-/* the whole collection: the count of your cards takes the accent, the total stays muted */
-.album-head .num.full{color:var(--accent2)}
-.album-head .num small{font-size:var(--t3);color:var(--mute);font-weight:800}
-.al-row{display:flex;gap:18px;align-items:center;white-space:nowrap}
-.album-head .pk-bar{grid-column:1/-1}
+/* A box for each collection (ui/album.js boxHTML), in its colours (base.css --pack-a, -b, -c): its card, its catalysts, its cards. */
+.al-set+.al-set{margin-top:16px}
+/* The card: the name (a button, with its arrow, when there is more than one collection: the whole card closes and opens the box), the dust, which
+   is of this collection only, and how many cards you have, with the other versions beside. It fills with the collection's colour from the left,
+   as far as the cards found of all (--p, 0-1); behind, its sign, a molecule in one colour with heavier lines, large and cut off. */
+.album-head{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center;padding:13px 18px 15px;margin-bottom:12px;border-radius:22px;background:color-mix(in srgb,var(--pack-b) 8%,var(--card));box-shadow:0 8px 22px var(--sh),inset 0 1px 0 var(--hi)}
+.al-t{display:flex;min-width:0;min-height:32px;align-items:center;font-size:var(--t4);line-height:1.2}
+.al-t>button{display:flex;align-items:center;gap:5px;min-width:0;padding:0;font-weight:800;text-align:left}
+.al-t svg{flex:none;width:20px;height:20px;transition:rotate .25s}
+.closed .al-t svg{rotate:-90deg}
+.album-head:has(.al-t>button){cursor:pointer}
+.album-head>svg{position:absolute;z-index:-1;right:8px;top:50%;width:112px;height:112px;color:var(--pack-c);opacity:.3;transform:translateY(-50%) rotate(-10deg)}
+.album-head>svg :is(path,rect){stroke-width:3}
+.album-head>svg text{fill:currentColor}
+.album-head .num{flex:none;font-size:var(--t5);font-weight:900}
+.album-head .num small{font-size:var(--t2);font-weight:800}
+.al-row{grid-column:1/-1;display:flex;gap:16px;align-items:center;white-space:nowrap}
+/* how far something is complete (--p, 0-1), as colour: from the left edge, from --f to --f2, and faded at its end over --w of the width. The
+   fade starts and ends gently: a straight one showed a line where it began. */
+.ac-fill{--w:18%;--fade:linear-gradient(90deg,#000 calc(var(--p)*(100% + var(--w)) - 1*var(--w)),rgba(0,0,0,0.9) calc(var(--p)*(100% + var(--w)) - 0.8*var(--w)),rgba(0,0,0,0.65) calc(var(--p)*(100% + var(--w)) - 0.6*var(--w)),rgba(0,0,0,0.35) calc(var(--p)*(100% + var(--w)) - 0.4*var(--w)),rgba(0,0,0,0.1) calc(var(--p)*(100% + var(--w)) - 0.2*var(--w)),transparent calc(var(--p)*(100% + var(--w))));position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,var(--f),var(--f2));-webkit-mask:var(--fade);mask:var(--fade)}
+/* wider than on the catalysts: its colour is twice as strong, and over the same width it seemed to end at once */
+.album-head .ac-fill{--w:28%;--f:light-dark(color-mix(in srgb,var(--pack-a) 68%,transparent),color-mix(in srgb,var(--pack-a) 46%,transparent));--f2:light-dark(color-mix(in srgb,var(--pack-b) 60%,transparent),color-mix(in srgb,var(--pack-b) 52%,transparent))}
 /* how many alternative cards you have, once there is one: an Epic and a Legendary one, tiny, in their look, and the number;
    then the secret one, the same way */
-.al-alt{flex:none;display:flex;gap:16px;font:900 var(--t5)/1 Nunito,sans-serif}
+.al-alt{flex:none;display:flex;gap:14px;font:900 var(--t4)/1 Nunito,sans-serif}
 .al-alt>span{display:flex;align-items:center}
-.al-alt i{width:17px;height:23.8px;border:1.5px solid var(--hot,var(--rc));border-radius:4px;background:light-dark(color-mix(in srgb,var(--rc) 20%,#fff),color-mix(in srgb,var(--rc) 42%,var(--card)));box-shadow:0 0 5px color-mix(in srgb,var(--rc) 70%,transparent);rotate:-7deg}
+.al-alt i{width:15px;height:21px;border:1.5px solid var(--hot,var(--rc));border-radius:4px;background:light-dark(color-mix(in srgb,var(--rc) 20%,#fff),color-mix(in srgb,var(--rc) 42%,var(--card)));box-shadow:0 0 5px color-mix(in srgb,var(--rc) 70%,transparent);rotate:-7deg}
 .al-alt i+i{margin-left:-7px;rotate:7deg;translate:0 1px}
-.al-alt b{margin-left:9px;font-weight:900;text-box:trim-both cap alphabetic}
+.al-alt b{margin-left:8px;font-weight:900;text-box:trim-both cap alphabetic}
 .al-alt .v-mirror{border:0;padding:2px;rotate:0deg;background:linear-gradient(light-dark(#e2dcff,#4550c0),light-dark(#fff,#1a1f55)) content-box,var(--frame);box-shadow:0 0 5px color-mix(in srgb,var(--mirror) 80%,transparent)}
-/* narrower phones: everything in the row at its longest (111 / 111, 99999 of dust) still fits */
-@media(max-width:399px){.album-head{column-gap:10px}.album-head .num{font-size:var(--t6)}.album-head .num small{font-size:var(--t2)}.al-row{gap:14px}.al-alt{gap:13px;font-size:var(--t4)}.al-alt i{width:16px;height:22.4px}.al-alt b{margin-left:8px}}
-@media(max-width:374px){.album-head .num{font-size:var(--t5)}.album-head .num small{font-size:var(--t1)}.al-row{gap:12px}.al-alt{gap:11px;font-size:var(--t4)}.al-alt i{width:14px;height:19.6px}.al-alt b{margin-left:7px}.album-head .dust{font-size:var(--t4);gap:4px}}
-@media(max-width:350px){.album-head{padding-inline:14px;column-gap:7px}.album-head .num{font-size:var(--t4)}.album-head .num small{font-size:var(--t1)}.al-row{gap:11px}.al-alt{gap:10px;font-size:var(--t3)}.al-alt i{width:12px;height:16.8px}.al-alt b{margin-left:6px}.album-head .dust{font-size:var(--t3)}.album-head .dust svg{width:18px;height:18px}}
+@media(max-width:350px){.al-t{font-size:var(--t3)}.album-head{padding-inline:15px;column-gap:8px}.al-alt{gap:10px}}
 /* the catalysts: how many you have; it opens the list where they are bought (ui/catalysts.js). A slanted banner as theirs (duel.css .cb),
-   5px in on each side for its corners, with the flask large and cut off. From its edge on the accent is stronger, as far as the dust
-   spent of what they all cost (--p, 0-1), and fades out: all of it when you have them all. The words are always --ink,
-   dark on light and light on dark, wherever the colour gets to. */
-.al-cats{--lean:-7deg;position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:52px;margin:0 4px 12px;padding:0 84px 0 17px;border-radius:14px;overflow:hidden;transform:skewX(var(--lean));background:color-mix(in srgb,var(--accent) 8%,var(--card));box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi);color:var(--ink)}
+   5px in on each side for its corners, with the flask large and cut off. It fills as the card over it, as far as the dust spent of what they
+   all cost, in the same colour but paler: as the chosen deck is to the accent. */
+.al-cats{--lean:-7deg;position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:52px;margin:0 4px 12px;padding:0 84px 0 17px;border-radius:14px;overflow:hidden;transform:skewX(var(--lean));background:color-mix(in srgb,var(--pack-b) 7%,var(--card));box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi)}
+.al-cats .ac-fill{--f:color-mix(in srgb,var(--pack-b) 24%,transparent);--f2:color-mix(in srgb,var(--pack-b) 34%,transparent)}
 .al-cats>:is(b,.al-cn){transform:skewX(calc(var(--lean)*-1))}
 .al-cats b{flex:1;font-weight:900;font-size:var(--t3);text-align:left}
-.al-cats>svg{position:absolute;z-index:-1;right:10px;top:50%;width:66px;height:66px;color:light-dark(var(--accent2),var(--accent-hi));opacity:.38;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
-.ac-fill{position:absolute;z-index:-1;inset:0;--f:light-dark(color-mix(in srgb,var(--accent) 42%,transparent),color-mix(in srgb,var(--accent) 62%,transparent));background:linear-gradient(90deg,var(--f) calc(var(--p)*116% - 16%),transparent calc(var(--p)*116%))}
+.al-cats>svg{position:absolute;z-index:-1;right:10px;top:50%;width:66px;height:66px;color:var(--pack-c);opacity:.34;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
 .al-cn{font-weight:900;font-size:var(--t4)}
 .al-cn small{font-size:var(--t2);font-weight:800}
-/* The dust: its symbol and the number, in its colour (red at the limit); a button (odds.js), 44px tall to the finger */
-.dust{position:relative;padding:0;display:flex;align-items:center;gap:6px;font:900 var(--t4) Nunito,sans-serif;color:var(--dust)}
-.dust::after{content:"";position:absolute;inset:-8px -10px}
+/* The dust: its symbol and the number, in its colour (red at the limit); a button (odds.js), 44px tall to the finger. Its violet and its red are
+   darker on the light theme and lighter on the dark one, to be read over the collection's colour */
+.dust{position:relative;padding:0;height:32px;display:flex;align-items:center;gap:5px;font:900 var(--t4) Nunito,sans-serif;color:light-dark(color-mix(in srgb,var(--dust) 76%,#1a0b52),color-mix(in srgb,var(--dust) 45%,#fff))}
+.dust::after{content:"";position:absolute;inset:-6px}
 .dust svg{width:22px;height:22px}
-.dust.max span{color:var(--bad)}
+.dust.max span{color:light-dark(color-mix(in srgb,var(--bad) 78%,#4a0505),color-mix(in srgb,var(--bad) 50%,#fff))}
 /* Filters (ui/filters.js), in the collection and in the deck editor: one row, the tick ("Ottenute", "Nel mazzo"; round) and
    the Rarità and Effetti buttons, raised as .btn. Chosen: the accent's ring on its tint (as a chosen deck). A button
    with something chosen shows the symbols, side by side 2px apart; when they do not fit they come closer, the right
@@ -81,8 +92,8 @@
 .fmi.none>*{opacity:.4}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;align-content:start}
 /* never so short that the page cannot scroll until the filters are at the top: with few cards left by a filter they would
-   jump down from under the finger (226px: the bar, the box of the count, the catalysts, their margins and the 22px under the grid) */
-#agrid{min-height:calc(100dvh - var(--navh) - 226px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+   jump down from under the finger (72px: the bar, its margin and the 22px under the last grid) */
+#agrid{min-height:calc(100dvh - var(--navh) - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 :is(.agrid,.dkgrid)>.empty{grid-column:1/-1;text-align:center;color:var(--mute);font-weight:700;padding:30px 0}
 .miss{position:relative;width:100%;aspect-ratio:5/7;border-radius:12px;background:var(--inset);box-shadow:inset 0 2px 6px var(--sh);display:grid;place-items:center;color:var(--mute);container-type:inline-size}
 .miss b{font:900 16cqw/1 Nunito,sans-serif;opacity:.55}

@@ -1,7 +1,7 @@
 // Info pop-ups: the pack pull rates (button on the Pacchetti tab) and what dust is for (tap the dust in the
 // Collezione). Every number is read from appsettings.js, so the texts follow the config.
 import { PITY } from '../appsettings.js';
-import { CARDS_PER_PACK, pullGroups, craftCost, dustOf, dustRows } from '../cards.js';
+import { CARDS_PER_PACK, pullGroups, craftCost, dustOf, dustRows, setOf } from '../cards.js';
 import { saleLevel } from '../sale.js';
 import { state } from '../store.js';
 import { t, lang } from '../i18n.js';
@@ -25,11 +25,12 @@ function ratesHTML() {
   return `<p>${t('rates.text', { n: CARDS_PER_PACK })}</p>${table(['rates.cards', 'rates.rarity', 'rates.chance'], rows, 'rates')}<p class="rates-pity">${t('rates.pity', { n: PITY })}</p>`;
 }
 
-function dustHTML(catalog) {
+/** set: the collection whose dust it is (`catalog`: its cards). */
+function dustHTML(catalog, set) {
   // An alternative card comes after its rarity: its duplicate gives more. Then the secret card. Each
   // only once found or once it can be made (sale.js), and only then with its cost: before, only the pull rates say that
   // they are there.
-  const sale = saleLevel(state.game, catalog);
+  const sale = saleLevel(state.game, catalog, set);
   const rows = dustRows(state.game, catalog, sale).map(([r, ver]) => `<tr><td>${named(r, ver)}</td><td>${dustOf({ rarity: r, ver })}</td><td>${ver > sale ? '–' : craftCost(r, ver)}</td></tr>`).join('');
   return `<p>${t('dust.text')}</p>${table(['dust.rarity', 'dust.dupe', 'dust.cost'], rows)}`;
 }
@@ -42,9 +43,12 @@ export function init(catalog) {
     $('ratesDlg').scrollTop = 0; // on a low screen the button's focus takes it to the end
   });
   $('ratesOk').addEventListener('click', () => $('ratesDlg').close());
-  // The dust, in the collection's box: a tap says what it is for.
-  $('alDust').addEventListener('click', () => {
-    $('dustBody').innerHTML = dustHTML(catalog);
+  // The dust, in the box of each collection: a tap says what it is for.
+  $('agrid').addEventListener('click', e => {
+    const box = e.target.closest('.dust')?.closest('[data-set]');
+    if (!box) return;
+    const set = +box.dataset.set;
+    $('dustBody').innerHTML = dustHTML(catalog.filter(c => setOf(c) === set), set);
     $('dustDlg').showModal();
     $('dustDlg').scrollTop = 0;
   });

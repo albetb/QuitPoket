@@ -26,7 +26,7 @@ paths:
   `:root[data-accent=<id>]` per l'app e `[data-acc=<id>]` per il quadratino che lo mostra). Usa sempre le variabili,
   così ogni posto segue il colore scelto, con il testo bianco sopra: mai un esadecimale d'accento altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
   i disegni dei popup con `art-t-accent` (piastrella) e `art-bg-accent`. Il verde delle bustine (bustine, retro delle carte, contatori)
-  è a parte: `--pack-a/b/c`. L'accento non deve somigliare a un colore di rarità, né richiamare rosso o arancione (`--bad`, "cancella").
+  è a parte: `--pack-a/b/c`, i colori della prima espansione (ogni espansione avrà i suoi). L'accento non deve somigliare a un colore di rarità, né richiamare rosso o arancione (`--bad`, "cancella").
 - **Dimensioni dei testi: solo le otto di `base.css`**, `--t1` (12px) … `--t8` (50px): `font-size:var(--t3)`, `font:900 var(--t5)/1 Nunito,sans-serif`. Fuori
   scala solo ciò che è grande quanto il suo oggetto o il suo posto (carte in `cqw`, `clamp()`). `tests/text.test.js` lo controlla. Sotto i 350px di larghezza
   i testi lunghi scendono di un gradino: dopo una modifica guarda anche 320 × 568, in inglese e spagnolo.

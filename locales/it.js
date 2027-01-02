@@ -146,6 +146,7 @@ export default {
   'reveal.newBadge': 'NUOVA',
 
   // ---- Collezione ----
+  'set.1': 'Ombre di Cenere',
   'album.dust': 'Polvere',
   'album.filterRarity': 'Filtra per rarità',
   'album.filterStat': 'Filtra per statistica',

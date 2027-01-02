@@ -44,6 +44,9 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   Rosa). **Niente colori simili a una rarità** (scartati Iris e Lavanda, vicini a Rara ed Epica, e Salvia, vicina al verde
   della Non comune), e niente menta piena (il verde delle bustine). Un colore che non c'è più torna al Turchese. Si salva
   sul telefono e va nel backup.
+- **Anche la fascia in alto e la barra di stato del telefono** sono del colore scelto (2/1/2027; prima sempre verdi). La fascia sfuma verso una tinta vicina (dal verde al lime, dal blu all'acqua, dal viola al rosa; `--band1/2/3`), mai verso il bianco;
+  la barra di stato prende il colore del suo bordo sinistro. Il verde resta delle bustine, della
+  loro barra, del completamento della collezione, dell'icona e della schermata di avvio: è il colore della **prima espansione**, e ogni espansione avrà il suo.
 - **Testo bianco sui pulsanti e sui badge del colore dell'app**, anche se sui colori chiari il contrasto è basso (circa 2): provato scuro il
   2/1/2027 e scartato, non piaceva. Scartato anche il pulsante più scuro con il testo bianco: spegneva i colori. I testi grigi invece
   sono più scuri di prima, nel tema chiaro.
@@ -299,9 +302,15 @@ Una volta sola, per chi aveva iniziato con le statistiche, le rarità e i mazzi 
 - **Ogni collezione (espansione) ha la sua polvere**: i doppioni danno polvere della loro collezione, che vale solo lì,
   per le carte mancanti e per i suoi catalizzatori. Nel gioco salvato `game.dust` è `{collezione: polvere}`
   (`dustIn`, `addDust` in `cards.js`); una carta dice di quale è nel campo `set` (senza: la prima).
-- Il numero si vede solo nella Collezione, nel **riquadro dei progressi** a destra del conto, così si capisce che vale per quella
-  collezione: simbolo e numero viola, rosso al limite. Accanto al conto, a destra, le carte neon e la segreta che hai;
-  sotto, la barra a tutta larghezza. Toccandolo si apre la spiegazione.
+- **Un riquadro per collezione nella tab Collezione** (2/1/2027): la card con il nome, il conto, le neon e la segreta e la polvere, poi i catalizzatori e le sue
+  carte. **Il completamento è la card stessa**, che si riempie da sinistra del colore dell'espansione (al posto della barra sottile). Dietro, intarsiata, la molecola della
+  carta che ha la versione segreta (nella prima la nicotina, disegnata come nell'album: non dice che la segreta esiste). La striscia dei catalizzatori
+  ha lo stesso colore ma tenue, come il riquadro del mazzo rispetto al colore dell'app. Con più di una collezione, un tocco sulla card la chiude e la riapre
+  (`qp-closed`, solo su questo telefono); con una sola non c'è la freccia. I filtri valgono per tutte; il dettaglio scorre solo quelle aperte.
+  Scartati: il titolo con due strisce uguali sotto, e lo stesso dentro una card bianca.
+- **La prima espansione si chiama "Ombre di Cenere"** (en "Ashen Shadows", es "Sombras de Ceniza"; `set.1` nei testi). Per una futura: "Ultima Brace".
+- Il numero si vede solo nella Collezione, nella **card della sua collezione**, a destra del nome, così si capisce che vale per quella
+  collezione: simbolo e numero viola, rosso al limite (scartato il fondo chiaro attorno: sembrava una pillola). Toccandolo si apre la spiegazione.
 - Ogni doppione diventa polvere: 1 / 4 / 16 / 64 / 256 secondo la rarità (×4 per livello).
 - Una carta mancante costa la polvere di 10 doppioni della sua rarità: 10 / 40 / 160 / 640. La Leggendaria costa
   la polvere di 5 doppioni (1280), la metà. Un doppione neon vale il doppio (128, 512), uno della segreta 1024.
@@ -391,7 +400,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   4 mazzi lunghi, e troppo simili alle battaglie). È dritta: alta com'è, l'inclinazione degli altri riquadri era troppa.
   La stessa scelta è in cima alla schermata del QR, senza matita né "Nuovo mazzo": lì si sceglie soltanto.
   I catalizzatori del mazzo sono intarsiati accanto al nome (e, nel riquadro piccolo prima della battaglia, accanto alla potenza), grandi e tenui come i simboli delle battaglie; i posti vuoti non si segnano. Scartati: i quadratini bianchi, anche più grandi, e i simboli più grandi dietro il nome, che con un nome lungo lo disturbavano.
-  **L'editor si apre solo dalla matita** (2/1/2027; prima da tutto il banner, e ci si finiva per sbaglio). **I catalizzatori toccati** mostrano cosa fanno, con gli stessi riquadri e la stessa entrata della battaglia; un tocco ovunque li chiude.
+  **L'editor si apre solo dalla matita** (2/1/2027; prima da tutto il banner, e ci si finiva per sbaglio). **I catalizzatori toccati** mostrano cosa fanno, con gli stessi riquadri e la stessa entrata della battaglia; un tocco ovunque li chiude, e anche scorrere la pagina.
   Le carte nel banner si girano e si spostano con il dito (2/1/2027), solo per bellezza: l'ordine non conta e non si salva. Girata non mostra il dorso ma una carta semplificata: chiara, con bordo, molecola e cinque barre delle statistiche del colore della rarità; Epiche, Leggendarie, neon e segreta hanno la cornice e lo stile della loro carta, e nel tema scuro solo neon e segreta sono scure (prima c'era la carta vera in piccolo, ma così piccola non si leggeva).
   Anche le bustine in premio (lista delle battaglie, foglio prima della battaglia, vittoria) si trascinano come quella da aprire e tornano a posto: quelle già prese, grigie, no.
 - **Potenza del mazzo**: la somma di tutte le statistiche delle sue carte, in un esagono nel riquadro del mazzo e nell'editor (nella scelta del mazzo è solo il numero),
@@ -439,11 +448,11 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 
 - **Schermata di avvio**: un telo verde con l'icona al centro, il reticolo di esagoni e il nome
   nell'etichetta storta dei titoli; con il tema scuro il verde è notturno. Quando l'app è pronta il telo sale e il suo
-  bordo storto diventa la fascia verde in alto. **Non allunga mai l'avvio**: nessuna attesa minima, i tocchi passano già
+  bordo storto diventa la fascia in alto, sfumando dal verde al colore scelto mentre sale. **Non allunga mai l'avvio**: nessuna attesa minima, i tocchi passano già
   mentre esce, e il Tracker si scopre appena è usabile, senza aspettare le carte. I popup (benvenuto, festa, domenica,
   eventi) si aprono dopo. Sparisce sempre, anche con un errore (o dopo 8 s se non parte niente). Scartate: la bustina
   che viene incontro, il reticolo di grafene che si attraversa: belle, ma staccate dalla schermata del telefono.
-  - **Android** (`background_color` del manifest): il verde della fascia, `#17c98a`. Il manifest ha un colore solo, senza
+  - **Android** (`background_color` del manifest): il verde delle bustine, `#17c98a`. Il manifest ha un colore solo, senza
     tema scuro: il bianco lampeggerebbe a chi usa il tema scuro, il verde va bene con tutti e due ed è lo stesso
     della barra in alto. Il primo fotogramma del telo è identico (verde piatto, icona a 128 px), poi si anima.
   - **iPhone**: 11 immagini in `icons/start/` (una per misura di schermo, ogni telefono scarica solo la sua), con lo

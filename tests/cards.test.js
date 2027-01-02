@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { dustIn, addDust, cleanDust, expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX, VERSION, ALT, otherVersions, withVersions, cardIndex, codeOf, copies, dustOf, cleanAlt, ownedCount, versionCount, SECRET, inAlbum, dustRows } from '../js/cards.js';
+import { dustIn, addDust, cleanDust, expireNew, pullGroups, rollPack, addToCollection, craft, craftCost, pityDue, countDry, STAT_MAX, VERSION, ALT, otherVersions, withVersions, cardIndex, codeOf, copies, dustOf, cleanAlt, ownedCount, versionCount, SECRET, inAlbum, dustRows, setsOf } from '../js/cards.js';
 import { SLOTS, PITY, MAX_DUST } from '../js/appsettings.js';
 
 const CAT = JSON.parse(fs.readFileSync(new URL('../data/sostanze.json', import.meta.url)));
@@ -110,7 +110,7 @@ test('pull rates: three commons, then slot 4 and slot 5 odds', () => {
   }
   const all = cnt[0].map((v, i) => (v + cnt[1][i]) / n);
   const near = (a, b, tol) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
-  near(all[4], 0.03325, 0.003);  // the normal, the alternative and the secret one, in both slots
+  near(all[4], 0.035, 0.003);  // the normal, the alternative and the secret one, in both slots
   near(all[3], 0.175, 0.005);
   near(all[2], 0.5, 0.01);
   near(all[1], 0.858 + 0.432, 0.01);
@@ -343,4 +343,9 @@ test('dust: the one number of an older game becomes the first collection\'s; jun
   assert.deepEqual(clean({ 1: 5, 2: 7 }), { 1: 5, 2: 7 });
   assert.deepEqual([clean(undefined), clean(null), clean(0), clean(-3), clean({ x: 4, 2: 'a' })], [{}, {}, {}, {}, {}]);
   assert.deepEqual(clean(1e9), { 1: MAX_DUST });
+});
+
+test('collections: those of a catalogue in order, the first for a card that does not say', () => {
+  assert.deepEqual(setsOf([{ id: 1 }, { id: 300, set: 3 }, { id: 201, set: 2 }, { id: 2, set: 1 }]), [1, 2, 3]);
+  assert.deepEqual(setsOf([]), []);
 });

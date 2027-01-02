@@ -146,6 +146,7 @@ export default {
   'reveal.newBadge': 'NEW',
 
   // ---- Collection ----
+  'set.1': 'Ashen Shadows',
   'album.dust': 'Dust',
   'album.filterRarity': 'Filter by rarity',
   'album.filterStat': 'Filter by stat',

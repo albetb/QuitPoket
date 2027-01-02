@@ -13,6 +13,11 @@ const THEMES = ['light', 'dark'];
 const ACCENTS = ['leaf', 'forest', 'aqua', 'teal', 'lagoon', 'sky', 'ocean', 'wisteria', 'orchid'], ACCENT = 'teal';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+/** The phone's status bar goes on from the banner's band: the same colour. Once the start screen, green as the bar until then, has gone. */
+const paintStatusBar = () => (window.splash || { then: fn => fn() }).then(() => {
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.querySelector('.banner'), '::before').color;
+});
+
 /** The theme, saved on this device. Anything else (nothing saved yet: the first run; "like the phone", from older
  *  versions or backups) becomes the phone's theme now, saved: from then on the app keeps it. */
 function applyTheme(m) {
@@ -20,6 +25,7 @@ function applyTheme(m) {
   document.documentElement.dataset.mode = m;
   for (const b of $('theme').children) b.setAttribute('aria-pressed', b.dataset.m === m);
   try { localStorage.setItem('sig-theme', m); } catch (e) { /* ignore */ }
+  paintStatusBar();
 }
 
 /** The accent colour, saved on this device; an unknown one is the default. */
@@ -28,6 +34,7 @@ function applyAccent(a) {
   document.documentElement.dataset.accent = a;
   for (const b of $('accPop').children) b.setAttribute('aria-pressed', b.dataset.acc === a);
   try { localStorage.setItem('qp-accent', a); } catch (e) { /* ignore */ }
+  paintStatusBar();
 }
 
 let currency = 'eur'; // the one shown in the sheet: saved with the rest
