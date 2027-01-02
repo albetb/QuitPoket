@@ -20,7 +20,7 @@
    Turquoise is the default. None may look like a rarity (--r1 … --r5) nor recall red or orange: the accent is on the
    buttons that accept, next to the red ones that delete (--bad).
    --on-accent: what is written on them (buttons, badges), a very dark shade of the colour, or white on the three deep ones: at least
-   4.5:1 where the text is. Not on the large panels (a deck, a battle), where it is white. */
+   4.5:1 where the text is. Not on the battle to play (duel.css .bt.big), where it is white. */
 :root,[data-acc]{--on-accent:color-mix(in srgb,var(--accent2) 22%,#04202e)}
 :root,[data-acc=teal]{--accent:#1fc8d6;--accent2:#12a9c4;--accent-hi:#5ee6f0}
 :root[data-accent=aqua],[data-acc=aqua]{--accent:#5acdb9;--accent2:#35ac9a;--accent-hi:#a0ecdd}

@@ -45,7 +45,7 @@ Le regole del foglio delle sostanze (colonne, calcolo dei livelli, fonti) sono n
   della Non comune), e niente menta piena (il verde delle bustine). Un colore che non c'è più torna al Turchese. Si salva
   sul telefono e va nel backup.
 - **Testo scuro sui pulsanti e sui badge del colore dell'app** (2/1/2027): il bianco su quei colori chiari si leggeva male. Resta bianco
-  sui tre colori scuri (Bosco, Laguna, Oceano) e sui riquadri grandi (mazzo, prossima battaglia). Scartato il pulsante più scuro con il
+  sui tre colori scuri (Bosco, Laguna, Oceano) e sulla prossima battaglia. Scartato il pulsante più scuro con il
   testo bianco: spegneva i colori. Anche i testi grigi sono più scuri, nel tema chiaro.
 
 ## La giornata
@@ -384,7 +384,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
   La barretta è a cinque tacche, del colore del valore come sulla carta, su un fondo bianco che la stacca dal rosso.
 - **Scelta del mazzo** (1/1/2027): come la scelta del personaggio in un gioco, nello stile degli striscioni. Un ritratto per mazzo (la molecola
   della carta più rara, la prima scelta se sono più d'una) e il banner di quello in uso, uniti in una forma sola. Nel ritratto cinque barrette dicono quanti punti ha il mazzo in ogni statistica (un gradino ogni 5), tutte di un colore, centrate in altezza come un'onda sonora, con la potenza sotto, nel suo esagono (prima era un numero semplice) e la molecola intarsiata dietro, tenue per non disturbare le barrette (toglierla è stato scartato). Scartati: la lunghezza come percentuale della potenza (un mazzo debole sembrava forte nel poco che ha), i colori dei valori (ripetevano la lunghezza e stonavano con l'accento), il trattino per le statistiche che mancano (si confondeva con la molecola), il solo numero grande, le barrette a segmenti o allineate in basso, un pentagono, le icone delle statistiche (troppo piccole). Il riquadro bianco
-  intorno e la scritta "In uso" non ci sono più: il mazzo in uso è quello pieno, del colore d'accento. Le carte del mazzo sono piccole carte
+  intorno e la scritta "In uso" non ci sono più: il mazzo in uso è quello tinto, in una tinta chiara del colore d'accento (2/1/2027; prima era pieno, e risaltava quanto la battaglia da giocare: ora di pieno c'è solo quella). Le carte del mazzo sono piccole carte
   colorate, senza bordo bianco e con l'ombra, come staccate dal banner. Scartate la griglia inclinata e gli striscioni uno sotto l'altro (con
   4 mazzi lunghi, e troppo simili alle battaglie). È dritta: alta com'è, l'inclinazione degli altri riquadri era troppa.
   La stessa scelta è in cima alla schermata del QR, senza matita né "Nuovo mazzo": lì si sceglie soltanto.
@@ -405,7 +405,7 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
 - **Lista delle battaglie** (1/1/2027): striscioni inclinati, ognuno con il numero grande e il simbolo dell'avversario dietro al
   nome. **Un solo colore per tutte**, l'accento (scartato un colore per avversario: troppi), e **l'oro solo per il boss**, spento
   finché è bloccato: chiaro con il testo scuro nel tema chiaro, più scuro con il testo crema in quello scuro. Piena la battaglia che deve ancora dare la bustina, più tenui le vinte, grigie le bloccate. Quella da giocare è
-  la più grande, in cima, ed è l'unica che si muove. "Sfida un amico" è del colore delle schede, per non confonderla con una
+  la più grande, in cima, ed è l'unica che si muove; nel tema scuro è più scura, per far leggere il testo bianco (scartata quella chiara con il testo scuro: somigliava alle vinte). "Sfida un amico" è del colore delle schede, per non confonderla con una
   battaglia, ma ha anche lei il simbolo grande e tagliato dietro. Scartate le barre bianche sottili: vuote e tutte uguali.
 - Spiegazioni una volta sola: prima apertura della tab, primo mazzo, tutorial nella prima battaglia (la Griglia: i
   fumetti compaiono finché non la si gioca fino alla fine una volta).

@@ -24,7 +24,7 @@ paths:
 - **Colore d'accento solo in `base.css`** (`--accent`, `--accent2` più scuro, `--accent-hi` la luce in alto delle
   sfumature): uno dei 9 scelti nelle impostazioni (`ACCENTS` in `ui/settings.js`; i colori in `base.css`,
   `:root[data-accent=<id>]` per l'app e `[data-acc=<id>]` per il quadratino che lo mostra). Usa sempre le variabili,
-  così ogni posto segue il colore scelto; il testo sopra (pulsanti, badge) è `--on-accent`, mai `#fff`, tranne sui riquadri grandi: mai un esadecimale d'accento altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
+  così ogni posto segue il colore scelto; il testo sopra (pulsanti, badge) è `--on-accent`, mai `#fff`, tranne sulla battaglia da giocare (`.bt.big`): mai un esadecimale d'accento altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
   i disegni dei popup con `art-t-accent` (piastrella) e `art-bg-accent`. Il verde delle bustine (bustine, retro delle carte, contatori)
   è a parte: `--pack-a/b/c`. L'accento non deve somigliare a un colore di rarità, né richiamare rosso o arancione (`--bad`, "cancella").
 - **Simbolo della rarità solo da `rarMark()` (simbolo intero) e `rarGem()` (un rombo, o la stella) in `card.js`**, e
