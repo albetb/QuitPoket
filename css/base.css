@@ -15,9 +15,10 @@
      place allows (cards, clamp(), the badges of the tiny cards). */
   --t1:12px;--t2:14px;--t3:16px;--t4:19px;--t5:22px;--t6:28px;--t7:34px;--t8:50px;
   /* The shadow of what is written on a coloured banner (the slanted ones, the collection's card): --ink-sh under the texts of the theme's ink, light on
-     the light theme, where a strong one would only dirty a dark text; --white-sh under white on a full colour. */
+     the light theme, where a strong one would only dirty a dark text; --white-sh under white on a full colour; --btn-sh, lighter, under white on the buttons, which are many. */
   --ink-sh:0 0 2px light-dark(transparent,rgba(0,12,16,.45)),0 1px 2px light-dark(rgba(10,45,50,.3),rgba(0,12,16,.7));
   --white-sh:0 0 2px rgba(0,25,40,.35),0 1px 2px rgba(0,25,40,.6);
+  --btn-sh:0 0 2px rgba(0,25,40,.2),0 1px 1.5px rgba(0,25,40,.38);
   /* A day of the Tracker, from no cigarettes (--day0) to the average of that day (--day4, orange), and above it (--day-over): stats.js
      mixes them. The number on them is white, on a shadow of its own (tracker.css .day.on). */
   --day0:#22b26a;--day1:#74cd63;--day2:#c6d950;--day3:#f6cb48;--day4:#f2a04a;--day-over:#e5534b;
@@ -98,14 +99,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 /* Buttons */
 .btn{min-height:48px;padding:0 20px;border-radius:99px;font-weight:800;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
-.btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(0,0,0,.15)}
-.btn.ok{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff;width:100%;box-shadow:0 6px 16px rgba(34,178,106,.3),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:var(--btn-sh)}
+.btn.ok{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff;width:100%;box-shadow:0 6px 16px rgba(34,178,106,.3),inset 0 2px 0 rgba(255,255,255,.4);text-shadow:var(--btn-sh)}
 /* crafting with dust (the collection's "Crea con" and the crafting screen's "Crea"): the card's colour tinted with
    dust's violet, a violet shadow and edge */
 .btn.forge{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--dust) 9%,var(--card)),color-mix(in srgb,var(--dust) 20%,var(--card)));box-shadow:0 5px 14px color-mix(in srgb,var(--dust) 28%,transparent),inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,var(--dust) 22%,transparent)}
 .btn.ghost{width:100%;margin-top:10px}
 .btn:disabled{opacity:.45;cursor:default}
-.btn.danger{background:linear-gradient(180deg,#f07a6f,var(--bad));color:#fff;box-shadow:0 6px 16px rgba(229,83,75,.3),inset 0 2px 0 rgba(255,255,255,.35)}
+.btn.danger{background:linear-gradient(180deg,#f07a6f,var(--bad));color:#fff;box-shadow:0 6px 16px rgba(229,83,75,.3),inset 0 2px 0 rgba(255,255,255,.35);text-shadow:var(--btn-sh)}
 .group .btn.danger{width:100%;margin-top:12px}
 
 /* Centered pop-ups (onboarding, confirmations) */
@@ -237,7 +238,7 @@ dialog:focus,dialog h3:focus{outline:none}
 #bkMsg{display:block;margin-top:8px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--inset);padding:4px;border-radius:99px;box-shadow:inset 0 2px 5px var(--sh)}
 .seg button{min-height:42px;border-radius:99px;font-weight:800;font-size:var(--t3);color:var(--mute)}
-.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 2px 0 rgba(255,255,255,.4);text-shadow:var(--btn-sh)}
 /* Light or dark and, at its side, the accent's button ("Tema"): a .btn.pri, all of the accent, as tall as the switch
    (the row stretches it). It opens a small card of the nine colours (#accPop, ui/settings.js), under the button or,
    without room there in the sheet, above it (.up); it stays open while colours are tried. */

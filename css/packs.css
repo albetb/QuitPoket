@@ -120,7 +120,7 @@ body.opening .banner{cursor:pointer} /* it lies over it */
 @keyframes deal{from{transform:translateY(60px) scale(.85);opacity:0}}
 .tag{font:900 var(--t4) Nunito,sans-serif;padding:6px 16px;border-radius:99px;min-height:36px;opacity:0;transform:scale(.8);transition:opacity .25s .3s,transform .25s .3s}
 .tag.show{opacity:1;transform:none}
-.tag.new{background:var(--accent);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent2) 35%,transparent)}
+.tag.new{background:var(--accent);color:#fff;text-shadow:var(--white-sh);box-shadow:0 6px 16px color-mix(in srgb,var(--accent2) 35%,transparent)}
 .tag.dup{background:var(--card);color:#8b5cf6;box-shadow:0 4px 12px var(--sh)}
 .rname{font:900 var(--t3) Nunito,sans-serif;letter-spacing:.4px;text-transform:uppercase}
 .summary{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}
