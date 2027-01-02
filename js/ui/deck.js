@@ -32,7 +32,7 @@ const minis = cards => `<span class="mc">${Array.from({ length: DECK_SIZE }, (_,
   ? `<i data-c="${cards[i].id}" style="--rc:${tinyColor(cards[i])}">${rarGem(cards[i].rarity, cards[i].ver)}</i>` : '<i class="no"></i>').join('')}</span>`;
 
 /** The deck's power in a small hexagon with rounded corners, in the colour of its tier (powerTier), the same in the
- *  deck editor, larger, and on the tabs of the decks: clear glass, a picture over the plain hexagon (duel.css .dk-pw::before, the same shape as SIX); three digits
+ *  deck editor, larger, and on the tabs of the decks: raised, a drawing of the light over the plain hexagon (duel.css .dk-pw::before, the same shape as SIX); three digits
  *  (the most is 106, the 8 strongest cards) a little smaller, to keep their room from the sides. */
 const SIX = 'M11.3 2.08A3.4 3.4 0 0 1 14.7 2.08L23.34 7.07A3.4 3.4 0 0 1 25.04 10.01L25.04 19.99A3.4 3.4 0 0 1 23.34 22.93L14.7 27.92A3.4 3.4 0 0 1 11.3 27.92L2.66 22.93A3.4 3.4 0 0 1 0.96 19.99L0.96 10.01A3.4 3.4 0 0 1 2.66 7.07Z';
 const HEX = `<svg viewBox="0 0 26 30" aria-hidden="true"><path fill="var(--rc)" d="${SIX}"/></svg>`;
