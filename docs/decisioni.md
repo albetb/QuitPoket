@@ -371,16 +371,18 @@ Regole complete, nemici e simulazioni in [modalita-sfida.md](modalita-sfida.md).
     per mazzo è la stessa regola (provate tutte le 495 combinazioni di rarità), ma i conti sono più facili: una Comune ci sta sempre, e
     i punti che si leggono sono proprio quelli che restano da spendere (prima con 20/24 e quattro Leggendarie ci stavano solo Comuni).
   - **Una carta che non ci sta non si può mettere**: nell'editor è spenta e scolorita, e toccandola lampeggia la
-    pillola (come succede con il mazzo pieno). Niente stato "mazzo che sfora": nell'app non c'è nessun
+    card del mazzo (come succede con il mazzo pieno). Niente stato "mazzo che sfora": nell'app non c'è nessun
     messaggio sui mazzi oltre il limite.
   - **La spunta dell'editor** mostra solo le carte del mazzo e quelle che ci stanno ancora: scegliendo o togliendo una carta le
     altre spariscono o tornano da sole, e la riga della carta toccata resta ferma finché c'è da scorrere. A mazzo pieno resta solo il mazzo.
     Senza la spunta (è così quando si apre l'editor) ci sono tutte, con quelle che non ci stanno spente. Scartato: nasconderle sempre.
-  - **Una pillola sola** in alto nell'editor, con i due numeri: le carte, con il simbolo delle
+  - **La card del mazzo nell'editor** (2/1/2027, in prova): sotto i filtri, che ora sono in cima, una card inclinata alta come i catalizzatori, con
+    il nome, le carte, i punti e a destra l'esagono della potenza. Ha la tinta dei catalizzatori sotto, un po' più decisa: chiara con i testi scuri nel tema chiaro, profonda in quello scuro (scartato il colore pieno con i testi bianchi: pesava troppo). Si riempie del colore d'accento con i punti spesi, e quando il colore arriva ai
+    punti scopre la molecola della carta più rara, intarsiata dietro (la stessa della linguetta del mazzo). Prima nome, pillola e potenza erano sciolti nella prima riga.
+  - **I due numeri**: le carte, con il simbolo delle
     due carte della tab Collezione, e i punti, con **un rombo grigio preso da `rarGem()`**, la stessa forma
     che portano le carte (scartato verde: a mazzo pieno sembrava completo anche quello). Il limite ("/8", "/16") è scritto più piccolo
-    accanto al numero, che resta largo come il limite perché nulla si muova mentre scegli; a posti pieni il primo
-    numero diventa verde, a punti finiti il secondo prende il colore d'accento. Scartate: due pillole separate (più
+    accanto al numero, che resta largo come il limite perché nulla si muova mentre scegli. Scartate: due pillole separate (più
     larghe e con due limiti ripetuti per esteso), una sola carta come simbolo (si leggeva meno).
   - **I mazzi salvati prima dei punti** si sistemano una volta sola, all'avvio quando il catalogo è pronto (`fitDecks` in
     `duel.js`, segnata con `duel.v = 3`): si tolgono le carte più care (a parità l'ultima della lista) finché il mazzo

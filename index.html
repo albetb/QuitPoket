@@ -502,12 +502,12 @@
 
 <dialog id="deckDlg" class="full" data-locked="1" data-i18n-attr="aria-label:duel.decks">
  <div class="dk-ed">
-  <div class="dk-top">
+  <div class="fbar" id="dkBar"></div>
+  <div class="dk-top" id="dkTop"><span class="dk-fill" aria-hidden="true"><i id="dkFill"><span id="dkMol"></span></i></span>
    <h3 id="dkTitle"><button id="dkRen"></button></h3>
    <input id="dkName" type="text" autocomplete="off" enterkeyhint="done" hidden data-i18n-attr="aria-label:deck.name">
    <span class="dk-sum" id="dkSum" aria-live="polite"></span><span id="dkPower"></span>
   </div>
-  <div class="fbar" id="dkBar"></div>
   <div class="ct-row" id="dkCats" hidden></div>
   <div class="dkgrid" id="dkGrid"></div>
   <div class="row dk-foot"><button class="btn danger" id="dkDel" data-i18n="deck.delete"></button><button class="btn" id="dkCancel" data-i18n="common.cancel"></button><button class="btn pri" id="dkSave" data-i18n="deck.save"></button></div>

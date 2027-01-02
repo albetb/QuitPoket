@@ -254,42 +254,53 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 
 /* ---- deck editor ---- */
 .dk-ed{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-.dk-top{display:flex;align-items:center;gap:10px}
+/* The deck's card, slanted and as high as the catalysts' places under it: its name, its cards, its points and, on its right end, its power. The
+   accent fills it as far as the points are spent (.dk-fill i, moved by ui/deck.js: its edge is soft, and past the end when they are all spent),
+   and uncovers the molecule inlaid behind the points (#dkMol, which ui/deck.js keeps still). */
+.dk-top{--lean:-7deg;--up:skewX(calc(var(--lean)*-1));flex:none;position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;height:50px;margin:0 3px;padding:0 9px 0 10px;border-radius:13px;transform:skewX(var(--lean));color:var(--ink);text-shadow:var(--ink-sh);background:color-mix(in srgb,var(--accent) 13%,var(--card));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
+.dk-top>:not(.dk-fill){transform:var(--up)}
+.dk-fill{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden}
+.dk-fill i{position:absolute;inset:0 100% 0 auto;width:118%;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 38%,var(--card)),color-mix(in srgb,var(--accent) 56%,var(--card)) 80%);-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
+.dk-fill i,#dkMol{transition:translate .35s cubic-bezier(.3,.7,.3,1)}
+#dkMol{position:absolute;inset:0}
+/* its box lies off the card's left side, 118% of it wide: 159% of that is where the points are */
+#dkMol svg :is(path,rect){stroke-width:3.2}
+#dkMol svg rect{fill:none!important}
+#dkMol svg text{fill:currentColor}
+#dkMol svg{position:absolute;left:161%;top:50%;width:92px;height:92px;margin:-46px;color:light-dark(var(--accent2),var(--accent));opacity:.4;transform:var(--up) rotate(-10deg)}
 /* the name, tapped to change it (ui/deck.js renameStart) */
-.dk-top h3{flex:1;min-width:0;font-size:var(--t5)}
-#dkRen{display:block;max-width:100%;min-height:44px;padding:0 4px;font:inherit;color:inherit;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dkName{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--inset);color:var(--ink);font:900 var(--t4) Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
-.dk-ed .fbar{flex:none;margin:0 0 4px}
-/* One pill with the two numbers of the deck (R6): the cards, with the two cards of the Collezione tab, and the points,
+.dk-top h3{--max:20px;container-type:inline-size;flex:1;min-width:0}
+#dkRen{display:block;max-width:100%;min-height:44px;padding:3px 4px 0;font:inherit;font-size:clamp(11px,calc((100cqw - 8px)/var(--len,1)/.56),var(--max));color:inherit;text-align:left;text-shadow:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dkName{flex:1;min-width:0;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--inset);color:var(--ink);font:900 var(--t4) Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
+/* touched, no ring around it: the field itself, its text selected and the keyboard say that it is being written (from a keyboard it stays) */
+@media(pointer:coarse){#dkName:focus-visible{outline:none}}
+.dk-ed .fbar{flex:none;margin:0}
+/* The two numbers of the deck (R6): the cards, with the two cards of the Collezione tab, and the points,
    with a grey diamond (rarGem, the shape the cards carry). Each number is as wide as its limit (an invisible copy
    in the same cell), so nothing moves while you pick; the limit itself is small and quiet. */
-.dk-sum{--rm:11px;flex:none;display:inline-flex;align-items:center;gap:10px;padding:6px 13px;border-radius:99px;background:var(--card);box-shadow:0 4px 12px var(--sh);font:900 var(--t3)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
-.dk-sum>span{display:inline-flex;align-items:center;gap:5px;transition:color .2s}
-.dk-sum .dks-i{flex:none;height:18px;width:auto;color:var(--mute)}
-.dk-sum .rgem{margin:0 1px}
+.dk-sum{--rm:11px;flex:none;display:inline-flex;align-items:center;gap:11px;font:900 var(--t3)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.dk-sum>span{display:inline-flex;align-items:center;gap:5px}
+.dk-sum .dks-i{flex:none;height:18px;width:auto;opacity:.85}
+.dk-sum .rgem{margin:0 1px;background:currentColor;opacity:.85}
 .dks-n{display:grid;justify-items:end}
 .dks-n>span{grid-area:1/1}
 .dks-n>span:first-child{visibility:hidden}
-.dk-sum small{font-size:var(--t1);font-weight:900;opacity:.6}
-/* all the places taken, or all the points spent: that number alone lights up (green the cards, the accent the points) */
-.dk-sum>.dks-on:first-child,.dk-sum>.dks-on:first-child .dks-i{color:var(--good)}
-.dk-sum>.dks-on:last-child,.dk-sum>.dks-on:last-child .rgem{color:var(--accent2)}
-.dk-sum>.dks-on:last-child .rgem{background:var(--accent2)}
-/* on a narrow phone the hexagon and the pill leave little room: everything shrinks a little, so that the
+.dk-sum small{font-size:var(--t1);font-weight:900;opacity:.7}
+/* on a narrow phone the hexagon and the numbers leave little room: everything shrinks a little, so that the
    deck's name is still readable */
 @media(max-width:360px){
- .dk-top{gap:6px}
- .dk-top h3{font-size:var(--t4)}
+ .dk-top{gap:7px;padding-inline:7px}
+ .dk-top h3{--max:16px}
  .dk-pw.big{width:30px;height:35px}
  .dk-pw.big b{font-size:var(--t2)}
- .dk-sum{gap:8px;padding:6px 11px;font-size:var(--t3)}
+ .dk-sum{gap:8px}
  .dk-sum>span{gap:4px}
 }
-/* z-index: its halo over the filter buttons too (.fbar, z-index 3) */
-.dk-sum.bump{position:relative;z-index:4;animation:dkBump .55s ease-in-out}
-.dk-sum.bump-pts{--bumpc:var(--accent)}
-/* A card tapped with the deck full: the count flashes twice in its own colour (lit up, white halo), no red. */
-@keyframes dkBump{0%,50%,100%{transform:scale(1);filter:none}25%,75%{transform:scale(1.1);filter:brightness(1.35);box-shadow:0 0 18px 6px color-mix(in srgb,var(--bumpc,var(--good)) 70%,transparent)}}
+/* A card tapped that cannot go in: the deck's card flashes twice, green for the places, the accent for the points, no red. z-index: its
+   halo over the filter buttons too (.fbar, z-index 3) */
+.dk-top.bump{z-index:4;animation:dkBump .55s ease-in-out}
+.dk-top.bump-pts{--bumpc:var(--accent)}
+@keyframes dkBump{0%,50%,100%{scale:1;filter:none}25%,75%{scale:1.03;filter:brightness(1.12);box-shadow:0 0 18px 6px color-mix(in srgb,var(--bumpc,var(--good)) 70%,transparent)}}
 /* overflow-x: the shadows of the last column reach past its side, and made it scroll sideways */
 .dkgrid{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:start;padding:12px 10px;margin:-4px -10px 0;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .dkgrid::-webkit-scrollbar{display:none}
@@ -323,11 +334,11 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 /* the list: only the grid scrolls, the title and the panel stay; under the title the same room as over the cards of the
    deck editor (16px, with the 12 where the rows fade) */
 #catDlg{overflow:hidden}
-/* All of it scrolls, the title too, which stays (.ct-top, 79px with its fade: the rows fade under it): so the dust of a collection can go from its
+/* All of it scrolls, the title too, which stays (.ct-top, 83px with its fade: the rows fade under it, 4px before the X, and at rest lie 16px from it, as the cards under the places in the editor): so the dust of a collection can go from its
    banner up to the line of the title (.cg-d), moved by the scroll itself. */
-.ct-sheet{max-height:calc(100dvh - 12px);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;scroll-padding:80px 0 30px;padding:0 16px max(18px,env(safe-area-inset-bottom));mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.ct-sheet{max-height:calc(100dvh - 12px);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;scroll-padding:84px 0 30px;padding:0 16px max(18px,env(safe-area-inset-bottom));mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
 .ct-sheet::-webkit-scrollbar{display:none}
-.ct-top{position:sticky;z-index:2;top:0;margin:0 -16px;padding:10px 16px 12px;background:linear-gradient(var(--bg2) calc(100% - 12px),transparent)}
+.ct-top{position:sticky;z-index:2;top:0;margin:0 -16px;padding:10px 16px 16px;background:linear-gradient(var(--bg2) calc(100% - 12px),transparent)}
 .ct-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px}
 .ct-head h3{font-size:var(--t5)}
 /* A collection of the list (ui/catalysts.js boxHTML), in its colours (data-set). Its banner is as the catalysts' one in the collection (album.css .al-cats). */

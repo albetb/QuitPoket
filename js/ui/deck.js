@@ -103,6 +103,7 @@ export const deckCard = (d, i) => `<div class="dk on">${nameHTML(deckName(d, i))
 let editing = null, pick = new Set(), wcats = [], wname = '', gridKey = '', bar = null;
 // When the editor opened: the second tap of a quick double tap on "Nuovo mazzo" lands on the card under it.
 let openedAt = 0;
+let molOf = 0; // the card whose molecule is on the deck's card
 const SETTLE = 400; // ms after opening in which a tap on a card is not taken
 
 // The cards come into the grid a little at a time (filters.js filler), once the editor has faded in.
@@ -160,6 +161,7 @@ function showName() {
   const n = (editing === null ? duel().decks.length : editing) + 1;
   const name = wname || t('deck.title', { n });
   $('dkRen').textContent = name;
+  $('dkRen').style.setProperty('--len', [...name].length); // a long one is smaller, to stay whole (duel.css)
   $('dkRen').setAttribute('aria-label', `${name}, ${t('deck.rename')}`);
   $('dkName').placeholder = t('deck.title', { n });
 }
@@ -218,22 +220,29 @@ function marksOver() {
 function deckState() {
   fits = fitting([...pick], byId);
   const full = pick.size >= DECK_SIZE, used = deckCost([...pick], byId);
-  // The two numbers of the deck in one pill: the cards and the points. Every number keeps the width of its limit (an
+  // The two numbers of the deck, beside its name: the cards and the points. Every number keeps the width of its limit (an
   // invisible copy in the same cell), so nothing moves while you pick.
-  const num = (icon, n, max, done) => `<span class="${done ? 'dks-on' : ''}">${icon}<b class="dks-n"><span aria-hidden="true">${max}</span><span>${n}</span></b><small>${t('deck.limit', { max })}</small></span>`;
-  $('dkSum').innerHTML = num(DECK_IC, pick.size, DECK_SIZE, full) + num(POINT_IC, used, DECK_POINTS, used >= DECK_POINTS);
+  const num = (icon, n, max) => `<span>${icon}<b class="dks-n"><span aria-hidden="true">${max}</span><span>${n}</span></b><small>${t('deck.limit', { max })}</small></span>`;
+  $('dkSum').innerHTML = num(DECK_IC, pick.size, DECK_SIZE) + num(POINT_IC, used, DECK_POINTS);
   $('dkSum').setAttribute('aria-label', `${t('deck.cardsOf', { n: pick.size, max: DECK_SIZE })}. ${t('deck.pointsOf', { n: used, max: DECK_POINTS })}`);
   $('dkPower').innerHTML = powerHTML(deckPower([...pick], byId), { big: true });
+  // The card fills up with the points. In the colour, behind the points, the molecule of the deck's rarest card (as on its tab): it goes back as
+  // much as the colour comes forward, so it stands still and is seen only as far as the colour has reached it.
+  const p = Math.min(1, used / DECK_POINTS) * 100, top = byRarity([...pick], byId)[0];
+  $('dkFill').style.translate = `${p}%`;
+  $('dkMol').style.translate = `${-p}%`;
+  if (top && top.id !== molOf) $('dkMol').innerHTML = moleculeSVG(top.mol, 'currentColor');
+  molOf = top?.id ?? molOf; // none left: the colour goes back over the last one
   $('dkGrid').classList.toggle('full', full);
   $('dkSave').disabled = !validDeck(state.game, [...pick], byId);
   marksOver();
 }
 
-/** A card tapped that cannot go in: the pill flashes, green for the places, the accent's colour for the points. A
+/** A card tapped that cannot go in: the deck's card flashes, green for the places, the accent's colour for the points. A
  *  flash already running is left to finish, so taps one after the other give a regular blink (B3). The class goes at
  *  the end, or it would restart when shown again. */
 function bump(why = 'cards') {
-  const c = $('dkSum');
+  const c = $('dkTop');
   c.classList.toggle('bump-pts', why === 'points');
   if (c.getAnimations().some(a => a.animationName === 'dkBump')) return;
   c.classList.remove('bump');
