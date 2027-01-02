@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { placeAt, barsSVG } from '../js/ui/minis.js';
-import { joinedPath } from '../js/ui/deck.js';
+import { joinedPath, fillMs } from '../js/ui/deck.js';
 
 test('tiny cards: the place a dragged card would take is the nearest, never out of the row', () => {
   assert.equal(placeAt(0, 40, 8), 0);
@@ -25,4 +25,12 @@ test('the light over the chosen deck: the shape of tab and banner, flush on the 
   assert.equal(arcs(joinedPath({ ...size, x: 0 })), 6);
   assert.equal(arcs(joinedPath({ ...size, x: 261 })), 6);
   for (const x of [0, 87, 261]) assert.doesNotMatch(joinedPath({ ...size, x }), /NaN|undefined/);
+});
+
+test('deck editor: the more points, the longer the colour takes, both ways, but not in proportion', () => {
+  assert.ok(fillMs(1) < fillMs(2) && fillMs(2) < fillMs(4));
+  assert.equal(fillMs(-4), fillMs(4));
+  assert.ok(fillMs(4) < 2 * fillMs(1));
+  assert.equal(fillMs(16), fillMs(8));
+  assert.equal(fillMs(0), 0);
 });

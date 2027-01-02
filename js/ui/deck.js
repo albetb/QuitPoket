@@ -172,15 +172,15 @@ function renameStart() {
   inp.maxLength = DECK_NAME_MAX;
   inp.value = wname;
   $('dkTitle').hidden = true;
-  inp.hidden = false;
+  $('dkField').hidden = false;
   inp.focus();
   inp.select();
 }
 
 function renameEnd() {
-  if ($('dkName').hidden) return;
+  if ($('dkField').hidden) return;
   wname = cleanName($('dkName').value);
-  $('dkName').hidden = true;
+  $('dkField').hidden = true;
   $('dkTitle').hidden = false;
   showName();
 }
@@ -217,6 +217,19 @@ function marksOver() {
   }
 }
 
+/** How long the colour takes to go `way` points on, or back (ms): the further, the longer, but a Legendary not four times an Uncommon. */
+export const fillMs = way => way ? Math.round(420 + 130 * Math.min(8, Math.abs(way))) : 0;
+const fill = { to: 0, way: 0, end: 0, ms: 1, go: {} }; // the points it is going to, how many it had to go, when it gets there (performance.now()), in how long
+/** The transition (styles) to get to `to` points. Still on its way (cards tapped one after the other), what was left counts too, and it does not
+ *  set off softly again: at every tap it would falter. */
+function fillTo(to) {
+  if (to === fill.to) return fill.go; // as it was: it goes on
+  const now = performance.now(), left = fill.way * Math.max(0, fill.end - now) / fill.ms, way = to - fill.to + left, ms = fillMs(way) || 1;
+  const go = { transitionDuration: `${ms}ms`, transitionTimingFunction: left ? 'cubic-bezier(.2,.5,.3,1)' : '' };
+  Object.assign(fill, { to, way, ms, end: now + ms, go });
+  return go;
+}
+
 function deckState() {
   fits = fitting([...pick], byId);
   const full = pick.size >= DECK_SIZE, used = deckCost([...pick], byId);
@@ -228,9 +241,9 @@ function deckState() {
   $('dkPower').innerHTML = powerHTML(deckPower([...pick], byId), { big: true });
   // The card fills up with the points. In the colour, behind the points, the molecule of the deck's rarest card (as on its tab): it goes back as
   // much as the colour comes forward, so it stands still and is seen only as far as the colour has reached it.
-  const p = Math.min(1, used / DECK_POINTS) * 100, top = byRarity([...pick], byId)[0];
-  $('dkFill').style.translate = `${p}%`;
-  $('dkMol').style.translate = `${-p}%`;
+  const p = Math.min(1, used / DECK_POINTS) * 100, top = byRarity([...pick], byId)[0], go = fillTo(used);
+  Object.assign($('dkFill').style, { translate: `${p}%`, ...go });
+  Object.assign($('dkMol').style, { translate: `${-p}%`, ...go });
   if (top && top.id !== molOf) $('dkMol').innerHTML = moleculeSVG(top.mol, 'currentColor');
   molOf = top?.id ?? molOf; // none left: the colour goes back over the last one
   $('dkGrid').classList.toggle('full', full);
@@ -303,5 +316,5 @@ export function init(cat) {
     if (editing !== null) deleteDeck(editing);
     $('deckDlg').close();
   });
-  $('deckDlg').addEventListener('close', () => { cardsIn.stop(); editing = null; $('dkName').hidden = true; $('dkTitle').hidden = false; });
+  $('deckDlg').addEventListener('close', () => { cardsIn.stop(); editing = null; $('dkField').hidden = true; $('dkTitle').hidden = false; });
 }

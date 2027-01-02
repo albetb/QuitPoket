@@ -258,10 +258,11 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
    accent fills it as far as the points are spent (.dk-fill i, moved by ui/deck.js: its edge is soft, and past the end when they are all spent),
    and uncovers the molecule inlaid behind the points (#dkMol, which ui/deck.js keeps still). */
 .dk-top{--lean:-7deg;--up:skewX(calc(var(--lean)*-1));flex:none;position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;height:50px;margin:0 3px;padding:0 9px 0 10px;border-radius:13px;transform:skewX(var(--lean));color:var(--ink);text-shadow:var(--ink-sh);background:color-mix(in srgb,var(--accent) 13%,var(--card));box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
-.dk-top>:not(.dk-fill){transform:var(--up)}
+.dk-top>:not(.dk-fill,.dk-field),#dkName{transform:var(--up)}
 .dk-fill{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden}
 .dk-fill i{position:absolute;inset:0 100% 0 auto;width:118%;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 38%,var(--card)),color-mix(in srgb,var(--accent) 56%,var(--card)) 80%);-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
-.dk-fill i,#dkMol{transition:translate .35s cubic-bezier(.3,.7,.3,1)}
+/* how long is in ui/deck.js fillMs(): as far as the points to go. It sets off softly and settles slowly */
+.dk-fill i,#dkMol{transition:translate .55s cubic-bezier(.4,.05,.2,1)}
 #dkMol{position:absolute;inset:0}
 /* its box lies off the card's left side, 118% of it wide: 159% of that is where the points are */
 #dkMol svg :is(path,rect){stroke-width:3.2}
@@ -271,7 +272,9 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 /* the name, tapped to change it (ui/deck.js renameStart) */
 .dk-top h3{--max:20px;container-type:inline-size;flex:1;min-width:0}
 #dkRen{display:block;max-width:100%;min-height:44px;padding:3px 4px 0;font:inherit;font-size:clamp(11px,calc((100cqw - 8px)/var(--len,1)/.56),var(--max));color:inherit;text-align:left;text-shadow:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dkName{flex:1;min-width:0;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--inset);color:var(--ink);font:900 var(--t4) Nunito,sans-serif;box-shadow:inset 0 2px 5px var(--sh)}
+/* the field is slanted as the card, what is written in it is straight, right where the name was */
+.dk-field{flex:1;min-width:0;height:36px;margin-left:-4px;border-radius:10px;background:var(--inset);box-shadow:inset 0 2px 5px var(--sh)}
+#dkName{display:block;width:100%;height:100%;padding:3px 8px 0;border:0;background:none;color:var(--ink);font:900 var(--t4) Nunito,sans-serif}
 /* touched, no ring around it: the field itself, its text selected and the keyboard say that it is being written (from a keyboard it stays) */
 @media(pointer:coarse){#dkName:focus-visible{outline:none}}
 .dk-ed .fbar{flex:none;margin:0}
