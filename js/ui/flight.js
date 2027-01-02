@@ -695,7 +695,8 @@ export function impact(slot, { anim, ms, v, f, c, other = null, on = null }) {
   box.innerHTML = '<i class="hw"></i>'.repeat(waves) + '<i class="hp"></i>'.repeat(wide.dust);
   slot.prepend(box);
   const all = [...box.children];
-  play(all[0], [{ transform: `rotate(${t}deg) scale(.96)`, opacity: .95 }, { transform: `rotate(${t}deg) scale(${1 + wide.x},${1 + wide.y})`, opacity: 0 }], 300 + 90 * f);
+  // Every piece starts unseen, this one too (for 2% of its time): made ahead, it would light the slot up under the card still in the air, were its first frame drawn early.
+  play(all[0], [{ transform: `rotate(${t}deg) scale(.96)`, opacity: 0 }, { opacity: .95, offset: .02 }, { transform: `rotate(${t}deg) scale(${1 + wide.x},${1 + wide.y})`, opacity: 0 }], 300 + 90 * f);
   if (waves > 1) play(all[1], [{ transform: 'scale(.96)', opacity: 0 }, { opacity: .8, offset: .15 }, { transform: `scale(${1 + wide.x * 1.45},${1 + wide.y * 1.48})`, opacity: 0 }], 520, { wait: 50 });
   all.slice(waves).forEach((d, i, { length }) => {
     // From a point of the card's edge, outward.

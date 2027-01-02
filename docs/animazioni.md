@@ -217,7 +217,8 @@ La carta che giochi (`throwAt`, `throwWay`, `intoSlot`, `impact` in `flight.js`;
 - **Al colpo la pagina non fa niente**: arriva bassa (`DOWN`, `FLAT`) e un po' storta, rimbalza (`bounceAt`) e si ferma nella posa da cui
   parte l'oscillazione del campo (`LANDED` in `sun.js`, `.landed` in `fight.css`), tutto nella stessa animazione (`intoSlot`). Solo allora, da ferma, lo
   slot disegna la sua e la prende al suo posto (`onRest` di `thrown()` in `fight.js`). Onda e fumo (`impact()`) si preparano nel punto più alto del lancio, dove la carta
-  è quasi ferma, e partono da soli al colpo (`startTime`). La luce sulla molecola Leggendaria non cambia in volo: ogni cambio ridisegna la carta.
+  è quasi ferma, e partono da soli al colpo (`startTime`). Ogni pezzo parte da invisibile: con il primo
+  fotogramma già pieno, un browser che lo mostra in anticipo illumina lo slot sotto la carta ancora in aria. La luce sulla molecola Leggendaria non cambia in volo: ogni cambio ridisegna la carta.
 - **Una carta alla volta**: in attacco quella dell'altro parte quando la tua è ferma e ridisegnata. Insieme, i disegni dell'una fermavano l'altra.
 - **Quella dell'altro** cade dall'alto con il lato in basso alzato, come giocata da chi ti siede di fronte (`throwIn()`, `facing: -1`). È già nello slot: mentre cade
   non ondeggia (`.air`), perché due animazioni della stessa proprietà non vanno sulla scheda grafica.
