@@ -4,7 +4,7 @@
 import { STATS, STAT_MAX } from '../cards.js';
 import { esc } from '../util.js';
 import { t } from '../i18n.js';
-import { ICONS, statName } from './card.js';
+import { formulaHTML, ICONS, statName } from './card.js';
 
 const line = (label, text) => `<b>${label}</b>: ${text}`;
 
@@ -49,7 +49,7 @@ ${why.length ? `<ul>${why.map(r => `<li>${item(c, st.id, r)}</li>`).join('')}</u
 ${why.length ? '' : `<p class="st-none">${t('why.none.' + st.id)}</p>`}<p class="st-vs">${t('info.byHand')}</p>${byHand(man)}</div>` : ''}</li>`;
   }).join('');
   return `<h3 class="if-t">${esc(c.full || c.name)}</h3>
-<p class="meta">${esc(c.formula)} · CAS ${esc(c.cas || '')}</p>
+<p class="meta">${formulaHTML(c.formula)} · CAS ${esc(c.cas || '')}</p>
 ${stats ? `<ul class="stinfo">${stats}</ul>` : `<p class="if-p">${t('info.none')}</p>`}
 <p class="if-legend">${t('info.legend', { max: STAT_MAX })}${c.est?.length ? ' ' + t('info.legendEst') : ''}${c.man ? ' ' + t('info.legendMan') : ''}</p>
 ${c.note ? `<h5>${t('info.notes')}</h5><p class="if-p">${esc(c.note)}</p>` : ''}

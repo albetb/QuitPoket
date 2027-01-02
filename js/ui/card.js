@@ -160,13 +160,18 @@ const statsRow = c => STATS.map(({ id }) => statSquare(id, c.stats[id] || 0, c.e
 /** Dust about to be spent: what you have, what it costs, what is left (a card to craft, a catalyst to buy). */
 export const costHTML = (have, cost) => `<div><span>${t('craft.have')}</span><b>${ICONS.dust}${have}</b></div><div><span>${t('craft.cost')}</span><b class="neg">−${cost}</b></div><div><span>${t('craft.left')}</span><b>${ICONS.dust}${have - cost}</b></div>`;
 
+const UPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/** A formula, with the mass number of an isotope (²³⁵U) in plain digits made small (card.css .mass): of the raised ones Nunito only has ¹²³, and
+ *  the phone took the others from another font, smaller. */
+export const formulaHTML = s => esc(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, n => `<span class="mass">${[...n].map(x => UPS.indexOf(x)).join('')}</span>`);
+
 /** Front: the molecule from the top, with the rarity in its upper corner and the formula in the lower one; name,
  *  family; statistics (`stats`: their HTML, if not the card's own bars: the buttons of a battle's pile). No serial
  *  number (docs/decisioni.md): the collection is followed in the binder. */
 export function front(c, stats = statsRow(c)) {
   const len = [...c.name].length;
   return `<div class="face front"><div class="c-in">
-<div class="c-art">${c.rarity === 2 || c.rarity === 3 ? '<i class="c-wall"></i>' : ''}${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${esc(c.formula)}</span>${rarMark(c.rarity, { ver: c.ver, cls: 'c-rar', own: false })}</div>
+<div class="c-art">${c.rarity === 2 || c.rarity === 3 ? '<i class="c-wall"></i>' : ''}${moleculeSVG(c.mol, 'var(--art)')}<span class="c-form">${formulaHTML(c.formula)}</span>${rarMark(c.rarity, { ver: c.ver, cls: 'c-rar', own: false })}</div>
 <div class="c-name" style="--len:${len}">${esc(c.name)}</div><div class="c-fam">${familyName(c.family)}</div>
 <div class="c-stats">${stats}</div></div></div>`;
 }
