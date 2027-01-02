@@ -104,16 +104,26 @@
 button.dx-box .mc>[data-c]{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button.dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5px}
 .mc.mv>[data-c]{will-change:transform}
-.mc-back{--ring:inset 0 0 0 2px var(--rc);--sw:4px;display:none;position:absolute;inset:0;border-radius:inherit;font-style:normal;color:color-mix(in srgb,var(--rc) 78%,#06121e);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--rc) 14%,#fff));box-shadow:var(--ring)}
+.mc-back{--sw:4px;border:2px solid var(--rc);display:none;position:absolute;inset:0;border-radius:inherit;font-style:normal;color:color-mix(in srgb,var(--rc) 78%,#06121e);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--rc) 14%,#fff))}
 .mc-back.fine{--sw:2.9px}
-.mc-back>svg{position:absolute;inset:9% 12% 37%;width:76%;height:54%;overflow:visible}
+.mc-back>svg{position:absolute;left:7.3%;top:5.5%;width:85.4%;height:58.6%;overflow:visible}
 .mc-back>svg:first-child :is(path,rect){stroke-width:var(--sw)}
 .mc-back rect{fill:none!important}
 .mc-back text{fill:currentColor}
-.mc-back>.mc-st{inset:auto 17% 12%;width:66%;height:auto;color:var(--rc)}
-/* neon: more of its colour, and a glow; the secret card: mother-of-pearl */
-.mc-back.v1{background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--rc) 12%,#fff),color-mix(in srgb,var(--rc) 42%,#fff));box-shadow:var(--ring),0 0 7px 1px color-mix(in srgb,var(--rc) 75%,#fff)}
-.mc-back.v2{background:linear-gradient(160deg,color-mix(in srgb,var(--mirror2) 45%,#fff),#fff 40%,color-mix(in srgb,var(--mirror3) 50%,#fff))}
+.mc-back>.mc-st{left:12.9%;top:auto;bottom:8.8%;width:74.2%;height:auto;color:var(--rc)}
+/* the special ones as their real card (card.css, whose --frame, --art, --night... come with the classes .r-3, .r-4, .v-*): the frame of the Epic and
+   of the Legendary, the lit tubes of the neon, the iridescent frame and mother-of-pearl of the secret one. Only these two are dark on the
+   dark theme */
+.mc-back:not(.v-neon,.v-mirror){color-scheme:light}
+.mc-back:is(.r-3,.r-4){border-color:transparent}
+.mc-back.r-3{background:radial-gradient(circle at 50% 35%,#fff,color-mix(in srgb,var(--rc) 20%,#fff)) padding-box,var(--frame) border-box}
+.mc-back.r-4{color:var(--art);background:radial-gradient(circle at 50% 32%,#fff,var(--card) 55%,color-mix(in srgb,var(--rc) 28%,#fff)) padding-box,var(--frame) border-box}
+.mc-back.v-neon{color:light-dark(color-mix(in srgb,var(--rc) 74%,#06121e),var(--hot));background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--rc) 30%,var(--night)),var(--night) 75%) padding-box,linear-gradient(var(--hot),var(--hot)) border-box;box-shadow:inset 0 0 5px color-mix(in srgb,var(--rc) 60%,transparent),0 0 8px 1px var(--rc)}
+.mc-back.v-neon>svg{filter:drop-shadow(0 0 1px var(--rc)) drop-shadow(0 0 3px var(--rc))}
+.mc-back.v-neon>.mc-st{color:var(--hot)}
+.mc-back.v-mirror{color:var(--ink);background:radial-gradient(ellipse 60% 45% at 50% 32%,light-dark(#fff,rgba(120,140,255,.6)),transparent) padding-box,linear-gradient(120deg,light-dark(#d6f4ff,#1c2260),light-dark(#e2dcff,#1c2260) 45%,light-dark(#ffe0f1,#1c2260)) padding-box,var(--frame) border-box;box-shadow:0 0 7px color-mix(in srgb,var(--mirror) 80%,transparent)}
+.mc-back.v-mirror>svg{filter:drop-shadow(0 0 1.5px light-dark(rgba(160,150,255,.8),rgba(170,200,255,.9)))}
+.mc-back.v-mirror>.mc-st{color:var(--mute)}
 .mc>.open{background:none}
 .mc>.open>*{display:none}
 .mc>.open>.mc-back{display:block}
@@ -140,6 +150,12 @@ button.dx-box .mc>[data-c]::before{content:"";position:absolute;inset:-8px -2.5p
    to 1px high) */
 .dk-pw b{position:relative;font:900 14px/1 Nunito,sans-serif;color:light-dark(color-mix(in srgb,var(--rc) 56%,#06121e),color-mix(in srgb,var(--rc) 18%,#fff));text-box:trim-both cap alphabetic}
 .dk-pw.w3 b{font-size:12px}
+/* on the accent colour (the chosen deck's tab, its small card before a battle): see-through, its edge in the full colour of the tier, the number white;
+   the same on both themes, as the accent under it is (color-scheme: also the grey of the Common) */
+:is(.dx,.dk).on .dk-pw{--glass-hex:url(../icons/glass/hex-light.webp);color-scheme:light;filter:drop-shadow(0 1px 1px rgba(4,32,48,.18))}
+:is(.dx,.dk).on .dk-pw::before{opacity:.3}
+:is(.dx,.dk).on .dk-pw path{fill-opacity:.5;stroke:var(--rc);stroke-width:1.6;transform:scale(.94);transform-origin:center}
+:is(.dx,.dk).on .dk-pw b{color:#fff;text-shadow:0 1px 1.5px rgba(4,32,48,.45)}
 #dkPower{flex:none;display:flex}
 /* (44px, not 45: with an even height the digits can be in the very middle) */
 .dk-pw.big{width:38px;height:44px}

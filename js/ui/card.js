@@ -63,6 +63,8 @@ export const rarityName = (r, ver = 0) => {
   const name = t('rarity.' + RARITIES[r].id);
   return ver ? t('look.' + LOOKS[ver].id, { rarity: name }) : name;
 };
+/** The classes of a card's look (card.css): its rarity and its version. */
+export const lookOf = c => `r-${c.rarity}${c.ver ? ' v-' + LOOKS[c.ver].id : ''}`;
 /** The colour of a card among the tiny ones of a deck (deck.js): its rarity's, unless its look has one of its own. */
 export const tinyColor = c => LOOKS[c.ver]?.color || RARITIES[c.rarity].color;
 /** The colour of the light around a card just turned (reveal.js): its rarity's, unless its look has one of its own. */
@@ -203,7 +205,7 @@ export const cover = () => `<div class="face b cover">${ICONS.hex}</div>`;
  * face up on a battle's field: no back to lay out, no compositing layer for each face). `stats`: as for front(), flat only.
  */
 export function cardHTML(c, { mode = 'album', tag = 'div', attrs = '', stats } = {}) {
-  const R = RARITIES[c.rarity], look = `r-${c.rarity}${c.ver ? ' v-' + LOOKS[c.ver].id : ''}`;
+  const R = RARITIES[c.rarity], look = lookOf(c);
   if (mode === 'flat') return `<${tag} class="tcard flat ${look}" style="--rc:${R.color}" ${attrs}>${front(c, stats)}</${tag}>`;
   const faces = mode === 'deal'
     ? front(c).replace('face front', 'face b front') + cover().replace('face b cover', 'face cover')

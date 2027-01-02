@@ -7,6 +7,7 @@
 // Only transforms, on layers that are there while something moves (.mv). Once all is still the cards are put in the new order in the
 // page and the transforms go, so that the row is a plain grid again (a phone turned, a narrower window).
 import { STATS, STAT_MAX } from '../cards.js';
+import { lookOf } from './card.js';
 import { moleculeSVG } from './molecule.js';
 import { held, leverOf, TUNE, still, share, clamp, MOVE } from './drag.js';
 
@@ -27,7 +28,7 @@ export const barsSVG = stats => `<svg class="mc-st" viewBox="0 0 ${STEP * (STATS
 }).join('')}</svg>`;
 
 /** A tiny card turned over: only an idea of the real one, as its text could not be read. Molecules of many atoms in a thinner line. */
-const backHTML = c => `<span class="mc-back v${c.ver || 0}${c.mol?.a.length > 9 ? ' fine' : ''}" aria-hidden="true">${moleculeSVG(c.mol, 'currentColor')}${barsSVG(c.stats)}</span>`;
+const backHTML = c => `<span class="mc-back ${lookOf(c)}${c.mol?.a.length > 9 ? ' fine' : ''}" aria-hidden="true">${moleculeSVG(c.mol, 'currentColor')}${barsSVG(c.stats)}</span>`;
 
 /** The cards of the banner in `root`, which stays while its content is redrawn. byId(id) -> the card. Returns { reset() }. */
 export function makeMinis(root, byId) {

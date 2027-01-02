@@ -18,7 +18,7 @@ import * as fight from './fight.js';
 import * as pvp from './pvp.js';
 import * as cats from './catalysts.js';
 
-let catalog = [], byId = () => null, html = '';
+let catalog = [], byId = () => null, html = '', decksNow = '';
 
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
 const CARDS = svg('<rect x="3.6" y="5.5" width="10" height="14" rx="2.2" transform="rotate(-12 8.6 12.5)"/><rect x="10.4" y="5" width="10" height="14" rx="2.2" transform="rotate(8 15.4 12)"/>');
@@ -82,16 +82,19 @@ export function render() {
   if ($('view-sfida').hidden) return;
   if (!g || !catalog.length) {
     const msg = `<section class="soft duel-need"><p>${t(g ? 'packs.noCards' : 'packs.noGame')}</p></section>`;
-    if (msg !== html) $('duelMain').innerHTML = html = msg;
+    if (msg !== html) { $('duelMain').innerHTML = html = msg; decksNow = ''; }
     return;
   }
   const d = duel();
   // The tab is locked until there are enough cards for a deck (locked()): here there always are.
-  const out = `<h2 class="duel-h">${t('duel.decks')}</h2>${deck.pickerHTML(d)}${pvpHTML(d)}` + battlesHTML(d);
-  // Redrawn every 30 s (the boss timer): only touch the page when something changed.
-  if (out === html) return;
-  $('duelMain').innerHTML = html = out;
-  holdPacks($('duelMain'));
+  // Redrawn every 30 s (the boss timer): only touch the page when something changed, and the decks apart from the rest: the hours left to the
+  // next pack or a new day's boss must not put back the tiny cards turned over or moved (minis.js).
+  const decks = `<h2 class="duel-h">${t('duel.decks')}</h2>${deck.pickerHTML(d)}`, rest = pvpHTML(d) + battlesHTML(d);
+  if (!$('duelDecks')) $('duelMain').innerHTML = '<div id="duelDecks"></div><div id="duelRest"></div>', html = decksNow = '';
+  if (decks !== decksNow) $('duelDecks').innerHTML = decksNow = decks;
+  if (rest === html) return;
+  $('duelRest').innerHTML = html = rest;
+  holdPacks($('duelRest'));
 }
 
 /** The tab was opened: the first time, explain it. Whoever had won the first battle with the old rules, the first
