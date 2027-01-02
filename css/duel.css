@@ -327,8 +327,8 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 /* A collection of the list (ui/catalysts.js boxHTML), in its colours (data-set). Its banner is as the catalysts' one in the collection (album.css .al-cats). */
 .cg-set{--chip:72px;display:flex;flex-direction:column}
 .cg-set+.cg-set{margin-top:14px}
-.cg-h{--lean:-7deg;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;width:calc(100% - 8px);height:58px;margin:0 4px;padding:0 calc(var(--chip) + 78px) 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));text-align:left;background:color-mix(in srgb,var(--pack-b) 7%,var(--card));box-shadow:0 6px 14px var(--sh),inset 0 1px 0 var(--hi)}
-.cg-h>svg{position:absolute;z-index:-1;right:0;top:50%;width:74px;height:74px;color:var(--pack-c);opacity:.34;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
+.cg-h{--lean:-7deg;flex:none;position:relative;isolation:isolate;display:flex;align-items:center;width:calc(100% - 8px);height:58px;margin:0 4px;padding:0 calc(var(--chip) + 78px) 0 17px;border-radius:15px;overflow:hidden;transform:skewX(var(--lean));text-align:left;box-shadow:0 6px 14px var(--sh),inset 0 1px 0 rgba(255,255,255,.25)}
+.cg-h>svg{position:absolute;z-index:-1;right:0;top:50%;width:74px;height:74px;color:#fff;opacity:.22;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-10deg)}
 .cg-h>svg :is(path,rect){stroke-width:3}
 .cg-h>svg text{fill:currentColor}
 .cg-n{min-width:0;transform:skewX(calc(var(--lean)*-1))}
@@ -339,9 +339,13 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .cg-n .al-cn{display:block;line-height:1.2;white-space:nowrap}
 /* its dust: on the banner, in the middle of its height; scrolled up it stops on the line of the title (beside the X) and there it stays
    until the end of its collection pushes it away: the next one's comes up in its place. Out of the flow: 58 of the banner, 8 of the gap under it. */
-.cg-d{position:sticky;z-index:3;top:31px;align-self:flex-end;height:32px;margin:-45px var(--chip) 21px 0;display:flex;align-items:center;gap:5px;pointer-events:none;font:900 var(--t4) Nunito,sans-serif;color:var(--dust);text-shadow:0 0 2px light-dark(rgba(50,20,120,.25),rgba(10,0,40,.55)),0 1px 2px light-dark(rgba(50,20,120,.45),rgba(10,0,40,.8))}
+.cg-d{position:sticky;z-index:3;top:31px;align-self:flex-end;height:32px;margin:-45px var(--chip) 21px 0;display:flex;align-items:center;gap:5px;pointer-events:none;font:900 var(--t4) Nunito,sans-serif}
 .cg-d svg{width:20px;height:20px}
 .cg-set.closed .cg-d{margin-bottom:13px}
+/* off its banner, on the line of the title (.up, catalysts.js): no halo, the violet reads by itself */
+.cg-d,.cg-d svg{transition:text-shadow .2s,filter .2s}
+.up .cg-d{text-shadow:none}
+.up .cg-d svg{filter:none}
 #catX{width:40px;height:40px}
 #catX svg{width:20px;height:20px}
 .cg{list-style:none;display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
@@ -366,7 +370,6 @@ button.dx-ct::before{content:"";position:absolute;inset:-12px 0 -9px -4px}
 .cg-t.on small{color:color-mix(in srgb,var(--ink) 76%,transparent)}
 .cg-b{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cg-b .btn{width:100%;min-height:44px;padding:0 6px;font-size:var(--t3);display:inline-flex;align-items:center;justify-content:center;gap:4px}
-.cg-b .btn.forge{color:var(--dust)}
 .cg-b .btn svg{width:17px;height:17px}
 /* opened from the collection, one bought: a tick and the word instead of the button */
 .cg-b small{display:flex;align-items:center;gap:4px;font-weight:800;font-size:var(--t2);color:var(--accent2)}

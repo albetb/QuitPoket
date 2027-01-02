@@ -29,7 +29,7 @@ Già fatti, manca solo la prova.
 
 ### R10. La seconda collezione
 I riquadri della tab Collezione sono già uno per collezione, e si chiudono da quando ce n'è più d'una. Per aggiungerla:
-- le sue carte con il campo `set: 2` (senza, una carta è della prima), il nome `set.2` nei testi e i suoi tre colori in `base.css`: `[data-set="2"]{--pack-a:…;--pack-b:…;--pack-c:…}`;
+- le sue carte con il campo `set: 2` (senza, una carta è della prima), il nome `set.2` nei testi e i suoi quattro colori in `base.css`: `[data-set="2"]{--pack-a:…;--pack-b:…;--pack-c:…;--pack-d:…}` (`-d`: il fondo scuro di ciò che manca); se la polvere viola non si legge lì sopra, un altro `--dust` per quell'espansione, da dare anche ai pulsanti che la spendono, fuori dal suo riquadro;
 - bustine, retro delle carte e schegge (`ui/paint.js`) prendono ancora i colori della prima, e la bustina grande il suo nome (`packLabel()` in `ui/packs.js`);
 - la lista dei catalizzatori è già divisa per espansione: bastano i suoi catalizzatori con `set: 2`; a 320px un nome più lungo di "Sombras de Ceniza" finisce con i puntini;
 - il riepilogo delle bustine oggi somma tutta la polvere: se una bustina può avere carte di collezioni diverse, va divisa.

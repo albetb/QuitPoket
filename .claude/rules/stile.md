@@ -26,7 +26,7 @@ paths:
   `:root[data-accent=<id>]` per l'app e `[data-acc=<id>]` per il quadratino che lo mostra). Usa sempre le variabili,
   così ogni posto segue il colore scelto, con il testo bianco sopra: mai un esadecimale d'accento altrove; le tinte e le ombre con `color-mix(in srgb,var(--accent) N%,transparent)`,
   i disegni dei popup con `art-t-accent` (piastrella) e `art-bg-accent`. Il verde delle bustine (bustine, retro delle carte, contatori)
-  è a parte: `--pack-a/b/c`, i colori della prima espansione (ogni espansione avrà i suoi). L'accento non deve somigliare a un colore di rarità, né richiamare rosso o arancione (`--bad`, "cancella").
+  è a parte: `--pack-a/b/c`, i colori della prima espansione, e `--pack-d`, il fondo scuro di ciò che le manca (ogni espansione avrà i suoi quattro). Su quei colori le scritte sono bianche. L'accento non deve somigliare a un colore di rarità, né richiamare rosso o arancione (`--bad`, "cancella").
 - **Dimensioni dei testi: solo le otto di `base.css`**, `--t1` (12px) … `--t8` (50px): `font-size:var(--t3)`, `font:900 var(--t5)/1 Nunito,sans-serif`. Fuori
   scala solo ciò che è grande quanto il suo oggetto o il suo posto (carte in `cqw`, `clamp()`). `tests/text.test.js` lo controlla. Sotto i 350px di larghezza
   i testi lunghi scendono di un gradino: dopo una modifica guarda anche 320 × 568, in inglese e spagnolo.
@@ -38,7 +38,8 @@ paths:
 - **I riquadri inclinati sono solo per battaglie, mazzi e catalizzatori** (`skewX`; `.bt`, `.dk`, `.cb`, `.ct-slot`, `.cg-t`, `.cg-h`, `.al-cats`, `.sb`, `.ec`): niente altro nell'app
   si inclina. Restano dritti anche lì la scelta del mazzo nella Sfida (`.dx`, `.dx-box`: è alta), i pulsanti `.btn`, i popup e i testi da leggere (tutorial, QR).
 - **Le scritte su un riquadro colorato hanno un'ombra**, da tre sole variabili di `base.css`: `--ink-sh` sotto le scritte del colore del tema (leggera nel tema chiaro), `--white-sh` sotto quelle bianche, `--btn-sh` (più leggera) sui pulsanti.
-  Un'ombra sua solo dove il colore sotto lo chiede (polvere, giorni del calendario, battaglia da giocare e boss). Niente ombra su ciò che è bloccato o vuoto, sui bollini piccoli (`.badge`, `.new-dot`) e dove il fondo è tenue o bianco (badge della media, pill dell'editor del mazzo).
+  **La polvere è sempre `--dust`**, simbolo pieno e numero; sui colori di un'espansione con l'alone bianco (le regole con `.dust` in `base.css`: aggiungi lì un posto nuovo).
+  Un'ombra sua solo dove il colore sotto lo chiede (giorni del calendario, battaglia da giocare e boss). Niente ombra su ciò che è bloccato o vuoto, sui bollini piccoli (`.badge`, `.new-dot`) e dove il fondo è tenue o bianco (badge della media, pill dell'editor del mazzo).
 
 ## Verifica dell'interfaccia
 

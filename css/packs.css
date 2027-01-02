@@ -181,7 +181,7 @@ dialog.full .stage{position:relative;z-index:1;height:calc(100% + 12px)}
 .cost div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
 .cost div+div{border-top:1px solid var(--line)}
 .cost span{color:var(--mute)}
-.cost b{display:flex;align-items:center;gap:5px;font-size:var(--t4);color:#8b5cf6}
+.cost b{display:flex;align-items:center;gap:5px;font-size:var(--t4)}
 .cost b svg{width:18px;height:18px}
 .cost .neg{color:var(--bad)}
 #forgeStage .row{max-width:420px;margin-top:4px}

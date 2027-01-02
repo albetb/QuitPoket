@@ -4,9 +4,9 @@
    figures of the formulas) are of the system font. Another file needs another name: sw.js keeps this one. */
 @font-face{font-family:Nunito;font-style:normal;font-weight:500 900;font-display:swap;src:url(../fonts/nunito.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#edf2f7,#121820);--bg2:light-dark(#f8fafc,#18202a);--card:light-dark(#ffffff,#1e2733);--ink:light-dark(#3a4656,#e6edf5);--mute:light-dark(#5f6c7c,#98a6b6);--line:light-dark(#e2e9f0,#2b3644);--inset:light-dark(#eef3f8,#16202b);--sh:light-dark(rgba(90,120,150,.16),rgba(0,0,0,.45));--float-sh:light-dark(rgba(40,70,100,.34),rgba(0,0,0,.62));--float-shc:light-dark(rgb(40,70,100),#000);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.04));--good:#22b26a;--bad:#e5534b;--warn:light-dark(#d97a1e,#f5a043);--navh:58px;--banh:100px;
-  /* The colours of the first collection, a green (its packs, card backs, the pack counters, its card in the Collezione tab): they do not follow
-     the accent. Another collection has its own three, under [data-set="<n>"] */
-  --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;
+  /* The colours of the first collection, a green (its packs, card backs, the pack counters, its card and its catalysts in the Collezione tab): they do not follow
+     the accent. --pack-d: the darker ground of its card and banners, what is still to complete. Another collection has its own four, under [data-set="<n>"] */
+  --pack-a:#7ee8a0;--pack-b:#17c98a;--pack-c:#12a9c4;--pack-d:#0f7487;
   /* The five values of a statistic (the squares on the cards, the bars), from yellow to crimson: each one apart from
      the next in hue and in lightness, the 5 lighter on the dark theme, where it would sink into the card */
   --lv1:#f7d84a;--lv2:#f9a51f;--lv3:#f2701c;--lv4:#dc3327;--lv5:light-dark(#9a1443,#b3194f);
@@ -58,8 +58,13 @@
 :root{--r1:light-dark(#9fadbd,#b4c0cd);--r2:#22b26a;--r3:#3b82f6;--unique:#f59a14;--r4:#8b5cf6;--r5:#e0a92a}
 /* The light of the secret card, a Legendary (card.css .v-mirror; its discovery, reveal.js): lilac, then ice and rose. */
 :root{--mirror:#a08fff;--mirror2:#7fdcff;--mirror3:#ff9fd6}
-/* the dust's colour (as the Epic's, but not a rarity: changed apart) */
+/* The dust's colour (as the Epic's, but not a rarity: changed apart): the same violet wherever an amount of it is written, symbol and number. On a
+   collection's full colours, as dark as it is, a white halo parts it from them (.dust, .cg-d). */
 :root{--dust:#8b5cf6}
+.dust,.cg-d,.cost b:not(.neg),.dchip,.cg-b .btn.forge{color:var(--dust)}
+:is(.dust,.cg-d,.cost b,.dchip,.cg-b .btn.forge) svg path{fill:currentColor}
+.dust,.cg-d{text-shadow:0 0 3px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.8),0 0 11px rgba(255,255,255,.65)}
+:is(.dust,.cg-d) svg{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px rgba(255,255,255,.8))}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 /* Like a native app: a double tap never zooms (pinch still does), a long press never selects text or opens the iOS
@@ -101,7 +106,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .btn{min-height:48px;padding:0 20px;border-radius:99px;font-weight:800;background:var(--card);box-shadow:0 4px 12px var(--sh),inset 0 1px 0 var(--hi)}
 .btn.pri{background:linear-gradient(180deg,var(--accent-hi),var(--accent) 45%,var(--accent2));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:var(--btn-sh)}
 .btn.ok{background:linear-gradient(180deg,#5fe0a0,var(--good));color:#fff;width:100%;box-shadow:0 6px 16px rgba(34,178,106,.3),inset 0 2px 0 rgba(255,255,255,.4);text-shadow:var(--btn-sh)}
-/* crafting with dust (the collection's "Crea con" and the crafting screen's "Crea"): the card's colour tinted with
+/* what spends dust (the collection's "Crea con", the crafting screen's "Crea", the price of a catalyst): the card's colour tinted with
    dust's violet, a violet shadow and edge */
 .btn.forge{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--dust) 9%,var(--card)),color-mix(in srgb,var(--dust) 20%,var(--card)));box-shadow:0 5px 14px color-mix(in srgb,var(--dust) 28%,transparent),inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,var(--dust) 22%,transparent)}
 .btn.ghost{width:100%;margin-top:10px}

@@ -140,6 +140,14 @@ export const firstPick = (at, mine, owned) =>
 let mine = [], changed = () => {}, asked = '', catalog = [];
 const CLOSED = 'qp-closed-cats';
 let closed = new Set();
+// Which banners have gone under the title: their dust is then on its line, off the collection's colours (.up, duel.css .cg-d).
+// 102px: the banner's middle, and the dust with it, is at the lower edge of the title's ground (.ct-top).
+let passed = null;
+const watchBanners = () => {
+  passed?.disconnect();
+  passed = new IntersectionObserver(list => { for (const e of list) e.target.parentElement.classList.toggle('up', !e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top); }, { root: $('catSheet'), rootMargin: '-102px 0px 0px' });
+  for (const h of $('catGrid').querySelectorAll('.cg-h')) passed.observe(h);
+};
 
 /** What each one does stays on two lines, in smaller letters if it must: the rows are low, and all as high. Under 10.5px it
  *  would not be read: a third line then, which still fits. All together: one layout for each size, not for each row. */
@@ -204,6 +212,7 @@ export function openList(ids = null, at = undefined, change = () => {}, set = nu
   $('catDlg').showModal();
   fitRows(); // only now they have a width
   $('catSheet').scrollTop = 0;
+  watchBanners();
   grid.querySelector(`[data-cat="${pick}"]`)?.scrollIntoView({ block: 'nearest' });
   if (!duel().seen.cats) {
     $('catIntroP').textContent = t('cats.intro', { n: CATALYST_SLOTS });
